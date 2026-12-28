@@ -1,0 +1,272 @@
+---
+title: "Taller 14 · Aprendizaje automático no paramétrico"
+subtitle: "Estadística No Paramétrica · Unidad 5 · RA5"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/muestra_nacimientos_eeuu.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 6, si registra cada intercambio en la bitácora (parte 8). La auditoría de la parte 7 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
+:::
+
+::: {.callout-warning}
+## El archivo de datos es privado
+
+El docente le entrega por el aula `muestra_nacimientos_eeuu.csv`. Cópielo en la carpeta `datos/`. **No lo publique, no lo suba a ningún repositorio y no pegue sus filas en una IA.** Use solo las partes `entrena` y `prueba`; la parte `calibra` queda reservada para el capítulo 15. Su entrega no debe imprimir filas de la tabla, salvo las pocas que se piden para calcular a mano.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-14-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+Son nacimientos de 2024 en **Estados Unidos**, de un solo bebé y de madres residentes, entre 24 y 42 semanas. No son datos de Colombia. La respuesta es el peso al nacer, en gramos. Las siete variables de entrada son semanas, edad de la madre, índice de masa corporal (IMC), sexo, fuma, hipertensión y primer hijo.
+
+Fuente: National Center for Health Statistics, *Natality public use file, 2024*.
+
+Dos reglas valen para todo el taller:
+
+- El error se informa como raíz del error cuadrático medio (RECM), en gramos.
+- Ningún ajuste de ningún método se escoge mirando `prueba`. Esos casos ya se usaron en los capítulos 13 y 14: describen cómo se portan los modelos aquí, pero no son una primera mirada.
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+d <- read.csv("../datos/muestra_nacimientos_eeuu.csv", stringsAsFactors = TRUE)
+e <- d[d$parte == "entrena", -1]
+p <- d[d$parte == "prueba", -1]
+f <- peso ~ semanas + edad_madre + imc + sexo + fuma + hipertension + primero
+c(entrena = nrow(e), prueba = nrow(p))
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+
+d = pd.read_csv("../datos/muestra_nacimientos_eeuu.csv")
+e = d[d.parte == "entrena"].reset_index(drop=True)
+p = d[d.parte == "prueba"].reset_index(drop=True)
+
+def M(z):
+    return np.column_stack([z.semanas, z.edad_madre, z.imc, z.sexo == "niño", z.fuma == "sí",
+                            z.hipertension == "sí", z.primero == "sí"]).astype(float)
+```
+:::
+
+**1.1** Con los 2 000 nacidos de `entrena`, ajuste los 20 vecinos más cercanos con variables estandarizadas, un árbol de profundidad 5 (hojas de 20 casos o más, cortes solo en grupos de 40 o más) y un bosque de 500 árboles con las siete variables en cada corte y hojas de 20 o más (semilla 2027). Entre vecinos a igual distancia, tome primero el que aparece antes en el archivo. Mida la RECM en `prueba`. En R deben darle 423,6; 411,1 y 405,8 g; en Python, 423,6; 411,2 y 405,7 g. Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-cifras
+#| eval: false
+# Complete.
+```
+
+---
+
+## Su propia muestra: los vecinos
+
+Cada estudiante sortea 800 nacidos de `entrena`. Con ellos ajusta y decide todo lo que sigue. Use como semilla los cuatro últimos dígitos de su documento.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+set.seed(semilla)
+mia <- e[sample(nrow(e), 800), ]
+pliegue <- (seq_len(800) - 1) %% 10  # diez pliegues, por el orden de su muestra
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+semilla = 1234                       # <- ponga los suyos
+rng = np.random.default_rng(semilla)
+mia = e.iloc[rng.choice(len(e), 800, replace=False)].reset_index(drop=True)
+pliegue = np.arange(800) % 10
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Tome los cinco primeros nacidos de su muestra como casos de ajuste y el sexto como caso nuevo. Usando solo semanas e IMC, calcule **a mano** las cinco distancias y la predicción con dos vecinos, primero con las cifras tal cual y después estandarizando con la media y la desviación de sus 800 nacidos. Diga si cambiaron los vecinos y por qué. El bloque saca las filas; quite la línea `eval: false`.
+
+```{r}
+#| label: parte2-seis
+#| eval: false
+head(mia[, c("semanas", "imc", "peso")], 6)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+print(mia[["semanas", "imc", "peso"]].head(6))
+```
+:::
+
+**2.2** Con las siete variables y sus diez pliegues, calcule la RECM de validación cruzada para k = 1, 5, 10, 20, 40, 80 y 160, con y sin estandarizar. Agregue la RECM sobre los mismos datos de ajuste. Presente una sola gráfica con las tres curvas, escoja k y diga qué tanto pierde si usa el k de al lado. Explique por qué la media y la desviación no se calculan con los 800.
+
+---
+
+## Un árbol, un bosque y un boosting
+
+**3.1** Tome los seis primeros nacidos de su muestra que tengan **semanas distintas entre sí**. Con las semanas como única variable, haga **a mano**: la suma de cuadrados de los residuos de cada uno de los cinco cortes, el mejor corte, una ronda de boosting de un solo corte con tasa 0,5 a partir de la media, y el mejor corte de la ronda siguiente sobre los residuos nuevos. Verifique con código.
+
+```{r}
+#| label: parte3-seis
+#| eval: false
+seis <- head(mia[!duplicated(mia$semanas), c("semanas", "peso")], 6)
+seis[order(seis$semanas), ]
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+seis = mia[["semanas", "peso"]].drop_duplicates("semanas").head(6).sort_values("semanas")
+print(seis)
+```
+:::
+
+**3.2** Escoja la profundidad de un árbol, de 1 a 8, por validación cruzada. Dibuje el árbol elegido hasta el segundo nivel y escriba dos de sus reglas en palabras. Sortee otros 800 nacidos con la semilla siguiente (la suya más 1) y vuelva a ajustar con la misma profundidad. Compare los primeros tres cortes y diga qué le dice eso sobre leer un árbol como si fuera una explicación.
+
+**3.3** Ajuste dos bosques de 500 árboles: uno con los valores que su función trae por omisión y otro con las siete variables en cada corte y hojas de 20 o más. Compare el error fuera de la bolsa y las hojas por árbol. Diga, citando la ayuda de la función, cuánto valen por omisión el número de variables candidatas y el tamaño de hoja.
+
+**3.4** Para un boosting con tasa 0,3, grafique la RECM de validación cruzada y la de los datos de ajuste con 10, 30, 100 y 300 rondas, con árboles de uno y de tres niveles. Escoja una combinación y explique qué muestran las dos curvas.
+
+---
+
+## Comparar sin fugas
+
+**4.1** Fije sus ajustes. Antes de mirar `prueba`, escriba en una frase qué modelo cree que ganará. Después reajuste cada método con sus 800 nacidos y presente una tabla con la RECM de validación cruzada y la de `prueba` para: el modelo lineal, los vecinos, el árbol, el bosque de 3.3 con hojas de 20 y el boosting. Para cada uno, dé el intervalo bootstrap pareado del 95 % de la diferencia con el modelo lineal, con al menos 2 000 remuestras. Diga qué remuestreó y qué incertidumbre queda por fuera.
+
+**4.2** Ahora haga la fuga a propósito. Junte como candidatos los vecinos con sus siete valores de k, los ocho árboles y los boosting de 3.4, todos ajustados con sus 800 nacidos. Sortee 100 casos de `prueba`, escoja el candidato con menor error en esos 100 y anote dos cifras: su error en los 100 y su error en los otros 1 900. Repita 200 veces. Reporte el promedio de cada cifra y explique la diferencia.
+
+```{r}
+#| label: parte4-fuga
+#| eval: false
+# Complete.
+```
+
+---
+
+## El percentil 10
+
+**5.1** Ajuste un bosque de cuantiles (500 árboles, las siete variables) con hojas de 1, 20 y 100 casos. Para el percentil 10, informe la proporción de casos bajo la curva y la pérdida pinball en tres sitios: sus datos de ajuste, la validación cruzada y `prueba`. Escoja el tamaño de hoja y diga con cuál de las tres columnas decidió. En R, `ranger` sortea un valor por hoja: fije `set.seed()` antes de cada ajuste.
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+`scikit-learn` no trae un bosque de cuantiles. Esta función reparte la ponderación por hoja, como en el capítulo.
+
+```python
+from sklearn.ensemble import RandomForestRegressor
+
+def cuantil(bosque, A, y, X, tau=0.1):
+    hojas, nuevas = bosque.apply(A), bosque.apply(X)
+    W = np.zeros((len(X), len(y)))
+    for t in range(hojas.shape[1]):
+        tam = np.bincount(hojas[:, t])
+        W += (nuevas[:, t][:, None] == hojas[:, t]) / tam[nuevas[:, t]][:, None]
+    orden = np.argsort(y, kind="stable")
+    acumulado = np.cumsum(W[:, orden] / hojas.shape[1], axis=1)
+    return y[orden][np.argmax(acumulado >= tau - 1e-12, axis=1)]
+```
+:::
+
+**5.2** Con la hoja escogida, calcule en `prueba` la proporción bajo el percentil 10 para menos de 37 semanas, 37 y 38, 39, y 40 o más, cada una con su intervalo binomial del 95 % y su número de casos. Escriba lo que sí y lo que no podría prometer a un servicio de pediatría.
+
+---
+
+## En qué se apoya el modelo
+
+**6.1** Calcule en `prueba` la importancia por permutación de las siete variables, con 30 barajadas, para su bosque y para su boosting. Preséntelas juntas, en gramos. ¿Coinciden los dos modelos? Si alguna variable queda en cero o muy cerca, averigüe si el modelo la usa en algún corte.
+
+**6.2** Agregue una columna de números al azar, sin relación con nada, y ajuste un bosque con las ocho variables en cada corte y hojas de 5 o más. Calcule la importancia de esa columna y la del IMC de dos maneras: barajando en sus datos de ajuste y barajando en `prueba`. Explique la diferencia y diga en cuáles casos hay que medir.
+
+```{r}
+#| label: parte6-azar
+#| eval: false
+set.seed(semilla)
+mia$azar <- runif(800)
+p$azar <- runif(2000)
+# Complete.
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng_azar = np.random.default_rng(semilla)
+mia["azar"] = rng_azar.random(800)
+p["azar"] = rng_azar.random(2000)
+```
+:::
+
+---
+
+## Audite a la IA
+
+**7.1** Pida a un modelo de lenguaje, sin entregarle datos: «Tengo 800 recién nacidos para ajustar y 2000 para evaluar, con el peso al nacer y siete variables. Dame código para escoger entre un bosque aleatorio y un boosting, decir qué tan bueno es el elegido y qué variables influyen en el peso». Pegue la petición y la respuesta completas, sin editar. Ejecute el código con su muestra, en su computador, y audite la respuesta con una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del curso: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida y fuga de información. Si la respuesta es correcta, demuéstrelo con cifras que coincidan con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 7, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la coordinación
+
+Escriba media página para la coordinadora de control prenatal, sin fórmulas y sin código. Debe decir:
+
+1. si recomienda cambiar un modelo lineal por un método más flexible, con la diferencia en gramos y su incertidumbre;
+2. qué se pierde con el cambio;
+3. qué no puede prometer el percentil 10;
+4. qué no se puede concluir, en particular sobre causas, sobre una consulta temprana del embarazo y sobre un hospital colombiano.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas | 5 % |
+| Parte 2: distancias a mano y elección de k | 15 % |
+| Parte 3: cálculo a mano, árbol, bosque y boosting | 25 % |
+| Parte 4: comparación con intervalos y lectura de la fuga | 20 % |
+| Parte 5: cobertura y lo que se puede prometer | 15 % |
+| Parte 6: importancia y sus límites | 10 % |
+| Parte 7: errores ubicados, clasificados y corregidos con código | 4 % |
+| Parte 8: bitácora completa | 2 % |
+| Parte 9: nota correcta y comprensible | 4 % |
+
+Se descuenta por informar una diferencia sin intervalo, por escribir que una variable «no afecta» el peso porque su importancia es cero y por publicar el archivo de datos.

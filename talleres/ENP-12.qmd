@@ -1,0 +1,223 @@
+---
+title: "Taller 12 · Asociación y suavizado"
+subtitle: "Estadística No Paramétrica · Unidad 5 · RA5"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/muestra_nacimientos_eeuu.csv"),
+          file.exists("../datos/peso_semanas_eeuu_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 6, si registra cada intercambio en la bitácora (parte 8). La auditoría de la parte 7 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
+:::
+
+::: {.callout-warning}
+## El archivo de datos es privado
+
+El docente le entrega por el aula `muestra_nacimientos_eeuu.csv`. Cópielo en la carpeta `datos/`. **No lo publique, no lo suba a ningún repositorio y no pegue sus filas en una IA.** Use solo la parte `entrena`. Su entrega no debe imprimir filas de la tabla, salvo las pocas que se piden para calcular a mano.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-12-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+Son nacimientos de 2024 en **Estados Unidos**, de un solo bebé y de madres residentes, entre 24 y 42 semanas. No son datos de Colombia: en los microdatos del DANE el peso y las semanas vienen por intervalos. La tabla pública `datos/peso_semanas_eeuu_2024.csv` resume el registro del año: casos y media del peso por semana, sexo y tabaco, solo en casillas con 100 casos o más.
+
+Fuente: National Center for Health Statistics, *Natality public use file, 2024*.
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+d <- read.csv("../datos/muestra_nacimientos_eeuu.csv")
+d <- d[d$parte == "entrena", c("peso", "semanas")]
+tabla <- read.csv("../datos/peso_semanas_eeuu_2024.csv")
+nrow(d)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from scipy import stats
+
+d = pd.read_csv("../datos/muestra_nacimientos_eeuu.csv")
+d = d.loc[d.parte == "entrena", ["peso", "semanas"]]
+tabla = pd.read_csv("../datos/peso_semanas_eeuu_2024.csv")
+```
+:::
+
+**1.1** Con los 2 000 nacidos calcule Spearman y Kendall entre semanas y peso, y el valor de la recta local con kernel normal y h = 1,25 en las semanas 32 y 39. Deben darle 0,469; 0,361; 1 880 g y 3 386 g. Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-cifras
+#| eval: false
+# Complete.
+```
+
+**1.2** Con la tabla pública, calcule la media del registro en cada semana (todas las casillas juntas) y diga a cuántos gramos queda la recta local de esa media en las semanas 32 y 39.
+
+---
+
+## Su propia muestra
+
+Cada estudiante sortea 400 nacidos. Use como semilla los cuatro últimos dígitos de su documento.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+set.seed(semilla)
+mia <- d[sample(nrow(d), 400), ]
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mia = d.iloc[rng.choice(len(d), 400, replace=False)]
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Grafique el peso frente a las semanas. Debajo, con el mismo eje horizontal, muestre cuántos nacidos tiene en cada semana. Escriba dos frases: qué forma se ve y en qué semanas casi no hay datos.
+
+**2.2** Calcule Pearson, Spearman y Kendall con todos sus datos y solo con los de 37 semanas o más. Explique el cambio de cada uno.
+
+**2.3** Reporte el intervalo bootstrap del 95 % de Spearman, con al menos 2 000 remuestras. Diga qué remuestreó y por qué. Con las mismas remuestras, dé el intervalo de la **diferencia** entre el Spearman de todos y el de los nacidos a término.
+
+**2.4** ¿Qué proporción de las parejas está empatada en semanas? Calcule además la resta entre concordantes y discordantes dividida por las parejas sin empate, y compárela con la tau que entrega su programa. ¿Cuál reportaría y con qué nombre?
+
+---
+
+## Cuente a mano y enumere
+
+**3.1** Tome los seis primeros nacidos de su muestra que tengan **semanas distintas entre sí** (el bloque siguiente los saca; quite la línea `eval: false`). Calcule **a mano** Spearman y Kendall: una tabla con los rangos y otra con las 15 parejas.
+
+```{r}
+#| label: parte3-seis
+#| eval: false
+seis <- head(mia[!duplicated(mia$semanas), ], 6)
+seis
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+seis = mia.drop_duplicates("semanas").head(6)
+```
+:::
+
+**3.2** Enumere con código los 720 órdenes del peso y obtenga el p-valor bilateral exacto de los dos coeficientes. Compárelo con el que entrega la función de su lenguaje y diga qué método usó cada una.
+
+**3.3** Tome ahora los **siete primeros** nacidos de su muestra, tal como salieron. Cuente las parejas concordantes, discordantes y empatadas; calcule tau-b a mano. Obtenga el p-valor enumerando los 5 040 órdenes y compárelo con el de su programa. Explique las diferencias que encuentre.
+
+---
+
+## La media local, por semanas
+
+**4.1** Para x0 = 34 semanas, use el kernel de Epanechnikov con h = 3. Arme una tabla con una fila por semana que tenga peso mayor que cero: casos en su muestra, suma de sus pesos al nacer y peso del kernel. Calcule **a mano**, desde esa tabla, el promedio local y la recta local. Verifique con código sobre los datos sin agrupar.
+
+**4.2** Explique por qué se puede hacer la cuenta con una fila por semana y no con una por nacido.
+
+**4.3** Con kernel normal y h = 1,25, calcule el promedio local y la recta local en la primera y en la última semana de su muestra. Compare con la media del registro de esas semanas, diga cuántos casos suyos hay allí y explique lo que observa.
+
+---
+
+## Cuánto suavizar y con qué programa
+
+**5.1** Calcule el error de validación cruzada dejando uno fuera, del promedio local y de la recta local, para h = 0,75; 1; 1,25; 1,5; 2 y 3. Si algún ancho devuelve un error o un número que no puede ser, revise cuánto pesa cada dato en su propio ajuste y explíquelo.
+
+**5.2** Dibuje en una sola figura la recta local con dos anchos de errores parecidos y la media del registro. Para las semanas entre la menor y la mayor de su muestra, dé la mayor distancia al registro en tres tramos: hasta la 31, de la 32 a la 36 y desde la 37. ¿La validación cruzada le habría permitido escoger?
+
+**5.3** Obtenga una curva con `loess` y otra con `lowess` **con sus valores de fábrica**. Después cambie los argumentos hasta que las dos sigan la misma receta. Haga una tabla con lo que cambió, argumento por argumento, y la mayor diferencia entre las curvas antes y después. En Python, `lowess` es la de `statsmodels` y puede escribir su propia loess, como el capítulo.
+
+```{r}
+#| label: parte5-curvas
+#| eval: false
+# Complete.
+```
+
+---
+
+## Incertidumbre y método, por separado
+
+**6.1** Con h = 1,25, construya la banda del 95 % por remuestreo de casos, con 2 000 remuestras, en cada semana entre la menor y la mayor de su muestra. Grafíquela con la media del registro.
+
+**6.2** Liste las semanas en que la media del registro queda fuera de su banda.
+
+**6.3** Para separar dos fuentes de distancia, aplique la misma recta local (h = 1,25) a **todo el registro**: en la tabla pública, cada casilla es un punto con su media y sus casos como peso. Para las semanas de 6.2 (si no tiene ninguna, para las dos de mayor distancia), presente: media del registro, recta del registro, su recta y su banda. Diga en cada semana cuánto de la distancia aparece aun con todos los datos y cuánto es de su muestra.
+
+**6.4** ¿Qué daría cada uno de sus métodos en las semanas 20 y 44? Ejecútelo y diga qué entregaría a una unidad neonatal.
+
+---
+
+## Audite a la IA
+
+**7.1** Pida a un modelo de lenguaje, sin entregarle datos: «Tengo una tabla con el peso al nacer en gramos y las semanas de gestación de 400 recién nacidos. Dame código para medir la relación y dibujar una curva suave con su incertidumbre, y dime cómo interpretar el resultado». Pegue la petición y la respuesta completas, sin editar.
+
+**7.2** Ejecute el código con su muestra, en su computador, y audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del curso: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**7.3** Si la respuesta es correcta, demuéstrelo con cifras que coincidan con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 7, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la unidad neonatal
+
+Escriba media página para la jefatura de la unidad, sin fórmulas y sin código. Debe decir:
+
+1. cuánto suele pesar un recién nacido según sus semanas, con tres ejemplos y su incertidumbre;
+2. en qué semanas la curva se apoya en muy pocos casos;
+3. qué no incluye la franja de incertidumbre;
+4. qué no se puede concluir, en particular sobre causas y sobre un hospital colombiano.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y comparación con el registro | 5 % |
+| Parte 2: gráfica, coeficientes, intervalos y empates | 15 % |
+| Parte 3: cálculo a mano, enumeración y lectura de los p-valores | 20 % |
+| Parte 4: cuenta por semanas y lectura de los extremos | 15 % |
+| Parte 5: validación cruzada y receta de cada programa | 15 % |
+| Parte 6: banda, separación de fuentes y límites | 15 % |
+| Parte 7: errores ubicados, clasificados y corregidos con código | 5 % |
+| Parte 8: bitácora completa | 5 % |
+| Parte 9: nota correcta y comprensible | 5 % |
+
+Se descuenta por informar un p-valor sin tamaño del efecto, por escribir que las semanas «causan» el peso y por publicar el archivo de datos.

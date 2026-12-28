@@ -1,0 +1,175 @@
+---
+title: "Taller 10 · Densidades por kernel"
+subtitle: "Estadística No Paramétrica · Unidad 4 · RA4"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/peso_eeuu_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 4, si registra cada intercambio en la bitácora (parte 6). La auditoría de la parte 5 la hace usted, sin asistencia.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-10-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+Los datos son el número de nacidos por peso en gramos, de 500 a 6 000 g, en partos de un solo bebé. Son de **Estados Unidos, 2024**, no de Colombia: nada de lo que obtenga describe a los recién nacidos colombianos.
+
+Fuente: National Center for Health Statistics, *Natality public use file, 2024*, Centers for Disease Control and Prevention: <https://www.cdc.gov/nchs/data_access/vitalstatsonline.htm>. Aquí solo hay conteos agregados.
+
+En todo el taller, **el registro** es esa tabla completa.
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+registro <- read.csv("../datos/peso_eeuu_2024.csv")
+str(registro)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from scipy import stats
+
+registro = pd.read_csv("../datos/peso_eeuu_2024.csv")
+```
+:::
+
+**1.1** Obtenga el número de nacidos, el porcentaje de pesos que terminan en 0 y los cuatro pesos más repetidos. Deben darle 3 510 293; 56,1 %; y 3260, 3430, 3090 y 3600 g. Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-cifras
+#| eval: false
+# Complete. Recuerde que cada fila representa muchos nacidos.
+```
+
+**1.2** Calcule la densidad del registro en cada gramo entre 2900 y 3700, con kernel normal y h = 5 g, y cuente las modas. Repita con h = 30 g. Explique en tres frases de dónde salen las modas que desaparecen.
+
+---
+
+## Su propia muestra
+
+Cada estudiante sortea la suya. Use los cuatro últimos dígitos de su documento como semilla.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+todos <- rep(registro$peso, registro$casos)   # un valor por nacido
+set.seed(semilla)
+mi_peso <- sample(todos, 400)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+todos = np.repeat(registro["peso"].to_numpy(), registro["casos"].to_numpy())
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mi_peso = rng.choice(todos, 400, replace=False)
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Haga tres histogramas de su muestra con casillas de 200 g, empezando en 200, 250 y 350 g. Presente una tabla con el intervalo de la barra más alta, su frecuencia y el número de picos de cada uno. Diga qué afirmaciones sobre la forma sobreviven a los tres.
+
+**2.2** Calcule cuatro anchos de banda: `nrd0`, `nrd`, `SJ` y el que usa por defecto `scipy.stats.gaussian_kde` (en R, escríbalo como fórmula). Para cada uno, dibuje la curva y cuente las modas. Una tabla y una figura.
+
+**2.3** Tome como referencia la densidad del registro suavizada con h = 30 g. Para cada uno de sus cuatro anchos, calcule el área del cuadrado de la diferencia entre su curva y la referencia, entre 0 y 7 000 g. ¿Cuál gana en su muestra? Compárelo con los de otras dos personas del curso y diga qué se puede concluir de una sola muestra y qué no.
+
+```{r}
+#| label: parte2-curvas
+#| eval: false
+# Complete. Use la misma rejilla para la referencia y para sus curvas.
+```
+
+---
+
+## La cuenta a mano
+
+**3.1** Tome los cinco primeros pesos de `mi_peso`, páselos a kilogramos y redondee a una cifra decimal. Con kernel normal y h = 0,25 kg, calcule **a mano** la altura de la curva en el valor central de los cinco (la mediana). Muestre una tabla con el aporte de cada dato.
+
+**3.2** Calcule la densidad en cada uno de los cinco datos, dejando fuera el propio dato. ¿Cuál queda como el más raro? ¿Cambia la respuesta si usa h = 1 kg? Explique por qué puede cambiar o no.
+
+**3.3** Verifique con código las cifras de 3.1 y 3.2. Después obtenga con `density()` (o `gaussian_kde`) la misma altura de 3.1 y escriba qué número tuvo que pasarle como ancho.
+
+---
+
+## Cuánto confiar en la curva
+
+**4.1** Para su muestra, construya por bootstrap un intervalo puntual del 95 % de la densidad en 2 300 g y en 3 350 g, con al menos 2 000 remuestras. Hágalo con su ancho `nrd0` y con h = 350 g. Diga en cuáles de los cuatro casos el intervalo contiene la referencia de 2.3, y explique qué mide y qué no mide ese intervalo.
+
+**4.2** Conserve solo los pesos de **2 500 g o más** de su muestra. Ahora la variable tiene un borde. Estime su densidad sin ajuste y con reflexión en 2 500 g, y compare ambas con la densidad del registro restringido a esos pesos (suavícela también con reflexión y h = 30 g). Informe cuánta área queda por debajo de 2 500 g sin ajuste y qué pasa en el borde.
+
+**4.3** Con su muestra completa y `nrd0`, señale los casos de densidad más baja, calculada sin el propio dato, con el umbral en el cuantil 2 % y otra vez en el cuantil 5 %. Compare con la regla «media más o menos tres desviaciones». Informe cuántos señala cada criterio, en qué zonas de la escala están y qué proporción del registro es al menos tan extrema como el menor peso y como el mayor peso señalados.
+
+---
+
+## Audite a la IA
+
+**5.1** Dibuje el histograma de su muestra con casillas de 50 g. Pida a un modelo de lenguaje, entregándole los conteos de ese histograma: «Estima la densidad, dime cuántos grupos de recién nacidos hay, qué ancho de banda debo usar y qué registros son errores». Pegue aquí la petición y la respuesta completas, sin editar.
+
+**5.2** Audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del curso: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**5.3** Si algo de la respuesta es correcto, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 5, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la jefatura
+
+Escriba media página para la jefa de enfermería que pidió «una sola figura con los pesos». Incluya la figura y, sin fórmulas ni código, diga:
+
+1. qué muestra la curva y cuántos datos la sostienen;
+2. qué ancho usó y cuánto cambiaría la lectura con otro;
+3. qué parte de lo que se ve podría venir de la manera de anotar el peso o del azar de la muestra;
+4. qué no se puede concluir con estos datos.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y explicación correcta | 10 % |
+| Parte 2: histogramas, anchos declarados, figura legible y comparación con la referencia | 25 % |
+| Parte 3: cálculo a mano y verificación en código | 15 % |
+| Parte 4: intervalo, frontera y casos raros, con sus límites | 20 % |
+| Parte 5: errores ubicados, clasificados y corregidos con código | 15 % |
+| Parte 6: bitácora completa | 5 % |
+| Parte 7: nota correcta y comprensible | 10 % |
+
+Se descuenta por dibujar una densidad sin decir el ancho, por llamar errores a los casos raros y por leer una joroba como un grupo sin haberlo sometido a otro ancho.

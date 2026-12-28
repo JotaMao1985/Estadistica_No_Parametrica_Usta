@@ -1,0 +1,247 @@
+---
+title: "Taller 8 · Bloques"
+subtitle: "Estadística No Paramétrica · Unidad 3 · RA3"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/cesareas_departamento_regimen_2024.csv"),
+          file.exists("../datos/controles_departamento_educacion_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-08-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+Los datos son agregados de los nacimientos de 2024 en Colombia. Un archivo trae, por departamento de residencia y régimen de afiliación de la madre, los nacidos por parto espontáneo o por cesárea (`nacidos`) y cuántos fueron por cesárea. El otro trae, por departamento y nivel educativo de la madre, los nacidos y cuántos venían de un embarazo con ocho consultas o más. Cada fila del registro es un nacido, no un parto.
+
+Fuente: Departamento Administrativo Nacional de Estadística: [www.dane.gov.co](https://www.dane.gov.co).
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+cesareas <- read.csv("../datos/cesareas_departamento_regimen_2024.csv")
+cesareas$pct <- 100 * cesareas$cesareas / cesareas$nacidos
+regimenes <- c("contributivo", "subsidiado", "no asegurado")
+tabla <- with(cesareas, tapply(pct, list(departamento, factor(regimen, regimenes)), sum))
+dim(tabla)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from scipy import stats
+
+cesareas = pd.read_csv("../datos/cesareas_departamento_regimen_2024.csv")
+cesareas["pct"] = 100 * cesareas["cesareas"] / cesareas["nacidos"]
+regimenes = ["contributivo", "subsidiado", "no asegurado"]
+tabla = cesareas.pivot(index="departamento", columns="regimen", values="pct")[regimenes]
+```
+:::
+
+**1.1** Obtenga Q de Friedman, sus grados de libertad, la W de Kendall y las tres sumas de rangos. Deben darle 43,28; 2; 0,866 y 75, 46, 29. Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-prueba
+#| eval: false
+# Complete.
+```
+
+**1.2** Diga qué es el bloque, qué es el tratamiento y cuál es la respuesta. Explique en dos frases qué se perdería al tratar los tres regímenes como grupos independientes.
+
+---
+
+## Su propia muestra de departamentos
+
+Cada estudiante sortea 15 de los 25 departamentos. Use como semilla los cuatro últimos dígitos de su documento.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+set.seed(semilla)
+mios <- sample(sort(rownames(tabla)), 15)
+mi_tabla <- tabla[mios, ]
+round(mi_tabla, 1)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mios = rng.choice(np.sort(tabla.index.to_numpy()), 15, replace=False)
+mi_tabla = tabla.loc[mios]
+```
+
+La misma semilla da sorteos distintos en R y en Python. No es un error.
+:::
+
+**2.1** Grafique sus 15 departamentos de modo que se vea que cada uno aporta tres cifras. Rotule los ejes y agregue una frase con lo que se ve.
+
+**2.2** Aplique la prueba de Friedman. Reporte Q, los grados de libertad, el p-valor y con qué distribución lo calculó la función.
+
+**2.3** Calcule la W de Kendall. Luego calcule, dentro de cada departamento, la diferencia en puntos entre los dos regímenes de los extremos de sus sumas de rangos. Reporte mediana, mínimo, máximo y en cuántos departamentos es positiva. Diga qué informa W que las diferencias no, y al revés.
+
+**2.4** Usted sí sorteó los departamentos. ¿A qué conjunto de departamentos puede generalizar su resultado y a cuál no? ¿Cambia eso lo que dice el p-valor sobre las causas?
+
+**2.5** Compare su Q y su W con las de otras dos personas del curso. Explique por qué pueden diferir, o coincidir, con departamentos distintos.
+
+---
+
+## La cuenta completa, con tres bloques
+
+**3.1** Tome los tres primeros departamentos de `mios`. Escriba **a mano** los rangos dentro de cada fila, las sumas por columna y Q. Muestre el procedimiento.
+
+**3.2** Enumere con código las 216 tablas posibles y obtenga el p-valor exacto de su Q. Compárelo con el de la ji-cuadrado y diga cuál informaría y por qué.
+
+```{r}
+#| label: parte3-nula
+#| eval: false
+# Complete.
+```
+
+**3.3** Con tres bloques y tres tratamientos, ¿cuál es el menor p-valor exacto que puede dar la prueba? ¿Y con dos bloques? ¿Qué implica para un estudio de ese tamaño, si el límite es 0,05?
+
+---
+
+## Un orden previsto
+
+Un programa prenatal escribió, antes de abrir la base: «la proporción de embarazos con ocho consultas o más sube con el nivel educativo de la madre».
+
+```{r}
+#| label: parte4-sorteo
+controles <- read.csv("../datos/controles_departamento_educacion_2024.csv")
+controles$pct <- 100 * controles$ocho_o_mas / controles$nacidos
+niveles <- with(controles, tapply(pct, list(departamento, educacion), sum))
+set.seed(semilla)
+mios_page <- sample(sort(rownames(niveles)), 12)
+mi_page <- niveles[mios_page, ]
+colnames(mi_page)                    # el orden de las columnas
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+controles = pd.read_csv("../datos/controles_departamento_educacion_2024.csv")
+controles["pct"] = 100 * controles["ocho_o_mas"] / controles["nacidos"]
+niveles = controles.pivot(index="departamento", columns="educacion", values="pct")
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mios_page = rng.choice(np.sort(niveles.index.to_numpy()), 12, replace=False)
+mi_page = niveles.loc[mios_page]
+```
+:::
+
+**4.1** Antes de calcular, escriba la hipótesis nula, la alternativa y el orden previsto de las cinco columnas.
+
+**4.2** Calcule **a mano** la L de Page de los tres primeros departamentos de `mios_page`, departamento por departamento. Diga cuál es la máxima L posible con tres bloques y cinco tratamientos.
+
+**4.3** Aplique Page y Friedman a sus 12 departamentos. Reporte L, el p-valor, la función que usó, su alternativa y si el cálculo es exacto o aproximado.
+
+**4.4** Informe el efecto: la correlación de Spearman media con el orden previsto y la diferencia en puntos entre los niveles extremos.
+
+**4.5** Alguien propone mirar primero las medianas y escoger como orden previsto el que ellas muestren. Explique qué se daña.
+
+---
+
+## La misma tabla, con respuesta de sí o no
+
+Defina un éxito así: en esa casilla, **más de la mitad** de los nacidos fue por cesárea. Trabaje con sus 15 departamentos de la parte 2.
+
+```{r}
+#| label: parte5-binaria
+mi_binaria <- 1 * (mi_tabla > 50)
+colSums(mi_binaria)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+mi_binaria = (mi_tabla > 50).astype(int)
+mi_binaria.sum()
+```
+:::
+
+**5.1** Calcule la Q de Cochran con la fórmula del capítulo, paso a paso, y compruébela con una función. Reporte las tres proporciones de éxito.
+
+**5.2** ¿Cuántos departamentos no aportan nada a Q? Compruébelo quitándolos.
+
+**5.3** Aproxime la distribución nula por permutación: reordene al azar cada fila por separado, al menos 10 000 veces. Compare con el p-valor de la ji-cuadrado. Diga por qué se reordena dentro de la fila y no en toda la tabla.
+
+**5.4** Con las columnas contributivo y subsidiado solamente, cuente los departamentos que tienen éxito en una y no en la otra, en cada sentido. Muestre que la Q de esas dos columnas es igual al estadístico de McNemar sin corrección de continuidad. No calcule p-valores por pareja: eso es del capítulo 9.
+
+**5.5** ¿Qué información perdió al pasar de porcentajes a sí o no? ¿Cuándo valdría la pena hacerlo?
+
+---
+
+## Audite a la IA
+
+**6.1** Pida a un modelo de lenguaje: «Compara el porcentaje de cesáreas de los tres regímenes y dime si hay diferencias». Entréguele su tabla de 15 departamentos. Pegue aquí la petición y la respuesta completas, sin editar.
+
+**6.2** Audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del curso: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**6.3** Si la respuesta es correcta, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 6, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la directora
+
+Escriba media página para la directora de una secretaría de salud, sin fórmulas ni código. Debe decir:
+
+1. si el porcentaje de cesáreas se ordena igual entre regímenes en sus departamentos y en qué sentido;
+2. de cuántos puntos es la diferencia;
+3. qué pasa con los controles prenatales según la educación de la madre;
+4. de cuáles departamentos habla la nota y qué no se puede concluir sobre las causas.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y diseño bien identificado | 10 % |
+| Parte 2: gráfica legible, prueba, efecto y alcance de la conclusión | 20 % |
+| Parte 3: cálculo a mano, enumeración y límite del p-valor | 15 % |
+| Parte 4: orden declarado, L a mano, prueba y efecto | 15 % |
+| Parte 5: Q a mano, permutación, McNemar y lo que se pierde | 15 % |
+| Parte 6: errores ubicados, clasificados y corregidos con código | 15 % |
+| Parte 7: bitácora completa | 5 % |
+| Parte 8: nota correcta y comprensible | 5 % |
+
+Se descuenta por informar un p-valor sin tamaño del efecto y por presentar una coincidencia de orden como una causa.

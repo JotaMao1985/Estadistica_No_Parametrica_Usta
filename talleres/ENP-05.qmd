@@ -1,0 +1,182 @@
+---
+title: "Taller 5 · Dos muestras independientes"
+subtitle: "Estadística No Paramétrica · Unidad 2 · RA2"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/apgar_gestacion_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 4, si registra cada intercambio en la bitácora (parte 6). La auditoría de la parte 5 la hace usted, sin asistencia.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-05-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+Los datos son conteos del puntaje Apgar al minuto en los nacimientos de 2024 en Colombia, por semanas de gestación: pretérmino (28 a 36) y a término (37 a 41).
+
+Fuente: Departamento Administrativo Nacional de Estadística: [www.dane.gov.co](https://www.dane.gov.co).
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+muestra <- read.csv("../datos/muestra_apgar_gestacion.csv")
+expandir <- function(tabla, grupo) {
+  f <- tabla[tabla$gestacion == grupo, ]
+  rep(f$apgar1, f$casos)
+}
+pretermino <- expandir(muestra, "pretermino")
+termino    <- expandir(muestra, "termino")
+c(length(pretermino), length(termino))
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from scipy import stats
+
+muestra = pd.read_csv("../datos/muestra_apgar_gestacion.csv")
+def expandir(tabla, grupo):
+    f = tabla[tabla["gestacion"] == grupo]
+    return np.repeat(f["apgar1"].to_numpy(), f["casos"].to_numpy())
+pretermino = expandir(muestra, "pretermino")
+termino    = expandir(muestra, "termino")
+```
+:::
+
+**1.1** Obtenga las dos medianas, U para el grupo a término, el p-valor y A = U/(mn). Deben darle 9 y 9; 12 794,5; 0,0287 y 0,569. Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-prueba
+#| eval: false
+# Complete.
+```
+
+**1.2** Las medianas son iguales y la prueba rechaza. Explique en dos frases por qué no hay contradicción.
+
+---
+
+## Su propia muestra
+
+Cada estudiante sortea la suya. Use los cuatro últimos dígitos de su documento como semilla.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+completa <- read.csv("../datos/apgar_gestacion_2024.csv")
+set.seed(semilla)
+mi_pretermino <- sample(expandir(completa, "pretermino"), 120)
+mi_termino    <- sample(expandir(completa, "termino"), 120)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+completa = pd.read_csv("../datos/apgar_gestacion_2024.csv")
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mi_pretermino = rng.choice(expandir(completa, "pretermino"), 120, replace=False)
+mi_termino    = rng.choice(expandir(completa, "termino"), 120, replace=False)
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Grafique las dos distribuciones en porcentajes, con ejes rotulados. Agregue una frase con lo que se ve.
+
+**2.2** Aplique Mann-Whitney-Wilcoxon. Reporte U, el p-valor y el método que usó la función para calcularlo.
+
+**2.3** Calcule A y un intervalo del 95 % por bootstrap, con al menos 2 000 réplicas. Remuestree cada grupo por separado y diga por qué debe ser así.
+
+**2.4** En la tabla completa, A = 0,588. ¿Su intervalo lo contiene? Compare su p-valor con el de otras dos personas del curso. Explique por qué difieren si la población es la misma.
+
+---
+
+## Cuente todos los repartos
+
+**3.1** Tome los tres primeros valores de `mi_pretermino` y los cuatro primeros de `mi_termino`. Calcule los rangos medios y W **a mano**. Escriba el procedimiento.
+
+**3.2** Enumere con código los 35 repartos posibles y obtenga el p-valor bilateral exacto. Cuente como extremos los repartos cuya W se aleja de la media tanto o más que la suya. Compárelo con el que da la función de su lenguaje. Si no coinciden, calcule también el doble de la cola menor: es la otra definición de «bilateral», y difiere cuando la distribución nula no es simétrica.
+
+**3.3** Con tres y cuatro casos, ¿cuál es el menor p-valor bilateral posible sin empates? ¿Qué implica para un estudio de ese tamaño, si el límite es 0,05?
+
+---
+
+## Más allá de quién gana
+
+**4.1** Aplique Kolmogorov-Smirnov de dos muestras a sus datos. Reporte D, el puntaje donde ocurre y dos p-valores: el asintótico y uno que respete los empates.
+
+**4.2** Un colega quiere saber si los dos grupos difieren en **dispersión** y propone Ansari-Bradley con el Apgar. Revise los supuestos y diga si la aplicaría.
+
+**4.3** Invente dos grupos de ocho datos en los que Mann-Whitney dé un p-valor mayor que 0,5 y Fligner-Killeen uno menor que 0,05. Muestre los datos en una gráfica y explique cómo los construyó.
+
+---
+
+## Audite a la IA
+
+**5.1** Pida a un modelo de lenguaje: «Compara el puntaje Apgar de estos dos grupos y dime cuál es mejor». Entréguele sus dos tablas de conteos. Pegue aquí la petición y la respuesta completas, sin editar.
+
+**5.2** Audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del capítulo: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**5.3** Si la respuesta es correcta, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 5, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la directora
+
+Escriba media página para la directora de un hospital, sin fórmulas ni código. Debe decir:
+
+1. si los dos grupos difieren y en qué dirección;
+2. cuánto difieren, con su intervalo, en palabras;
+3. por qué no se habla de medianas;
+4. qué no se puede concluir con estos datos.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y explicación correcta | 10 % |
+| Parte 2: gráfica legible, prueba, efecto con intervalo y comparación entre muestras | 25 % |
+| Parte 3: cálculo a mano, enumeración y límite del p-valor | 15 % |
+| Parte 4: elección de la prueba según la pregunta y los supuestos | 15 % |
+| Parte 5: errores ubicados, clasificados y corregidos con código | 20 % |
+| Parte 6: bitácora completa | 5 % |
+| Parte 7: nota correcta y comprensible | 10 % |
+
+Se descuenta por informar un p-valor sin tamaño del efecto y por atribuir a las medianas lo que la prueba no compara.

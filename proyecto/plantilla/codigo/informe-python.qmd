@@ -1,0 +1,46 @@
+---
+title: "Cesáreas por régimen: segunda vía en Python"
+lang: es
+format:
+  html:
+    embed-resources: true
+    code-fold: true
+jupyter: python3
+---
+
+```{python}
+#| label: analisis
+import platform
+
+import numpy as np
+import pandas as pd
+from scipy.stats import binomtest, wilcoxon
+
+d = pd.read_csv("datos/cesareas_departamento_regimen_2024.csv")
+d["pct"] = 100 * d.cesareas / d.nacidos
+t = d.pivot(index="departamento", columns="regimen", values="pct")   # empareja por departamento
+dif = (t.contributivo - t.subsidiado).to_numpy()
+
+w = wilcoxon(dif, method="exact")
+i, j = np.triu_indices(len(dif))
+hl = np.median((dif[i] + dif[j]) / 2)                                # Hodges-Lehmann
+g = np.random.default_rng(2027)
+boot = np.median(g.choice(dif, (100000, len(dif))), axis=1)
+inf, sup = np.quantile(boot, [0.025, 0.975])
+
+n1 = lambda x: f"{x:.1f}".replace(".", ",")
+pv = lambda p: "p < 0,0001" if p < 0.0001 else f"p = {p:.4f}".replace(".", ",")
+mediana, li, ls, hodges = n1(np.median(dif)), n1(inf), n1(sup), n1(hl)
+p_w = pv(w.pvalue)
+p_s = pv(binomtest(int((dif > 0).sum()), int((dif != 0).sum())).pvalue)
+n, mayores = len(dif), int((dif > 0).sum())
+```
+
+El contributivo tuvo el porcentaje más alto en `{python} mayores` de `{python} n` departamentos. La mediana de las diferencias fue de `{python} mediana` puntos (intervalo del 95 %: `{python} li` a `{python} ls`; `{python} p_w`). Hodges-Lehmann: `{python} hodges`. Prueba del signo: `{python} p_s`.
+
+La mediana, su intervalo, Hodges-Lehmann y los p-valores coinciden con los de R.
+
+```{python}
+#| label: versiones
+print("Python", platform.python_version(), "| numpy", np.__version__, "| pandas", pd.__version__)
+```

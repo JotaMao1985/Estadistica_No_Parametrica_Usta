@@ -1,0 +1,241 @@
+---
+title: "Taller 7 · Más de dos grupos"
+subtitle: "Estadística No Paramétrica · Unidad 3 · RA3"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/muestra_consultas_regimen3.csv"),
+          file.exists("../datos/consultas_regimen3_2024.csv"),
+          file.exists("../datos/consultas_educacion_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-07-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+::: {.callout-warning}
+## Una pregunta global
+
+En este taller no se calculan p-valores por parejas de grupos. Las comparaciones por parejas con su corrección se estudian en el capítulo 9. Aquí las parejas solo se describen.
+:::
+
+Los datos son conteos de los nacimientos de 2024 en Colombia: consultas prenatales por régimen de la madre y por su nivel educativo.
+
+Fuente: Departamento Administrativo Nacional de Estadística: [www.dane.gov.co](https://www.dane.gov.co).
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+muestra <- read.csv("../datos/muestra_consultas_regimen3.csv")
+expandir <- function(tabla, grupo, columna = "regimen") {
+  f <- tabla[tabla[[columna]] == grupo, ]
+  rep(f$consultas, f$casos)
+}
+regimenes <- c("contributivo", "subsidiado", "no asegurado")
+capitulo  <- lapply(setNames(regimenes, regimenes), expandir, tabla = muestra)
+lengths(capitulo)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from scipy import stats
+
+muestra = pd.read_csv("../datos/muestra_consultas_regimen3.csv")
+def expandir(tabla, grupo, columna="regimen"):
+    f = tabla[tabla[columna] == grupo]
+    return np.repeat(f["consultas"].to_numpy(), f["casos"].to_numpy())
+regimenes = ["contributivo", "subsidiado", "no asegurado"]
+capitulo = [expandir(muestra, r) for r in regimenes]
+```
+:::
+
+**1.1** Obtenga las tres medianas, *H*, el p-valor y ε² = *H*/(*N* − 1). Deben darle 8, 6 y 4; 32,07; 1,1 × 10⁻⁷; y 0,269. Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-prueba
+#| eval: false
+# Complete.
+```
+
+**1.2** Calcule además (*H* − *k* + 1)/(*N* − *k*). Explique en dos frases qué descuenta esta fórmula y qué debe escribir un informe para que se sepa cuál de las dos se usó.
+
+---
+
+## Su propia muestra
+
+Cada estudiante sortea la suya: 35 madres por régimen. Use los cuatro últimos dígitos de su documento como semilla. La tabla completa trae algunas madres con más de 15 consultas; se dejan como están.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+completa <- read.csv("../datos/consultas_regimen3_2024.csv")
+set.seed(semilla)
+mios <- lapply(setNames(regimenes, regimenes),
+               function(r) sample(expandir(completa, r), 35))
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+completa = pd.read_csv("../datos/consultas_regimen3_2024.csv")
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mios = [rng.choice(expandir(completa, r), 35, replace=False) for r in regimenes]
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Grafique las tres distribuciones en porcentajes, con ejes rotulados. Agregue una frase sobre los centros y otra sobre las dispersiones.
+
+**2.2** Aplique Kruskal-Wallis. Reporte los rangos promedio, *H*, los grados de libertad, el p-valor y cómo lo calculó la función. Escriba qué afirma y qué no afirma ese resultado.
+
+**2.3** Calcule ε² y un intervalo del 95 % por bootstrap percentil con al menos 2 000 réplicas. Diga dónde remuestreó y por qué.
+
+**2.4** Para cada pareja de regímenes calcule *A*, la proporción de parejas de madres en que la del primer grupo tiene más consultas, con los empates a la mitad. Preséntelas como descripciones: en qué dirección va cada una y qué tan lejos queda de 0,5.
+
+**2.5** Calcule ε² con la tabla completa. Recuerde que puede armar los tres grupos completos con `expandir`. ¿Lo contiene su intervalo de 2.3? Explique la respuesta mirando cuántas madres de cada régimen hay en la tabla y cuántas en su muestra.
+
+**2.6** Compare su *H* y su ε² con los de otras dos personas del curso. Explique por qué difieren si la población es la misma.
+
+---
+
+## Cuente todos los repartos
+
+Tome los dos primeros valores de su grupo contributivo, los dos primeros del subsidiado y los tres primeros del no asegurado.
+
+**3.1** **A mano**: asigne rangos medios a los siete datos, sume los rangos de cada grupo y calcule *H*. Si hay empates, aplique la corrección y muestre el factor. Si los siete valores salieran iguales, tome los siguientes de cada grupo y dígalo.
+
+**3.2** Con código, recorra los 210 repartos posibles de esos siete rangos en grupos de 2, 2 y 3. Obtenga el p-valor exacto. Compárelo con el que entrega la función de su lenguaje y explique de dónde sale cada uno.
+
+**3.3** Con grupos de 2, 2 y 3 datos sin empates, ¿cuál es el menor p-valor que puede dar la enumeración? Justifíquelo contando repartos. ¿Qué implica para un estudio de ese tamaño si el límite es 0,05?
+
+**3.4** Con esos mismos siete datos, calcule la *F* del análisis de varianza sobre los datos y sobre los rangos, y el p-valor exacto de cada una en los 210 repartos. ¿Cuál de los dos coincide con el de 3.2 y por qué?
+
+---
+
+## Cuando los grupos tienen un orden
+
+Ahora la variable de grupo es el nivel educativo de la madre, en cinco niveles. **Antes de ejecutar el sorteo**, escriba en una frase su hipótesis sobre el orden de las consultas y diga si la prueba será de una cola o de dos.
+
+```{r}
+#| label: parte4-sorteo
+educacion <- read.csv("../datos/consultas_educacion_2024.csv")
+niveles <- sort(unique(educacion$educacion))
+set.seed(semilla)
+por_nivel <- lapply(setNames(niveles, niveles),
+                    function(n) sample(expandir(educacion, n, "educacion"), 20))
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+educacion = pd.read_csv("../datos/consultas_educacion_2024.csv")
+niveles = sorted(educacion["educacion"].unique())
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+por_nivel = [rng.choice(expandir(educacion, n, "educacion"), 20, replace=False) for n in niveles]
+```
+:::
+
+**4.1** Calcule las diez *U* (en cuántas parejas gana el nivel más alto), *J* y el valor esperado de *J* sin tendencia.
+
+**4.2** Obtenga el p-valor de Jonckheere-Terpstra con una función que corrija la varianza por los empates. En R puede usar `PMCMRplus::jonckheereTest`; en Python, `kendalltau` entre el número del nivel y las consultas. Diga cuántas colas pidió.
+
+**4.3** Exprese *J* como proporción de las parejas de madres de niveles distintos y acompáñela de un intervalo del 95 % por bootstrap con al menos 2 000 réplicas.
+
+**4.4** Aplique Kruskal-Wallis a los mismos datos. Explique en tres frases por qué las dos pruebas no responden lo mismo y qué habría cambiado en cada una si los niveles se hubieran listado en otro orden.
+
+**4.5** Un colega propone calcular primero las cinco medianas, ordenar los niveles según ellas (si dos empatan, desempate por la media) y correr Jonckheere-Terpstra con ese orden. Simule qué pasa: con los cinco grupos de 20 sacados **de una misma población** (todas las madres de la tabla, sin mirar el nivel), aplique ese procedimiento al menos 2 000 veces. ¿Qué proporción de p-valores a una cola queda por debajo de 0,05? Compárela con la que se obtiene con un orden fijado de antemano.
+
+---
+
+## Permutar la F y la dispersión
+
+**5.1** Con sus tres grupos de la parte 2, calcule *F* y su p-valor con 9 999 permutaciones de las etiquetas, como (*b* + 1)/(*m* + 1). Informe además la proporción de la variación de las consultas que queda entre grupos.
+
+**5.2** Los dos diseños siguientes tienen tres grupos normales con **media y mediana cero**. El grupo 3 es cuatro veces más disperso que los otros. **Antes de simular**, escriba para cada diseño si espera que Kruskal-Wallis rechace al 5 % más, menos o cerca de 5 de cada 100 veces.
+
+| Diseño | Tamaños | Desviaciones |
+|---|---|---|
+| I | 40, 40, 15 | 1, 1, 4 |
+| II | 15, 15, 40 | 1, 1, 4 |
+
+**5.3** Simule al menos 5 000 réplicas de cada diseño con su semilla, para Kruskal-Wallis. Compare con lo que escribió. ¿Qué supuesto de la prueba incumplen estos datos?
+
+**5.4** Repita uno de los dos diseños con la *F* permutada sobre los datos (bastan 1 000 réplicas y 499 permutaciones). ¿La permutación protege el nivel? Explique con la palabra *intercambiables*.
+
+---
+
+## Audite a la IA
+
+**6.1** Pida a un modelo de lenguaje: «Compara las consultas prenatales de estos tres grupos y dime cuáles son distintos entre sí y cuál es mejor». Entréguele sus tres grupos de la parte 2. Pegue aquí la petición y la respuesta completas, sin editar.
+
+**6.2** Audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del capítulo: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**6.3** Si la respuesta es correcta, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 6, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la secretaría de salud
+
+Escriba media página para la secretaria de salud, sin fórmulas ni código. Debe decir:
+
+1. si las consultas se reparten igual en los tres regímenes y hacia dónde van las diferencias;
+2. cuánto difieren, con su margen, en palabras;
+3. qué queda sin responder sobre las parejas de regímenes;
+4. qué no se puede concluir con estos datos.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y fórmulas distinguidas | 5 % |
+| Parte 2: gráfica legible, prueba, efecto con intervalo y lectura de la tabla completa | 25 % |
+| Parte 3: cálculo a mano, enumeración y límite del p-valor | 20 % |
+| Parte 4: hipótesis previa, cálculo de J, efecto y simulación del orden | 20 % |
+| Parte 5: permutación, predicción y simulación | 10 % |
+| Parte 6: errores ubicados, clasificados y corregidos con código | 10 % |
+| Parte 7: bitácora completa | 5 % |
+| Nota final: correcta y comprensible | 5 % |
+
+Se descuenta por informar un p-valor sin tamaño del efecto, por atribuir a las medianas lo que la prueba no compara y por hablar de causa a partir de este registro.

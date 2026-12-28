@@ -1,0 +1,344 @@
+---
+title: "Taller 16 · Informe reproducible y defensa"
+subtitle: "Estadística No Paramétrica · Unidad 6 · RA6"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/controles_departamento_educacion_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+Otro equipo le pasa su informe. No compila y, cuando compile, todavía no se podrá entregar. Usted lo repara y después escribe el plan de análisis de su propio proyecto. El taller está pensado para unas dos horas.
+
+::: {.callout-important}
+## Uso de IA
+
+La parte 2 la hace usted, sin asistencia. En las partes 3 y 4 puede usar un modelo de lenguaje si registra cada intercambio en la bitácora (parte 5).
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-16-Apellido.html`, compilado desde este `.qmd`. El informe ajeno puede trabajarse en R o en Python. Compile el taller **desde su computador, después de reparar**: el taller lee su carpeta y muestra cómo quedó.
+:::
+
+Necesita Quarto y git. Los datos son agregados públicos de los nacimientos de 2024 en Colombia. Las zonas, las notas del equipo y cualquier nombre, documento o teléfono que aparezca son inventados para el taller.
+
+Fuente: Departamento Administrativo Nacional de Estadística: [www.dane.gov.co](https://www.dane.gov.co).
+
+---
+
+## Reciba el informe
+
+Escriba los cuatro últimos dígitos de su documento y escoja el lenguaje. El bloque crea **una sola vez** una carpeta suya, fuera del curso, en el directorio temporal del computador. Si la carpeta ya existe, no la toca.
+
+```{r}
+#| label: configurar
+semilla  <- 1234          # <- ponga los cuatro últimos dígitos de su documento
+lenguaje <- "r"           # "r" o "python"
+carpeta  <- file.path(dirname(tempdir()), paste0("enp16-", semilla, "-", lenguaje))
+# El sistema puede borrar la carpeta temporal al reiniciar. Si va a trabajar en
+# varias sesiones, ponga en «carpeta» una ruta suya que no esté dentro de otro repositorio.
+```
+
+```{r}
+#| label: crear-carpeta
+con_git <- function(expr) {              # git sin la configuración de su computador, y solo aquí
+  nuevas <- c(GIT_CONFIG_GLOBAL = "/dev/null", GIT_CONFIG_NOSYSTEM = "1",
+              GIT_AUTHOR_NAME = "Equipo anterior", GIT_AUTHOR_EMAIL = "equipo@ejemplo.test",
+              GIT_COMMITTER_NAME = "Equipo anterior", GIT_COMMITTER_EMAIL = "equipo@ejemplo.test")
+  antes <- Sys.getenv(names(nuevas), unset = NA, names = TRUE)
+  do.call(Sys.setenv, as.list(nuevas))
+  on.exit({
+    Sys.unsetenv(names(antes)[is.na(antes)])
+    if (any(!is.na(antes))) do.call(Sys.setenv, as.list(antes[!is.na(antes)]))
+  })
+  expr
+}
+git <- function(donde, ...) suppressWarnings(
+  system2("git", shQuote(c("-C", donde, ...)), stdout = TRUE, stderr = TRUE))
+
+if (!file.exists(file.path(carpeta, "informe.qmd"))) {
+  d <- read.csv("../datos/controles_departamento_educacion_2024.csv")
+  m <- d[d$educacion == "3 media", ]
+  m$pct <- 100 * m$ocho_o_mas / m$nacidos
+  set.seed(semilla)
+  repeat {
+    zonas  <- sample(m$departamento, 16); za <- zonas[1:8]; zb <- zonas[9:16]
+    minimo_plan <- sample(c(1800, 2000, 2500), 1)
+    ea <- m$pct[m$departamento %in% za & m$nacidos >= minimo_plan]
+    eb <- m$pct[m$departamento %in% zb & m$nacidos >= minimo_plan]
+    previa <- mean(m$pct[m$departamento %in% za])
+    if (length(ea) < 5 || length(eb) < 5 || length(ea) == 8) next
+    if (abs(round(previa, 1) - round(mean(ea), 1)) < 0.3) next
+    z <- c(ea, eb); todos <- combn(length(z), length(ea))
+    s <- colSums(matrix(z[todos], nrow(todos)))
+    difs <- s / length(ea) - (sum(z) - s) / length(eb)
+    pe <- mean(abs(difs) >= abs(mean(ea) - mean(eb)) - 1e-9)
+    if (pe >= 0.050 && pe <= 0.065) break
+  }
+  lista <- function(x) paste0('"', x, '"', collapse = ", ")
+  cifra <- sub("\\.", ",", sprintf("%.1f", previa))
+
+  cabecera <- c('---', 'title: "Controles prenatales en dos zonas"', 'lang: es',
+                'format:', '  html:', '    embed-resources: true')
+  pregunta <- c('', '## Pregunta', '',
+    'Una secretaría de salud pregunta si los departamentos de la zona A y los de la zona B',
+    'difieren en el porcentaje de madres con educación media que tuvo ocho controles',
+    'prenatales o más.', '',
+    'Fuente: Departamento Administrativo Nacional de Estadística: www.dane.gov.co.', '')
+
+  if (lenguaje == "r") {
+    codigo <- c('```{r}',
+      'd <- read.csv("C:/Users/analista/Desktop/final_v2/controles.csv")',
+      'd <- d[d$educacion == "3 media", ]',
+      'd$pct <- 100 * d$ocho_o_mas / d$nacidos',
+      'd <- d[d$nacidos >= minimo, ]',
+      paste0('a <- d$pct[d$departamento %in% c(', lista(za), ')]'),
+      paste0('b <- d$pct[d$departamento %in% c(', lista(zb), ')]'),
+      'dif <- mean(a) - mean(b)',
+      '```', '',
+      '```{r}',
+      'boot <- replicate(2000, mean(sample(a, replace = TRUE)) - mean(sample(b, replace = TRUE)))',
+      'ic <- quantile(boot, c(0.025, 0.975))',
+      'z <- c(a, b)',
+      'p_mc <- function(s, B = 999) {',
+      '  set.seed(s)',
+      '  k <- sum(replicate(B, {',
+      '    i <- sample(length(z), length(a))',
+      '    abs(mean(z[i]) - mean(z[-i])) >= abs(dif) - 1e-9',
+      '  }))',
+      '  (k + 1) / (B + 1)',
+      '}',
+      'p <- min(sapply(1:200, p_mc))',
+      'co <- function(x, k = 1) formatC(x, format = "f", digits = k, decimal.mark = ",")',
+      '```')
+    linea <- function(x) paste0('`r ', x, '`')
+    front <- c(cabecera, '---')
+  } else {
+    codigo <- c('```{python}',
+      'import numpy as np',
+      'import pandas as pd',
+      'd = pd.read_csv("C:/Users/analista/Desktop/final_v2/controles.csv")',
+      'd = d[d.educacion == "3 media"].copy()',
+      'd["pct"] = 100 * d.ocho_o_mas / d.nacidos',
+      'd = d[d.nacidos >= minimo]',
+      paste0('a = d.pct[d.departamento.isin([', lista(za), '])].to_numpy()'),
+      paste0('b = d.pct[d.departamento.isin([', lista(zb), '])].to_numpy()'),
+      'dif = a.mean() - b.mean()',
+      '```', '',
+      '```{python}',
+      'g = np.random.default_rng()',
+      'boot = [g.choice(a, len(a)).mean() - g.choice(b, len(b)).mean() for _ in range(2000)]',
+      'ic = np.quantile(boot, [0.025, 0.975])',
+      'z = np.concatenate([a, b])',
+      '',
+      'def p_mc(s, B=999):',
+      '    r = np.random.default_rng(s).permuted(np.tile(z, (B, 1)), axis=1)',
+      '    difs = r[:, :len(a)].mean(1) - r[:, len(a):].mean(1)',
+      '    return (np.sum(np.abs(difs) >= abs(dif) - 1e-9) + 1) / (B + 1)',
+      '',
+      'p = min(p_mc(s) for s in range(1, 201))',
+      '',
+      'def co(x, k=1):',
+      '    return f"{x:.{k}f}".replace(".", ",")',
+      '```')
+    linea <- function(x) paste0('`{python} ', x, '`')
+    front <- c(cabecera, 'jupyter: python3', '---')
+  }
+  i0 <- if (lenguaje == "r") 1 else 0          # R cuenta desde 1; Python, desde 0
+  resultados <- c('', '## Resultados', '',
+    paste0('En la zona A, en promedio, el ', cifra, ' % de las madres con educación media tuvo ocho'),
+    'controles o más.', '',
+    paste0('La diferencia entre las zonas A y B fue de ', linea("co(dif)"), ' puntos (intervalo bootstrap'),
+    paste0('del 95 %: ', linea(paste0("co(ic[", i0, "])")), ' a ', linea(paste0("co(ic[", i0 + 1, "])")), ').'),
+    paste0('La prueba de permutación bilateral dio p = ', linea("co(p, 3)"), ': la diferencia es'),
+    'significativa al 5 %.', '',
+    '## Uso de IA', '',
+    'Se usó inteligencia artificial para mejorar el trabajo.')
+
+  dir.create(file.path(carpeta, "datos"), recursive = TRUE, showWarnings = FALSE)
+  writeLines(enc2utf8(c(front, pregunta, codigo, resultados)),
+             file.path(carpeta, "informe.qmd"), useBytes = TRUE)
+  file.copy("../datos/controles_departamento_educacion_2024.csv",
+            file.path(carpeta, "datos", "controles.csv"))
+  writeLines(c("nombre,documento,telefono,correo",
+               sprintf("Persona Ficticia %d,000000000%d,000 000 000%d,persona%d@ejemplo.test",
+                       1:4, 1:4, 1:4, 1:4)),
+             file.path(carpeta, "datos", "contactos.csv"))
+  writeLines(enc2utf8(c("# Plan (escrito antes de calcular)", "",
+    "- Unidad de análisis: el departamento.",
+    paste0("- Zona A (asignación inventada): ", paste(za, collapse = ", "), "."),
+    paste0("- Zona B (asignación inventada): ", paste(zb, collapse = ", "), "."),
+    paste0("- Entran solo los departamentos con ", minimo_plan,
+           " nacidos o más en el grupo de educación media."),
+    "- Efecto: diferencia de las medias de los porcentajes, A menos B, en puntos.",
+    "- Permutación de las etiquetas de zona, bilateral. Intervalo bootstrap del 95 %.")),
+    file.path(carpeta, "plan.md"), useBytes = TRUE)
+  writeLines(enc2utf8(c("# Notas sueltas del equipo anterior", "",
+    "- Usamos un asistente de IA (nivel 3 de la escala del curso).",
+    "- Le pedimos el código de la prueba de permutación y del intervalo.",
+    "- Le hicimos una segunda consulta sobre el p-valor y cambiamos el código.",
+    "- Le pedimos corregir la redacción de los resultados.",
+    "- Nadie comprobó las cifras por otro camino.")),
+    file.path(carpeta, "notas_equipo.md"), useBytes = TRUE)
+
+  if (nzchar(Sys.which("git"))) con_git({
+    git(carpeta, "init", "--quiet")
+    if (dir.exists(file.path(carpeta, ".git"))) {
+      git(carpeta, "add", ".")
+      git(carpeta, "commit", "--quiet", "-m", "Entrega del equipo anterior")
+    }
+  })
+}
+cat("Su carpeta está en:\n", normalizePath(carpeta, winslash = "/"), "\n")
+```
+
+---
+
+## Repare el informe
+
+La carpeta trae `informe.qmd`, el plan del equipo anterior (`plan.md`), sus notas (`notas_equipo.md`), los datos y la historia de git.
+
+**2.1** Antes de cambiar nada, abra una terminal en la carpeta, mire `git log --oneline` y `git ls-files`, y compile con `quarto render informe.qmd`. Escriba aquí el primer mensaje de error y lo que cree que significa.
+
+**2.2** Repare el informe hasta que compile en limpio **y** usted pueda firmarlo. No todo lo que está mal impide compilar. El informe debe cumplir el plan y, donde el plan calle, usted decide y lo declara en el informe.
+
+**2.3** Guarde su trabajo en la historia. Para no cambiar la configuración de su computador, identifíquese solo en la orden:
+
+```bash
+git -c user.name="Su Nombre" -c user.email="su@ejemplo.test" commit -am "Qué cambié"
+```
+
+(`-a` toma los archivos que git ya sigue; los archivos nuevos se agregan antes con `git add`.)
+
+**2.4** Una fila por problema encontrado:
+
+| Qué vio (síntoma) | Por qué pasa | Qué hizo | Cómo comprobó que quedó resuelto |
+|---|---|---|---|
+|  |  |  |  |
+
+**2.5** ¿Queda algo que no pudo resolver desde la carpeta? Diga qué es, a quién avisaría y qué haría.
+
+### Cómo quedó {.unnumbered}
+
+Este bloque toma **lo que está en el último commit**, lo lleva a una carpeta nueva y lo compila allí. No lo modifique.
+
+```{r}
+#| label: comprobar-compilacion
+#| results: asis
+#| echo: false
+cerca <- function(x, len = "") cat("\n``````", len, "\n", paste(x, collapse = "\n"), "\n``````\n", sep = "")
+destino <- tempfile("enp16-limpio-")
+if (nzchar(Sys.which("git")) && dir.exists(file.path(carpeta, ".git"))) {
+  con_git(invisible(git(carpeta, "clone", "--quiet", carpeta, destino)))
+  cat("\n**Historia**\n"); cerca(con_git(git(carpeta, "log", "--format=%an · %s")))
+  cat("\n**Archivos que git guarda hoy**\n"); cerca(con_git(git(carpeta, "ls-files")))
+  if (length(s <- con_git(git(carpeta, "status", "--short")))) {
+    cat("\n**Cambios sin guardar (no entran en la comprobación)**\n"); cerca(s)
+  }
+} else {
+  cat("\nNo se encontró git o la carpeta no tiene historia: se compila una copia de los archivos.\n")
+  dir.create(destino)
+  file.copy(list.files(carpeta, full.names = TRUE), destino, recursive = TRUE)
+}
+if (file.exists(file.path(destino, ".gitignore"))) {
+  cat("\n**.gitignore**\n"); cerca(readLines(file.path(destino, ".gitignore"), warn = FALSE))
+}
+
+quarto <- file.path(Sys.getenv("QUARTO_BIN_PATH"),
+                    if (.Platform$OS.type == "windows") "quarto.exe" else "quarto")
+if (!file.exists(quarto)) quarto <- unname(Sys.which("quarto"))
+if (!file.exists(file.path(destino, "informe.qmd"))) {
+  cat("\n**El informe no está en el último commit.**\n")
+} else if (!nzchar(quarto)) {
+  cat("\n**No se encontró Quarto para compilar el informe.**\n")
+} else {
+  cat("\n**Código del informe**\n")
+  cerca(readLines(file.path(destino, "informe.qmd"), encoding = "UTF-8", warn = FALSE), "markdown")
+  aqui <- setwd(destino)
+  registro <- suppressWarnings(system2(quarto,
+    c("render", "informe.qmd", "--to", "gfm", "--no-execute-daemon"), stdout = TRUE, stderr = TRUE))
+  setwd(aqui)
+  if (is.null(attr(registro, "status")) && file.exists(file.path(destino, "informe.md"))) {
+    cat("\n**Compila en una carpeta nueva: sí.** Así se lee:\n")
+    cerca(readLines(file.path(destino, "informe.md"), encoding = "UTF-8", warn = FALSE))
+  } else {
+    cat("\n**Compila en una carpeta nueva: no.** Final del registro:\n")
+    cerca(tail(gsub("\033\\[[0-9;]*m", "", registro), 12))
+  }
+}
+```
+
+---
+
+## Compruebe antes de firmar
+
+Trabaje con los datos de su informe ya reparado.
+
+**3.1** Obtenga una cifra clave por una segunda vía: otro programa u otro método. Muestre el código y compare.
+
+```{r}
+#| label: parte3-segunda-via
+#| eval: false
+# Complete. En Python: cambie el encabezado del bloque por {python}.
+```
+
+**3.2** Haga un análisis de sensibilidad: repita con otra decisión razonable, distinta de la que dejó en el informe, y diga si la conclusión cambia.
+
+```{r}
+#| label: parte3-sensibilidad
+#| eval: false
+# Complete.
+```
+
+**3.3** Escriba las dos o tres frases que le enviaría a la secretaría de salud, sin fórmulas: el resultado, su incertidumbre y lo que no se puede concluir.
+
+**3.4** Ensayo de defensa. Un integrante de la secretaría pregunta: «¿Y si un departamento cambiara de zona?». Responda en tres frases: qué espera que pase y cómo lo comprobaría.
+
+---
+
+## El plan de su proyecto
+
+Escriba, en **máximo una página**, el plan de análisis de su propio proyecto. Hágalo antes de calcular resultados con sus datos. No use datos de los capítulos, los talleres ni los casos, y no pegue aquí datos de personas.
+
+| Punto | Su respuesta |
+|---|---|
+| Pregunta, y a quién le sirve |  |
+| Unidad de análisis |  |
+| Población a la que se infiere |  |
+| Variables y su escala |  |
+| Origen de los datos y permiso de uso |  |
+| Dependencia entre casos |  |
+| Medida principal (el efecto que se informará) |  |
+| Método y alternativa descartada |  |
+| Bilateral o con dirección, y por qué |  |
+| Qué se hará con los faltantes |  |
+| Cuántos contrastes habrá y cómo se ajustan |  |
+| Qué puede salir mal y qué haría entonces |  |
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué aceptó, qué cambió y cómo lo verificó |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Rúbrica del taller {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 2: error inicial descrito; problemas hallados, reparados y comprobados | 50 % |
+| Parte 3: segunda vía, sensibilidad, mensaje y ensayo | 20 % |
+| Parte 4: plan de análisis completo y coherente | 25 % |
+| Parte 5: bitácora | 5 % |

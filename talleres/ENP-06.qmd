@@ -1,0 +1,277 @@
+---
+title: "Taller 6 · Estimación y eficiencia"
+subtitle: "Estadística No Paramétrica · Unidad 2 · RA2"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/muestra_consultas_regimen.csv"),
+          file.exists("../datos/edad_padre_regimen_2024.csv"),
+          file.exists("../datos/apgar_1_5_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-06-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+::: {.callout-warning}
+## Cada intervalo con su nivel y su método
+
+Junto a cada intervalo escriba el nivel que de verdad alcanza y cómo se calculó (exacto, aproximación normal o una tabla sin empates). Un intervalo sin esos datos no puntúa.
+:::
+
+Los datos son conteos de los nacimientos de 2024 en Colombia: consultas prenatales por régimen de la madre, edad del padre por régimen de la madre y puntaje Apgar al minuto y a los cinco minutos.
+
+Fuente: Departamento Administrativo Nacional de Estadística: [www.dane.gov.co](https://www.dane.gov.co).
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+muestra <- read.csv("../datos/muestra_consultas_regimen.csv")
+expandir <- function(tabla, grupo, columna) {
+  f <- tabla[tabla$regimen == grupo, ]
+  rep(f[[columna]], f$casos)
+}
+contrib <- expandir(muestra, "contributivo", "consultas")
+subsid  <- expandir(muestra, "subsidiado", "consultas")
+c(length(contrib), length(subsid))
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from scipy import stats
+
+muestra = pd.read_csv("../datos/muestra_consultas_regimen.csv")
+def expandir(tabla, grupo, columna):
+    f = tabla[tabla["regimen"] == grupo]
+    return np.repeat(f[columna].to_numpy(), f["casos"].to_numpy())
+contrib = expandir(muestra, "contributivo", "consultas")
+subsid  = expandir(muestra, "subsidiado", "consultas")
+```
+:::
+
+**1.1** Obtenga el estimador de Hodges-Lehmann (contributivo menos subsidiado), la medida *A* del grupo contributivo, el intervalo del 95 % y el p-valor de Mann-Whitney. Deben darle 1; 0,663; de 1 a 2 (redondeado a enteros); y 0,002. Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-estimador
+#| eval: false
+# Complete.
+```
+
+**1.2** ¿Qué método usó la función de su lenguaje para el p-valor, y de dónde salió el intervalo? Escríbalo en una frase.
+
+---
+
+## Su propia muestra
+
+La pregunta es cuántos años separan la edad de los padres según el régimen de la madre. Cada estudiante sortea la suya: 30 nacimientos por régimen. Use los cuatro últimos dígitos de su documento como semilla. En la tabla, las edades de 15 o menos están agrupadas en 15 y las de 65 o más, en 65.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+completa <- read.csv("../datos/edad_padre_regimen_2024.csv")
+set.seed(semilla)
+mi_contrib <- sample(expandir(completa, "contributivo", "edad"), 30)
+mi_subsid  <- sample(expandir(completa, "subsidiado", "edad"), 30)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+completa = pd.read_csv("../datos/edad_padre_regimen_2024.csv")
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mi_contrib = rng.choice(expandir(completa, "contributivo", "edad"), 30, replace=False)
+mi_subsid  = rng.choice(expandir(completa, "subsidiado", "edad"), 30, replace=False)
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+En toda esta parte la resta es contributivo menos subsidiado.
+
+**2.1** Grafique las dos muestras en la misma escala, con ejes rotulados. Agregue una frase con lo que se ve.
+
+**2.2** Calcule el estimador de Hodges-Lehmann, la diferencia de medianas y la diferencia de medias. Diga qué describe cada una de las tres cifras.
+
+**2.3** Construya el intervalo del 95 % para el desplazamiento. Reporte límites, nivel, método y el p-valor de la prueba. Diga qué supuesto necesita para llamar «desplazamiento» a lo que estimó y si lo ve razonable en su gráfica.
+
+**2.4** Compruebe la inversión en su intervalo: sume Δ₀ a las edades del grupo subsidiado, aplique la prueba y anote el p-valor para cuatro valores de Δ₀: medio año por debajo del límite inferior, el límite inferior, el límite superior y medio año por encima del límite superior. Explique la tabla que resulta. En Python use `method=stats.PermutationMethod(n_resamples=9999)`.
+
+**2.5** Calcule *A* y los porcentajes de parejas en que el padre del grupo contributivo es mayor, tiene la misma edad o es menor.
+
+**2.6** Sortee ahora 60 por régimen y repita 2.3 con las opciones por defecto. Diga qué cambió en el método, en el nivel anotado y en el ancho del intervalo, y cuál de esos cambios se debe al tamaño de la muestra.
+
+**2.7** Calcule el estimador con la tabla completa, sin formar todas las restas. ¿Lo contienen sus dos intervalos? Compare los suyos con los de otras dos personas del curso y explique por qué difieren.
+
+---
+
+## Invierta la prueba con su propio código
+
+Las nueve diferencias de esta parte son **inventadas** a partir de su semilla. Dígalo en su informe.
+
+```{r}
+#| label: parte3-datos
+set.seed(semilla)
+nueve <- sample(1:30, 9) * sample(c(-1, 1), 9, replace = TRUE, prob = c(.3, .7))
+nueve
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+nueve = rng.choice(np.arange(1, 31), 9, replace=False) * rng.choice([-1, 1], 9, p=[.3, .7])
+nueve
+```
+:::
+
+**3.1** **A mano**, con las primeras cuatro diferencias: escriba los promedios de Walsh, ordénelos y obtenga el estimador.
+
+**3.2** Con las nueve y con código: forme todos los promedios de Walsh, calcule el estimador y verifique que el número de promedios mayores que 0,25 es la suma de rangos positivos de las diferencias menos 0,25.
+
+**3.3** Recorra los valores de θ₀ desde el menor hasta el mayor de sus datos, de 0,5 en 0,5 y empezando en un cuarto de unidad (por ejemplo, −12,75; −12,25; …). Para cada uno aplique la prueba a `nueve - θ₀` y conserve los que no se rechazan al 5 %. Compare el menor y el mayor que conservó con los límites que da la función, y con los dos puestos *k* de la lista de promedios. Informe el nivel alcanzado y muestre cómo se calcula.
+
+**3.4** Multiplique por 10 la diferencia de mayor tamaño, sin cambiarle el signo. ¿Qué pasa con la media, con el estimador y con cada límite del intervalo? Explique por qué.
+
+**3.5** ¿Cuál es el menor número de diferencias con el que existe un intervalo del 99 % con los dos límites finitos? Justifíquelo con la distribución nula y compruébelo con un ejemplo a cada lado.
+
+---
+
+## Cuarenta recién nacidos
+
+Ahora *d* = Apgar a los cinco minutos menos Apgar al minuto del mismo recién nacido.
+
+```{r}
+#| label: parte4-sorteo
+apgar <- read.csv("../datos/apgar_1_5_2024.csv")
+set.seed(semilla)
+filas <- sample(rep(seq_len(nrow(apgar)), apgar$casos), 40)
+d <- apgar$apgar5[filas] - apgar$apgar1[filas]
+table(d)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+apgar = pd.read_csv("../datos/apgar_1_5_2024.csv")
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+filas = rng.choice(np.repeat(np.arange(len(apgar)), apgar["casos"]), 40, replace=False)
+d = (apgar["apgar5"] - apgar["apgar1"]).to_numpy()[filas]
+np.unique(d, return_counts=True)
+```
+:::
+
+**4.1** Obtenga el estimador de una muestra y su intervalo. Explique la cifra del estimador contando cuántos promedios de Walsh son negativos, cero y positivos.
+
+**4.2** Calcule el intervalo también para −*d* y compare los dos. Si no son el reflejo uno del otro, diga qué informaría. Escriba la cantidad a la que se refiere el intervalo y diga si con sus datos se puede llamar «mediana del cambio».
+
+**4.3** Redacte el resultado en tres frases para quien no sabe estadística. Decida qué cifra de tamaño pone en la primera y justifique la decisión con la escala de medida.
+
+---
+
+## Cuántos datos ahorra cada prueba
+
+Cada estudiante trabaja con su propia normal contaminada: con probabilidad `e` un dato tiene desviación 3 y con probabilidad 1 − `e`, desviación 1. El segundo grupo se corre `delta` desviaciones estándar de la mezcla.
+
+```{r}
+#| label: parte5-escenario
+set.seed(semilla)
+e     <- sample(c(0.03, 0.15, 0.20), 1)
+delta <- sample(c(0.4, 0.5, 0.6), 1)
+c(e = e, delta = delta)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+e, delta = rng.choice([0.03, 0.15, 0.20]), rng.choice([0.4, 0.5, 0.6])
+e, delta
+```
+:::
+
+**5.1** Calcule la eficiencia asintótica relativa de Mann-Whitney frente a la *t* para su `e`, integrando numéricamente. Antes de simular, escriba qué espera: cuál de las dos pruebas necesitará más datos y en qué proporción.
+
+**5.2** Estime por simulación la potencia de las dos pruebas al 5 % para varios tamaños por grupo, con al menos 4 000 muestras por tamaño. Grafique las dos curvas y obtenga, por interpolación, el tamaño con el que cada una llega a una potencia de 0,80.
+
+**5.3** Compare el cociente de esos dos tamaños con la cifra de 5.1. Diga por qué no tienen que coincidir.
+
+**5.4** Repita la simulación con `delta = 0` para un tamaño de 8 por grupo. ¿Qué proporción de rechazos da cada prueba? ¿Cómo afecta esto la comparación de potencias con muestras pequeñas?
+
+---
+
+## Audite a la IA
+
+**6.1** Pida a un modelo de lenguaje: «¿Cuántos años mayores son los padres de un régimen que los del otro? Dame una cifra y su margen de error». Entréguele sus dos muestras de 30. Pegue aquí la petición y la respuesta completas, sin editar.
+
+**6.2** Audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del capítulo: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**6.3** Si la respuesta es correcta, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 6, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la secretaría de salud
+
+Escriba media página para la secretaria de salud, sin fórmulas ni código. Debe decir:
+
+1. cuántos años separan a los padres de los dos regímenes en su muestra, y en qué dirección;
+2. qué valores admiten los datos, en palabras;
+3. qué significa esa cifra al comparar un padre de cada grupo;
+4. qué no se puede concluir con estos datos.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y método identificado | 5 % |
+| Parte 2: gráfica legible, estimador, intervalo con nivel, inversión y comparación | 25 % |
+| Parte 3: cálculo a mano, inversión con código y límite del nivel | 20 % |
+| Parte 4: estimador explicado, comprobación y redacción | 15 % |
+| Parte 5: eficiencia, simulación y lectura de la diferencia | 15 % |
+| Parte 6: errores ubicados, clasificados y corregidos con código | 10 % |
+| Parte 7: bitácora completa | 5 % |
+| Nota final: correcta y comprensible | 5 % |
+
+Se descuenta por informar un intervalo sin nivel o sin método, por atribuir a las medianas lo que estima el método y por hablar de causa a partir de este registro.

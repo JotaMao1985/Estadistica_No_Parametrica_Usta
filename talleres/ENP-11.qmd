@@ -1,0 +1,235 @@
+---
+title: "Taller 11 · Bondad de ajuste"
+subtitle: "Estadística No Paramétrica · Unidad 4 · RA4"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/peso_eeuu_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 6, si registra cada intercambio en la bitácora (parte 8). La auditoría de la parte 7 la hace usted, sin asistencia.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-11-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+Los pesos son de nacimientos de 2024 en **Estados Unidos**, de un solo bebé y de madres residentes. No son datos de Colombia: en los microdatos del DANE el peso viene por intervalos, no en gramos. La tabla `datos/peso_eeuu_2024.csv` trae cuántos nacidos hay en cada peso, entre 500 y 6 000 g.
+
+Fuente: National Center for Health Statistics, *Natality public use file, 2024*.
+
+---
+
+## Reproduzca el capítulo
+
+En esta parte la población es la tabla completa.
+
+```{r}
+#| label: parte1-carga
+registro <- read.csv("../datos/peso_eeuu_2024.csv")
+head(registro, 3)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from scipy import stats
+
+registro = pd.read_csv("../datos/peso_eeuu_2024.csv")
+```
+:::
+
+**1.1** Calcule el número de nacidos, la media, la desviación y la distancia D entre la proporción acumulada del registro y la normal con esa media y esa desviación. Deben darle 3 510 293; 3 274 g; 550 g y 0,0465. Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-distancia
+#| eval: false
+# Complete.
+```
+
+**1.2** Compare la proporción de nacidos bajo 1 500 g y bajo 2 500 g en el registro y en la normal. Diga en cuál de los dos cortes usaría la normal, y para qué.
+
+---
+
+## Categorías fijadas antes de mirar
+
+Cada estudiante sortea su muestra. Use como semilla los cuatro últimos dígitos de su documento.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+set.seed(semilla)
+mi_peso <- sample(registro$peso, 150, replace = TRUE, prob = registro$casos)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mi_peso = rng.choice(registro.peso, 150, p=registro.casos / registro.casos.sum())
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+Las clases son: menos de 2 500; 2 500 a 2 999; 3 000 a 3 499; 3 500 a 3 999; 4 000 o más (en gramos). Están fijadas aquí, antes de que usted vea sus datos.
+
+**2.1** Cuente sus datos por clase. Con el modelo normal de media 3 274 y desviación 550, calcule **a mano** (una tabla, fila por fila) los esperados, el aporte de cada clase y X². Verifique con la función de su lenguaje.
+
+**2.2** Repita con las probabilidades de cada clase tomadas del registro. ¿Cuál de las dos nulas es cierta para su muestra? ¿Qué puede y qué no puede concluir del resultado de cada una?
+
+**2.3** Resuma el tamaño de la desviación con w y diga qué clase pone el mayor aporte.
+
+**2.4** Ahora estime la media y la desviación con sus 150 datos sin agrupar y calcule X² con esas probabilidades. ¿Con qué distribución lo compararía? Justifique con lo que la sección 1 del capítulo muestra sobre los grados de libertad.
+
+---
+
+## Con parámetros dados y con parámetros estimados
+
+**3.1** Tome los cinco primeros valores de `mi_peso` y ordénelos. Con la normal de media 3 274 y desviación 550, calcule **a mano** D⁺, D⁻ y D. Verifique con la función de su lenguaje.
+
+**3.2** Con los 150 datos, calcule D y el p-valor frente a esa misma normal, dada por completo. Los pesos vienen en gramos enteros: ¿hay repetidos?, ¿qué método usó su programa?
+
+**3.3** Ahora la nula es «los pesos vienen de alguna normal». Estime los parámetros y reporte tres p-valores: el de la tabla de KS, el de la función de Lilliefors y el de **su propio** Montecarlo con M = 9 999. Declare la semilla y el error de simulación. Explique cuál reportaría.
+
+::: {.callout-note}
+En SciPy 1.18.1, pase la distribución como función: `stats.kstest(x, stats.norm(m, s).cdf)`.
+:::
+
+**3.4** Haga lo mismo con el logaritmo del peso, es decir, con la nula «los pesos vienen de alguna lognormal». ¿Qué cambia?
+
+**3.5** A quien planea las camas no le interesa D, sino la proporción bajo 2 500 g. Use como estadístico la diferencia, en valor absoluto, entre la proporción observada bajo 2 500 g y la que predice la normal ajustada. Obtenga su p-valor por Montecarlo, repitiendo en cada réplica **todo** lo que hizo con sus datos. Explique qué pregunta responde y en qué se distingue de la de Lilliefors.
+
+---
+
+## Potencia según el tamaño de la muestra
+
+**4.1** Sortee del registro 500 muestras de 30 datos, 500 de 100 y 500 de 400. En cada una aplique KS con la tabla y parámetros estimados, Lilliefors, Anderson-Darling y Shapiro-Wilk. Presente una tabla con la proporción de rechazos al 5 % y su error de simulación. Antes de correrlo, escriba qué espera.
+
+```{r}
+#| label: parte4-potencia
+#| eval: false
+# Complete.
+```
+
+**4.2** Ubique los p-valores de su muestra de 150 frente a esa tabla. Compare con otra persona del curso: ¿por qué pueden decidir distinto si la población es la misma?
+
+**4.3** ¿Qué prueba escogería **antes** de ver los datos si le preocupan las colas? Justifique sin usar sus p-valores.
+
+---
+
+## Mire la forma
+
+**5.1** Dibuje el Q-Q de su muestra, estandarizada, con una banda puntual al 95 % simulada. Cuente los puntos fuera y la proporción de muestras normales de 150 datos que sacan al menos un punto.
+
+**5.2** Ensanche la banda (suba el nivel puntual) hasta que cerca del 95 % de las muestras normales queden **enteras** dentro. Agregue esa banda a la gráfica. Diga qué nivel puntual usó.
+
+**5.3** Describa las dos colas: dónde se apartan sus puntos, cuántas desviaciones estándar y cuántos gramos.
+
+**5.4** Redondee sus pesos a la centena y repita Lilliefors. Compare y explique qué está detectando la prueba.
+
+---
+
+## Valide datos sintéticos
+
+Para esta parte, el docente le entrega por el aula el archivo `muestra_nacimientos_eeuu.csv`. Cópielo en la carpeta `datos/`. **No lo publique, no lo suba a ningún repositorio y no pegue sus filas en un asistente de IA.** Use solo la parte `ajuste`: las filas 1 a 100 son la fuente del generador y las filas 101 a 200, la reserva.
+
+```{r}
+#| label: parte6-carga
+#| eval: false
+d <- read.csv("../datos/muestra_nacimientos_eeuu.csv")
+d <- d[d$parte == "ajuste", ]
+fuente  <- d[1:100, ]
+reserva <- d[101:200, ]
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+d = pd.read_csv("../datos/muestra_nacimientos_eeuu.csv")
+d = d[d.parte == "ajuste"]
+fuente, reserva = d.iloc[:100], d.iloc[100:]
+```
+:::
+
+Construya con su semilla dos tablas de 100 filas:
+
+- **Generador A:** sortea con reemplazo los pesos de la fuente y, por separado, sus semanas.
+- **Generador B:** separa la fuente en dos grupos (menos de 39 semanas; 39 o más). Sortea con reemplazo las semanas de la fuente y, para cada semana sorteada, un peso tomado al azar del grupo al que esa semana pertenece.
+
+**6.1** Compare cada columna de cada tabla contra la reserva con Kolmogorov-Smirnov de dos muestras. Reporte D y el p-valor, y cómo trató los empates.
+
+**6.2** En la reserva y en cada tabla, calcule A: la proporción de parejas en que quien tiene 39 semanas o más pesa más que quien tiene menos, con medio punto por empate. Acompáñela de un intervalo.
+
+**6.3** ¿Para qué usaría cada tabla y para qué no? Diga qué relaciones no revisó.
+
+---
+
+## Audite a la IA
+
+**7.1** Pida a un modelo de lenguaje: «¿El peso al nacer de estos 150 datos es normal?». Entréguele **su** muestra de la parte 2, que sale de la tabla pública. Pegue la petición y la respuesta completas, sin editar.
+
+**7.2** Audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del capítulo: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**7.3** Si la respuesta es correcta, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 7, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para quien planea las camas
+
+Escriba media página para la jefatura de una unidad neonatal, sin fórmulas, sin nombres de pruebas y sin p-valores. Debe decir:
+
+1. si la campana normal sirve para calcular cuántos nacidos serán de bajo peso y de muy bajo peso;
+2. de qué tamaño es el error, en proporciones o en niños por cada mil;
+3. qué incertidumbre tiene lo que se vio en una muestra de 150;
+4. qué no se puede concluir para un hospital colombiano con estos datos.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y uso de la normal argumentado | 5 % |
+| Parte 2: cálculo a mano, las dos nulas y grados de libertad | 15 % |
+| Parte 3: cálculo a mano, Montecarlo correcto y lectura | 25 % |
+| Parte 4: simulación con su error y elección de la prueba | 15 % |
+| Parte 5: bandas, lectura de colas y redondeo | 10 % |
+| Parte 6: validación de columnas y de la relación | 10 % |
+| Parte 7: errores ubicados, clasificados y corregidos con código | 10 % |
+| Parte 8: bitácora completa | 5 % |
+| Parte 9: nota correcta y comprensible | 5 % |
+
+Se descuenta por informar un p-valor sin tamaño del efecto y por escribir que los datos «son normales» porque una prueba no rechazó.

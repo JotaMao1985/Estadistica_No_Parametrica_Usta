@@ -1,0 +1,352 @@
+departamento,consultas,casos
+Antioquia,0,872
+Antioquia,1,616
+Antioquia,2,858
+Antioquia,3,1397
+Antioquia,4,2363
+Antioquia,5,4432
+Antioquia,6,5196
+Antioquia,7,8765
+Antioquia,8,10159
+Antioquia,9,6667
+Antioquia,10,5982
+Antioquia,11,1091
+Antioquia,12,3772
+Arauca,0,180
+Arauca,1,77
+Arauca,2,107
+Arauca,3,201
+Arauca,4,290
+Arauca,5,497
+Arauca,6,445
+Arauca,7,551
+Arauca,8,439
+Arauca,9,168
+Arauca,10,41
+Arauca,11,3
+Arauca,12,3
+Atlántico,0,253
+Atlántico,1,165
+Atlántico,2,346
+Atlántico,3,638
+Atlántico,4,1117
+Atlántico,5,2420
+Atlántico,6,3203
+Atlántico,7,4901
+Atlántico,8,6831
+Atlántico,9,3069
+Atlántico,10,2173
+Atlántico,11,246
+Atlántico,12,875
+Bogotá,0,1490
+Bogotá,1,681
+Bogotá,2,1128
+Bogotá,3,1894
+Bogotá,4,3372
+Bogotá,5,6211
+Bogotá,6,7745
+Bogotá,7,9046
+Bogotá,8,10068
+Bogotá,9,5204
+Bogotá,10,5881
+Bogotá,11,974
+Bogotá,12,2847
+Bolívar,0,361
+Bolívar,1,466
+Bolívar,2,509
+Bolívar,3,855
+Bolívar,4,1618
+Bolívar,5,3000
+Bolívar,6,4259
+Bolívar,7,5377
+Bolívar,8,4710
+Bolívar,9,2171
+Bolívar,10,894
+Bolívar,11,57
+Bolívar,12,282
+Boyacá,0,236
+Boyacá,1,124
+Boyacá,2,217
+Boyacá,3,368
+Boyacá,4,648
+Boyacá,5,1159
+Boyacá,6,1443
+Boyacá,7,1848
+Boyacá,8,1939
+Boyacá,9,1261
+Boyacá,10,592
+Boyacá,11,208
+Boyacá,12,222
+Caldas,0,52
+Caldas,1,55
+Caldas,2,89
+Caldas,3,158
+Caldas,4,269
+Caldas,5,605
+Caldas,6,742
+Caldas,7,1044
+Caldas,8,1059
+Caldas,9,743
+Caldas,10,444
+Caldas,11,202
+Caldas,12,427
+Caquetá,0,242
+Caquetá,1,105
+Caquetá,2,246
+Caquetá,3,323
+Caquetá,4,406
+Caquetá,5,677
+Caquetá,6,790
+Caquetá,7,878
+Caquetá,8,754
+Caquetá,9,350
+Caquetá,10,43
+Caquetá,11,1
+Caquetá,12,4
+Casanare,0,178
+Casanare,1,99
+Casanare,2,153
+Casanare,3,220
+Casanare,4,474
+Casanare,5,1012
+Casanare,6,702
+Casanare,7,729
+Casanare,8,534
+Casanare,9,265
+Casanare,10,139
+Casanare,11,55
+Casanare,12,82
+Cauca,0,251
+Cauca,1,266
+Cauca,2,452
+Cauca,3,714
+Cauca,4,1249
+Cauca,5,1864
+Cauca,6,2500
+Cauca,7,2277
+Cauca,8,1990
+Cauca,9,797
+Cauca,10,177
+Cauca,11,22
+Cauca,12,38
+Cesar,0,344
+Cesar,1,272
+Cesar,2,452
+Cesar,3,678
+Cesar,4,1162
+Cesar,5,1851
+Cesar,6,2290
+Cesar,7,2701
+Cesar,8,2777
+Cesar,9,1288
+Cesar,10,636
+Cesar,11,90
+Cesar,12,258
+Chocó,0,799
+Chocó,1,321
+Chocó,2,440
+Chocó,3,448
+Chocó,4,552
+Chocó,5,931
+Chocó,6,699
+Chocó,7,655
+Chocó,8,539
+Chocó,9,199
+Chocó,10,62
+Chocó,11,1
+Chocó,12,10
+Cundinamarca,0,492
+Cundinamarca,1,356
+Cundinamarca,2,666
+Cundinamarca,3,1039
+Cundinamarca,4,1883
+Cundinamarca,5,3628
+Cundinamarca,6,4220
+Cundinamarca,7,4945
+Cundinamarca,8,4651
+Cundinamarca,9,2226
+Cundinamarca,10,1789
+Cundinamarca,11,420
+Cundinamarca,12,745
+Córdoba,0,277
+Córdoba,1,182
+Córdoba,2,367
+Córdoba,3,643
+Córdoba,4,1104
+Córdoba,5,2209
+Córdoba,6,2745
+Córdoba,7,4077
+Córdoba,8,4079
+Córdoba,9,1358
+Córdoba,10,434
+Córdoba,11,61
+Córdoba,12,89
+Huila,0,228
+Huila,1,141
+Huila,2,298
+Huila,3,456
+Huila,4,830
+Huila,5,1992
+Huila,6,2596
+Huila,7,2711
+Huila,8,2258
+Huila,9,969
+Huila,10,366
+Huila,11,61
+Huila,12,77
+La Guajira,0,1520
+La Guajira,1,914
+La Guajira,2,1545
+La Guajira,3,1816
+La Guajira,4,2473
+La Guajira,5,2990
+La Guajira,6,2092
+La Guajira,7,1850
+La Guajira,8,1385
+La Guajira,9,501
+La Guajira,10,137
+La Guajira,11,21
+La Guajira,12,29
+Magdalena,0,421
+Magdalena,1,487
+Magdalena,2,493
+Magdalena,3,764
+Magdalena,4,1476
+Magdalena,5,2357
+Magdalena,6,2474
+Magdalena,7,2747
+Magdalena,8,2968
+Magdalena,9,1316
+Magdalena,10,226
+Magdalena,11,42
+Magdalena,12,74
+Meta,0,575
+Meta,1,356
+Meta,2,573
+Meta,3,790
+Meta,4,1469
+Meta,5,1900
+Meta,6,1633
+Meta,7,1760
+Meta,8,1508
+Meta,9,622
+Meta,10,320
+Meta,11,41
+Meta,12,123
+Nariño,0,260
+Nariño,1,226
+Nariño,2,392
+Nariño,3,576
+Nariño,4,966
+Nariño,5,1701
+Nariño,6,1588
+Nariño,7,2380
+Nariño,8,1783
+Nariño,9,901
+Nariño,10,292
+Nariño,11,135
+Nariño,12,186
+Norte de Santander,0,657
+Norte de Santander,1,346
+Norte de Santander,2,580
+Norte de Santander,3,902
+Norte de Santander,4,1346
+Norte de Santander,5,2324
+Norte de Santander,6,2482
+Norte de Santander,7,2530
+Norte de Santander,8,2641
+Norte de Santander,9,1204
+Norte de Santander,10,533
+Norte de Santander,11,81
+Norte de Santander,12,139
+Putumayo,0,133
+Putumayo,1,85
+Putumayo,2,147
+Putumayo,3,258
+Putumayo,4,439
+Putumayo,5,548
+Putumayo,6,521
+Putumayo,7,625
+Putumayo,8,464
+Putumayo,9,215
+Putumayo,10,30
+Putumayo,11,14
+Putumayo,12,6
+Quindío,0,81
+Quindío,1,35
+Quindío,2,74
+Quindío,3,95
+Quindío,4,189
+Quindío,5,278
+Quindío,6,408
+Quindío,7,668
+Quindío,8,766
+Quindío,9,476
+Quindío,10,295
+Quindío,11,112
+Quindío,12,251
+Risaralda,0,240
+Risaralda,1,202
+Risaralda,2,280
+Risaralda,3,323
+Risaralda,4,549
+Risaralda,5,928
+Risaralda,6,1084
+Risaralda,7,1257
+Risaralda,8,1263
+Risaralda,9,640
+Risaralda,10,416
+Risaralda,11,127
+Risaralda,12,208
+Santander,0,235
+Santander,1,204
+Santander,2,322
+Santander,3,584
+Santander,4,1055
+Santander,5,1981
+Santander,6,2750
+Santander,7,3463
+Santander,8,4838
+Santander,9,1713
+Santander,10,956
+Santander,11,97
+Santander,12,461
+Sucre,0,166
+Sucre,1,116
+Sucre,2,205
+Sucre,3,347
+Sucre,4,609
+Sucre,5,1215
+Sucre,6,1425
+Sucre,7,1983
+Sucre,8,2398
+Sucre,9,723
+Sucre,10,246
+Sucre,11,43
+Sucre,12,61
+Tolima,0,163
+Tolima,1,194
+Tolima,2,251
+Tolima,3,449
+Tolima,4,723
+Tolima,5,1268
+Tolima,6,1750
+Tolima,7,2021
+Tolima,8,2368
+Tolima,9,1219
+Tolima,10,498
+Tolima,11,76
+Tolima,12,114
+Valle del Cauca,0,713
+Valle del Cauca,1,511
+Valle del Cauca,2,697
+Valle del Cauca,3,1275
+Valle del Cauca,4,1650
+Valle del Cauca,5,3962
+Valle del Cauca,6,4964
+Valle del Cauca,7,5974
+Valle del Cauca,8,6260
+Valle del Cauca,9,4195
+Valle del Cauca,10,1953
+Valle del Cauca,11,381
+Valle del Cauca,12,511

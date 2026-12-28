@@ -1,0 +1,15 @@
+# Lo que no se guarda en git
+datos/privado/
+resultados/*
+!resultados/.gitkeep
+.Renviron
+*.env
+.Rhistory
+.RData
+.jupyter_cache/
+*_files/
+*_cache/
+__pycache__/
+
+/.quarto/
+**/*.quarto_ipynb

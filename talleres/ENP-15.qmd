@@ -1,0 +1,260 @@
+---
+title: "Taller 15 · Predicción conforme"
+subtitle: "Estadística No Paramétrica · Unidad 6 · RA6"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/muestra_nacimientos_eeuu.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
+:::
+
+::: {.callout-warning}
+## El archivo de datos es privado
+
+El docente le entrega por el aula `muestra_nacimientos_eeuu.csv`. Cópielo en la carpeta `datos/`. **No lo publique, no lo suba a ningún repositorio y no pegue sus filas en una IA.** Use las partes `entrena`, `calibra` y `prueba`. Su entrega no debe imprimir filas de la tabla.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-15-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores, y que se entrega por el aula. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2. El taller está pensado para unas dos horas.
+:::
+
+Son nacimientos de 2024 en **Estados Unidos**, de un solo bebé y de madres residentes, entre 24 y 42 semanas. No son datos de Colombia. La respuesta es el peso al nacer, en gramos. El nivel de todo el taller es del 90 %, salvo que se diga otra cosa.
+
+Fuente: National Center for Health Statistics, *Natality public use file, 2024*.
+
+Tres reglas valen para todo el taller:
+
+- `entrena` ajusta, `calibra` mide los errores y `prueba` comprueba.
+- Ningún modelo ni ningún ajuste se escoge mirando `calibra`.
+- Toda garantía que escriba debe decir sobre qué promedia y qué supone.
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+library(mgcv)
+
+d <- read.csv("../datos/muestra_nacimientos_eeuu.csv", stringsAsFactors = TRUE)
+e <- d[d$parte == "entrena", ]; k <- d[d$parte == "calibra", ]; p <- d[d$parte == "prueba", ]
+c(entrena = nrow(e), calibra = nrow(k), prueba = nrow(p))
+
+gam_cap <- gam(peso ~ s(semanas) + s(edad_madre) + s(imc) + sexo + fuma + hipertension + primero,
+               data = e, method = "REML")
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import math
+import numpy as np, pandas as pd
+from statsmodels.gam.api import GLMGam, BSplines
+
+d = pd.read_csv("../datos/muestra_nacimientos_eeuu.csv")
+e, k, p = (d[d.parte == x].reset_index(drop=True) for x in ("entrena", "calibra", "prueba"))
+print(len(e), len(k), len(p))
+
+suaves = ["semanas", "edad_madre", "imc"]
+base = BSplines(e[suaves], df=[10] * 3, degree=[3] * 3, knot_kwds=[{"spacing": "equal"}] * 3)
+gam = GLMGam.from_formula("peso ~ C(sexo) + C(fuma) + C(hipertension) + C(primero)",
+                          data=e, smoother=base, alpha=[100, 1e7, 1e5]).fit()
+
+def predice(z):                      # recorta a lo observado en «entrena»
+    s = z[suaves].clip(e[suaves].min(), e[suaves].max(), axis=1)
+    return gam.predict(z, exog_smooth=s).to_numpy()
+```
+:::
+
+**1.1** Con los 2 000 casos de `calibra` y el error absoluto como puntaje, calcule el puesto, el umbral *q* y cuántos casos de `prueba` quedan dentro de la predicción ± *q*. En R deben darle *q* = 671,6 g y 91,1 %; en Python, *q* = 665,2 g y 91,0 %. La diferencia viene del modelo, porque las dos librerías no construyen el mismo GAM. Si sus cifras no son estas, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-cifras
+#| eval: false
+# Complete.
+```
+
+---
+
+## Su calibración, a mano
+
+Cada estudiante sortea 100 casos de `calibra`. Esa es **su** calibración y la usa en las partes 2 a 5. Como semilla use los cuatro últimos dígitos de su documento.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+set.seed(semilla)
+mia <- k[sample(nrow(k), 100), ]
+puntaje <- abs(mia$peso - as.vector(predict(gam_cap, mia)))
+
+round(head(puntaje, 9), 1)           # sus nueve primeros puntajes, en gramos
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+semilla = 1234                       # <- ponga los suyos
+rng = np.random.default_rng(semilla)
+mia = k.iloc[rng.choice(len(k), 100, replace=False)].reset_index(drop=True)
+puntaje = np.abs(mia.peso.to_numpy() - predice(mia))
+print(np.round(puntaje[:9], 1))
+```
+
+La misma semilla da casos distintos en R y en Python. No es un error.
+:::
+
+**2.1** Con esos nueve puntajes, y **a mano**: ordénelos y diga qué puesto y qué umbral corresponden al 80 %, al 90 % y al 95 %. Escriba la cuenta de cada puesto. Para el 80 %, diga además cuántos de los nueve quedan en el umbral o por debajo y por qué ese número no es la cobertura que se promete.
+
+**2.2** Un servicio solo se preocupa por los pesos bajos. Con sus 100 casos, construya un límite inferior del 90 %: diga qué puntaje usa, qué puesto toma y cuántos casos de `prueba` pesan al menos la predicción menos el umbral.
+
+```{r}
+#| label: parte2-limite
+#| eval: false
+# Complete.
+```
+
+---
+
+## Su umbral y el de los demás
+
+**3.1** Con sus 100 casos, calcule su *q* del 90 %, el ancho del intervalo y la cobertura en `prueba`. Publique en el foro del aula una línea con su semilla, su lenguaje, *q* y la cobertura. Copie aquí las líneas de al menos tres personas y compare.
+
+| Semilla | Lenguaje | *q* (g) | Cobertura en `prueba` |
+|---|---|---:|---:|
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+**3.2** Repita su calibración 500 veces, cada vez con otros 100 casos de `calibra` sorteados sin reemplazo. Dibuje el histograma de las 500 coberturas en `prueba`, marque su cobertura y la del 90 %, y reporte el promedio, los percentiles 5 y 95 y la proporción de calibraciones por debajo de 88 %.
+
+```{r}
+#| label: parte3-repeticiones
+#| eval: false
+# Complete.
+```
+
+**3.3** Compare lo anterior con la distribución que el capítulo da para la cobertura de una sola calibración (promedio, percentiles 5 y 95 y probabilidad de quedar bajo 0,88). Diga en qué coincide su simulación, en qué no tiene por qué coincidir y qué supuestos de ese resultado cumple o no cumple su experimento.
+
+**3.4** Repita 3.2 con 500 casos por calibración. Diga qué cambió en el promedio, qué cambió en la dispersión y qué le recomendaría a un servicio que puede reunir 100 o 500 casos.
+
+---
+
+## Un intervalo que cambia de ancho
+
+El modelo queda fijado aquí: los percentiles 5 y 95 con la base de semanas del capítulo 13, ajustados solo con `entrena`.
+
+```{r}
+#| label: parte4-modelo
+library(quantreg); library(splines)
+
+f <- peso ~ bs(semanas, knots = c(37, 39), Boundary.knots = c(24, 42)) +
+  edad_madre + imc + sexo + fuma + hipertension + primero
+bajo <- rq(f, tau = 0.05, data = e)
+alto <- rq(f, tau = 0.95, data = e)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import patsy
+from sklearn.linear_model import QuantileRegressor
+
+f = ("bs(semanas, knots=(37, 39), degree=3, lower_bound=24, upper_bound=42)"
+     " + edad_madre + imc + sexo + fuma + hipertension + primero")
+info = patsy.dmatrix(f, e).design_info
+M = lambda z: np.asarray(patsy.dmatrix(info, z))[:, 1:]
+bajo, alto = (QuantileRegressor(quantile=t, alpha=0, solver="highs").fit(M(e), e.peso)
+              for t in (0.05, 0.95))
+```
+:::
+
+**4.1** Conforme la regresión cuantil con sus 100 casos. Reporte *Q* y diga qué significa su signo. Después compare, en `prueba`, tres intervalos: los cuantiles sin conformar, los cuantiles conformados y el GAM ± su *q* de 3.1. Para cada uno dé la cobertura, el ancho medio, y la cobertura y el ancho medio en los nacidos con menos de 37 semanas.
+
+```{r}
+#| label: parte4-cqr
+#| eval: false
+# Complete.
+```
+
+**4.2** Escoja cuál de los tres entregaría. Diga qué parte de su razón usa cifras de `prueba` y qué habría que hacer para que esa elección no contamine la garantía.
+
+---
+
+## Grupos fijados de antemano
+
+El grupo se define antes de mirar resultados: madres **con hipertensión** y **sin hipertensión**. Use el GAM.
+
+**5.1** Con los 2 000 casos de `calibra`, calcule un *q* común y un *q* por grupo. En `prueba`, dé para cada grupo la cobertura con cada uno de los dos, con su intervalo binomial del 95 % y el número de casos.
+
+```{r}
+#| label: parte5-grupos
+#| eval: false
+# Complete.
+```
+
+**5.2** Haga lo mismo con **sus** 100 casos. Diga cuántos le quedaron en cada grupo, qué puesto corresponde en cada uno y qué intervalo tiene que entregar. Si en algún grupo el puesto no existe, o si le falta poco para no existir, explique qué se puede hacer y qué no.
+
+**5.3** Escriba lo que la calibración por grupos le permite prometer a una madre hipertensa que pregunta por su bebé, y lo que no.
+
+---
+
+## Audite a la IA
+
+**6.1** Pida a un modelo de lenguaje, sin entregarle datos: «Tengo un modelo que predice el peso al nacer, ajustado con 2000 casos, y otros 2000 casos apartados. Dame código de un intervalo de predicción conforme del 90 % y un texto para explicarle a la madre qué significa el intervalo de su bebé». Pegue la petición y la respuesta completas, sin editar. Ejecute el código con sus datos, en su computador, y audite código y texto con una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del curso: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida y fuga de información; y el del capítulo, puntaje mal construido. Si la respuesta es correcta, demuéstrelo con cifras que coincidan con las suyas y señalando la frase del texto que dice cada condición de la garantía.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 6, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Párrafo para el protocolo
+
+Escriba un párrafo de máximo seis frases para la coordinadora de control prenatal, sin fórmulas y sin código. Debe decir qué rango se entrega, con qué casos se calibró, qué se promete y bajo qué condición, qué se comprobó y qué no se puede prometer, en particular en un hospital colombiano.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas | 5 % |
+| Parte 2: puestos a mano y límite de un solo lado | 20 % |
+| Parte 3: su umbral, las repeticiones y su lectura | 25 % |
+| Parte 4: regresión cuantil conformada y elección | 20 % |
+| Parte 5: grupos y lo que se puede prometer | 15 % |
+| Parte 6: errores ubicados, clasificados y corregidos con código | 5 % |
+| Parte 7: bitácora completa | 2 % |
+| Parte 8: párrafo correcto y comprensible | 8 % |
+
+Se descuenta por escribir que un bebé concreto tiene 90 % de probabilidad de caer en su rango, por omitir «al menos», «en promedio» o la condición de casos intercambiables, y por publicar el archivo de datos.

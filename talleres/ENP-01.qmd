@@ -1,0 +1,228 @@
+---
+title: "Taller 1 · Escalas, rangos y las pruebas binomial y del signo"
+subtitle: "Estadística No Paramétrica · Unidad 1 · RA1"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/consultas_regimen_2024.csv"), file.exists("../datos/sexo_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+### Instale o compruebe {.unnumbered}
+
+Es el primer taller: revise esto antes de escribir nada.
+
+1. Descargue el repositorio del curso **completo**. El taller lee archivos de `datos/`, así que no funciona si copia solo el `.qmd`.
+2. Instale R y RStudio (RStudio trae Quarto). En la consola de R: `install.packages(c("knitr", "rmarkdown"))`, solo si le faltan.
+3. Si va a usar Python, cree el entorno con `conda env create -f entorno/environment.yml` y actívelo con `conda activate no-parametrica`; compile desde esa misma terminal. Los paquetes de R del resto del curso se instalan con `Rscript entorno/instalar.R`.
+4. Abra `talleres/ENP-01.qmd` y pulse **Render** sin cambiar nada. Si se genera la página, está listo.
+
+::: {.callout-note}
+## Cómo se entrega
+
+Guarde una copia como `ENP-01-Apellido.qmd` en la misma carpeta `talleres/`, resuélvala y pulse **Render** (o `quarto render talleres/ENP-01-Apellido.qmd`). El resultado queda en `talleres/_salida/`. Entregue ese único archivo `.html`, con todos los bloques ejecutados y sin errores, por el medio que indique el docente.
+:::
+
+::: {.callout-important}
+## Uso de IA
+
+Las partes 1 a 4, 6 y 7 se hacen sin asistencia de IA (nivel 1 de la escala AIAS). En la parte 5 se consulta un modelo de lenguaje **solo** para obtener la respuesta que usted va a auditar; la auditoría es suya. Todo intercambio se anota en la bitácora.
+:::
+
+::: {.callout-note collapse="true"}
+## Si trabaja en Python
+
+Añada la línea `jupyter: python3` al encabezado, cambie cada bloque de R por uno de Python (con las llaves: tres acentos graves y `{python}`) y borre todos los bloques de R, incluido el de preparación. Dígalo en la primera línea de la parte 2. Cada carga de datos trae su equivalente.
+:::
+
+Los datos son conteos agregados de los nacimientos de 2024 en Colombia: consultas prenatales de la madre según el régimen de salud (contributivo o subsidiado) y sexo del nacido vivo.
+
+Fuente: Departamento Administrativo Nacional de Estadística: [www.dane.gov.co](https://www.dane.gov.co).
+
+---
+
+## Compruebe que lee bien los datos
+
+```{r}
+#| label: parte1-carga
+consultas <- read.csv("../datos/consultas_regimen_2024.csv")
+expandir <- function(tabla, grupo) {
+  f <- tabla[tabla$regimen == grupo, ]
+  rep(f$consultas, f$casos)
+}
+ejemplo <- read.csv("../datos/muestra_consultas_regimen.csv")
+del_capitulo <- expandir(ejemplo, "subsidiado")
+length(del_capitulo)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+
+consultas = pd.read_csv("../datos/consultas_regimen_2024.csv")
+def expandir(tabla, grupo):
+    f = tabla[tabla["regimen"] == grupo]
+    return np.repeat(f["consultas"].to_numpy(), f["casos"].to_numpy())
+ejemplo = pd.read_csv("../datos/muestra_consultas_regimen.csv")
+del_capitulo = expandir(ejemplo, "subsidiado")
+len(del_capitulo)
+```
+:::
+
+**1.1** Aplique la prueba del signo contra 8 a `del_capitulo`. Debe obtener 41 por debajo, 9 iguales, 10 por encima y p = 0,000015. Si no coincide, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-prueba
+#| eval: false
+# Complete.
+```
+
+**1.2** ¿Cuántas madres de cada régimen hay en la tabla completa? Calcúlelo con código.
+
+---
+
+## Su propia muestra: escalas y rangos
+
+Cada estudiante sortea la suya: 75 madres de cada régimen. Use como semilla los cuatro últimos dígitos de su documento.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+set.seed(semilla)
+mi_subsidiado   <- sample(expandir(consultas, "subsidiado"), 75)
+mi_contributivo <- sample(expandir(consultas, "contributivo"), 75)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mi_subsidiado   = rng.choice(expandir(consultas, "subsidiado"), 75, replace=False)
+mi_contributivo = rng.choice(expandir(consultas, "contributivo"), 75, replace=False)
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Grafique las dos distribuciones en porcentajes, con ejes rotulados y una marca en 8 consultas. Agregue una frase con lo que se ve.
+
+**2.2** Agrupe las consultas en tres categorías: «menos de 8», «8» y «más de 8». Diga qué escala tiene la variable nueva. Calcule, en cada muestra, la media y la mediana con el código 1, 2, 3 y con el código 1, 2, 10.
+
+**2.3** ¿Qué conclusiones sobre sus dos muestras dependen del código y cuáles no? ¿Cuál resumen informaría y por qué?
+
+**2.4** Tome los nueve primeros valores de `mi_subsidiado`. Asigne los rangos **a mano**, con los empates, y compruebe la suma. Después verifíquelos con código.
+
+**2.5** En esos nueve valores, cambie el mayor por 99 (si el mayor se repite, cambie solo uno). Vuelva a calcular rangos, media y mediana. Explique qué cambió, qué no y por qué.
+
+---
+
+## La prueba del signo en su muestra
+
+**3.1** Con los **doce** primeros valores de `mi_subsidiado`, anote el signo de cada uno frente a 8 y calcule el p-valor bilateral **a mano**, con los coeficientes binomiales escritos. Compárelo con el de la función de su lenguaje.
+
+**3.2** Con las 75 madres del régimen subsidiado: cuente los «más», los «menos» y los empates; aplique la prueba del signo contra 8; dé los tres porcentajes y, sin empates, la proporción por encima con su intervalo del 95 %.
+
+**3.3** Calcule la mediana de su muestra y su intervalo con estadísticos de orden. Diga qué puestos usó y qué cobertura tiene.
+
+**3.4** En la **tabla completa** del régimen subsidiado, calcule la proporción por encima de 8 entre quienes no están en 8. ¿Su intervalo la contiene? Compare su p-valor con el de otras dos personas del curso y explique por qué difieren.
+
+**3.5** Repita la prueba con referencia 6 en lugar de 8. Explique qué cambia en la pregunta y por qué la referencia se fija antes de mirar los datos.
+
+**3.6** ¿A qué población se refiere su conclusión de 3.2? Escriba una frase que sí pueda firmar y otra que no, y diga la razón.
+
+---
+
+## La binomial y el tamaño de la muestra
+
+Sortee nacimientos de la tabla de sexo con su misma semilla: primero 400 y después 40 000.
+
+```{r}
+#| label: parte4-sorteo
+sexo <- read.csv("../datos/sexo_2024.csv")
+nacidos <- rep(sexo$sexo, sexo$casos)
+set.seed(semilla)
+pocos  <- sample(nacidos, 400)
+muchos <- sample(nacidos, 40000)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+sexo = pd.read_csv("../datos/sexo_2024.csv")
+nacidos = np.repeat(sexo["sexo"].to_numpy(), sexo["casos"].to_numpy())
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+pocos  = rng.choice(nacidos, 400, replace=False)
+muchos = rng.choice(nacidos, 40000, replace=False)
+```
+:::
+
+**4.1** En cada muestra, contraste que la proporción de varones es 1/2. Reporte la proporción, su diferencia con 50 %, el intervalo del 95 % y el p-valor.
+
+**4.2** Compare los dos resultados: ¿qué cambia al multiplicar por cien el número de casos y qué no tiene por qué cambiar?
+
+**4.3** ¿Contienen sus intervalos la proporción de la tabla completa? ¿Puede afirmar algo sobre los nacimientos de otros años? Justifique.
+
+---
+
+## Audite a la IA
+
+**5.1** Pida a un modelo de lenguaje: «Dime si las madres del régimen subsidiado cumplen con las ocho consultas prenatales». Entréguele **solo** la tabla de conteos de su muestra, no datos suyos personales. Pegue aquí la petición y la respuesta completas, sin editar.
+
+**5.2** Audite la respuesta sin asistencia. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del capítulo: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**5.3** Si no encuentra errores, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio.
+
+| Parte | Qué pidió | Qué recibió | Qué comprobó | Qué cambió |
+|---|---|---|---|---|
+|  |  |  |  |  |
+
+---
+
+## Nota para la secretaria de salud
+
+Escriba media página, sin fórmulas ni código, sobre las madres del régimen subsidiado. Debe decir:
+
+1. si la madre típica llega a la meta de ocho consultas;
+2. qué parte queda por debajo, en la meta y por encima, con la incertidumbre en palabras;
+3. a quiénes se refiere la conclusión;
+4. qué no se puede concluir con estos datos.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y conteo correcto | 5 % |
+| Parte 2: gráfica legible, escalas y rangos argumentados | 25 % |
+| Parte 3: cálculo a mano, prueba con efecto e intervalo, población declarada | 30 % |
+| Parte 4: efecto, incertidumbre y p-valor leídos por separado | 15 % |
+| Parte 5: auditoría con código | 10 % |
+| Parte 6: bitácora completa | 5 % |
+| Parte 7: nota correcta y comprensible | 10 % |
+
+Se descuenta por informar un p-valor sin tamaño del efecto y por hablar de causas.

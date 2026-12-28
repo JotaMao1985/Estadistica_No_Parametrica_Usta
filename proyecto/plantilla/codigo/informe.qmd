@@ -1,0 +1,85 @@
+---
+title: "Cesáreas por régimen dentro de cada departamento"
+subtitle: "Informe modelo: cámbielo por el suyo"
+lang: es
+format:
+  html:
+    embed-resources: true
+    code-fold: true
+---
+
+```{r}
+#| label: analisis
+#| include: false
+d <- read.csv("datos/cesareas_departamento_regimen_2024.csv")
+d$pct <- 100 * d$cesareas / d$nacidos
+con <- d[d$regimen == "contributivo", ]
+subs <- d[d$regimen == "subsidiado", ]
+subs <- subs[match(con$departamento, subs$departamento), ]   # mismo departamento, mismo renglón
+dif <- con$pct - subs$pct                                 # puntos porcentuales
+
+w <- wilcox.test(dif, exact = TRUE, conf.int = TRUE)
+signo <- binom.test(sum(dif > 0), sum(dif != 0))
+set.seed(2027)
+boot <- replicate(100000, median(sample(dif, replace = TRUE)))
+
+n1 <- function(x) sub("-", "−", formatC(x, digits = 1, format = "f", decimal.mark = ","))
+ic <- n1(quantile(boot, c(0.025, 0.975)))
+pv <- function(p) if (p < 0.0001) "p < 0,0001" else paste("p =", formatC(p, digits = 4, format = "f", decimal.mark = ","))
+```
+
+## 1. Pregunta y contexto
+
+Una secretaría de salud pregunta si, dentro de un mismo departamento, el porcentaje de cesáreas es distinto entre el régimen contributivo y el subsidiado.
+
+## 2. Datos y diseño
+
+- **Origen:** nacidos en 2024 por parto espontáneo o cesárea, agregados propios. Fuente: Departamento Administrativo Nacional de Estadística: www.dane.gov.co.
+- **Unidad y dependencia:** el departamento, con dos porcentajes emparejados. Los partos de un mismo departamento no se tratan como casos independientes.
+- **Escala:** los porcentajes y sus diferencias son de razón e intervalo, en puntos porcentuales.
+- **Población:** los `r length(dif)` departamentos con 100 nacidos o más en cada casilla. No son una muestra al azar de otros departamentos.
+- **Faltantes:** los agregados dejan fuera los partos instrumentados, los otros regímenes y los registros sin esos datos. No se imputó nada.
+
+## 3. Método
+
+Rangos con signo de Wilcoxon, bilateral, sobre las diferencias. Se descartó Mann-Whitney porque los dos porcentajes de un departamento no son independientes. Supone, bajo la hipótesis nula, diferencias simétricas alrededor de cero. El efecto principal es la mediana de las diferencias, con intervalo bootstrap percentil de 100 000 réplicas (semilla 2027).
+
+En este ejemplo nada se decidió antes de ver los datos: ya se habían analizado en el curso.
+
+## 4. Resultados
+
+El contributivo tuvo el porcentaje más alto en `r sum(dif > 0)` de los `r length(dif)` departamentos. La mediana de las diferencias fue de `r n1(median(dif))` puntos (intervalo del 95 %: `r ic[1]` a `r ic[2]`; `r pv(w$p.value)`). Fue un solo contraste principal.
+
+```{r}
+#| label: fig-diferencias
+#| echo: false
+#| fig-cap: "Diferencia contributivo menos subsidiado en cada departamento. La línea es la mediana."
+#| fig-height: 5
+o <- order(dif)
+par(mar = c(4, 11, 0.5, 0.5))
+plot(dif[o], seq_along(o), pch = 19, col = "#3D008D", yaxt = "n", ylab = "",
+     xlab = "Puntos porcentuales", xlim = c(0, max(dif)))
+axis(2, seq_along(o), con$departamento[o], las = 1, cex.axis = 0.7)
+abline(v = median(dif), lty = 2)
+```
+
+## 5. Comprobación
+
+- **Segunda vía:** el estimador de Hodges-Lehmann da `r n1(w$estimate)` puntos (intervalo del 95 %: `r n1(w$conf.int[1])` a `r n1(w$conf.int[2])`). El mismo análisis en Python está en `informe-python.qmd`.
+- **Sensibilidad:** la prueba del signo, que no supone simetría, da `r pv(signo$p.value)`. La conclusión no cambia.
+
+## 6. Límites
+
+Es un registro, no un experimento: no dice que el régimen cause las cesáreas. La edad, los antecedentes o la oferta de servicios pueden diferir entre los dos grupos. Cada departamento pesa igual, tenga mil o cien mil nacidos. Nada se concluye sobre los departamentos pequeños, que quedaron fuera.
+
+## 7. Uso de IA y referencias
+
+Ejemplo ilustrativo: «Un asistente propuso Mann-Whitney. Se rechazó tras comprobar que los dos renglones son el mismo departamento. Las cifras las ejecutamos y respondemos por ellas. Detalle en `bitacora_ia.md`».
+
+Departamento Administrativo Nacional de Estadística (2024). *Estadísticas vitales: nacimientos 2024*. www.dane.gov.co.
+
+```{r}
+#| label: versiones
+#| code-summary: "Versiones"
+sessionInfo()
+```

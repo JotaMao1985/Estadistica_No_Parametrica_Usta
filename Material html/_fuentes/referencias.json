@@ -1,0 +1,2769 @@
+[
+  {
+    "id": "aap2015",
+    "type": "article-journal",
+    "author": [
+      {
+        "literal": "American Academy of Pediatrics Committee on Fetus and Newborn"
+      },
+      {
+        "literal": "American College of Obstetricians and Gynecologists Committee on Obstetric Practice"
+      }
+    ],
+    "title": "The Apgar Score",
+    "container-title": "Pediatrics",
+    "volume": "136",
+    "issue": "4",
+    "page": "819-822",
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "DOI": "10.1542/peds.2015-2651",
+    "language": "en"
+  },
+  {
+    "id": "anderson1952",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Anderson",
+        "given": "T. W."
+      },
+      {
+        "family": "Darling",
+        "given": "D. A."
+      }
+    ],
+    "title": "Asymptotic theory of certain \"goodness of fit\" criteria based on stochastic processes",
+    "container-title": "The Annals of Mathematical Statistics",
+    "volume": "23",
+    "issue": "2",
+    "page": "193-212",
+    "issued": {
+      "date-parts": [
+        [
+          1952
+        ]
+      ]
+    },
+    "DOI": "10.1214/aoms/1177729437",
+    "language": "en"
+  },
+  {
+    "id": "angelopoulos2023",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Angelopoulos",
+        "given": "Anastasios N."
+      },
+      {
+        "family": "Bates",
+        "given": "Stephen"
+      }
+    ],
+    "title": "Conformal prediction: A gentle introduction [leída la versión 6 de arXiv:2107.07511, de 2022; las páginas citadas son de esa versión]",
+    "container-title": "Foundations and Trends in Machine Learning",
+    "volume": "16",
+    "issue": "4",
+    "page": "494-591",
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "DOI": "10.1561/2200000101",
+    "language": "en"
+  },
+  {
+    "id": "barber2021",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Foygel Barber",
+        "given": "Rina"
+      },
+      {
+        "family": "Candès",
+        "given": "Emmanuel J."
+      },
+      {
+        "family": "Ramdas",
+        "given": "Aaditya"
+      },
+      {
+        "family": "Tibshirani",
+        "given": "Ryan J."
+      }
+    ],
+    "title": "The limits of distribution-free conditional predictive inference [leída la versión 2 de arXiv:1903.04684; las páginas citadas son de esa versión]",
+    "container-title": "Information and Inference: A Journal of the IMA",
+    "volume": "10",
+    "issue": "2",
+    "page": "455-482",
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "DOI": "10.1093/imaiai/iaaa017",
+    "language": "en"
+  },
+  {
+    "id": "benjamini1995",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Benjamini",
+        "given": "Yoav"
+      },
+      {
+        "family": "Hochberg",
+        "given": "Yosef"
+      }
+    ],
+    "title": "Controlling the false discovery rate: A practical and powerful approach to multiple testing",
+    "container-title": "Journal of the Royal Statistical Society: Series B",
+    "volume": "57",
+    "issue": "1",
+    "page": "289-300",
+    "issued": {
+      "date-parts": [
+        [
+          1995
+        ]
+      ]
+    },
+    "language": "en",
+    "DOI": "10.1111/j.2517-6161.1995.tb02031.x"
+  },
+  {
+    "id": "benjamini2001",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Benjamini",
+        "given": "Yoav"
+      },
+      {
+        "family": "Yekutieli",
+        "given": "Daniel"
+      }
+    ],
+    "title": "The control of the false discovery rate in multiple testing under dependency",
+    "container-title": "The Annals of Statistics",
+    "volume": "29",
+    "issue": "4",
+    "page": "1165-1188",
+    "issued": {
+      "date-parts": [
+        [
+          2001
+        ]
+      ]
+    },
+    "language": "en",
+    "DOI": "10.1214/aos/1013699998"
+  },
+  {
+    "id": "breiman2001",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Breiman",
+        "given": "Leo"
+      }
+    ],
+    "title": "Random forests",
+    "container-title": "Machine Learning",
+    "volume": "45",
+    "issue": "1",
+    "page": "5-32",
+    "issued": {
+      "date-parts": [
+        [
+          2001
+        ]
+      ]
+    },
+    "DOI": "10.1023/a:1010933404324",
+    "language": "en"
+  },
+  {
+    "id": "canty2025",
+    "type": "software",
+    "author": [
+      {
+        "family": "Canty",
+        "given": "Angelo"
+      },
+      {
+        "family": "Ripley",
+        "given": "Brian"
+      }
+    ],
+    "title": "boot: Bootstrap functions (versión 1.3-32)",
+    "publisher": "Comprehensive R Archive Network",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "DOI": "10.32614/CRAN.package.boot",
+    "URL": "https://CRAN.R-project.org/package=boot",
+    "language": "en"
+  },
+  {
+    "id": "chipman2010",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Chipman",
+        "given": "Hugh A."
+      },
+      {
+        "family": "George",
+        "given": "Edward I."
+      },
+      {
+        "family": "McCulloch",
+        "given": "Robert E."
+      }
+    ],
+    "title": "BART: Bayesian additive regression trees",
+    "container-title": "The Annals of Applied Statistics",
+    "volume": "4",
+    "issue": "1",
+    "page": "266-298",
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "DOI": "10.1214/09-aoas285",
+    "language": "en"
+  },
+  {
+    "id": "chung2013",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Chung",
+        "given": "EunYi"
+      },
+      {
+        "family": "Romano",
+        "given": "Joseph P."
+      }
+    ],
+    "title": "Exact and asymptotically robust permutation tests",
+    "container-title": "The Annals of Statistics",
+    "volume": "41",
+    "issue": "2",
+    "page": "484-507",
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "DOI": "10.1214/13-AOS1090",
+    "language": "en"
+  },
+  {
+    "id": "cleveland1979",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Cleveland",
+        "given": "William S."
+      }
+    ],
+    "title": "Robust locally weighted regression and smoothing scatterplots",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "74",
+    "issue": "368",
+    "page": "829-836",
+    "issued": {
+      "date-parts": [
+        [
+          1979
+        ]
+      ]
+    },
+    "DOI": "10.1080/01621459.1979.10481038",
+    "language": "en"
+  },
+  {
+    "id": "clinfun2026",
+    "type": "software",
+    "author": [
+      {
+        "family": "Seshan",
+        "given": "Venkatraman E."
+      },
+      {
+        "family": "Whiting",
+        "given": "Karissa"
+      }
+    ],
+    "title": "clinfun: Clinical trial design and data analysis functions (versión 1.1.6)",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://CRAN.R-project.org/package=clinfun",
+    "language": "en"
+  },
+  {
+    "id": "cochran1950",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Cochran",
+        "given": "W. G."
+      }
+    ],
+    "title": "The comparison of percentages in matched samples",
+    "container-title": "Biometrika",
+    "volume": "37",
+    "issue": "3-4",
+    "page": "256-266",
+    "issued": {
+      "date-parts": [
+        [
+          1950
+        ]
+      ]
+    },
+    "DOI": "10.1093/biomet/37.3-4.256",
+    "language": "en"
+  },
+  {
+    "id": "coin2026",
+    "type": "software",
+    "author": [
+      {
+        "family": "Hothorn",
+        "given": "Torsten"
+      },
+      {
+        "family": "Winell",
+        "given": "Henric"
+      },
+      {
+        "family": "Hornik",
+        "given": "Kurt"
+      },
+      {
+        "family": "van de Wiel",
+        "given": "Mark A."
+      },
+      {
+        "family": "Zeileis",
+        "given": "Achim"
+      }
+    ],
+    "title": "coin: Conditional inference procedures in a permutation test framework (versión 1.4-6)",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://CRAN.R-project.org/package=coin",
+    "language": "en"
+  },
+  {
+    "id": "conda2026",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "conda"
+      }
+    ],
+    "title": "Managing environments",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html",
+    "language": "en"
+  },
+  {
+    "id": "conover1999",
+    "type": "book",
+    "author": [
+      {
+        "family": "Conover",
+        "given": "W. J."
+      }
+    ],
+    "title": "Practical nonparametric statistics",
+    "edition": "3",
+    "publisher": "Wiley",
+    "publisher-place": "New York",
+    "issued": {
+      "date-parts": [
+        [
+          1999
+        ]
+      ]
+    },
+    "ISBN": "978-0-471-16068-7",
+    "language": "en"
+  },
+  {
+    "id": "cover1967",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Cover",
+        "given": "T."
+      },
+      {
+        "family": "Hart",
+        "given": "P."
+      }
+    ],
+    "title": "Nearest neighbor pattern classification",
+    "container-title": "IEEE Transactions on Information Theory",
+    "volume": "13",
+    "issue": "1",
+    "page": "21-27",
+    "issued": {
+      "date-parts": [
+        [
+          1967
+        ]
+      ]
+    },
+    "DOI": "10.1109/tit.1967.1053964",
+    "language": "en"
+  },
+  {
+    "id": "dane2024",
+    "type": "dataset",
+    "author": [
+      {
+        "literal": "Departamento Administrativo Nacional de Estadística"
+      }
+    ],
+    "title": "Estadísticas Vitales, EEVV 2024: nacimientos",
+    "publisher": "www.dane.gov.co",
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://microdatos.dane.gov.co/index.php/catalog/878",
+    "language": "es"
+  },
+  {
+    "id": "diciccio1996",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "DiCiccio",
+        "given": "Thomas J."
+      },
+      {
+        "family": "Efron",
+        "given": "Bradley"
+      }
+    ],
+    "title": "Bootstrap confidence intervals",
+    "container-title": "Statistical Science",
+    "volume": "11",
+    "issue": "3",
+    "page": "189-228",
+    "issued": {
+      "date-parts": [
+        [
+          1996
+        ]
+      ]
+    },
+    "DOI": "10.1214/ss/1032280214",
+    "language": "en"
+  },
+  {
+    "id": "divine2018",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Divine",
+        "given": "George W."
+      },
+      {
+        "family": "Norton",
+        "given": "H. James"
+      },
+      {
+        "family": "Barón",
+        "given": "Anna E."
+      },
+      {
+        "family": "Juarez-Colunga",
+        "given": "Elizabeth"
+      }
+    ],
+    "title": "The Wilcoxon–Mann–Whitney procedure fails as a test of medians",
+    "container-title": "The American Statistician",
+    "volume": "72",
+    "issue": "3",
+    "page": "278-286",
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "DOI": "10.1080/00031305.2017.1305291",
+    "language": "en"
+  },
+  {
+    "id": "dunn1964",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Dunn",
+        "given": "Olive Jean"
+      }
+    ],
+    "title": "Multiple comparisons using rank sums",
+    "container-title": "Technometrics",
+    "volume": "6",
+    "issue": "3",
+    "page": "241-252",
+    "issued": {
+      "date-parts": [
+        [
+          1964
+        ]
+      ]
+    },
+    "language": "en",
+    "DOI": "10.1080/00401706.1964.10490181"
+  },
+  {
+    "id": "dunntest2026",
+    "type": "software",
+    "author": [
+      {
+        "family": "Dinno",
+        "given": "Alexis"
+      }
+    ],
+    "title": "dunn.test: Dunn's test of multiple comparisons using rank sums (versión 1.4.3)",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://CRAN.R-project.org/package=dunn.test",
+    "language": "en"
+  },
+  {
+    "id": "effectsize2026",
+    "type": "webpage",
+    "author": [
+      {
+        "family": "Ben-Shachar",
+        "given": "Mattan S."
+      },
+      {
+        "family": "Makowski",
+        "given": "Dominique"
+      },
+      {
+        "family": "Lüdecke",
+        "given": "Daniel"
+      },
+      {
+        "family": "Patil",
+        "given": "Indrajeet"
+      },
+      {
+        "family": "Wiernik",
+        "given": "Brenton M."
+      },
+      {
+        "family": "Thériault",
+        "given": "Rémi"
+      }
+    ],
+    "title": "rank_biserial: Documentación del paquete effectsize (versión 0.8.9)",
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://search.r-project.org/CRAN/refmans/effectsize/html/rank_biserial.html",
+    "language": "en"
+  },
+  {
+    "id": "efron1979",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Efron",
+        "given": "B."
+      }
+    ],
+    "title": "Bootstrap methods: Another look at the jackknife",
+    "container-title": "The Annals of Statistics",
+    "volume": "7",
+    "issue": "1",
+    "page": "1-26",
+    "issued": {
+      "date-parts": [
+        [
+          1979
+        ]
+      ]
+    },
+    "DOI": "10.1214/aos/1176344552",
+    "language": "en"
+  },
+  {
+    "id": "efron1987",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Efron",
+        "given": "Bradley"
+      }
+    ],
+    "title": "Better bootstrap confidence intervals",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "82",
+    "issue": "397",
+    "page": "171-185",
+    "issued": {
+      "date-parts": [
+        [
+          1987
+        ]
+      ]
+    },
+    "DOI": "10.1080/01621459.1987.10478410",
+    "language": "en"
+  },
+  {
+    "id": "ernst2004",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Ernst",
+        "given": "Michael D."
+      }
+    ],
+    "title": "Permutation methods: A basis for exact inference",
+    "container-title": "Statistical Science",
+    "volume": "19",
+    "issue": "4",
+    "page": "676-685",
+    "issued": {
+      "date-parts": [
+        [
+          2004
+        ]
+      ]
+    },
+    "DOI": "10.1214/088342304000000396",
+    "language": "en"
+  },
+  {
+    "id": "ferguson1973",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Ferguson",
+        "given": "Thomas S."
+      }
+    ],
+    "title": "A Bayesian analysis of some nonparametric problems",
+    "container-title": "The Annals of Statistics",
+    "volume": "1",
+    "issue": "2",
+    "page": "209-230",
+    "issued": {
+      "date-parts": [
+        [
+          1973
+        ]
+      ]
+    },
+    "DOI": "10.1214/aos/1176342360",
+    "language": "en"
+  },
+  {
+    "id": "friedman1937",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Friedman",
+        "given": "Milton"
+      }
+    ],
+    "title": "The use of ranks to avoid the assumption of normality implicit in the analysis of variance",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "32",
+    "issue": "200",
+    "page": "675-701",
+    "issued": {
+      "date-parts": [
+        [
+          1937
+        ]
+      ]
+    },
+    "DOI": "10.1080/01621459.1937.10503522",
+    "language": "en"
+  },
+  {
+    "id": "friedman2001",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Friedman",
+        "given": "Jerome H."
+      }
+    ],
+    "title": "Greedy function approximation: a gradient boosting machine",
+    "container-title": "The Annals of Statistics",
+    "volume": "29",
+    "issue": "5",
+    "page": "1189-1232",
+    "issued": {
+      "date-parts": [
+        [
+          2001
+        ]
+      ]
+    },
+    "DOI": "10.1214/aos/1013203451",
+    "language": "en"
+  },
+  {
+    "id": "hastie1986",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Hastie",
+        "given": "Trevor"
+      },
+      {
+        "family": "Tibshirani",
+        "given": "Robert"
+      }
+    ],
+    "title": "Generalized additive models",
+    "container-title": "Statistical Science",
+    "volume": "1",
+    "issue": "3",
+    "page": "297-310",
+    "issued": {
+      "date-parts": [
+        [
+          1986
+        ]
+      ]
+    },
+    "DOI": "10.1214/ss/1177013604",
+    "language": "en"
+  },
+  {
+    "id": "hesterberg2014",
+    "type": "article",
+    "author": [
+      {
+        "family": "Hesterberg",
+        "given": "Tim"
+      }
+    ],
+    "title": "What teachers should know about the bootstrap: Resampling in the undergraduate statistics curriculum",
+    "publisher": "arXiv",
+    "number": "arXiv:1411.5279v1",
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://arxiv.org/abs/1411.5279v1",
+    "language": "en"
+  },
+  {
+    "id": "hesterberg2015",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Hesterberg",
+        "given": "Tim C."
+      }
+    ],
+    "title": "What teachers should know about the bootstrap: Resampling in the undergraduate statistics curriculum",
+    "container-title": "The American Statistician",
+    "volume": "69",
+    "issue": "4",
+    "page": "371-386",
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "DOI": "10.1080/00031305.2015.1089789",
+    "language": "en"
+  },
+  {
+    "id": "hodges1956",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Hodges",
+        "given": "J. L."
+      },
+      {
+        "family": "Lehmann",
+        "given": "E. L."
+      }
+    ],
+    "title": "The efficiency of some nonparametric competitors of the t-test",
+    "container-title": "The Annals of Mathematical Statistics",
+    "volume": "27",
+    "issue": "2",
+    "page": "324-335",
+    "issued": {
+      "date-parts": [
+        [
+          1956
+        ]
+      ]
+    },
+    "DOI": "10.1214/aoms/1177728261",
+    "language": "en"
+  },
+  {
+    "id": "hodges1963",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Hodges",
+        "given": "J. L."
+      },
+      {
+        "family": "Lehmann",
+        "given": "E. L."
+      }
+    ],
+    "title": "Estimates of location based on rank tests",
+    "container-title": "The Annals of Mathematical Statistics",
+    "volume": "34",
+    "issue": "2",
+    "page": "598-611",
+    "issued": {
+      "date-parts": [
+        [
+          1963
+        ]
+      ]
+    },
+    "DOI": "10.1214/aoms/1177704172",
+    "language": "en"
+  },
+  {
+    "id": "holm1979",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Holm",
+        "given": "Sture"
+      }
+    ],
+    "title": "A simple sequentially rejective multiple test procedure",
+    "container-title": "Scandinavian Journal of Statistics",
+    "volume": "6",
+    "issue": "2",
+    "page": "65-70",
+    "issued": {
+      "date-parts": [
+        [
+          1979
+        ]
+      ]
+    },
+    "language": "en",
+    "URL": "https://www.jstor.org/stable/4615733",
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    }
+  },
+  {
+    "id": "icmje2026",
+    "type": "report",
+    "author": [
+      {
+        "literal": "International Committee of Medical Journal Editors"
+      }
+    ],
+    "title": "Recommendations for the conduct, reporting, editing, and publication of scholarly work in medical journals",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://www.icmje.org/recommendations/",
+    "language": "en"
+  },
+  {
+    "id": "jonckheere1954",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Jonckheere",
+        "given": "A. R."
+      }
+    ],
+    "title": "A distribution-free k-sample test against ordered alternatives",
+    "container-title": "Biometrika",
+    "volume": "41",
+    "issue": "1-2",
+    "page": "133-145",
+    "issued": {
+      "date-parts": [
+        [
+          1954
+        ]
+      ]
+    },
+    "DOI": "10.1093/biomet/41.1-2.133",
+    "language": "en"
+  },
+  {
+    "id": "kendall1938",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Kendall",
+        "given": "M. G."
+      }
+    ],
+    "title": "A new measure of rank correlation",
+    "container-title": "Biometrika",
+    "volume": "30",
+    "issue": "1-2",
+    "page": "81-93",
+    "issued": {
+      "date-parts": [
+        [
+          1938
+        ]
+      ]
+    },
+    "DOI": "10.1093/biomet/30.1-2.81",
+    "language": "en"
+  },
+  {
+    "id": "kendall1939",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Kendall",
+        "given": "M. G."
+      },
+      {
+        "family": "Babington Smith",
+        "given": "B."
+      }
+    ],
+    "title": "The problem of m rankings",
+    "container-title": "The Annals of Mathematical Statistics",
+    "volume": "10",
+    "issue": "3",
+    "page": "275-287",
+    "issued": {
+      "date-parts": [
+        [
+          1939
+        ]
+      ]
+    },
+    "DOI": "10.1214/aoms/1177732186",
+    "language": "en"
+  },
+  {
+    "id": "kerby2014",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Kerby",
+        "given": "Dave S."
+      }
+    ],
+    "title": "The simple difference formula: An approach to teaching nonparametric correlation",
+    "container-title": "Comprehensive Psychology",
+    "volume": "3",
+    "page": "11.IT.3.1",
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "DOI": "10.2466/11.IT.3.1",
+    "language": "en"
+  },
+  {
+    "id": "kloke2014",
+    "type": "book",
+    "author": [
+      {
+        "family": "Kloke",
+        "given": "John"
+      },
+      {
+        "family": "McKean",
+        "given": "Joseph W."
+      }
+    ],
+    "title": "Nonparametric statistical methods using R",
+    "publisher": "CRC Press",
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "DOI": "10.1201/b17501",
+    "language": "en"
+  },
+  {
+    "id": "koenker1978",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Koenker",
+        "given": "Roger"
+      },
+      {
+        "family": "Bassett",
+        "given": "Gilbert"
+      }
+    ],
+    "title": "Regression quantiles",
+    "container-title": "Econometrica",
+    "volume": "46",
+    "issue": "1",
+    "page": "33-50",
+    "issued": {
+      "date-parts": [
+        [
+          1978
+        ]
+      ]
+    },
+    "DOI": "10.2307/1913643",
+    "language": "en"
+  },
+  {
+    "id": "kruskal1952",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Kruskal",
+        "given": "William H."
+      },
+      {
+        "family": "Wallis",
+        "given": "W. Allen"
+      }
+    ],
+    "title": "Use of ranks in one-criterion variance analysis",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "47",
+    "issue": "260",
+    "page": "583-621",
+    "issued": {
+      "date-parts": [
+        [
+          1952
+        ]
+      ]
+    },
+    "DOI": "10.1080/01621459.1952.10483441",
+    "language": "en"
+  },
+  {
+    "id": "ks2026",
+    "type": "software",
+    "author": [
+      {
+        "family": "Duong",
+        "given": "Tarn"
+      }
+    ],
+    "title": "ks: Kernel smoothing (versión 1.15.3)",
+    "publisher": "Comprehensive R Archive Network",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "DOI": "10.32614/CRAN.package.ks",
+    "URL": "https://CRAN.R-project.org/package=ks",
+    "language": "en"
+  },
+  {
+    "id": "lei2018",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Lei",
+        "given": "Jing"
+      },
+      {
+        "family": "G’Sell",
+        "given": "Max"
+      },
+      {
+        "family": "Rinaldo",
+        "given": "Alessandro"
+      },
+      {
+        "family": "Tibshirani",
+        "given": "Ryan J."
+      },
+      {
+        "family": "Wasserman",
+        "given": "Larry"
+      }
+    ],
+    "title": "Distribution-free predictive inference for regression [leída la versión 2 de arXiv:1604.04173; las páginas citadas son de esa versión]",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "113",
+    "issue": "523",
+    "page": "1094-1111",
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "DOI": "10.1080/01621459.2017.1307116",
+    "language": "en"
+  },
+  {
+    "id": "lilliefors1967",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Lilliefors",
+        "given": "Hubert W."
+      }
+    ],
+    "title": "On the Kolmogorov-Smirnov test for normality with mean and variance unknown",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "62",
+    "issue": "318",
+    "page": "399-402",
+    "issued": {
+      "date-parts": [
+        [
+          1967
+        ]
+      ]
+    },
+    "DOI": "10.1080/01621459.1967.10482916",
+    "language": "en"
+  },
+  {
+    "id": "liu2008",
+    "type": "paper-conference",
+    "author": [
+      {
+        "family": "Liu",
+        "given": "Fei Tony"
+      },
+      {
+        "family": "Ting",
+        "given": "Kai Ming"
+      },
+      {
+        "family": "Zhou",
+        "given": "Zhi-Hua"
+      }
+    ],
+    "title": "Isolation forest",
+    "page": "413-422",
+    "container-title": "2008 Eighth IEEE International Conference on Data Mining",
+    "issued": {
+      "date-parts": [
+        [
+          2008
+        ]
+      ]
+    },
+    "DOI": "10.1109/icdm.2008.17",
+    "language": "en"
+  },
+  {
+    "id": "mann1947",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Mann",
+        "given": "H. B."
+      },
+      {
+        "family": "Whitney",
+        "given": "D. R."
+      }
+    ],
+    "title": "On a test of whether one of two random variables is stochastically larger than the other",
+    "container-title": "The Annals of Mathematical Statistics",
+    "volume": "18",
+    "issue": "1",
+    "page": "50-60",
+    "issued": {
+      "date-parts": [
+        [
+          1947
+        ]
+      ]
+    },
+    "DOI": "10.1214/aoms/1177730491",
+    "language": "en"
+  },
+  {
+    "id": "mapie2026",
+    "type": "software",
+    "author": [
+      {
+        "literal": "MAPIE developers"
+      }
+    ],
+    "title": "MAPIE (versión 1.6.0): documentación y código",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://mapie.readthedocs.io/en/latest/",
+    "language": "en"
+  },
+  {
+    "id": "massey1951",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Massey",
+        "given": "Frank J."
+      }
+    ],
+    "title": "The Kolmogorov-Smirnov test for goodness of fit",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "46",
+    "issue": "253",
+    "page": "68-78",
+    "issued": {
+      "date-parts": [
+        [
+          1951
+        ]
+      ]
+    },
+    "DOI": "10.1080/01621459.1951.10500769",
+    "language": "en"
+  },
+  {
+    "id": "mgcv2025",
+    "type": "software",
+    "author": [
+      {
+        "family": "Wood",
+        "given": "Simon"
+      }
+    ],
+    "title": "mgcv: Mixed GAM computation vehicle with automatic smoothness estimation (versión 1.9-4)",
+    "publisher": "Comprehensive R Archive Network",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "DOI": "10.32614/CRAN.package.mgcv",
+    "URL": "https://CRAN.R-project.org/package=mgcv",
+    "language": "en"
+  },
+  {
+    "id": "nadaraya1964",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Nadaraya",
+        "given": "E. A."
+      }
+    ],
+    "title": "On estimating regression",
+    "container-title": "Theory of Probability & Its Applications",
+    "volume": "9",
+    "issue": "1",
+    "page": "141-142",
+    "issued": {
+      "date-parts": [
+        [
+          1964
+        ]
+      ]
+    },
+    "DOI": "10.1137/1109020",
+    "language": "en"
+  },
+  {
+    "id": "nchs2024",
+    "type": "dataset",
+    "author": [
+      {
+        "literal": "National Center for Health Statistics"
+      }
+    ],
+    "title": "Natality public use file, 2024",
+    "publisher": "Centers for Disease Control and Prevention",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://www.cdc.gov/nchs/data_access/vitalstatsonline.htm",
+    "language": "en"
+  },
+  {
+    "id": "nchsguia2024",
+    "type": "report",
+    "author": [
+      {
+        "literal": "National Center for Health Statistics"
+      }
+    ],
+    "title": "User guide to the 2024 natality public use file",
+    "publisher": "Centers for Disease Control and Prevention",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/DVS/natality/UserGuide2024.pdf",
+    "language": "en"
+  },
+  {
+    "id": "nep19",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "NumPy"
+      }
+    ],
+    "title": "NEP 19: Random number generator policy",
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://numpy.org/neps/nep-0019-rng-policy.html",
+    "language": "en"
+  },
+  {
+    "id": "nortest2015",
+    "type": "software",
+    "author": [
+      {
+        "family": "Gross",
+        "given": "Juergen"
+      },
+      {
+        "family": "Ligges",
+        "given": "Uwe"
+      }
+    ],
+    "title": "nortest: Tests for normality (versión 1.0-4)",
+    "publisher": "Comprehensive R Archive Network",
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "DOI": "10.32614/CRAN.package.nortest",
+    "URL": "https://CRAN.R-project.org/package=nortest",
+    "language": "en"
+  },
+  {
+    "id": "oms2016",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Organización Mundial de la Salud"
+      }
+    ],
+    "title": "New guidelines on antenatal care for a positive pregnancy experience",
+    "issued": {
+      "date-parts": [
+        [
+          2016,
+          11,
+          7
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://www.who.int/news/item/07-11-2016-new-guidelines-on-antenatal-care-for-a-positive-pregnancy-experience",
+    "language": "en"
+  },
+  {
+    "id": "oms2023",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Organización Mundial de la Salud"
+      }
+    ],
+    "title": "Preterm birth",
+    "issued": {
+      "date-parts": [
+        [
+          2023,
+          5,
+          10
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://www.who.int/news-room/fact-sheets/detail/preterm-birth",
+    "language": "en"
+  },
+  {
+    "id": "page1963",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Page",
+        "given": "Ellis Batten"
+      }
+    ],
+    "title": "Ordered hypotheses for multiple treatments: A significance test for linear ranks",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "58",
+    "issue": "301",
+    "page": "216-230",
+    "issued": {
+      "date-parts": [
+        [
+          1963
+        ]
+      ]
+    },
+    "DOI": "10.1080/01621459.1963.10500843",
+    "language": "en"
+  },
+  {
+    "id": "parzen1962",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Parzen",
+        "given": "Emanuel"
+      }
+    ],
+    "title": "On estimation of a probability density function and mode",
+    "container-title": "The Annals of Mathematical Statistics",
+    "volume": "33",
+    "issue": "3",
+    "page": "1065-1076",
+    "issued": {
+      "date-parts": [
+        [
+          1962
+        ]
+      ]
+    },
+    "DOI": "10.1214/aoms/1177704472",
+    "language": "en"
+  },
+  {
+    "id": "perkins2024",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Perkins",
+        "given": "Mike"
+      },
+      {
+        "family": "Furze",
+        "given": "Leon"
+      },
+      {
+        "family": "Roe",
+        "given": "Jasper"
+      },
+      {
+        "family": "MacVaugh",
+        "given": "Jason"
+      }
+    ],
+    "title": "The Artificial Intelligence Assessment Scale (AIAS): A framework for ethical integration of generative AI in educational assessment",
+    "container-title": "Journal of University Teaching and Learning Practice",
+    "volume": "21",
+    "issue": "6",
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "DOI": "10.53761/q3azde36",
+    "language": "en"
+  },
+  {
+    "id": "perkins2024rev",
+    "type": "article",
+    "author": [
+      {
+        "family": "Perkins",
+        "given": "Mike"
+      },
+      {
+        "family": "Roe",
+        "given": "Jasper"
+      },
+      {
+        "family": "Furze",
+        "given": "Leon"
+      }
+    ],
+    "title": "The AI Assessment Scale revisited: A framework for educational assessment",
+    "publisher": "arXiv",
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "DOI": "10.48550/arXiv.2412.09029",
+    "language": "en"
+  },
+  {
+    "id": "phipson2010",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Phipson",
+        "given": "Belinda"
+      },
+      {
+        "family": "Smyth",
+        "given": "Gordon K."
+      }
+    ],
+    "title": "Permutation p-values should never be zero: Calculating exact p-values when permutations are randomly drawn",
+    "container-title": "Statistical Applications in Genetics and Molecular Biology",
+    "volume": "9",
+    "issue": "1",
+    "page": "Article 39",
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "DOI": "10.2202/1544-6115.1585",
+    "language": "en"
+  },
+  {
+    "id": "plesser2018",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Plesser",
+        "given": "Hans E."
+      }
+    ],
+    "title": "Reproducibility vs. replicability: A brief history of a confused terminology",
+    "container-title": "Frontiers in Neuroinformatics",
+    "volume": "11",
+    "page": "76",
+    "issued": {
+      "date-parts": [
+        [
+          2018
+        ]
+      ]
+    },
+    "DOI": "10.3389/fninf.2017.00076",
+    "language": "en"
+  },
+  {
+    "id": "pohlert2026",
+    "type": "software",
+    "author": [
+      {
+        "family": "Pohlert",
+        "given": "Thorsten"
+      }
+    ],
+    "title": "PMCMRplus: Calculate pairwise multiple comparisons of mean rank sums extended (versión 1.9.13)",
+    "publisher": "Comprehensive R Archive Network",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "DOI": "10.32614/CRAN.package.PMCMRplus",
+    "URL": "https://CRAN.R-project.org/package=PMCMRplus",
+    "language": "en"
+  },
+  {
+    "id": "pratt1959",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Pratt",
+        "given": "John W."
+      }
+    ],
+    "title": "Remarks on zeros and ties in the Wilcoxon signed rank procedures",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "54",
+    "issue": "287",
+    "page": "655-667",
+    "issued": {
+      "date-parts": [
+        [
+          1959
+        ]
+      ]
+    },
+    "DOI": "10.1080/01621459.1959.10501526",
+    "language": "en"
+  },
+  {
+    "id": "probably2025",
+    "type": "software",
+    "author": [
+      {
+        "family": "Kuhn",
+        "given": "Max"
+      },
+      {
+        "family": "Vaughan",
+        "given": "Davis"
+      },
+      {
+        "family": "Ruiz",
+        "given": "Edgar"
+      }
+    ],
+    "title": "probably: Tools for post-processing predicted values (versión 1.2.0)",
+    "publisher": "Comprehensive R Archive Network",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "DOI": "10.32614/CRAN.package.probably",
+    "URL": "https://CRAN.R-project.org/package=probably",
+    "language": "en"
+  },
+  {
+    "id": "python2026venv",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Python Software Foundation"
+      }
+    ],
+    "title": "venv: Creation of virtual environments",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://docs.python.org/3/library/venv.html",
+    "language": "en"
+  },
+  {
+    "id": "quantreg2025",
+    "type": "software",
+    "author": [
+      {
+        "family": "Koenker",
+        "given": "Roger"
+      }
+    ],
+    "title": "quantreg: Quantile regression (versión 6.1)",
+    "publisher": "Comprehensive R Archive Network",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "DOI": "10.32614/CRAN.package.quantreg",
+    "URL": "https://CRAN.R-project.org/package=quantreg",
+    "language": "en"
+  },
+  {
+    "id": "quarto2026",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Quarto"
+      }
+    ],
+    "title": "Quarto documentation",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://quarto.org/docs/",
+    "language": "en"
+  },
+  {
+    "id": "ranger2026",
+    "type": "software",
+    "author": [
+      {
+        "family": "Wright",
+        "given": "Marvin N."
+      }
+    ],
+    "title": "ranger: A fast implementation of random forests (versión 0.18.0)",
+    "publisher": "Comprehensive R Archive Network",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "DOI": "10.32614/CRAN.package.ranger",
+    "URL": "https://CRAN.R-project.org/package=ranger",
+    "language": "en"
+  },
+  {
+    "id": "rcore2026",
+    "type": "software",
+    "author": [
+      {
+        "literal": "R Core Team"
+      }
+    ],
+    "title": "R: A language and environment for statistical computing (versión 4.6.2)",
+    "publisher": "R Foundation for Statistical Computing",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://www.R-project.org/",
+    "language": "en"
+  },
+  {
+    "id": "renv2025",
+    "type": "webpage",
+    "author": [
+      {
+        "literal": "Posit"
+      }
+    ],
+    "title": "renv 1.3.1: Introduction to renv",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://rstudio.github.io/renv/articles/renv.html",
+    "language": "en"
+  },
+  {
+    "id": "romano2019",
+    "type": "paper-conference",
+    "author": [
+      {
+        "family": "Romano",
+        "given": "Yaniv"
+      },
+      {
+        "family": "Patterson",
+        "given": "Evan"
+      },
+      {
+        "family": "Candès",
+        "given": "Emmanuel J."
+      }
+    ],
+    "title": "Conformalized quantile regression [leída la versión 1 de arXiv:1905.03222; las páginas citadas son de esa versión]",
+    "container-title": "Advances in Neural Information Processing Systems",
+    "volume": "32",
+    "page": "3543-3553",
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "URL": "https://arxiv.org/abs/1905.03222v1",
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "language": "en"
+  },
+  {
+    "id": "rosenblatt1956",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Rosenblatt",
+        "given": "Murray"
+      }
+    ],
+    "title": "Remarks on some nonparametric estimates of a density function",
+    "container-title": "The Annals of Mathematical Statistics",
+    "volume": "27",
+    "issue": "3",
+    "page": "832-837",
+    "issued": {
+      "date-parts": [
+        [
+          1956
+        ]
+      ]
+    },
+    "DOI": "10.1214/aoms/1177728190",
+    "language": "en"
+  },
+  {
+    "id": "rstatix2026",
+    "type": "software",
+    "author": [
+      {
+        "family": "Kassambara",
+        "given": "Alboukadel"
+      }
+    ],
+    "title": "rstatix: Pipe-friendly framework for basic statistical tests (versión 1.1.0)",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://CRAN.R-project.org/package=rstatix",
+    "language": "en"
+  },
+  {
+    "id": "rubin1981",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Rubin",
+        "given": "Donald B."
+      }
+    ],
+    "title": "The Bayesian bootstrap",
+    "container-title": "The Annals of Statistics",
+    "volume": "9",
+    "issue": "1",
+    "page": "130-134",
+    "issued": {
+      "date-parts": [
+        [
+          1981
+        ]
+      ]
+    },
+    "DOI": "10.1214/aos/1176345338",
+    "language": "en"
+  },
+  {
+    "id": "rule2019",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Rule",
+        "given": "Adam"
+      },
+      {
+        "family": "Birmingham",
+        "given": "Amanda"
+      },
+      {
+        "family": "Zuniga",
+        "given": "Cristal"
+      },
+      {
+        "family": "Altintas",
+        "given": "Ilkay"
+      },
+      {
+        "family": "Huang",
+        "given": "Shih-Cheng"
+      },
+      {
+        "family": "Knight",
+        "given": "Rob"
+      },
+      {
+        "family": "Moshiri",
+        "given": "Niema"
+      },
+      {
+        "family": "Nguyen",
+        "given": "Mai H."
+      },
+      {
+        "family": "Rosenthal",
+        "given": "Sara Brin"
+      },
+      {
+        "family": "Pérez",
+        "given": "Fernando"
+      },
+      {
+        "family": "Rose",
+        "given": "Peter W."
+      }
+    ],
+    "title": "Ten simple rules for writing and sharing computational analyses in Jupyter Notebooks",
+    "container-title": "PLOS Computational Biology",
+    "volume": "15",
+    "issue": "7",
+    "page": "e1007007",
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "DOI": "10.1371/journal.pcbi.1007007",
+    "language": "en"
+  },
+  {
+    "id": "sandve2013",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Sandve",
+        "given": "Geir Kjetil"
+      },
+      {
+        "family": "Nekrutenko",
+        "given": "Anton"
+      },
+      {
+        "family": "Taylor",
+        "given": "James"
+      },
+      {
+        "family": "Hovig",
+        "given": "Eivind"
+      }
+    ],
+    "title": "Ten simple rules for reproducible computational research",
+    "container-title": "PLOS Computational Biology",
+    "volume": "9",
+    "issue": "10",
+    "page": "e1003285",
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "DOI": "10.1371/journal.pcbi.1003285",
+    "language": "en"
+  },
+  {
+    "id": "scikitposthocs2026",
+    "type": "software",
+    "author": [
+      {
+        "family": "Terpilowski",
+        "given": "Maksim"
+      }
+    ],
+    "title": "scikit-posthocs: Pairwise multiple comparisons in Python (versión 0.20.0)",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://scikit-posthocs.readthedocs.io/",
+    "language": "en"
+  },
+  {
+    "id": "scipy2026",
+    "type": "software",
+    "author": [
+      {
+        "literal": "The SciPy community"
+      }
+    ],
+    "title": "SciPy (versión 1.18.1): documentación de scipy.stats",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+    "language": "en"
+  },
+  {
+    "id": "shapiro1965",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Shapiro",
+        "given": "S. S."
+      },
+      {
+        "family": "Wilk",
+        "given": "M. B."
+      }
+    ],
+    "title": "An analysis of variance test for normality (complete samples)",
+    "container-title": "Biometrika",
+    "volume": "52",
+    "issue": "3-4",
+    "page": "591-611",
+    "issued": {
+      "date-parts": [
+        [
+          1965
+        ]
+      ]
+    },
+    "DOI": "10.1093/biomet/52.3-4.591",
+    "language": "en"
+  },
+  {
+    "id": "sheather1991",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Sheather",
+        "given": "S. J."
+      },
+      {
+        "family": "Jones",
+        "given": "M. C."
+      }
+    ],
+    "title": "A reliable data-based bandwidth selection method for kernel density estimation",
+    "container-title": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "volume": "53",
+    "issue": "3",
+    "page": "683-690",
+    "issued": {
+      "date-parts": [
+        [
+          1991
+        ]
+      ]
+    },
+    "DOI": "10.1111/j.2517-6161.1991.tb01857.x",
+    "language": "en"
+  },
+  {
+    "id": "silverman1986",
+    "type": "book",
+    "author": [
+      {
+        "family": "Silverman",
+        "given": "B.W."
+      }
+    ],
+    "title": "Density estimation for statistics and data analysis",
+    "publisher": "Chapman & Hall/CRC",
+    "issued": {
+      "date-parts": [
+        [
+          1986
+        ]
+      ]
+    },
+    "DOI": "10.1201/9781315140919",
+    "language": "en"
+  },
+  {
+    "id": "sklearn2026",
+    "type": "software",
+    "author": [
+      {
+        "literal": "scikit-learn developers"
+      }
+    ],
+    "title": "scikit-learn (versión 1.10.0): documentación",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://scikit-learn.org/stable/",
+    "language": "en"
+  },
+  {
+    "id": "spearman1904",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Spearman",
+        "given": "C."
+      }
+    ],
+    "title": "The proof and measurement of association between two things",
+    "container-title": "The American Journal of Psychology",
+    "volume": "15",
+    "issue": "1",
+    "page": "72-101",
+    "issued": {
+      "date-parts": [
+        [
+          1904
+        ]
+      ]
+    },
+    "DOI": "10.2307/1412159",
+    "language": "en"
+  },
+  {
+    "id": "statsmodels2026",
+    "type": "software",
+    "author": [
+      {
+        "literal": "statsmodels developers"
+      }
+    ],
+    "title": "statsmodels (versión 0.15.0): documentación",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "URL": "https://www.statsmodels.org/stable/",
+    "language": "en"
+  },
+  {
+    "id": "stevens1946",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Stevens",
+        "given": "S. S."
+      }
+    ],
+    "title": "On the theory of scales of measurement",
+    "container-title": "Science",
+    "volume": "103",
+    "issue": "2684",
+    "page": "677-680",
+    "issued": {
+      "date-parts": [
+        [
+          1946
+        ]
+      ]
+    },
+    "DOI": "10.1126/science.103.2684.677",
+    "language": "en"
+  },
+  {
+    "id": "unesco2023",
+    "type": "book",
+    "author": [
+      {
+        "literal": "UNESCO"
+      }
+    ],
+    "title": "Guidance for generative AI in education and research",
+    "publisher": "UNESCO",
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "DOI": "10.54675/EWZM9535",
+    "language": "en"
+  },
+  {
+    "id": "wasserman2006",
+    "type": "book",
+    "author": [
+      {
+        "family": "Wasserman",
+        "given": "Larry"
+      }
+    ],
+    "title": "All of nonparametric statistics",
+    "publisher": "Springer",
+    "publisher-place": "New York",
+    "issued": {
+      "date-parts": [
+        [
+          2006
+        ]
+      ]
+    },
+    "DOI": "10.1007/0-387-30623-4",
+    "language": "en"
+  },
+  {
+    "id": "wilcoxon1945",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Wilcoxon",
+        "given": "Frank"
+      }
+    ],
+    "title": "Individual comparisons by ranking methods",
+    "container-title": "Biometrics Bulletin",
+    "volume": "1",
+    "issue": "6",
+    "page": "80-83",
+    "issued": {
+      "date-parts": [
+        [
+          1945
+        ]
+      ]
+    },
+    "DOI": "10.2307/3001968",
+    "language": "en"
+  },
+  {
+    "id": "wilson2017",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Wilson",
+        "given": "Greg"
+      },
+      {
+        "family": "Bryan",
+        "given": "Jennifer"
+      },
+      {
+        "family": "Cranston",
+        "given": "Karen"
+      },
+      {
+        "family": "Kitzes",
+        "given": "Justin"
+      },
+      {
+        "family": "Nederbragt",
+        "given": "Lex"
+      },
+      {
+        "family": "Teal",
+        "given": "Tracy K."
+      }
+    ],
+    "title": "Good enough practices in scientific computing",
+    "container-title": "PLOS Computational Biology",
+    "volume": "13",
+    "issue": "6",
+    "page": "e1005510",
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "DOI": "10.1371/journal.pcbi.1005510",
+    "language": "en"
+  },
+  {
+    "id": "wood2011",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Wood",
+        "given": "Simon N."
+      }
+    ],
+    "title": "Fast stable restricted maximum likelihood and marginal likelihood estimation of semiparametric generalized linear models",
+    "container-title": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "volume": "73",
+    "issue": "1",
+    "page": "3-36",
+    "issued": {
+      "date-parts": [
+        [
+          2011
+        ]
+      ]
+    },
+    "DOI": "10.1111/j.1467-9868.2010.00749.x",
+    "language": "en"
+  },
+  {
+    "id": "xgboost2026",
+    "type": "software",
+    "author": [
+      {
+        "family": "Chen",
+        "given": "Tianqi"
+      },
+      {
+        "family": "He",
+        "given": "Tong"
+      },
+      {
+        "family": "Benesty",
+        "given": "Michael"
+      },
+      {
+        "family": "Khotilovich",
+        "given": "Vadim"
+      },
+      {
+        "family": "Tang",
+        "given": "Yuan"
+      },
+      {
+        "family": "Cho",
+        "given": "Hyunsu"
+      },
+      {
+        "family": "Chen",
+        "given": "Kailong"
+      },
+      {
+        "family": "Mitchell",
+        "given": "Rory"
+      },
+      {
+        "family": "Cano",
+        "given": "Ignacio"
+      },
+      {
+        "family": "Zhou",
+        "given": "Tianyi"
+      },
+      {
+        "family": "Li",
+        "given": "Mu"
+      },
+      {
+        "family": "Xie",
+        "given": "Junyuan"
+      },
+      {
+        "family": "Lin",
+        "given": "Min"
+      },
+      {
+        "family": "Geng",
+        "given": "Yifeng"
+      },
+      {
+        "family": "Li",
+        "given": "Yutian"
+      },
+      {
+        "family": "Yuan",
+        "given": "Jiaming"
+      },
+      {
+        "family": "Cortes",
+        "given": "David"
+      }
+    ],
+    "title": "xgboost: Extreme gradient boosting (versión 3.2.1.1)",
+    "publisher": "Comprehensive R Archive Network",
+    "issued": {
+      "date-parts": [
+        [
+          2026
+        ]
+      ]
+    },
+    "accessed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          27
+        ]
+      ]
+    },
+    "DOI": "10.32614/CRAN.package.xgboost",
+    "URL": "https://CRAN.R-project.org/package=xgboost",
+    "language": "en"
+  }
+]

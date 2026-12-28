@@ -1,0 +1,33 @@
+regimen,consultas,casos
+contributivo,2,1
+contributivo,5,4
+contributivo,6,5
+contributivo,7,9
+contributivo,8,13
+contributivo,9,1
+contributivo,10,2
+contributivo,11,1
+contributivo,12,1
+contributivo,14,2
+contributivo,15,1
+subsidiado,0,5
+subsidiado,1,1
+subsidiado,3,1
+subsidiado,4,5
+subsidiado,5,7
+subsidiado,6,3
+subsidiado,7,11
+subsidiado,8,3
+subsidiado,9,1
+subsidiado,10,2
+subsidiado,13,1
+no asegurado,0,5
+no asegurado,1,4
+no asegurado,2,3
+no asegurado,3,3
+no asegurado,4,10
+no asegurado,5,2
+no asegurado,6,5
+no asegurado,7,3
+no asegurado,8,3
+no asegurado,9,2

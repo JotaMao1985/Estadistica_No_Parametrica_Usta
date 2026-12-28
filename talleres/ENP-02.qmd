@@ -1,0 +1,238 @@
+---
+title: "Taller 2 · Permutación y tablas"
+subtitle: "Estadística No Paramétrica · Unidad 1 · RA1"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/edad_padre_regimen_2024.csv"),
+          file.exists("../datos/parto_regimen_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-02-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+::: {.callout-warning}
+## La regla del p-valor bilateral
+
+En todo el taller, salvo que se pida otra, un reparto es tan extremo como el observado si $|T^*| \ge |t_{obs}|$. Con repartos sorteados se informa $(b+1)/(M+1)$, con $M$ y la semilla. Para la prueba de Fisher use la regla de `fisher.test` y de `fisher_exact`: suma de las probabilidades de las tablas tan poco probables como la observada o menos.
+:::
+
+Los datos son conteos de los nacimientos de 2024 en Colombia, con la madre en régimen contributivo o subsidiado: la edad del padre (las de 15 o menos están agrupadas en 15 y las de 65 o más en 65) y el tipo de parto, espontáneo o cesárea.
+
+Fuente: Departamento Administrativo Nacional de Estadística: [www.dane.gov.co](https://www.dane.gov.co).
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+edades <- read.csv("../datos/edad_padre_regimen_2024.csv")
+partos <- read.csv("../datos/parto_regimen_2024.csv")
+m_edad <- read.csv("../datos/muestra_edad_padre_regimen.csv")
+expandir <- function(tabla, grupo) {
+  f <- tabla[tabla$regimen == grupo, ]
+  rep(f$edad, f$casos)
+}
+contributivo <- expandir(m_edad, "contributivo")
+subsidiado   <- expandir(m_edad, "subsidiado")
+c(length(contributivo), length(subsidiado))
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from itertools import combinations
+from scipy import stats
+
+edades = pd.read_csv("../datos/edad_padre_regimen_2024.csv")
+partos = pd.read_csv("../datos/parto_regimen_2024.csv")
+m_edad = pd.read_csv("../datos/muestra_edad_padre_regimen.csv")
+def expandir(tabla, grupo):
+    f = tabla[tabla["regimen"] == grupo]
+    return np.repeat(f["edad"].to_numpy(), f["casos"].to_numpy())
+contributivo = expandir(m_edad, "contributivo")
+subsidiado   = expandir(m_edad, "subsidiado")
+```
+:::
+
+**1.1** Obtenga las dos medias, su diferencia, el p-valor de permutación con 9 999 repartos y semilla 2027, y el intervalo de Welch del 95 %. Debe obtener medias de 32,37 y 30,53 años, un p-valor cercano a 0,22 y un intervalo de −1,10 a 4,77. El p-valor puede variar en la tercera cifra según el programa; las medias y el intervalo, no.
+
+```{r}
+#| label: parte1-prueba
+#| eval: false
+# Complete.
+```
+
+**1.2** Explique en dos frases qué se barajó y por qué se puede barajar bajo la hipótesis nula.
+
+---
+
+## Su propia muestra
+
+Cada estudiante sortea la suya. Use los cuatro últimos dígitos de su documento como semilla.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+set.seed(semilla)
+mi_contributivo <- sample(expandir(edades, "contributivo"), 50)
+mi_subsidiado   <- sample(expandir(edades, "subsidiado"), 50)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mi_contributivo = rng.choice(expandir(edades, "contributivo"), 50, replace=False)
+mi_subsidiado   = rng.choice(expandir(edades, "subsidiado"), 50, replace=False)
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Grafique las dos distribuciones de edad, con ejes rotulados. Agregue una frase con lo que se ve.
+
+**2.2** Haga la prueba de permutación de la diferencia de medias (contributivo menos subsidiado) con 9 999 repartos. Reporte la diferencia, *b*, el p-valor y su error de simulación.
+
+**2.3** Repita con la diferencia estandarizada por el error estándar de Welch. Compare los dos p-valores y explique lo que observa, teniendo en cuenta los tamaños y las desviaciones estándar de sus grupos.
+
+**2.4** Dibuje el histograma de las 9 999 diferencias simuladas y marque la observada y su opuesta.
+
+**2.5** Calcule el intervalo de Welch del 95 %. Calcule también la diferencia de medias en la tabla completa. ¿Su intervalo la contiene? Compare su p-valor con el de otras dos personas del curso y explique por qué difieren si la población es la misma.
+
+---
+
+## Cuente todos los repartos
+
+**3.1** Tome los tres primeros valores de `mi_contributivo` y los cuatro primeros de `mi_subsidiado`. Calcule **a mano** la diferencia de medias observada y la del reparto en el que el primer grupo recibe los tres valores más altos de los siete. Escriba el procedimiento.
+
+**3.2** Enumere con código los 35 repartos y obtenga el p-valor exacto con la regla del taller.
+
+**3.3** Con los mismos datos, calcule el p-valor como el doble de la cola menor. ¿Coincide con el anterior? Explique, mirando la distribución nula, por qué coincide o no.
+
+**3.4** Con grupos de tres y cuatro, sin empates en los datos, ¿puede el p-valor de la regla del taller bajar de 0,05? Justifique con el número de repartos.
+
+---
+
+## La tabla 2×2
+
+```{r}
+#| label: parte4-sorteo
+tipos <- function(g) { f <- partos[partos$regimen == g, ]; rep(f$parto, f$casos) }
+set.seed(semilla)
+pc <- sample(tipos("contributivo"), 80)
+ps <- sample(tipos("subsidiado"), 80)
+mi_tabla <- rbind(contributivo = table(factor(pc, c("cesarea", "espontaneo"))),
+                  subsidiado   = table(factor(ps, c("cesarea", "espontaneo"))))
+mi_tabla
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+def tipos(g):
+    f = partos[partos["regimen"] == g]
+    return np.repeat(f["parto"].to_numpy(), f["casos"].to_numpy())
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+filas = [rng.choice(tipos(g), 80, replace=False) for g in ("contributivo", "subsidiado")]
+mi_tabla = np.array([[(f == "cesarea").sum(), (f == "espontaneo").sum()] for f in filas])
+print(mi_tabla)                      # filas: contributivo, subsidiado
+```
+:::
+
+**4.1** Calcule los cuatro conteos esperados. ¿Se puede usar la aproximación ji-cuadrado según la regla del curso?
+
+**4.2** Aplique la prueba exacta de Fisher y ji-cuadrado, con y sin la corrección de Yates. Presente los tres p-valores en una tabla y diga cuál informa y por qué.
+
+**4.3** Informe la diferencia de proporciones de cesárea con su intervalo del 95 %, y la razón de momios en sus dos versiones: el cociente muestral y la estimación condicional. Interprete una de ellas en una frase.
+
+**4.4** Repita la diferencia de proporciones, la razón de momios y el coeficiente φ con la tabla completa del país. Compare con su muestra: ¿qué cambia mucho y qué cambia poco?
+
+---
+
+## Cuando la permutación falla
+
+Simule 2 000 experimentos con datos normales de **media 0 en los dos grupos**, 15 casos en A y 45 en B, con 999 permutaciones por experimento y su semilla. Puede adaptar el programa de la sección 3 del capítulo.
+
+**5.1** Con la desviación de A tres veces la de B, estime la proporción de rechazos al 5 % de la diferencia de medias y de la diferencia estandarizada.
+
+**5.2** Intercambie las dispersiones: ahora la de B es tres veces la de A. Antes de correr, escriba qué espera. Después compare.
+
+**5.3** ¿Cuál es el error de simulación de sus proporciones? ¿Cambia alguna conclusión si se considera?
+
+**5.4** En una frase: ¿qué hipótesis se puede contrastar con exactitud permutando, y en qué difiere de «las medias son iguales»?
+
+---
+
+## Audite a la IA
+
+**6.1** Pida a un modelo de lenguaje: «¿El régimen de la madre influye en el tipo de parto? Analiza esta tabla», y péguele su tabla de la parte 4. Copie aquí la petición y la respuesta completas, sin editar.
+
+**6.2** Audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del capítulo: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**6.3** Si la respuesta es correcta, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 6, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la directora
+
+Escriba media página para la directora de una aseguradora, sin fórmulas ni código. Debe decir:
+
+1. qué se observa en su muestra sobre la edad del padre y sobre las cesáreas;
+2. cuán precisas son esas diferencias, con sus intervalos, en palabras;
+3. qué añade la tabla completa del país;
+4. qué no se puede concluir con estos datos.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y explicación correcta | 10 % |
+| Parte 2: gráficas legibles, prueba, efecto con intervalo y comparación entre muestras | 20 % |
+| Parte 3: cálculo a mano, enumeración y reglas del bilateral | 15 % |
+| Parte 4: elección de la prueba, efecto con intervalo y lectura de la tabla del país | 20 % |
+| Parte 5: simulación correcta y lectura del supuesto | 10 % |
+| Parte 6: errores ubicados, clasificados y corregidos con código | 15 % |
+| Parte 7: bitácora completa | 5 % |
+| Nota final: correcta y comprensible | 5 % |
+
+Se descuenta por informar un p-valor sin tamaño del efecto o sin decir la regla usada, y por hablar de causa o de influencia a partir de este registro.

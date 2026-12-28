@@ -1,0 +1,27 @@
+# Entorno reproducible de Estadística No Paramétrica · Universidad Santo Tomás 2027-I
+#
+#   conda env create -f entorno/environment.yml
+#   conda activate no-parametrica
+#
+# Restricciones de mínimo, no exactas: un `=` estricto deja de resolver a los
+# pocos meses. Para congelar un entorno concreto: `conda env export --no-builds`.
+name: no-parametrica
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.12
+  - numpy>=2.0
+  - pandas>=2.2
+  - scipy>=1.15             # `mannwhitneyu`, `wilcoxon` y `permutation_test` cambian entre versiones
+  - statsmodels>=0.14       # Q de Cochran, Holm y BH, LOWESS, regresión cuantil, GAM
+  - scikit-learn>=1.5       # KDE, k-NN, bosques, boosting
+  - matplotlib>=3.8
+  - seaborn>=0.13
+  - jupyterlab>=4.0
+  - ipykernel
+  - pip
+  - pip:
+      - scikit-posthocs>=0.11   # Dunn, Nemenyi
+      - mapie>=1.0              # la API 1.x no es la de los tutoriales 0.x

@@ -1,0 +1,72 @@
+# ---------------------------------------------------------------------------
+# Estadística No Paramétrica · Universidad Santo Tomás · 2027-I
+# ---------------------------------------------------------------------------
+
+# Documento institucional de la USTA, con datos de contacto y la rúbrica. El
+# material ya cita textualmente lo que necesita (RA, contenidos, horas).
+Syllabus*.xlsx
+
+# Instrumentos de evaluación con clave, casos y rúbricas. El repositorio es
+# PÚBLICO. Estas carpetas llevan su propio git local, para que tengan historia.
+/instrumentos/
+Banco Moodle/
+
+# Claves de los talleres. El taller sí se publica; lo que dice cuál es la buena
+# respuesta, no.
+talleres/clave/
+
+# Microdatos originales y muestras de casos. El DANE prohíbe reproducirlos en
+# medios de acceso múltiple sin su visto bueno escrito. Los agregados de
+# `datos/*.csv` SÍ se versionan: sin ellos la comprobación 9 no podría existir.
+/datos/privado/
+
+# Registros individuales del archivo público de NCHS. El acuerdo de uso no dice
+# si se pueden publicar extractos: el docente decidió no publicarlos (2026-12-27).
+/datos/muestra_nacimientos_eeuu.csv
+
+# ---------------------------------------------------------------------------
+# Generados y temporales
+# ---------------------------------------------------------------------------
+
+# Copia de seguridad que deja `migrar.py` antes de estampar. Es local: el
+# historial de git cumple esa función mucho mejor.
+*.bak
+
+# Salida de `quarto render`. `_quarto.yml` la manda a `talleres/_salida/` y son
+# artefactos de construcción. Lo que se versiona es el `.qmd`, que
+# es la fuente; el HTML lo regenera cualquiera con `quarto render`.
+talleres/_salida/
+talleres/*_files/
+.quarto/
+
+# Entorno de conda materializado y cachés de las librerías pesadas.
+.conda/
+.venv/
+entorno/.conda-lock*
+
+# Quarto
+talleres/_site/
+talleres/.quarto/
+/.quarto/
+*_files/
+*_cache/
+
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+
+# Configuración local del servidor de vista previa: suele llevar rutas
+# absolutas del equipo de cada quien. Se versiona la plantilla.
+.claude/launch.json
+
+# ---------------------------------------------------------------------------
+# Vault privado de Obsidian.
+# Lleva los extractos de libros y normas con su página: no se publican. Al
+# repositorio solo va lo que el verificador necesita, en `Material html/_fuentes/`.
+# El vault tiene su propio git local dentro de `Vault/`.
+/Vault/
+/.obsidian/
+Material html/_fuentes/.cerrojo

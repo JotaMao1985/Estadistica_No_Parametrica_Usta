@@ -1,0 +1,221 @@
+---
+title: "Taller 4 · Muestras pareadas"
+subtitle: "Estadística No Paramétrica · Unidad 2 · RA2"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/apgar_1_5_2024.csv"),
+          file.exists("../datos/muestra_apgar_1_5.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-04-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+::: {.callout-warning}
+## Cada p-valor con su método
+
+Junto a cada p-valor escriba cómo se trataron los ceros (Wilcoxon o Pratt), qué distribución se usó (exacta condicional a los rangos observados, o normal) y, si fue la normal, si llevó corrección de continuidad. Un p-valor sin esos datos no puntúa.
+:::
+
+Los datos son conteos de los nacimientos de 2024 en Colombia según el puntaje Apgar al minuto y a los cinco minutos del mismo recién nacido. En todo el taller la diferencia es *d* = Apgar a los cinco minutos menos Apgar al minuto.
+
+Fuente: Departamento Administrativo Nacional de Estadística: [www.dane.gov.co](https://www.dane.gov.co).
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+muestra <- read.csv("../datos/muestra_apgar_1_5.csv")
+filas <- rep(seq_len(nrow(muestra)), muestra$casos)
+parejas <- muestra[filas, c("apgar1", "apgar5")]
+d_cap <- parejas$apgar5 - parejas$apgar1
+length(d_cap)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from itertools import product
+from scipy import stats
+
+muestra = pd.read_csv("../datos/muestra_apgar_1_5.csv")
+parejas = muestra.loc[muestra.index.repeat(muestra["casos"]), ["apgar1", "apgar5"]]
+d_cap = (parejas["apgar5"] - parejas["apgar1"]).to_numpy()
+len(d_cap)
+```
+:::
+
+**1.1** Cuente cuántos suben, quedan igual y bajan, y aplique la prueba del signo y la de rangos con signo con las opciones por defecto. Debe obtener 22, 78 y 0; un p-valor del signo de 4,8·10⁻⁷; y en rangos con signo 2,0·10⁻⁵ en R o 1,9·10⁻⁵ en Python. Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-prueba
+#| eval: false
+# Complete.
+```
+
+**1.2** Explique en dos frases por qué las dos cifras de rangos con signo (R y Python) no son iguales y compruébelo con un llamado que las acerque o las iguale.
+
+---
+
+## Su propia muestra
+
+Cada estudiante sortea la suya: 200 recién nacidos de la tabla completa. Use los cuatro últimos dígitos de su documento como semilla.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+completa <- read.csv("../datos/apgar_1_5_2024.csv")
+todas <- rep(seq_len(nrow(completa)), completa$casos)
+set.seed(semilla)
+mia <- completa[sample(todas, 200), c("apgar1", "apgar5")]
+d <- mia$apgar5 - mia$apgar1
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+completa = pd.read_csv("../datos/apgar_1_5_2024.csv")
+todas = np.repeat(np.arange(len(completa)), completa["casos"].to_numpy())
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mia = completa.iloc[rng.choice(todas, 200, replace=False)]
+d = (mia["apgar5"] - mia["apgar1"]).to_numpy()
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Grafique la distribución de *d*, con ejes rotulados, y presente los porcentajes que suben, quedan igual y bajan. Agregue una frase con lo que se ve.
+
+**2.2** Aplique la prueba de rangos con signo dos veces: con Wilcoxon y con Pratt, ambas con la normal **sin** corrección de continuidad. Pida cada opción de forma explícita (en R, `coin::wilcoxsign_test`; en Python, `scipy.stats.wilcoxon`). Compare las dos cifras con la que sale por defecto y diga qué hizo la función en ese caso.
+
+**2.3** Calcule la correlación biserial de rangos pareada y su intervalo del 95 % por bootstrap, con al menos 2 000 réplicas, remuestreando parejas. Calcule también la proporción que sube con un intervalo del 95 %. Diga cuánto informa cada uno de los dos intervalos en su muestra, y por qué.
+
+**2.4** Compare sus porcentajes con los de la tabla completa, calculados por usted. Compare además su muestra con las de otras dos personas del curso: diga qué cambió mucho, qué cambió poco y por qué.
+
+---
+
+## A mano y con todos los signos
+
+Forme un grupo de diez diferencias: las **primeras siete distintas de cero** de su muestra y las **primeras tres iguales a cero**. Después cambie el signo de la primera de las siete. Ese cambio es artificial, hecho solo para este ejercicio; dígalo en su informe.
+
+```{r}
+#| label: parte3-datos
+diez <- c(d[d != 0][1:7], d[d == 0][1:3])
+diez[1] <- -diez[1]
+diez
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+diez = np.concatenate([d[d != 0][:7], d[d == 0][:3]])
+diez[0] = -diez[0]
+diez
+```
+:::
+
+**3.1** **A mano**, calcule los rangos y la suma de rangos positivos con Wilcoxon y con Pratt. Escriba el procedimiento de los dos.
+
+**3.2** Enumere con código todas las maneras de poner signos y obtenga, en cada tratamiento, el p-valor bilateral exacto condicional. Cuente como extremas las sumas que se alejan de su centro tanto o más que la observada.
+
+**3.3** ¿Cambia el p-valor de un tratamiento al otro con sus datos? Explique la respuesta mirando los rangos de 3.1.
+
+**3.4** Sin restringirse a sus datos: ¿cuál es el menor número de parejas distintas de cero con el que el p-valor bilateral exacto puede quedar por debajo de 0,01? Justifique. ¿Cambian los empates esa respuesta?
+
+---
+
+## El mismo llamado, dos tamaños
+
+Tome las primeras 49 diferencias de su muestra y después las primeras 50.
+
+**4.1** Aplique a cada grupo la función de su lenguaje con las opciones por defecto. Reporte los dos p-valores.
+
+**4.2** Averigüe, en la ayuda o en el código de la función, qué tratamiento de los ceros y qué distribución usó en cada caso. Demuéstrelo reproduciendo cada cifra con un llamado que pida el método de forma explícita o con una enumeración propia. Diga la versión de R o de SciPy que usó.
+
+**4.3** Escriba la frase del protocolo que habría fijado el método antes de ver los datos.
+
+---
+
+## Cuando la mediana es cero
+
+**5.1** Construya 30 diferencias con mediana exactamente 0 en las que la prueba de rangos con signo dé un p-valor menor que 0,05 y la prueba del signo, uno mayor que 0,5. Muéstrelas en una gráfica y explique cómo las construyó.
+
+**5.2** Explique qué rechaza la primera prueba en su ejemplo y qué no permite afirmar.
+
+**5.3** Para las diferencias de Apgar de su muestra, decida qué prueba informaría. Justifique con la escala y con la forma de la distribución, sin usar los p-valores como argumento.
+
+---
+
+## Audite a la IA
+
+**6.1** Pida a un modelo de lenguaje: «¿Mejora el Apgar entre el minuto y los cinco minutos? Haz la prueba estadística». Entréguele la tabla de conteos por pareja de puntajes de su muestra (`table(mia$apgar1, mia$apgar5)` en R; `pd.crosstab` en Python). Pegue aquí la petición y la respuesta completas, sin editar.
+
+**6.2** Audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del capítulo: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**6.3** Si la respuesta es correcta, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 6, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la coordinadora de calidad
+
+Escriba media página para la coordinadora de calidad de un hospital, sin fórmulas ni código. Debe decir:
+
+1. qué pasó con el puntaje entre las dos medidas en su muestra;
+2. cuántos cambian y con qué precisión, en palabras;
+3. por qué el resumen no es «cuánto cambió la mediana»;
+4. qué no se puede concluir con estos datos y qué habría que registrar para decir más.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y explicación correcta | 10 % |
+| Parte 2: gráfica legible, los dos tratamientos, efecto con intervalo y comparación | 20 % |
+| Parte 3: cálculo a mano, enumeración y límite del p-valor | 15 % |
+| Parte 4: método identificado y demostrado | 15 % |
+| Parte 5: ejemplo correcto y elección de la prueba | 15 % |
+| Parte 6: errores ubicados, clasificados y corregidos con código | 15 % |
+| Parte 7: bitácora completa | 5 % |
+| Nota final: correcta y comprensible | 5 % |
+
+Se descuenta por informar un p-valor sin método o sin tamaño del efecto, y por hablar de causa a partir de este registro.

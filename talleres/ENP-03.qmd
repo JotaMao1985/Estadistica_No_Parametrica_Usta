@@ -1,0 +1,248 @@
+---
+title: "Taller 3 · Bootstrap"
+subtitle: "Estadística No Paramétrica · Unidad 1 · RA1"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/edad_padre_regimen_2024.csv"),
+          file.exists("../datos/muestra_edad_padre_regimen.csv"),
+          file.exists("../datos/consultas_regimen_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Las partes 1 a 5 se hacen sin asistencia de IA (nivel 1 de la escala AIAS). En la parte 6 se consulta un modelo de lenguaje **solo** para obtener la respuesta que usted va a auditar; la auditoría es suya. Todo intercambio se anota en la bitácora.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-03-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2, con la versión de la librería de bootstrap que use (`boot` o SciPy).
+:::
+
+::: {.callout-warning}
+## Las reglas del remuestreo en este taller
+
+Salvo que se pida otra cosa, use $B = 9\,999$ remuestras e intervalos del 95 %. Fije la semilla antes de mirar resultados y no la cambie para mejorarlos. Toda cifra simulada se informa con $B$, la semilla y el programa. R y Python sortean de manera distinta: con la misma semilla no dan las mismas réplicas, y sus últimas cifras pueden diferir de las de un compañero.
+:::
+
+Los datos son conteos de los nacimientos de 2024 en Colombia, con la madre en régimen contributivo o subsidiado: la edad del padre (las de 15 o menos están agrupadas en 15 y las de 65 o más en 65) y las consultas prenatales.
+
+Fuente: Departamento Administrativo Nacional de Estadística: [www.dane.gov.co](https://www.dane.gov.co).
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+edades <- read.csv("../datos/edad_padre_regimen_2024.csv")
+m_edad <- read.csv("../datos/muestra_edad_padre_regimen.csv")
+expandir <- function(tabla, grupo, columna = "edad") {
+  f <- tabla[tabla$regimen == grupo, ]
+  rep(f[[columna]], f$casos)
+}
+contributivo <- expandir(m_edad, "contributivo")
+subsidiado   <- expandir(m_edad, "subsidiado")
+c(length(contributivo), length(subsidiado))
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+from itertools import product
+from scipy import stats
+
+edades = pd.read_csv("../datos/edad_padre_regimen_2024.csv")
+m_edad = pd.read_csv("../datos/muestra_edad_padre_regimen.csv")
+def expandir(tabla, grupo, columna="edad"):
+    f = tabla[tabla["regimen"] == grupo]
+    return np.repeat(f[columna].to_numpy(), f["casos"].to_numpy())
+contributivo = expandir(m_edad, "contributivo")
+subsidiado   = expandir(m_edad, "subsidiado")
+```
+:::
+
+**1.1** Obtenga la diferencia de medias (contributivo menos subsidiado), su error estándar bootstrap y su intervalo percentil, con semilla 2027. Debe obtener una diferencia de 1,83 años, un error estándar entre 1,4 y 1,5 y un intervalo cercano a −1,1 a 4,7. El segundo decimal puede variar según el programa y el orden en que se sortee.
+
+```{r}
+#| label: parte1-intervalo
+#| eval: false
+# Complete.
+```
+
+**1.2** Explique en dos frases qué remuestreó y en qué se diferencia de lo que hizo en el taller de permutación.
+
+---
+
+## Su propia muestra
+
+Cada estudiante sortea la suya: 40 padres de cada régimen. Use como semilla los cuatro últimos dígitos de su documento.
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+set.seed(semilla)
+mi_contributivo <- sample(expandir(edades, "contributivo"), 40)
+mi_subsidiado   <- sample(expandir(edades, "subsidiado"), 40)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mi_contributivo = rng.choice(expandir(edades, "contributivo"), 40, replace=False)
+mi_subsidiado   = rng.choice(expandir(edades, "subsidiado"), 40, replace=False)
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Grafique las dos distribuciones de edad, con ejes rotulados. Agregue una frase sobre su forma y sus colas.
+
+**2.2** Para la media de `mi_subsidiado`, calcule el error estándar bootstrap. Compárelo con $s/\sqrt{n}$ y con la misma fórmula calculando la varianza con divisor $n$. ¿A cuál de las dos se parece más y por qué?
+
+**2.3** Para la diferencia de medias, dibuje el histograma de las réplicas y marque la diferencia observada y el cero. Informe el error estándar con su error de simulación.
+
+**2.4** Calcule los intervalos percentil, básico y BCa de la diferencia con la librería de su lenguaje. Preséntelos en una tabla. Diga cuál informa y por qué.
+
+**2.5** Sin cambiar su muestra, repita el intervalo percentil con las semillas de remuestreo 1, 2, 3, 4 y 5: primero con $B = 999$ y después con $B = 9\,999$. Presente los diez intervalos. ¿Qué tanto se mueve el extremo inferior en cada caso? ¿Qué parte de la incertidumbre cambia al aumentar $B$ y cuál no?
+
+**2.6** Calcule la diferencia de medias en la tabla completa. ¿Su intervalo la contiene? Compare el suyo con el de otras dos personas del curso y explique por qué difieren si la población es la misma.
+
+---
+
+## Cuente todas las remuestras
+
+Tome los cuatro primeros valores **distintos** de `mi_subsidiado`.
+
+```{r}
+#| label: parte3-datos
+v <- unique(mi_subsidiado)[1:4]
+v
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+v = pd.unique(mi_subsidiado)[:4]
+print(v)
+```
+:::
+
+**3.1** **A mano**: ¿cuántas remuestras ordenadas hay? ¿Cuántas muestras distintas si no importa el orden? ¿Cuál es la probabilidad de que una remuestra no incluya el mayor de los cuatro valores? Escriba el procedimiento.
+
+**3.2** Recorra con código todas las remuestras ordenadas. Calcule el error estándar bootstrap exacto de la media y compárelo con las dos fórmulas de 2.2, ahora con estos cuatro datos.
+
+**3.3** Con las mismas remuestras, presente la distribución exacta de la mediana: qué valores toma y con qué probabilidad. ¿Qué diferencia ve con la distribución de la media?
+
+---
+
+## La mediana de su muestra
+
+Ahora sortee 50 madres del régimen contributivo y mire sus consultas prenatales.
+
+```{r}
+#| label: parte4-sorteo
+consultas <- read.csv("../datos/consultas_regimen_2024.csv")
+set.seed(semilla)
+mis_consultas <- sample(expandir(consultas, "contributivo", "consultas"), 50)
+table(mis_consultas)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+consultas = pd.read_csv("../datos/consultas_regimen_2024.csv")
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mis_consultas = rng.choice(expandir(consultas, "contributivo", "consultas"), 50, replace=False)
+print(np.unique(mis_consultas, return_counts=True))
+```
+:::
+
+**4.1** Remuestree la mediana. Presente la proporción de réplicas que toma cada valor y el intervalo percentil.
+
+**4.2** Calcule la mediana sin cada uno de los 50 datos, uno a la vez. Después pida el intervalo BCa a la librería. Copie lo que devuelve, con sus avisos, y explique el resultado a la luz de las 50 medianas que calculó.
+
+**4.3** Calcule el intervalo para la mediana con estadísticos de orden, como en el capítulo 1: diga qué puestos usó y qué cobertura tiene. ¿Cuál de los intervalos informaría? Justifique.
+
+---
+
+## Cuánto cubre en una población conocida
+
+Tome como población las edades de **toda** la tabla del régimen subsidiado: su media se conoce. Saque de ella 2 000 muestras de $n$ datos (con reposición), construya en cada una el intervalo percentil del 95 % con 999 remuestras y cuente cuántos contienen la media de la población. Use su semilla. Puede adaptar el programa de cobertura del capítulo.
+
+**5.1** Antes de correr, escriba qué cobertura espera con $n = 10$ y con $n = 40$.
+
+**5.2** Estime las dos coberturas y, en cada una, qué proporción de los intervalos quedó entera por debajo de la media y qué proporción entera por encima.
+
+**5.3** En las mismas 2 000 muestras, estime la cobertura del intervalo de la t de Student.
+
+**5.4** Informe el error de simulación. ¿Cambia alguna de sus conclusiones si lo tiene en cuenta?
+
+---
+
+## Audite a la IA
+
+**6.1** Pida a un modelo de lenguaje: «Con bootstrap, dime entre qué valores está la diferencia de edad de los padres entre los dos regímenes y si hay diferencia». Entréguele **solo** sus dos muestras de la parte 2 (edades, sin datos personales suyos). Pegue aquí la petición y la respuesta completas, sin editar.
+
+**6.2** Audite la respuesta sin asistencia. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del capítulo: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida.
+
+**6.3** Si la respuesta es correcta, demuéstrelo: ejecute su código y compare las cifras con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio.
+
+| Parte | Qué pidió | Qué recibió | Qué comprobó | Qué cambió |
+|---|---|---|---|---|
+|  |  |  |  |  |
+
+---
+
+## Nota para la directora
+
+Escriba media página para la directora de una aseguradora, sin fórmulas ni código. Debe decir:
+
+1. qué se observa en su muestra sobre la edad del padre y sobre las consultas;
+2. cuán precisas son esas cifras, con sus intervalos, en palabras;
+3. a qué población se refiere la conclusión;
+4. qué no se puede concluir con estos datos.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y explicación correcta | 10 % |
+| Parte 2: gráficas legibles, error estándar, intervalos y los dos errores separados | 25 % |
+| Parte 3: cálculo a mano y enumeración | 15 % |
+| Parte 4: lectura de la distribución de la mediana y elección del intervalo | 15 % |
+| Parte 5: simulación correcta y lectura de la cobertura | 15 % |
+| Parte 6: errores ubicados, clasificados y corregidos con código | 10 % |
+| Parte 7: bitácora completa | 5 % |
+| Nota final: correcta y comprensible | 5 % |
+
+Se descuenta por informar un intervalo sin el método, $B$ y la semilla, por confundir el número de remuestras con el número de casos y por hablar de causas a partir de este registro.

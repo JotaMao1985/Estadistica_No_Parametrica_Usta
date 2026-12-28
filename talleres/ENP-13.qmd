@@ -1,0 +1,265 @@
+---
+title: "Taller 13 · GAM y regresión cuantil"
+subtitle: "Estadística No Paramétrica · Unidad 5 · RA5"
+author: "NOMBRE Y DOCUMENTO: reemplace esta línea"
+date: today
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+stopifnot(file.exists("../datos/muestra_nacimientos_eeuu.csv"),
+          file.exists("../datos/peso_semanas_eeuu_2024.csv"))
+```
+
+## Antes de empezar {.unnumbered}
+
+::: {.callout-important}
+## Uso de IA
+
+Puede usar un modelo de lenguaje en las partes 1 a 7, si registra cada intercambio en la bitácora (parte 9). La auditoría de la parte 8 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
+:::
+
+::: {.callout-warning}
+## La muestra es privada y se entrega por el aula
+
+El docente le entrega por el aula `muestra_nacimientos_eeuu.csv`. Cópielo en la carpeta `datos/`. **No lo publique, no lo suba a ningún repositorio y no pegue sus filas en una IA.** Ajuste con la parte `entrena` y evalúe con la parte `prueba`. No use las demás partes. Su entrega no debe imprimir filas de la tabla, salvo los pocos pesos que se piden para calcular a mano.
+:::
+
+::: {.callout-note}
+## Qué entrega
+
+Un archivo `ENP-13-Apellido.html`, compilado desde este `.qmd`, con todos los bloques ejecutados y sin errores. Puede trabajar en R o en Python; dígalo en la primera línea de la parte 2.
+:::
+
+Son nacimientos de 2024 en **Estados Unidos**, de un solo bebé y de madres residentes, entre 24 y 42 semanas. No son datos de Colombia: en los microdatos del DANE el peso viene por intervalos. La tabla pública `datos/peso_semanas_eeuu_2024.csv` resume el registro del año: casos, media y percentiles 10, 50 y 90 del peso por semana, sexo y tabaco, solo en casillas con 100 casos o más. «Fuma» quiere decir que la madre declaró haber fumado en algún trimestre.
+
+Fuente: National Center for Health Statistics, *Natality public use file, 2024*.
+
+---
+
+## Reproduzca el capítulo
+
+```{r}
+#| label: parte1-carga
+library(mgcv); library(quantreg); library(splines)
+
+d <- read.csv("../datos/muestra_nacimientos_eeuu.csv", stringsAsFactors = TRUE)
+entrena <- d[d$parte == "entrena", ]
+prueba  <- d[d$parte == "prueba", ]
+tabla <- read.csv("../datos/peso_semanas_eeuu_2024.csv")
+nrow(entrena); nrow(prueba)
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+import numpy as np, pandas as pd
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from scipy.interpolate import BSpline
+from statsmodels.gam.api import GLMGam, BSplines
+
+d = pd.read_csv("../datos/muestra_nacimientos_eeuu.csv")
+entrena = d[d.parte == "entrena"].reset_index(drop=True)
+prueba = d[d.parte == "prueba"].reset_index(drop=True)
+tabla = pd.read_csv("../datos/peso_semanas_eeuu_2024.csv")
+print(len(entrena), len(prueba))
+```
+:::
+
+**1.1** Con los 2 000 nacidos de `entrena`, ajuste el GAM del capítulo (una curva para semanas, edad de la madre e índice de masa corporal, y términos lineales para sexo, fuma, hipertensión y primero) y la regresión cuantil del percentil 10 con la base de semanas del capítulo. Reporte los grados de libertad efectivos (gle) de las tres curvas y los dos coeficientes de «fuma». Deben darle:
+
+| | gle semanas | gle edad | gle IMC | fuma en el GAM | fuma en p10 |
+|---|---:|---:|---:|---:|---:|
+| R (`mgcv`, REML; `quantreg`) | 4,35 | 1,00 | 2,27 | −186 g | −268 g |
+| Python (`GLMGam` con la receta del capítulo) | 3,27 | 1,00 | 1,46 | −188 g | −268 g |
+
+Si no coinciden, busque la causa antes de seguir.
+
+```{r}
+#| label: parte1-cifras
+#| eval: false
+# Complete.
+```
+
+**1.2** Los dos coeficientes de «fuma» responden preguntas distintas. Escriba qué compara cada uno, en una frase para cada uno y sin la palabra «efecto».
+
+---
+
+## Su propia muestra
+
+Cada estudiante sortea 1 000 nacidos de `entrena`. Use como semilla los cuatro últimos dígitos de su documento. **Desde aquí todo se ajusta con `mia`.**
+
+```{r}
+#| label: parte2-sorteo
+semilla <- 1234                      # <- ponga los suyos
+
+set.seed(semilla)
+mia <- entrena[sample(nrow(entrena), 1000), ]
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+rng = np.random.default_rng(1234)    # <- ponga los suyos
+mia = entrena.iloc[rng.choice(len(entrena), 1000, replace=False)].reset_index(drop=True)
+```
+
+La misma semilla da muestras distintas en R y en Python. No es un error.
+:::
+
+**2.1** Grafique el peso frente a las semanas, con un panel o un color para «fuma». Debajo, con el mismo eje horizontal, muestre cuántos nacidos tiene en cada semana. Dé además una tabla de dos por dos: fuma y parto antes de la semana 37. Escriba qué regiones de la gráfica y de la tabla tienen muy pocos casos.
+
+---
+
+## Un quiebre, a mano
+
+**3.1** Calcule el peso medio de su muestra, en kg, en cada semana de la 35 a la 41. Tome esos siete puntos como datos. Ajuste **a mano** (calculadora u hoja de cálculo, con los pasos a la vista):
+
+a) la recta de mínimos cuadrados;
+b) el spline lineal con un nodo en la semana 39: columna h, lo que queda de h después de quitarle su propia recta, y los tres coeficientes;
+c) el quiebre y los gle cuando se penaliza solo el quiebre con λ;
+d) el λ que deja el quiebre en la mitad y el λ que deja la curva con 2,25 gle.
+
+Verifique b), c) y d) con matrices en su lenguaje.
+
+```{r}
+#| label: parte3-medias
+m <- with(mia[mia$semanas >= 35 & mia$semanas <= 41, ], tapply(peso / 1000, semanas, mean))
+n <- with(mia[mia$semanas >= 35 & mia$semanas <= 41, ], tapply(peso, semanas, length))
+data.frame(semana = as.integer(names(m)), casos = as.integer(n), media_kg = round(as.numeric(m), 3))
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+g = mia[mia.semanas.between(35, 41)].groupby("semanas").peso.agg(["size", "mean"])
+g["mean"] = g["mean"] / 1000
+print(g.round(3))
+```
+:::
+
+**3.2** Ahora ajuste el spline con λ = 0 sobre los nacidos de esas semanas, **sin agruparlos**. ¿Obtiene los coeficientes de 3.1? Encuentre una cuenta con solo siete filas que reproduzca exactamente el ajuste con todos los nacidos, compruébela con λ = 0 y con λ = 10, y explique qué cambia en el significado de un mismo λ entre 3.1 y esta cuenta.
+
+---
+
+## La penalización con la base completa
+
+**4.1** Con los 12 B-splines cúbicos del capítulo (nodos de 18 a 48 cada dos semanas) y castigo sobre las segundas diferencias, escoja λ por validación cruzada generalizada en la rejilla 10^−2, 10^−1,75, …, 10^5. Dibuje en una figura las curvas con λ = 0,001, con el λ escogido y con λ = 1000, junto con la media del registro. Dé una tabla con la mayor distancia al registro de cada curva en tres tramos: hasta la semana 31, de la 32 a la 36 y desde la 37. Las semanas, entre la menor y la mayor de su muestra.
+
+**4.2** Quien trabaje en R: ajuste con `gam` la misma familia de curvas (`s(semanas, bs = "ps", k = 12, m = c(2, 2))`, con sus nodos en el argumento `knots` y `method = "GCV.Cp"`). ¿Son la misma curva que la suya? ¿El `sp` que informa `gam` es su λ? Demuestre su respuesta con cifras. Quien trabaje en Python: ajuste una sola curva de las semanas con `GLMGam`, diga en qué difiere su receta de la de 4.1 y mida la mayor diferencia entre las dos curvas.
+
+```{r}
+#| label: parte4-curvas
+#| eval: false
+# Complete.
+```
+
+---
+
+## El GAM de su muestra
+
+**5.1** Ajuste el GAM completo. Grafique las tres curvas parciales con su banda. Informe cuánto cambia el peso estimado entre las semanas 38 y 40, entre un IMC de 21 y uno de 31 y entre 25 y 35 años de edad. Diga qué permite afirmar cada banda y su p-valor aproximado.
+
+**5.2** ¿Alcanza la base? Revise con `k.check` (o su equivalente escrito por usted), suba `k` hasta donde sus datos lo permitan y cambie el criterio de REML a GCV. En Python, cambie `df` y la rejilla de penalizaciones. Haga una tabla con los gle, el coeficiente de «fuma» y la mayor diferencia en los valores ajustados de cada versión frente a la de partida.
+
+**5.3** Prediga para una niña de madre que no fumó, de 30 años, IMC 26,4, sin hipertensión y con un hijo anterior o más, de la semana 32 a la 42. Compare con la media del registro de las niñas sin tabaco. Diga en qué difieren las dos cantidades que está comparando. Después pida al modelo las semanas 22 y 44, ejecute, y diga qué entregaría a una unidad neonatal.
+
+---
+
+## Cuantiles
+
+**6.1** Tome, en kg, los pesos de los **siete primeros** nacidos de su muestra y calcule **a mano** la pérdida pinball con τ = 0,3 en cada uno de ellos. Diga cuál la hace mínima. Repita con los **diez primeros** y describa todos los valores de *q* que dan el mínimo. Compare, en los dos casos, con la función de cuantil de su lenguaje y con una regresión cuantil sin variables, y explique las diferencias que aparezcan.
+
+```{r}
+#| label: parte6-pesos
+#| eval: false
+head(mia$peso, 10) / 1000
+```
+
+::: {.callout-tip collapse="true"}
+## El mismo paso en Python
+
+```python
+print(mia.peso.head(10).to_numpy() / 1000)
+```
+:::
+
+**6.2** Ajuste los percentiles 10, 50 y 90 con las semanas en base spline (grado 3, nodos en 37 y 39, extremos 24 y 42) y las demás variables lineales. Informe el número de fumadoras y el coeficiente de «fuma» en los tres percentiles, con intervalo bootstrap del 95 %. ¿Permiten sus datos afirmar que la diferencia cambia de un percentil a otro? Diga qué cálculo lo respondería y hágalo.
+
+**6.3** En el percentil 10, ajuste sin las semanas y con ellas. Después retire **una por una** cada fumadora, vuelva a ajustar los dos modelos y grafique los coeficientes que resultan. ¿Cuál de las dos cifras aguanta mejor? Describa a la fumadora que más mueve cada una solo por sus semanas, sin imprimir su fila.
+
+---
+
+## Evalúe en datos que no usó
+
+**7.1** Para los percentiles 10 **y 90**, compare en `prueba` tres métodos ajustados con `mia`: regresión cuantil con semanas en recta, con semanas en spline y la media del GAM con error normal. Tabla con pérdida pinball media y proporción bajo la curva, en total y por grupos de semanas (menos de 37, 37 y 38, 39, 40 o más). Revise si algún caso de `prueba` queda fuera del rango con que ajustó y diga qué hizo con él.
+
+**7.2** Para cada percentil, dé intervalos bootstrap del 95 % de las diferencias de pérdida frente al spline. Diga qué remuestreó y por qué. ¿Cuál método entregaría para el percentil 10 y cuál para el 90?
+
+**7.3** Ajuste los percentiles 0,05; 0,10; …; 0,95 con la recta y con el spline. ¿En cuántos casos de `prueba` se cruzan, y en qué semanas? Muestre los percentiles de un caso cruzado y proponga qué hacer, sin ordenarlos en silencio.
+
+```{r}
+#| label: parte7-evaluacion
+#| eval: false
+# Complete.
+```
+
+---
+
+## Audite a la IA
+
+**8.1** Pida a un modelo de lenguaje, sin entregarle datos: «Tengo el peso al nacer, las semanas de gestación, el sexo y si la madre fumó, de 1 000 recién nacidos. Dame código para trazar los percentiles 10 y 90 del peso según las semanas, decir si un bebé es pequeño para su edad gestacional y cuánto lo explica el tabaco». Pegue la petición y la respuesta completas, sin editar.
+
+**8.2** Ejecute el código con su muestra, en su computador, y audite la respuesta. Una fila por hallazgo:
+
+| Dónde está | Tipo de error | Qué cambia en la cifra o en la conclusión | Corrección ejecutada |
+|---|---|---|---|
+|  |  |  |  |
+
+Use los tipos de error del curso: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida. Si la respuesta es correcta, demuéstrelo con cifras que coincidan con las suyas.
+
+---
+
+## Bitácora de IA
+
+Una fila por intercambio. Si no usó IA fuera de la parte 8, escríbalo.
+
+| Parte | Petición resumida | Qué devolvió | Qué verificó y qué decidió |
+|---|---|---|---|
+|  |  |  |  |
+
+---
+
+## Nota para la coordinación de control prenatal
+
+Escriba media página, sin fórmulas y sin código. Debe decir:
+
+1. qué peso medio se espera según las semanas, con tres ejemplos y su incertidumbre;
+2. qué peso deja por debajo a uno de cada diez nacidos de una misma semana, y cómo le fue a esa regla en datos nuevos;
+3. qué muestran sus datos sobre el tabaco y con cuántas fumadoras;
+4. en qué regiones no usaría el modelo;
+5. qué no se puede concluir, en particular sobre causas y sobre un hospital colombiano.
+
+---
+
+## Rúbrica {.unnumbered}
+
+| Criterio | Peso |
+|---|---:|
+| Parte 1: cifras reproducidas y lectura de los dos coeficientes | 5 % |
+| Parte 2: descripción y regiones con pocos casos | 5 % |
+| Parte 3: cálculo a mano y cuenta agrupada | 15 % |
+| Parte 4: penalización, registro y receta del programa | 10 % |
+| Parte 5: lectura del GAM, revisión de la base y límites | 15 % |
+| Parte 6: pérdida pinball, percentiles y sensibilidad | 20 % |
+| Parte 7: evaluación en datos nuevos y cruces | 15 % |
+| Parte 8: errores ubicados, clasificados y corregidos con código | 5 % |
+| Parte 9: bitácora completa | 5 % |
+| Parte 10: nota correcta y comprensible | 5 % |
+
+Se descuenta por informar un p-valor sin tamaño del efecto, por escribir que las semanas o el tabaco «causan» una diferencia de peso y por publicar el archivo de datos.
