@@ -451,17 +451,12 @@ La versión de R se obtiene en Python con scipy.stats.contingency.odds_ratio. Fu
 ???
 La tabla es casi un censo: los intervalos solo tienen sentido si se declara una población más amplia que el año observado. Transición: ¿qué se le dice al director?
 
-## La tabla completa estrecha el intervalo, no agranda la diferencia
+## La tabla completa estrecha el intervalo, no agranda la diferencia {.plena fuente="DANE, Estadísticas Vitales 2024. Muestra de 50 nacimientos y tabla completa"}
 
-| Datos | Diferencia (puntos) | IC 95 % |
-|---|---:|---|
-| Muestra de 50 nacimientos | 8 | −19 a 35 |
-| Tabla del país | 6,7 | 6,4 a 7,0 |
-
-La diferencia del país queda dentro del intervalo de la muestra.
+![Proporción de cesáreas y diferencia entre regímenes, con su intervalo](../recursos/cap02/fig-cesareas.json){alto=460}
 
 ???
-El director quiere decir que el régimen «dispara» las cesáreas. No: nadie sorteó el régimen. Transición: la regla que queda.
+Arriba, las proporciones; abajo, la diferencia con su intervalo. En el país es tan corto que casi lo tapa el punto, y queda dentro del intervalo de la muestra. El director quiere decir que el régimen «dispara» las cesáreas. No: nadie sorteó el régimen. Transición: la regla que queda.
 
 ## Con mucho n, el p-valor no dice de qué tamaño es la diferencia {.idea}
 
@@ -506,7 +501,14 @@ El `break`. Cada día es un contraste más y el ciclo se detiene en el primero q
 :::
 
 ???
-Cada p-valor está bien calculado; el problema es el procedimiento. Transición: cuánto cuesta.
+Cada p-valor está bien calculado; el problema es el procedimiento. Transición: verlo en veinte experimentos.
+
+## Sin diferencia real, dos de veinte experimentos bajan de 0,05 alguna noche {.plena fuente="Simulación del capítulo en R: los 20 primeros experimentos A/A, semilla 2027"}
+
+![p-valor de cada noche en veinte experimentos sin diferencia](../recursos/cap02/fig-miradas.json){alto=440}
+
+???
+En un experimento A/A las dos versiones son la misma. En rosa, los dos que cruzan: uno el día 3 y otro el día 6. El círculo relleno marca las noches por debajo de 0,05. El día 10 los dos están otra vez por encima. Quien paraba esa noche anunciaba una mejora que no existe. Transición: con 20 000 experimentos, ¿qué proporción?
 
 ## Parar al primer p < 0,05 multiplica los falsos positivos {.dato cifra="19–20 %"}
 
@@ -515,7 +517,7 @@ Diez miradas en experimentos A/A. Con una sola mirada, al final, cerca del 5 %.
 <small>Fuente: simulación del capítulo, 20 000 experimentos, semilla 2027: 0,197 en R y 0,191 en Python.</small>
 
 ???
-En un experimento A/A las dos versiones son la misma: todo rechazo es un error. Transición: el orden de trabajo.
+Todo rechazo aquí es un error, porque no hay diferencia. Los dos de veinte de la figura eran una muestra pequeña; esta es la cifra estable. Transición: el orden de trabajo.
 
 ## El tamaño de la muestra se fija antes de ver resultados
 

@@ -317,7 +317,14 @@ Un minuto en parejas. Transición: el diagrama.
 :::
 
 ???
-«Dividida» porque aparta unos casos para calibrar. Vale con cualquier modelo. Transición: en código.
+«Dividida» porque aparta unos casos para calibrar. Vale con cualquier modelo. Transición: los mismos pasos, dibujados.
+
+## El umbral es uno de los errores de calibración, ya ordenados {fuente="Datos ilustrativos: dieciocho casos inventados, nivel 80 %"}
+
+![](../recursos/cap15/anim-conforme.svg){alto=455}
+
+???
+Seis clics: separar, ajustar la recta solo con los círculos, medir el error de cada rombo, ordenar los errores, tomar el puesto ⌈(9 + 1) × 0,8⌉ = 8 y formar el intervalo. Antes del quinto clic, preguntar qué puesto toca. Los segmentos no cambian de tamaño al ordenarse. Transición: en código.
 
 ## A mano son cinco líneas
 
@@ -363,7 +370,14 @@ punto, iv = mapie.predict_interval(p)
 | Ancho 2q | 1 343 g | 1 330 g |
 
 ???
-mgcv y statsmodels usan bases de curvas distintas y fijan el suavizado de otra forma. Se comprobó pasando las predicciones de mgcv por los pasos de Python: 671,6 g y 91,1 %. El intervalo de Clopper-Pearson para 1 822 de 2 000 va de 89,8 a 92,3 % y habla de este umbral. Transición: la cifra que hay que interpretar.
+mgcv y statsmodels usan bases de curvas distintas y fijan el suavizado de otra forma. Se comprobó pasando las predicciones de mgcv por los pasos de Python: 671,6 g y 91,1 %. El intervalo de Clopper-Pearson para 1 822 de 2 000 va de 89,8 a 92,3 % y habla de este umbral. Transición: de dónde sale ese umbral.
+
+## 1 800 errores quedan por debajo de q y 199 por encima {.plena fuente="NCHS 2024; R, GAM; calibra, 2 000 casos en casillas de 50 g"}
+
+![Errores absolutos en calibra y puesto 1 801](../recursos/cap15/fig-puntajes.json){alto=430}
+
+???
+Es el paso de ordenar, ahora con 2 000 casos: q es el error que ocupa el puesto 1 801. En rosa, las casillas que quedan enteras por encima. La forma no es normal y no hizo falta que lo fuera. Transición: la cifra que hay que interpretar.
 
 ## Todos reciben el mismo ancho, cerca de 1,3 kg {.dato cifra="± 672 g" fuente="R, GAM; calibra, 2 000 casos"}
 
@@ -575,7 +589,14 @@ a <- predict(bajo, p) - Q; b <- predict(alto, p) + Q
 ```
 
 ???
-`f` usa la base de semanas del capítulo 13. En Python Q también es −6,3 g. MAPIE por defecto corrige cada extremo por separado, con α/2 en cada uno; para la versión del artículo, symmetric_correction=True. Transición: la tabla.
+`f` usa la base de semanas del capítulo 13. En Python Q también es −6,3 g. MAPIE por defecto corrige cada extremo por separado, con α/2 en cada uno; para la versión del artículo, symmetric_correction=True. Transición: los dos intervalos, semana a semana.
+
+## Un solo q da siempre 1 343 g; la cuantil conformada cambia con la semana {.plena fuente="NCHS 2024; un mismo perfil de madre e hija, semanas 33 a 41; R"}
+
+![Intervalos del 90 % y ancho de cada uno por semana](../recursos/cap15/fig-anchos.json){alto=470}
+
+???
+Perfil: niña, madre de 30 años con IMC de 26,4, sin tabaco ni hipertensión, con hijos previos. El ancho va de 1 123 g en la semana 33 a 1 411 g en la 36. No se dibujan las semanas 30 a 32 ni la 42 porque «entrena» tiene cinco casos o menos en cada una. Transición: ¿y cubre lo prometido?
 
 ## El ancho se adapta, pero en 33 semanas o menos cubre 71,4 % {fuente="R y Python; prueba"}
 

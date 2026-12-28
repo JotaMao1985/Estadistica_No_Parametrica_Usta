@@ -54,7 +54,14 @@ $$\begin{aligned}\text{Mundo real:}\quad & F\to X_1,\dots,X_n\to\hat\theta\\ \te
 El asterisco marca lo que ocurre dentro del mundo bootstrap.
 
 ???
-Escribirlo en el tablero y dejarlo: toda la clase se lee con esta pareja. Transición: con tres datos se puede recorrer entero.
+Escribirlo en el tablero y dejarlo: toda la clase se lee con esta pareja. Transición: hacerlo a mano con tres datos.
+
+## Se saca con reposición, así que un dato puede salir dos veces {fuente="Datos ilustrativos del capítulo, sección 1. Tiempos de espera, en minutos"}
+
+![](../recursos/cap03/anim-remuestra.svg){alto=450}
+
+???
+Seis clics. Sale el 4 y se devuelve; vuelve a salir el 4; sale el 9. Su media, 5,67, es una réplica. Después, otra remuestra entera, 2, 9 y 2, y su réplica, 4,33. Antes del segundo clic, preguntar si el 4 puede repetirse. Transición: ¿cuántas remuestras como estas hay?
 
 ## Con los tiempos 2, 4 y 9, ¿cuántas remuestras ordenadas hay? {.pregunta etiqueta="R1 · Traza"}
 
@@ -63,7 +70,7 @@ Escribirlo en el tablero y dejarlo: toda la clase se lee con esta pareja. Transi
 :::
 
 ???
-Datos ilustrativos, en minutos. Pedir además cuántas de las 27 dan la muestra 2, 4, 9 (son 6). La traza completa está en la sección 1. Transición: en código.
+Pedir además cuántas de las 27 dan la muestra 2, 4, 9 (son 6). La traza completa está en la sección 1. Transición: en código.
 
 ## Las 27 remuestras se pueden escribir todas, sin azar
 
@@ -236,7 +243,14 @@ $$\left[\,q^*_{0{,}025},\;q^*_{0{,}975}\,\right]$$
 <small>Fuente: Wasserman (2006), p. 34.</small>
 
 ???
-Aprovechar el histograma anterior: señalar dónde quedan el 2,5 % de cada lado. Transición: otra manera de usar los mismos cuantiles.
+Se ordenan las réplicas y se cuenta el 2,5 % desde cada extremo. Transición: verlo con las edades.
+
+## El percentil deja fuera cerca de 250 réplicas por cada lado {.plena fuente="DANE, Estadísticas Vitales 2024. boot 1.3-32, 9999 remuestras, semilla 2027"}
+
+![Réplicas de la diferencia de medias y límites del percentil](../recursos/cap03/fig-replicas.json){alto=430}
+
+???
+Son las réplicas de boot, el programa que viene enseguida, y no las de la sección 2: por eso las barras no son idénticas. El intervalo va de −1,13 a 4,70 y el cero queda dentro. En rosa, las casillas que quedan enteras por fuera. Transición: otra manera de usar los mismos cuantiles.
 
 ## El básico refleja el percentil alrededor de la estimación
 
@@ -266,18 +280,12 @@ ic <- boot.ci(b, type = c("perc", "basic", "bca"))
 ???
 `strata` obliga a remuestrear dentro de cada grupo. En SciPy, `bootstrap` recibe cada grupo como una muestra aparte. Transición: los resultados.
 
-## Los tres métodos y los dos lenguajes dicen lo mismo
+## Los tres métodos y los dos lenguajes dicen lo mismo {.plena fuente="DANE, Estadísticas Vitales 2024. boot 1.3-32 y SciPy 1.18.1, 9999 remuestras, semilla 2027"}
 
-| Método | R | Python |
-|---|---:|---:|
-| Percentil | −1,13 a 4,70 | −1,10 a 4,67 |
-| Básico | −1,03 a 4,80 | −1,00 a 4,77 |
-| BCa | −1,18 a 4,66 | −1,16 a 4,62 |
-
-<small>Fuente: DANE, Estadísticas Vitales 2024. boot 1.3-32 y SciPy 1.18.1, 9999 remuestras, semilla 2027.</small>
+![Seis intervalos del 95 % para la diferencia de edades medias](../recursos/cap03/fig-seis.json){alto=430}
 
 ???
-Welch, del capítulo 2, iba de −1,10 a 4,77. Las diferencias entre lenguajes están en el segundo decimal y son sobre todo simulación. BCa es la sección que sigue. Transición: cuántas remuestras.
+El punto es la diferencia observada, 1,83 años; la línea oscura marca el cero. Welch, del capítulo 2, iba de −1,10 a 4,77. Las diferencias entre lenguajes están en el segundo decimal y son sobre todo simulación. BCa es la sección que sigue. Transición: cuántas remuestras.
 
 ## Con los seis intervalos, ¿qué puede decir de los dos regímenes? {.pregunta etiqueta="R7 · Interprete"}
 

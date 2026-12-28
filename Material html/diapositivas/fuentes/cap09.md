@@ -126,7 +126,14 @@ Bonferroni, 1 (límite 0,00714). Holm, 2: se detiene en 0,027, que supera 0,010.
 :::
 
 ???
-Dos minutos con calculadora. Escriba los tres primeros escalones en el tablero: 0,0071; 0,0083; 0,0100. Transición: el mismo cálculo en código.
+Dos minutos con calculadora. No muestre todavía los escalones. Transición: la escalera, puesto por puesto.
+
+## Holm sube desde el menor y se detiene en el primer fallo {fuente="Siete p-valores ilustrativos, α = 0,05. Los triángulos no caben en la escala"}
+
+![](../recursos/cap09/anim-holm.svg){alto=450}
+
+???
+Cuatro clics: 0,05/7, 0,05/6 y 0,05/5, y al final los que quedan sin rechazar por haberse detenido. En el tercero, 0,027 supera 0,0100. Pregunte antes del último clic qué pasa con los otros cuatro. Transición: el mismo cálculo en código.
 
 ## El p ajustado de Holm nunca baja respecto del anterior {columnas=1:1}
 
@@ -216,14 +223,21 @@ Sí. El quinto, 0,031, queda bajo su límite de 0,0357 y arrastra a los anterior
 :::
 
 ???
-Deje que respondan antes de mostrar la figura. Transición: los tres límites en un solo dibujo.
+Deje que respondan antes de mostrar la figura. Transición: la recta, desde el final.
+
+## BH baja desde el mayor y se detiene en el primero que cumple {fuente="Los mismos siete p-valores, q = 0,05. Los triángulos no caben en la escala"}
+
+![](../recursos/cap09/anim-bh.svg){alto=450}
+
+???
+Cuatro clics: la recta con sus siete límites; los puestos 7 y 6, que no cumplen; el 5, que sí (0,031 frente a 0,0357); y los cuatro anteriores, que entran con él. Señale 0,027: está por encima de su propio límite, 0,0214, y aun así se rechaza. Transición: las dos reglas en un solo dibujo.
 
 ## La recta de BH queda por encima de la escalera de Holm {fuente="Siete p-valores ilustrativos. La escala corta en 0,06: quedan fuera 0,180 y 0,450"}
 
 ![](../recursos/cap09/fig-recta.json){alto=440}
 
 ???
-Recorra los puntos de derecha a izquierda hasta el primero que queda bajo la recta: el quinto. Transición: cuente los rechazos con cada método.
+Compare las dos reglas puesto por puesto: empiezan juntas y se separan desde el segundo. Transición: cuente los rechazos con cada método.
 
 ## Con los mismos siete p-valores, cada método entrega otra lista
 

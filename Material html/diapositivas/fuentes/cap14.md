@@ -193,7 +193,14 @@ SCR 1,03; 0,13 y 1,18. Corta en 38,5, con medias 2,20 y 3,53.
 :::
 
 ???
-Tres grupos, un corte por grupo. El mejor corte cambió con otros pesos. Transición: ¿cuánto se deja crecer?
+Tres grupos, un corte por grupo. El mejor corte cambió con otros pesos. Transición: varios cortes seguidos, con dos variables.
+
+## Un árbol parte el plano en rectángulos y predice una media en cada uno {.plena fuente="NCHS 2024; entrena, 2 000 casos. Árbol de tres niveles; peso medio en kg"}
+
+![Peso medio de cada hoja según semanas e IMC](../recursos/cap14/fig-zonas.json){alto=440}
+
+???
+Cuanto más gruesa la línea blanca, antes se hizo el corte. El primero, en 36,5 semanas, aparta a los prematuros. El IMC solo entra en los nacidos a término: una variable puede contar en una zona y no en otra. Preguntar cuánto cambia la predicción de 36 a 37 semanas y cuánto de 39 a 42. Transición: ¿cuánto se deja crecer?
 
 ## La profundidad se escoge por validación cruzada: aquí, 5 {fuente="Wasserman (2006), p. 108; NCHS 2024, entrena"}
 
