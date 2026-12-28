@@ -8,7 +8,7 @@
   loc: ""
   tema: "Nacimientos de EE. UU."
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "datos/MANIFIESTO.md"
     por: "Claude"
   extracto_sha256: "f4e88299bdfe1594a001bc70199e769f5e62ef407b30fca980867648b042d509"
@@ -19,7 +19,7 @@
   loc: "diccionario, variable PESO_NAC"
   tema: "Peso por intervalos en el DANE"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "diccionario DDI del catálogo 878"
     por: "Claude"
   extracto_sha256: "65c085af8eb31dabac46404f9cff89975ac264532e10f66b36277ac10dc8ce2a"
@@ -30,7 +30,7 @@
   loc: "p. 65"
   tema: "Estimación obstétrica"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local de la guía oficial"
     por: "Claude"
   extracto_sha256: "99170a5f834657d34ef16d53b297fde270f179319fca001514470924d39be75e"
@@ -41,7 +41,7 @@
   loc: "p. 62"
   tema: "Definición de fumadora"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local de la guía oficial"
     por: "Claude"
   extracto_sha256: "03579cea803c82b892f5dd6218a257d56c8c55ef93e4acd7272d71ec30c25b8c"
@@ -52,7 +52,7 @@
   loc: "p. 81"
   tema: "Definición de spline cúbico"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local (Construcción/textos/wasserman.txt)"
     por: "Claude"
   extracto_sha256: "e8acb187416debbff8159a40061b74336ad9b692d0d781d2ac793aa56d05827b"
@@ -63,7 +63,7 @@
   loc: "p. 83"
   tema: "Soporte de los B-splines"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local (Construcción/textos/wasserman.txt)"
     por: "Claude"
   extracto_sha256: "6ea4f533a6635541b3f4e07734886b692b9df39a60ceff1e84bc6928c917aac0"
@@ -74,7 +74,7 @@
   loc: "p. 81"
   tema: "Suma de cuadrados penalizada"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local (Construcción/textos/wasserman.txt)"
     por: "Claude"
   extracto_sha256: "7acb054ae37ffad87c4a3f69eabb72b301ce323a884242b2c7b5b506c6d7e42f"
@@ -85,7 +85,7 @@
   loc: "p. 81"
   tema: "Límites de lambda"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local (Construcción/textos/wasserman.txt)"
     por: "Claude"
   extracto_sha256: "70515ea433513571c4c79049dc01e91b3d4952b0259ae73f6eb6008471ea2a6c"
@@ -96,7 +96,7 @@
   loc: "p. 84"
   tema: "Solución penalizada"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local (Construcción/textos/wasserman.txt)"
     por: "Claude"
   extracto_sha256: "abaed94d3d545c9fd2d8e49cc3d8cc9dc1f6afda0ba0ee32b9f74c46c7c36072"
@@ -107,7 +107,7 @@
   loc: "p. 84"
   tema: "Grados de libertad efectivos"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local (Construcción/textos/wasserman.txt)"
     por: "Claude"
   extracto_sha256: "aeb468f735174f7a087a404c741872ec15b9f274595b1a978b7a2d64f889682f"
@@ -118,7 +118,7 @@
   loc: "smooth.construct.ps.smooth.spec, sec. Description"
   tema: "P-splines"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda instalada de mgcv 1.9-4"
     por: "Claude"
   extracto_sha256: "c8aaea011356c29bd74a31efbf075a43d9c895e960b9eebfe5610c96e6239758"
@@ -129,7 +129,7 @@
   loc: "p. 84"
   tema: "Elegir lambda"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local (Construcción/textos/wasserman.txt)"
     por: "Claude"
   extracto_sha256: "48388c888ebd57710185383ce0ea71aeb5815327c581ceb4d7b659d9f4973636"
@@ -140,7 +140,7 @@
   loc: "p. 103"
   tema: "Modelo aditivo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local (Construcción/textos/wasserman.txt)"
     por: "Claude"
   extracto_sha256: "eb516c4022c50d8948688fe00db7764acf7996f7e64535ca97150ced8cd26d77"
@@ -151,7 +151,7 @@
   loc: "gam.models, sec. Details"
   tema: "Curvas centradas"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda instalada de mgcv 1.9-4"
     por: "Claude"
   extracto_sha256: "8baebd99fd41563b5fb980391f2da88324a6e4ea1b1344c94cb581e628ce990f"
@@ -162,7 +162,7 @@
   loc: "p. 103"
   tema: "Backfitting"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "texto local (Construcción/textos/wasserman.txt)"
     por: "Claude"
   extracto_sha256: "075abf85a9cf75f15854ea84e35ecc2f5a80242b8944ce46fa94ea87bec7fcc1"
@@ -173,7 +173,7 @@
   loc: "summary.gam, sec. Details"
   tema: "p aproximados"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda instalada de mgcv 1.9-4"
     por: "Claude"
   extracto_sha256: "0429089d4b43f48339388b64cf4b6c9cf81422d5d3a5f24c0ad08ac46952b763"
@@ -184,7 +184,7 @@
   loc: "choose.k, sec. Description"
   tema: "Elegir k"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda instalada de mgcv 1.9-4"
     por: "Claude"
   extracto_sha256: "d25a773a842b1128b8ab90ebde5f7a22938d2d4799b68d1c1d2100d7c60e7ec0"
@@ -195,7 +195,7 @@
   loc: "k.check, sec. Details"
   tema: "k-index"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda instalada de mgcv 1.9-4"
     por: "Claude"
   extracto_sha256: "a5b463761f0b48c6a291f6875c86d8adb4b8b37fc1624e695c32786bb378ef18"
@@ -206,7 +206,7 @@
   loc: "choose.k, sec. Description"
   tema: "Subir k"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda instalada de mgcv 1.9-4"
     por: "Claude"
   extracto_sha256: "584268bd5c1b1328fb0ab598257607a27df6c4a6a5f5d39c803a063401ef0da5"
@@ -217,7 +217,7 @@
   loc: "gam, sec. Arguments, method"
   tema: "Criterio por defecto"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda instalada de mgcv 1.9-4"
     por: "Claude"
   extracto_sha256: "e2701e7db58c54e79e62e21765bc26e5cce25c979f5d4c8c2a5a857d7c21b45c"
@@ -228,7 +228,7 @@
   loc: "summary.rq, sec. Arguments, se"
   tema: "Error estándar nid"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda instalada de quantreg 6.1"
     por: "Claude"
   extracto_sha256: "ccb429407911171d39ad4617f7ecc3e17f7cff6556e442cb628a525ac5a470ef"
@@ -239,7 +239,7 @@
   loc: "QuantReg.fit, sec. Parameters"
   tema: "Error estándar de statsmodels"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "docstring de statsmodels 0.15.0"
     por: "Claude"
   extracto_sha256: "e0280281f35b5b230046ff9ced378351c3f1654b6867d2d3dec7043eb19c068c"

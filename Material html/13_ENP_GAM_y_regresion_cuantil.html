@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3419,6 +3461,14 @@
             ['p50', [1.5, -4.6, 20.3, -1.5, -48.2, -102.1, -122.1, -160, -155.7, -146, -124, -123.1], MORADO],
             ['p90', [46.2, -29.4, 77.5, 7.9, -52.7, -68.6, -124, -115, -130.8, -138, -115.5, -116.4], TEAL],
         ];
+
+        /* Límites del 95 % por bootstrap (cap13/dif_intervalos.py) y fumadoras en cada semana. */
+        const DIF_LIM = [
+            [[42.9, -53.1, -57.3, -37.8, -75.2, -116.6, -152.0, -177.0, -160.3, -151.5, -139.6, -170.9], [153.0, 72.5, 48.4, 47.9, -12.8, -53.0, -111.0, -154.0, -140.3, -135.3, -113.5, -111.9]],
+            [[-30.9, -47.8, -13.8, -32.3, -74.3, -123.1, -140.0, -173.5, -163.0, -152.5, -135.0, -148.3], [32.8, 44.3, 49.4, 26.3, -24.7, -80.0, -110.0, -153.5, -146.9, -140.0, -114.0, -103.1]],
+            [[-119.8, -97.3, 9.3, -54.7, -93.3, -123.8, -153.9, -129.6, -142.9, -151.1, -133.5, -146.9], [262.6, 37.9, 156.6, 66.6, -6.1, -33.2, -101.1, -94.0, -114.4, -129.9, -99.3, -76.3]],
+        ];
+        const DIF_FUMAN = [280, 352, 536, 861, 1711, 2283, 4706, 13330, 15161, 29097, 8996, 1972];
 
         /* ============================================================
            PROGRAMAS
@@ -4146,11 +4196,13 @@ h = np.maximum(t, 0)
                 () => [
                     ...PS_CURVAS.map(([name, y, color, dash]) => ({ x: SEM, y, type: 'scatter', mode: 'lines', name, line: { color, width: 3, dash } })),
                     { x: SEM, y: REG_MEDIA, type: 'scatter', mode: 'markers', name: 'Media del registro', marker: { color: '#0F172A', size: 6 } },
+                    ...PS_CURVAS.map(([name, y, color, dash]) => ({ x: SEM, y: y.map((v, i) => Math.round(v - REG_MEDIA[i])), yaxis: 'y2', type: 'scatter', mode: 'lines', name, showlegend: false, line: { color, width: 3, dash } })),
                 ],
                 () => ({
                     margin: { t: 40, r: 15, b: 45, l: 55 }, separators: ', ',
-                    xaxis: { title: 'Semanas de gestación', dtick: 2 }, yaxis: { title: 'Peso (g)' },
-                    legend: { orientation: 'h', y: 1.25 },
+                    xaxis: { title: 'Semanas de gestación', dtick: 2, anchor: 'y2' }, yaxis: { title: 'Peso (g)', domain: [0.5, 1] },
+                    yaxis2: { title: 'Menos registro (g)', domain: [0, 0.4] },
+                    legend: { orientation: 'h', y: 1.03, yanchor: 'bottom' },
                 }), []);
             return (
                 <>
@@ -4243,8 +4295,8 @@ h = np.maximum(t, 0)
                         GCV <Cita k="wasserman2006" loc="p. 84" />.
                     </p>
                     <CodeTabs titulo="Un P-spline, del principio al fin" bloques={COD_PS} />
-                    <ChartFrame id="fig-lambda" height="chart-h-400" fuente={{ k: 'nchs2024' }}
-                        caption="Tres penalizaciones con la misma base y los mismos 2 000 casos. Los puntos son la media del registro en cada semana." />
+                    <ChartFrame id="fig-lambda" height="chart-h-520" fuente={{ k: 'nchs2024' }}
+                        caption="Tres penalizaciones con la misma base y los mismos 2 000 casos. Los puntos son la media del registro en cada semana. Abajo, cada curva menos esa media." />
                     <p>
                         Entre las semanas 32 y 42, la raíz del error cuadrático medio de la curva frente a la
                         media del registro es 65 g con λ = 0,001, 37 g con λ = 10 y 86 g con λ = 1000. El valor
@@ -4267,15 +4319,15 @@ h = np.maximum(t, 0)
                 { x: p.x, y: p.f, type: 'scatter', mode: 'lines', line: { color: MORADO, width: 3 }, hovertemplate: etiqueta + ' %{x}: %{y:.0f} g<extra></extra>' },
             ];
         };
-        const ejesParcial = titulo => () => ({
+        const ejesParcial = (titulo, range) => () => ({
             margin: { t: 15, r: 15, b: 45, l: 68 }, showlegend: false, separators: ', ',
-            xaxis: { title: titulo }, yaxis: { title: 's (g)' },
+            xaxis: { title: titulo }, yaxis: { title: 's (g)', range },
         });
 
         const Seccion3 = () => {
             usePlotly('fig-s-sem', parcial('semanas', 'Semana'), ejesParcial('Semanas de gestación'), []);
-            usePlotly('fig-s-edad', parcial('edad', 'Edad'), ejesParcial('Edad de la madre (años)'), []);
-            usePlotly('fig-s-imc', parcial('imc', 'IMC'), ejesParcial('IMC antes del embarazo'), []);
+            usePlotly('fig-s-edad', parcial('edad', 'Edad'), ejesParcial('Edad de la madre (años)', [-260, 400]), []);
+            usePlotly('fig-s-imc', parcial('imc', 'IMC'), ejesParcial('IMC antes del embarazo', [-260, 400]), []);
             usePlotly('fig-perfil',
                 () => [
                     { x: rango(32, 42), y: GAM_PERFIL, type: 'scatter', mode: 'lines', name: 'GAM, perfil fijo', line: { color: MORADO, width: 3 }, error_y: { type: 'data', array: GAM_PERFIL_EE.map(v => 1.96 * v), color: MORADO, thickness: 1.5 } },
@@ -4327,9 +4379,9 @@ h = np.maximum(t, 0)
                         se estimó; pueden quedar algo bajos <Cita k="mgcv2025" loc="summary.gam, sec. Details" />.
                     </p>
                     <ChartFrame id="fig-s-sem" height="chart-h-320" fuente={{ k: 'nchs2024' }}
-                        caption="Curva parcial de las semanas, con banda de ±1,96 errores estándar." />
+                        caption="Curva parcial de las semanas, con banda de ±1,96 errores estándar. Su eje vertical es unas diez veces mayor que el de las dos siguientes." />
                     <ChartFrame id="fig-s-edad" height="chart-h-320" fuente={{ k: 'nchs2024' }}
-                        caption="Curva parcial de la edad de la madre. La banda se estrecha cerca de la edad media porque la curva está centrada." />
+                        caption="Curva parcial de la edad de la madre. Usa el mismo eje vertical que la del IMC. La banda se estrecha cerca de la edad media porque la curva está centrada." />
                     <ChartFrame id="fig-s-imc" height="chart-h-320" fuente={{ k: 'nchs2024' }}
                         caption="Curva parcial del IMC. La banda se abre donde hay pocos casos." />
                     <p>
@@ -4493,7 +4545,7 @@ con lo demás fijo."` }, nota: '' }}
 
                 <h3>Una pérdida inclinada</h3>
                 <p>
-                    Sea τ (tau) la fracción de casos que se quiere dejar por debajo, un número entre 0 y 1: para el percentil 10, τ = 0,1. Se propone un valor <em>q</em>. Cada dato que queda por encima cuesta τ por cada unidad de
+                    Sea τ (tau; nada que ver con la de Kendall del capítulo 12) la fracción de casos que se quiere dejar por debajo, un número entre 0 y 1: para el percentil 10, τ = 0,1. Se propone un valor <em>q</em>. Cada dato que queda por encima cuesta τ por cada unidad de
                     distancia; cada dato que queda por debajo cuesta 1 − τ. Se llama
                     <Termino def="Pérdida que cobra τ por cada unidad que el dato queda por encima del valor propuesto y 1 − τ por cada unidad que queda por debajo."> pérdida pinball</Termino>:
                 </p>
@@ -4604,11 +4656,16 @@ for q in (3.0, 3.1, 3.6):
                     legend: { orientation: 'h', y: 1.18 },
                 }), []);
             usePlotly('fig-dif',
-                () => DIF_REG.map(([name, y, color]) => ({ x: rango(30, 41), y, type: 'scatter', mode: 'lines+markers', name, line: { color, width: 2 } })),
+                () => DIF_REG.map(([name, y, color], k) => ({
+                    x: rango(30, 41).map(s => s + (k - 1) * 0.2), y, type: 'scatter', mode: 'markers', name, marker: { color, size: 8, symbol: ['circle', 'square', 'diamond'][k] },
+                    error_y: { type: 'data', symmetric: false, array: y.map((v, i) => DIF_LIM[k][1][i] - v), arrayminus: y.map((v, i) => v - DIF_LIM[k][0][i]), color, thickness: 1.5, width: 0 },
+                    customdata: rango(30, 41).map((s, i) => [s, DIF_FUMAN[i], DIF_LIM[k][0][i], DIF_LIM[k][1][i]]),
+                    hovertemplate: 'Semana %{customdata[0]}: %{y:.0f} g (%{customdata[2]:.0f} a %{customdata[3]:.0f})<br>%{customdata[1]} fumadoras<extra>' + name + '</extra>',
+                })),
                 () => ({
                     margin: { t: 30, r: 15, b: 45, l: 55 }, separators: ',.',
                     xaxis: { title: 'Semanas de gestación', dtick: 1 }, yaxis: { title: 'Con tabaco menos sin tabaco (g)' },
-                    legend: { orientation: 'h', y: 1.15 },
+                    legend: { orientation: 'h', y: 1.03, yanchor: 'bottom' },
                 }), []);
             return (
                 <>
@@ -4696,12 +4753,13 @@ for q in (3.0, 3.1, 3.6):
                     </p>
                     <CodeTabs titulo="Semanas 37 a 41 en el registro" bloques={COD_REG} />
                     <ChartFrame id="fig-dif" height="chart-h-360" fuente={{ k: 'nchs2024' }}
-                        caption="Diferencia en cada percentil del peso, por semana, ponderando los dos sexos. Registro de 2024, sin ajustar por otras variables." />
+                        caption="Diferencia en cada percentil del peso, por semana, ponderando los dos sexos, con intervalo del 95 % por bootstrap. Registro de 2024, sin ajustar por otras variables." />
                     <p>
                         A término (semanas 37 a 41) la diferencia es parecida en los tres percentiles, entre −128 y −147 g: se
-                        parece a un desplazamiento. No se ve que el percentil 90 se salve. Antes de la semana 34
-                        las diferencias oscilan alrededor de cero, cosa que un solo coeficiente para todas las semanas no puede
-                        mostrar. El registro no está ajustado por edad ni IMC, así que la comparación orienta y
+                        parece a un desplazamiento. No se ve que el percentil 90 se salve. Antes de la semana 34 hay pocas fumadoras, entre 280 y 861 por semana, y los
+                        intervalos son anchos: 10 de los 12 contienen el cero. Ahí no se ve la brecha que hay a término,
+                        aunque tampoco se puede dar por nula. Un solo coeficiente para todas las semanas esconde esa
+                        diferencia. El registro no está ajustado por edad ni IMC, así que la comparación orienta y
                         no cierra el asunto.
                     </p>
 

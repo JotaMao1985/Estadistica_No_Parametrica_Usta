@@ -8,7 +8,7 @@
   loc: "p. 289"
   tema: "Fórmula de H sin empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Conover, página leída como imagen"
     por: "Claude"
   extracto_sha256: "99ab2b682131e54433d519a88f64dcc115129bb55d9568f61bbad1e41e13a8ca"
@@ -19,7 +19,7 @@
   loc: "p. 126"
   tema: "H como promedio ponderado"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Kloke y McKean, 1.ª ed."
     por: "Claude"
   extracto_sha256: "991da843f807dd561e1e197956b30e54dd9429b0c9fa5daa37f1211a2344a163"
@@ -30,7 +30,7 @@
   loc: "p. 290"
   tema: "Tablas exactas y ji-cuadrado"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Conover, página leída como imagen"
     por: "Claude"
   extracto_sha256: "bf8b5e917bace4e016680258aa4d6d18c193b671092f6e495c1c8ca610c3b462"
@@ -41,7 +41,7 @@
   loc: "p. 289"
   tema: "Varianza de los rangos con empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Conover, página leída como imagen"
     por: "Claude"
   extracto_sha256: "c5170c9fdb2ecd15f643f6e94c336f7b83673e2f91cf5f7ac18716b450f65467"
@@ -52,7 +52,7 @@
   loc: "p. 127"
   tema: "kruskal.test corrige empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Kloke y McKean, 1.ª ed."
     por: "Claude"
   extracto_sha256: "a384480871ba856733189d3ec282f251acfbd1cb61c4587b1b568c87ffc65106"
@@ -63,7 +63,7 @@
   loc: "p. 290"
   tema: "Hipótesis de Kruskal-Wallis"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Conover, página leída como imagen"
     por: "Claude"
   extracto_sha256: "ac8a0af4e983525a2039aae53cc6dde7c87b5b3e93c2c074788e032bcf03de24"
@@ -74,7 +74,7 @@
   loc: "p. 289"
   tema: "Supuestos de Kruskal-Wallis"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Conover, página leída como imagen"
     por: "Claude"
   extracto_sha256: "a1a16708538139bbc58fa332ca073feab4a72330acc18e78b30ff248d91999af"
@@ -85,7 +85,7 @@
   loc: "kruskal, descripción"
   tema: "SciPy describe medianas"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Docstring de scipy.stats.kruskal 1.18.1 instalada"
     por: "Claude"
   extracto_sha256: "dbc92a5e0c15e993573e41b696758767023d74528d175f36ce256a65165eac48"
@@ -96,7 +96,7 @@
   loc: "kruskal.test, sec. Details"
   tema: "R describe localización"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de R 4.6.2"
     por: "Claude"
   extracto_sha256: "cb7b98720a5cdb25b0fb8e5893def7c73ab6d4e7d65d7c43a433e06d92fb0641"
@@ -107,7 +107,7 @@
   loc: "variables NUMCONSUL y SEG_SOCIAL"
   tema: "Variables de consultas y régimen"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "datos/preparar_unidad_3.py sobre el microdato"
     por: "Claude"
   extracto_sha256: "b80a7d027afc05dd2e582b363eb270133945415fd7ac34ba354adb6bb3262979"
@@ -118,7 +118,7 @@
   loc: "kruskal_effsize, sec. Arguments"
   tema: "Efectos de rstatix"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de rstatix 1.1.0, y ejecutado"
     por: "Claude"
   extracto_sha256: "9c08fbea54454ecbe8f53127bab9f088edfbfa5dd094d077b261c16f8e3b41c8"
@@ -129,7 +129,7 @@
   loc: "pp. 289-290"
   tema: "Ficha de Kruskal-Wallis"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Conover, página leída como imagen"
     por: "Claude"
   extracto_sha256: "e86f8e58c8d4734da34ad46ea543d6d52d592c7140e21b08041800b8fd78f790"
@@ -140,7 +140,7 @@
   loc: "pp. 142-143"
   tema: "Ficha de Jonckheere-Terpstra"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Kloke y McKean, 1.ª ed."
     por: "Claude"
   extracto_sha256: "a271f3f5410edfecc097cff62c2db74007a29d24355482dae866af914af916e8"
@@ -151,7 +151,7 @@
   loc: "p. 142"
   tema: "J como suma de U"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Kloke y McKean, 1.ª ed."
     por: "Claude"
   extracto_sha256: "ede885115a71630a27bb4fc34182a18c6817c27b7695550e2bc8a57ce594acf8"
@@ -162,7 +162,7 @@
   loc: "p. 142"
   tema: "Varianza de J sin empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Kloke y McKean, 1.ª ed."
     por: "Claude"
   extracto_sha256: "6aa1b5c5377f0fe59b0623d52eeb12a89c6f7780df50aecb87aa2b9bf4e5872a"
@@ -173,7 +173,7 @@
   loc: "variables NUMCONSUL y NIV_EDUM"
   tema: "Niveles educativos"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "datos/preparar_unidad_3.py sobre el microdato"
     por: "Claude"
   extracto_sha256: "b0c63b67caa1de19f56ef7d12a9da2b974f882849302343ef4d3319fb7a8f493"
@@ -184,7 +184,7 @@
   loc: "jonckheereTest, secs. Details y Source"
   tema: "PMCMRplus corrige empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de PMCMRplus 1.9.13"
     por: "Claude"
   extracto_sha256: "5e4227ce638c5fafb66a033af4ba4f2d30299398c3c1cd1ac3ce2616c468061e"
@@ -195,7 +195,7 @@
   loc: "jonckheere.test, código de la función"
   tema: "clinfun con empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Código de clinfun 1.1.6 impreso en R, y ejecutado"
     por: "Claude"
   extracto_sha256: "623c807a7f1661745068a1ccb79ac6b1c1d84dca3917db54786c27cd0a46fdd2"
@@ -206,7 +206,7 @@
   loc: "p. 144"
   tema: "Funciones de Kloke sobre potencia"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Kloke y McKean, 1.ª ed."
     por: "Claude"
   extracto_sha256: "049fe05f4d05752d5dc77a17ee437868e151192ab9c2849da4c90f65e7aed6e4"

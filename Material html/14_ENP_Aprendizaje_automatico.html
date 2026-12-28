@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3377,6 +3419,13 @@
         const CV_ESC = [588.3, 486.7, 457.6, 443.0, 443.1, 442.7, 445.9, 448.0, 452.5, 458.7, 467.1, 477.6, 492.9];
         const CV_CRUDO = [582.6, 491.7, 467.8, 459.2, 456.9, 457.9, 465.6, 470.9, 479.8, 487.6, 497.2, 510.1, 524.1];
         const AJ_ESC = [70.2, 340.3, 375.5, 397.2, 412.5, 419.2, 429.1, 434.3, 442.4, 449.6, 460.3, 472.8, 489.4];
+
+        /* Árbol de profundidad 3 con semanas e IMC en «entrena»: hojas de 20 casos o más.
+           [semanas desde, hasta, IMC desde, hasta, media en g, casos]. Salida de cap14/figuras.R; Python da los mismos cortes. */
+        const ZONAS = [
+            [28, 32.5, 15, 50, 1356.5, 23], [32.5, 34.5, 15, 50, 2103.1, 34], [34.5, 35.5, 15, 50, 2470.9, 37], [35.5, 36.5, 15, 50, 2773.5, 79],
+            [36.5, 38.5, 15, 27.55, 3052.9, 305], [36.5, 38.5, 27.55, 50, 3244.7, 283], [38.5, 42.5, 15, 23.95, 3362.8, 417], [38.5, 42.5, 23.95, 50, 3503.2, 822],
+        ];
 
         /* Bosque de cuantiles, percentil 10: tamaño mínimo de hoja. */
         const HOJAS = [1, 5, 20, 50, 100, 200];
@@ -4081,7 +4130,30 @@ np.sqrt(ds**2 + di**2)`,
         /* ============================================================
            SECCIÓN 2
         ============================================================ */
-        const Seccion2 = () => (
+        const Seccion2 = () => {
+            usePlotly('fig-zonas',
+                () => [{
+                    x: ZONAS.map(z => (z[0] + z[1]) / 2), y: ZONAS.map(z => (z[2] + z[3]) / 2), type: 'scatter', mode: 'markers',
+                    marker: { size: 26, opacity: 0 }, text: ZONAS.map(z => `${z[5]} casos, media ${dec(z[4] / 1000, 2)} kg`), hovertemplate: '%{text}<extra></extra>',
+                }],
+                () => {
+                    // Del lila claro (menor media) al morado del curso (mayor media).
+                    const parte = v => (v - 1356) / (3503 - 1356), mezcla = (p, q, t) => Math.round(p + (q - p) * t);
+                    const tono = v => `rgb(${mezcla(237, 61, parte(v))},${mezcla(233, 0, parte(v))},${mezcla(254, 141, parte(v))})`;
+                    const corte = (x0, x1, y0, y1, width) => ({ type: 'line', x0, x1, y0, y1, line: { color: '#FFFFFF' /* contraste-ok: trazo sobre morado */, width } });
+                    const angosto = window.innerWidth < 700;
+                    return {
+                        margin: { t: 10, r: 10, b: 45, l: 50 }, showlegend: false, separators: ',.',
+                        xaxis: { title: 'Semanas de gestación', range: [28, 42.5], tickvals: [28, 30, 32, 34, 36, 38, 40, 42], showgrid: false }, yaxis: { title: 'IMC de la madre', range: [15, 50], showgrid: false },
+                        shapes: [
+                            ...ZONAS.map(z => ({ type: 'rect', layer: 'below', x0: z[0], x1: z[1], y0: z[2], y1: z[3], fillcolor: tono(z[4]), line: { width: 0 } })),
+                            corte(36.5, 36.5, 15, 50, 7), corte(34.5, 34.5, 15, 50, 3.5), corte(38.5, 38.5, 15, 50, 3.5),
+                            corte(32.5, 32.5, 15, 50, 1.2), corte(35.5, 35.5, 15, 50, 1.2), corte(36.5, 38.5, 27.55, 27.55, 1.2), corte(38.5, 42.5, 23.95, 23.95, 1.2),
+                        ],
+                        annotations: ZONAS.map(z => ({ x: (z[0] + z[1]) / 2, y: (z[2] + z[3]) / 2, text: `<b>${dec(z[4] / 1000, 2)}</b>`, textangle: z[1] - z[0] < (angosto ? 2.5 : 1.5) ? -90 : 0, showarrow: false, font: { size: angosto ? 12 : 14, color: parte(z[4]) > 0.55 ? '#FFFFFF' /* contraste-ok: sobre morado, 5,9:1 o más */ : '#0F172A' } })),
+                    };
+                }, []);
+            return (
             <>
                 <Motivacion icon="fa-tree"
                     gancho="¿Se puede predecir con una lista de preguntas de sí o no?">
@@ -4130,6 +4202,20 @@ np.sqrt(ds**2 + di**2)`,
                     ocultas={['a', 'b', 's']}
                     pista="Con el corte en 37 quedan dos casos a la izquierda y cuatro a la derecha."
                 />
+
+                <h3>Las zonas de un árbol</h3>
+                <p>
+                    Con solo dos variables, las hojas se pueden dibujar. Este árbol de tres niveles usa las
+                    semanas y el IMC de los 2 000 casos de «entrena». Todo caso que cae en un rectángulo recibe
+                    la misma predicción: la media de su hoja.
+                </p>
+                <ChartFrame id="fig-zonas" height="chart-h-360" fuente={{ k: 'nchs2024' }}
+                    caption="Peso medio de cada hoja, en kg. Cuanto más gruesa la línea blanca, antes se hizo el corte. Se muestran 28 semanas o más e IMC de 15 a 50." />
+                <p>
+                    El primer corte, en 36,5 semanas, aparta a los prematuros. El IMC solo entra después, y solo
+                    en los nacidos a término: el árbol permite que una variable cuente en una zona y no en otra. Los bordes son
+                    escalones: de 36 a 37 semanas la predicción salta, y de 39 a 42 no cambia.
+                </p>
 
                 <p>
                     Un árbol muy profundo memoriza, y uno muy corto resume de más. Se puede crecer grande y
@@ -4204,7 +4290,8 @@ np.sqrt(ds**2 + di**2)`,
                     />
                 </Ejercicio>
             </>
-        );
+            );
+        };
 
         /* ============================================================
            SECCIÓN 3
@@ -4403,7 +4490,7 @@ np.sqrt(ds**2 + di**2)`,
                         nota="Todo en gramos. La validación cruzada y la prueba usan casos distintos: compare dentro de cada columna."
                     />
                     <ChartFrame id="fig-dif" height="chart-h-320" fuente={{ k: 'nchs2024' }}
-                        caption="Cuánto más error que el GAM tiene cada modelo en los 2 000 casos de prueba. La línea marcada es el GAM." />
+                        caption="Cuánto más error que el GAM tiene cada modelo en los 2 000 casos de prueba. La línea marcada es el GAM. Las barras son intervalos del 95 % por bootstrap pareado." />
                     <p>
                         Saber las semanas, la edad y lo demás baja el error de 527 g a unos 400 g. Entre los
                         modelos, lo más complejo no gana: el GAM queda primero en las dos columnas y solo el
@@ -4810,6 +4897,10 @@ np.sqrt(ds**2 + di**2)`,
                     <li>En este problema lo más complejo no ganó.</li>
                     <li>Un percentil estimado no trae garantía de cobertura, y una importancia no es un efecto.</li>
                 </ul>
+                <p>
+                    Quedó una promesa sin firmar: que el intervalo acierte tantas veces como dice. El capítulo 15
+                    la construye alrededor de cualquiera de estos modelos.
+                </p>
 
                 <Referencias />
                 <ParaProfundizar k="cover1967; breiman2001; friedman2001; ferguson1973; rubin1981; chipman2010" />

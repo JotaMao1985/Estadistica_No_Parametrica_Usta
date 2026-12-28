@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3665,6 +3707,21 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                     precisión qué es lo que siguen pidiendo.
                 </Motivacion>
 
+                <h3>La pregunta que recorre el curso</h3>
+                <p>
+                    Casi todos los capítulos trabajan con nacimientos, y vuelven a la misma pregunta:{' '}
+                    <strong>¿qué se puede afirmar de un recién nacido y de su atención sin suponer más de lo
+                    que los datos permiten?</strong> Aquí empieza con un sí o no y con conteos. Después vendrán
+                    grupos, curvas y, al final, un intervalo para el próximo nacimiento. El capítulo 16 la
+                    responde unidad por unidad.
+                </p>
+
+                <Box type="ok" label="El proyecto del curso empieza antes de la mitad">
+                    La primera entrega es en la semana 8: una página con la pregunta y los datos. Lea desde ahora{' '}
+                    <a className="underline" href="../proyecto/guia.html">la guía del proyecto</a> y vaya buscando
+                    un tema.
+                </Box>
+
                 <h3>Bienvenida: cómo usar este material</h3>
                 <ul>
                     <li>Las secciones están en el menú lateral. Vaya en orden: cada una usa lo anterior.</li>
@@ -3975,7 +4032,7 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                 <Laboratorio
                     titulo="R9 · Mueva un dato extremo"
                     id="lab-extremo"
-                    enunciado="Seis tiempos quedan fijos (12, 14, 15, 17, 18 y 20 minutos). Mueva el séptimo y compare las tres lecturas."
+                    enunciado="Seis tiempos quedan fijos (12, 14, 15, 17, 18 y 20 minutos). Mueva el séptimo y compare las tres lecturas. Arriba están los minutos; abajo, los mismos datos convertidos en rangos."
                     controles={[
                         { id: 'x', etiqueta: 'Séptimo tiempo (min)', min: 10, max: 210, paso: 1, valor: 21, formato: v => String(v) },
                     ]}
@@ -3983,17 +4040,21 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                         const todos = TIEMPOS_FIJOS.concat([p.x]);
                         const orden = todos.slice().sort((a, b) => a - b);
                         const media = todos.reduce((s, v) => s + v, 0) / 7;
-                        const linea = (x, color, dash) => ({ type: 'line', x0: x, x1: x, yref: 'paper', y0: 0, y1: 1, line: { color, width: 3, dash } });
+                        const linea = (x, color, dash) => ({ type: 'line', x0: x, x1: x, yref: 'paper', y0: 0.55, y1: 1, line: { color, width: 3, dash } });
+                        const puesto = v => todos.filter(w => w < v).length + (todos.filter(w => w === v).length + 1) / 2;
                         return {
                             traces: [
                                 { x: TIEMPOS_FIJOS, y: TIEMPOS_FIJOS.map(() => 1), type: 'scatter', mode: 'markers', name: 'Fijos', marker: { color: MORADO, size: 12 } },
                                 { x: [p.x], y: [1], type: 'scatter', mode: 'markers', name: 'El que se mueve', marker: { color: ROSA, size: 15, symbol: 'diamond' } },
                                 { x: [null], y: [null], type: 'scatter', mode: 'lines', name: 'Media', line: { color: ROSA, width: 3, dash: 'dash' } },
                                 { x: [null], y: [null], type: 'scatter', mode: 'lines', name: 'Mediana', line: { color: '#0F172A', width: 3 } },
+                                { x: TIEMPOS_FIJOS.map(puesto), y: TIEMPOS_FIJOS.map(() => 1), xaxis: 'x2', yaxis: 'y2', type: 'scatter', mode: 'markers', showlegend: false, marker: { color: MORADO, size: 12 }, hovertemplate: 'rango %{x}<extra></extra>' },
+                                { x: [puesto(p.x)], y: [1], xaxis: 'x2', yaxis: 'y2', type: 'scatter', mode: 'markers', showlegend: false, marker: { color: ROSA, size: 15, symbol: 'diamond' }, hovertemplate: 'rango %{x}<extra></extra>' },
                             ],
                             layout: {
                                 margin: { t: 40, r: 15, b: 45, l: 15 }, separators: ',.', legend: { orientation: 'h', y: 1.2 },
-                                xaxis: { title: 'Minutos', range: [0, 215] }, yaxis: { visible: false, range: [0.5, 1.5] },
+                                xaxis: { title: 'Minutos', range: [0, 215], anchor: 'y' }, yaxis: { visible: false, range: [0.5, 1.5], domain: [0.55, 1] },
+                                xaxis2: { title: 'Rango (puesto entre los siete)', range: [0.5, 7.5], dtick: 1, anchor: 'y2' }, yaxis2: { visible: false, range: [0.5, 1.5], domain: [0, 0.25] },
                                 shapes: [linea(media, ROSA, 'dash'), linea(orden[3], '#0F172A', 'solid')],
                             },
                         };
@@ -4131,8 +4192,15 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                         return `Intervalo aproximado: ${dec(100 * (c.p - m), 2)} % a ${dec(100 * (c.p + m), 2)} %. p aproximado: ${v < 0.0001 ? 'menor que 0,0001' : dec(v, 4)}.`;
                     }}
                     pregunta="Deje la proporción en 51,3 %. ¿Alrededor de cuántos casos el intervalo deja de contener 50 %? ¿Cambió la proporción?"
-                    nota="La banda es el intervalo que se obtendría con cada número de casos; la línea punteada marca 50 %. Usa la aproximación normal, no el cálculo exacto de binom.test. Compruebe su respuesta: el cruce ocurre cerca de 5 700 casos."
+                    nota="La banda es el intervalo que se obtendría con cada número de casos; la línea punteada marca 50 %. Usa la aproximación normal, no el cálculo exacto de binom.test. "
                 />
+                <Reto titulo="Compare con su lectura"
+                    solucion={<p>
+                        El intervalo deja de contener 50 % cerca de los 5 700 casos. La proporción es la misma, 51,3 %:
+                        lo único que cambió es cuánto se sabe de ella.
+                    </p>}>
+                    <p>Anote su respuesta antes de abrir la solución.</p>
+                </Reto>
 
                 <Comparador
                     titulo="R4 · Dos frases para el mismo resultado"

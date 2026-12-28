@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3481,18 +3523,18 @@ print(f"a primero {a:.4f} | a después {a2:.4f}")
         };
 
         const COD_MC = {
-            r: `a <- c(13, 16, 25, 26, 27, 28, 30, 32, 33, 38)      # datos ilustrativos
-b <- c(20, 24, 27, 32, 33, 40, 40, 42, 44, 46)
-z <- c(a, b); S <- sum(z); obs <- abs(2 * sum(a) - S)   # |suma de A − suma de B|
+            r: `x <- c(13, 16, 25, 26, 27, 28, 30, 32, 33, 38)      # datos ilustrativos
+y <- c(20, 24, 27, 32, 33, 40, 40, 42, 44, 46)
+z <- c(x, y); S <- sum(z); obs <- abs(2 * sum(x) - S)   # |suma de x − suma de y|
 todos <- combn(20, 10)                                 # los 184 756 repartos
 exacto <- mean(abs(2 * colSums(matrix(z[todos], 10)) - S) >= obs)
-p_mc <- function(semilla, B) {
+p_mc <- function(semilla, M) {
   set.seed(semilla)
-  k <- sum(replicate(B, abs(2 * sum(z[sample.int(20, 10)]) - S) >= obs))
-  (k + 1) / (B + 1)
+  b <- sum(replicate(M, abs(2 * sum(z[sample.int(20, 10)]) - S) >= obs))
+  (b + 1) / (M + 1)
 }
-p <- sapply(1:1000, p_mc, B = 999)                     # mil semillas
-teoria <- pbinom(48, 999, exacto)                      # p < 0,05 si k <= 48
+p <- sapply(1:1000, p_mc, M = 999)                     # mil semillas
+teoria <- pbinom(48, 999, exacto)                      # p < 0,05 si b <= 48
 cat(sprintf("p exacto %.4f\\n", exacto))
 cat(sprintf("semilla 2027: %.3f\\n", p_mc(2027, 999)))
 cat(sprintf("mil semillas: de %.3f a %.3f\\n", min(p), max(p)))
@@ -3508,20 +3550,20 @@ cat("primera semilla que «da»:", which(p < 0.05)[1], "| primera que «no da»:
 import numpy as np
 from scipy.stats import binom
 
-a = [13, 16, 25, 26, 27, 28, 30, 32, 33, 38]        # datos ilustrativos
-b = [20, 24, 27, 32, 33, 40, 40, 42, 44, 46]
-z = np.array(a + b); S = z.sum(); obs = abs(2 * sum(a) - S)    # |suma de A − suma de B|
+x = [13, 16, 25, 26, 27, 28, 30, 32, 33, 38]        # datos ilustrativos
+y = [20, 24, 27, 32, 33, 40, 40, 42, 44, 46]
+z = np.array(x + y); S = z.sum(); obs = abs(2 * sum(x) - S)    # |suma de x − suma de y|
 todos = np.array(list(combinations(range(20), 10)))            # los 184 756 repartos
 exacto = np.mean(np.abs(2 * z[todos].sum(1) - S) >= obs)
 
-def p_mc(semilla, B):
+def p_mc(semilla, M):
     g = np.random.default_rng(semilla)
-    reparto = g.permuted(np.tile(z, (B, 1)), axis=1)           # B barajadas
-    k = np.sum(np.abs(2 * reparto[:, :10].sum(1) - S) >= obs)
-    return (k + 1) / (B + 1)
+    reparto = g.permuted(np.tile(z, (M, 1)), axis=1)           # M barajadas
+    b = np.sum(np.abs(2 * reparto[:, :10].sum(1) - S) >= obs)
+    return (b + 1) / (M + 1)
 
 p = np.array([p_mc(s, 999) for s in range(1, 1001)])           # mil semillas
-teoria = binom.cdf(48, 999, exacto)                            # p < 0,05 si k <= 48
+teoria = binom.cdf(48, 999, exacto)                            # p < 0,05 si b <= 48
 print(f"p exacto {exacto:.4f}")
 print(f"semilla 2027: {p_mc(2027, 999):.3f}")
 print(f"mil semillas: de {p.min():.3f} a {p.max():.3f}")
@@ -4056,7 +4098,7 @@ total = datos.sum(); datos = datos * 2`,
                     Dos grupos ilustrativos de 10 casos, con medias que difieren en 8 unidades. Aquí se
                     pueden enumerar los 184 756 repartos, así que hay un p exacto: 0,0486, bilateral. El
                     programa lo compara con mil pruebas de Montecarlo de 999 réplicas, una por semilla,
-                    con p = (k + 1)/(B + 1), como en el capítulo 2.
+                    con p = (b + 1)/(M + 1), como en el capítulo 2.
                 </p>
                 <CodeTabs titulo="Mil semillas sobre los mismos datos" bloques={COD_MC} />
                 <p>
@@ -4069,14 +4111,14 @@ total = datos.sum(); datos = datos * 2`,
 
                 <TablaTraza
                     titulo="R1 · De los conteos al p"
-                    enunciado="k es el número de repartos al azar al menos tan extremos como el observado. Complete p = (k + 1)/(B + 1) con cuatro decimales y punto decimal."
+                    enunciado="b es el número de repartos al azar al menos tan extremos como el observado, de los M que se sortearon. Complete p = (b + 1)/(M + 1) con cuatro decimales y punto decimal."
                     codigo={{
-                        r: `p <- (k + 1) / (B + 1)`,
-                        python: `p = (k + 1) / (B + 1)`,
+                        r: `p <- (b + 1) / (M + 1)`,
+                        python: `p = (b + 1) / (M + 1)`,
                     }}
                     columnas={[
-                        { clave: 'k', titulo: 'k' },
-                        { clave: 'b', titulo: 'B' },
+                        { clave: 'k', titulo: 'b' },
+                        { clave: 'b', titulo: 'M' },
                         { clave: 'p', titulo: 'p' },
                     ]}
                     filas={[
@@ -4093,7 +4135,7 @@ total = datos.sum(); datos = datos * 2`,
                     id="lab-mc"
                     enunciado="Cada barra es la probabilidad de obtener ese p de Montecarlo al cambiar la semilla (modelo binomial). Fije el p exacto y el número de réplicas."
                     controles={[
-                        { id: 'i', etiqueta: 'Réplicas B', min: 0, max: 5, paso: 1, valor: 0, formato: v => ['999', '1 999', '4 999', '9 999', '49 999', '99 999'][v] },
+                        { id: 'i', etiqueta: 'Réplicas M', min: 0, max: 5, paso: 1, valor: 0, formato: v => ['999', '1 999', '4 999', '9 999', '49 999', '99 999'][v] },
                         { id: 'p', etiqueta: 'p exacto', min: 0.03, max: 0.07, paso: 0.0002, valor: 0.0486, formato: v => dec(v, 4) },
                     ]}
                     calcular={(q) => {
@@ -4101,7 +4143,7 @@ total = datos.sum(); datos = datos * 2`,
                         const r = BIN_P(B, q.p);
                         return {
                             traces: [{ x: r.x, y: r.y, type: 'bar', marker: { color: r.x.map(v => v < 0.05 ? MORADO : GRIS) }, hoverinfo: 'skip' }],
-                            layout: { margin: { t: 15, r: 15, b: 45, l: 45 }, showlegend: false, bargap: 0, separators: ', ', xaxis: { title: 'p de Montecarlo', range: [0.01, 0.1] }, yaxis: { title: 'Probabilidad' }, shapes: [{ type: 'line', x0: 0.05, x1: 0.05, y0: 0, y1: 1, yref: 'paper', line: { color: ROSA, width: 2, dash: 'dash' } }] },
+                            layout: { margin: { t: 15, r: 15, b: 45, l: 70 }, showlegend: false, bargap: 0, separators: ', ', xaxis: { title: 'p de Montecarlo', range: [0.01, 0.1] }, yaxis: { title: { text: 'Probabilidad', standoff: 12 }, automargin: true }, shapes: [{ type: 'line', x0: 0.05, x1: 0.05, y0: 0, y1: 1, yref: 'paper', line: { color: ROSA, width: 2, dash: 'dash' } }] },
                         };
                     }}
                     lectura={(q) => {
@@ -4109,13 +4151,13 @@ total = datos.sum(); datos = datos * 2`,
                         const r = BIN_P(B, q.p);
                         return `Semillas con p < 0,05: ${dec(100 * r.acumulada, 1)} %. El 95 % de las semillas cae, aproximadamente, entre ${dec(q.p - 1.96 * r.se, 4)} y ${dec(q.p + 1.96 * r.se, 4)}.`;
                     }}
-                    pregunta="Con p exacto 0,0486, ¿cuál es el menor valor de B de la lista con el que al menos 9 de cada 10 semillas quedan del mismo lado de 0,05?"
-                    nota="Modelo: k sigue una binomial con B ensayos y probabilidad igual al p exacto."
+                    pregunta="Con p exacto 0,0486, ¿cuál es el menor valor de M de la lista con el que al menos 9 de cada 10 semillas quedan del mismo lado de 0,05?"
+                    nota="Modelo: b sigue una binomial con M ensayos y probabilidad igual al p exacto."
                 />
                 <Reto titulo="Compare con su lectura"
                     solucion={<p>
                         Con 49 999 réplicas queda por debajo cerca del 92 % de las semillas; con 9 999, solo
-                        el 72 %. El ancho de la nube baja como 1 sobre la raíz de B: para estrecharla a la
+                        el 72 %. El ancho de la nube baja como 1 sobre la raíz de M: para estrecharla a la
                         décima parte hacen falta cien veces más réplicas.
                     </p>}>
                     <p>Anote su respuesta antes de abrir la solución.</p>
@@ -4802,6 +4844,24 @@ Respondemos por todo el informe.` }}
                     <li>Una cifra que nadie puede volver a producir no se entrega.</li>
                     <li>Lo que hizo la IA se declara y se comprueba; la responsabilidad es suya.</li>
                 </ul>
+
+                <h3>La pregunta del comienzo</h3>
+                <p>
+                    El capítulo 1 preguntó qué se puede afirmar de un recién nacido y de su atención sin suponer más
+                    de lo que los datos permiten. Cada unidad dio una parte de la respuesta:
+                </p>
+                <ul>
+                    <li><strong>Unidad 1.</strong> De un puntaje se puede afirmar el orden. Lo que se diga del azar depende de cómo se obtuvieron los datos.</li>
+                    <li><strong>Unidad 2.</strong> Se puede decir si dos momentos o dos grupos difieren, y en cuánto, con un intervalo y sin exigir una campana.</li>
+                    <li><strong>Unidad 3.</strong> Con varios grupos hay que contar cuántas comparaciones se hicieron antes de creer en la que sobresale.</li>
+                    <li><strong>Unidad 4.</strong> La forma de los pesos se puede dibujar, declarando el ancho; y se puede decir dónde se aparta de la normal.</li>
+                    <li><strong>Unidad 5.</strong> El peso esperado, o el percentil bajo, se puede describir según las semanas sin fijar la curva. Eso no lo vuelve una causa.</li>
+                    <li><strong>Unidad 6.</strong> Para el próximo nacimiento se puede dar un intervalo que acierte en promedio con la frecuencia anunciada, si se parece a los que se usaron para calibrar. No hay garantía para cada bebé.</li>
+                </ul>
+                <p>
+                    Las unidades 1 a 3 hablan de los datos de Colombia; el peso en gramos de las unidades 4 a 6 es de
+                    Estados Unidos. Saber de quién habla cada cifra también es parte de la respuesta.
+                </p>
                 
 
                 <Referencias />

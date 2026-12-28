@@ -178,11 +178,11 @@ Con 9999 repartos el error es cercano a 0,004. No se cambia la semilla hasta que
 ```r 60 casos por régimen, 9999 repartos {resaltar=4-6}
 # z: las 120 edades; las 60 primeras, contributivo
 obs <- mean(z[1:60]) - mean(z[61:120])
-set.seed(2027); m <- 9999
-sim <- replicate(m, { i <- sample(120, 60)
+set.seed(2027); M <- 9999
+sim <- replicate(M, { i <- sample(120, 60)
                       mean(z[i]) - mean(z[-i]) })
 b <- sum(abs(sim) >= abs(obs) - 1e-9)
-cat(obs, (b + 1) / (m + 1))
+cat(obs, (b + 1) / (M + 1))
 #> 1.833333 0.2231
 ```
 

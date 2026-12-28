@@ -8,7 +8,7 @@
   loc: "pp. 73-75"
   tema: "Cuatro escalas"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "2118ee0f2dbf81895f4a6752e504f54b89175191165d501de612f40a96b42019"
@@ -19,7 +19,7 @@
   loc: "p. 75"
   tema: "Sin acuerdo universal"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "9eac13eed17fd7425d6c77d3d1596d64b0a54404c7c52526d19f6392a448c573"
@@ -30,7 +30,7 @@
   loc: "resumen"
   tema: "Qué informa el Apgar"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "resumen en PubMed (PMID 26416932)"
     por: "Claude"
   extracto_sha256: "0d8b8783b0edb7f5529c1249a5f1d412db7ad5598bf825abfcde3daac3209f33"
@@ -41,7 +41,7 @@
   loc: "variables APGAR1 y APGAR2"
   tema: "Apgar en el registro"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "diccionario del catálogo 878"
     por: "Claude"
   extracto_sha256: "dc04f71d843116cbdfdcb1773cba1ee77abf92c9dfa75452093bcfa7f7539ce0"
@@ -52,7 +52,7 @@
   loc: "p. 116"
   tema: "Supuestos compartidos"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "a3ef25508c418453add2d478650bca041c8c43743265a4a1b582c18268b2ea0e"
@@ -63,7 +63,7 @@
   loc: "p. 118"
   tema: "Definición de no paramétrico"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "63511dd7c5c7f63687ca56137e0b90a316aef669dacc4bb572616f0985fbd6f1"
@@ -74,7 +74,7 @@
   loc: "p. 1"
   tema: "Idea de Wasserman"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local (texto extraído)"
     por: "Claude"
   extracto_sha256: "f3c6de56bb8f838619c208a625eee5d446ed9f4288e1ef0896a9c633c15f011d"
@@ -85,7 +85,7 @@
   loc: "p. 16"
   tema: "Libre de distribución"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "bbef9aa4005fffc29fddbc0726f940406ce2d712911e892b42668a86ec99e32c"
@@ -96,7 +96,7 @@
   loc: "p. 124"
   tema: "Supuestos de la binomial"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "635d2a3921d4744df43f35c4c6082f66699fb158dd5efb90cfe64d0d062ef48c"
@@ -107,7 +107,7 @@
   loc: "pp. 157-158"
   tema: "Supuestos del signo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "98847260d0cdeb4646baa8661bea74eef616fc2ffac86900fd2ad783826fe8d8"
@@ -118,7 +118,7 @@
   loc: "p. 353"
   tema: "Supuestos de rangos con signo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "e471dbec4010cab77f4cec34b1d31030576458f88bd44ba1f7605fe101ba409f"
@@ -129,7 +129,7 @@
   loc: "pp. 272-276"
   tema: "Supuestos de Mann-Whitney"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "445c67ef0bcade4a7d0ced410bdc6d078aacdc914d49d07f4476f11c07e0260e"
@@ -140,7 +140,7 @@
   loc: "pp. 116-117"
   tema: "Colas livianas y pesadas"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "179e61ceec8430210ff715f7bab81dc7865c77becadc1748aa2d2858a90f8986"
@@ -151,7 +151,7 @@
   loc: "p. 70"
   tema: "Población objetivo y muestreada"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "7a38af4c54a73fdf887baaf02a4409998bce1fa2d06f077245a054a44542ea43"
@@ -162,7 +162,7 @@
   loc: "variable SEXO"
   tema: "Tamaño del registro"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "diccionario del catálogo 878"
     por: "Claude"
   extracto_sha256: "09b74ece635e2ad0392c08d4e5abc19b30fb71f7fd4cfc77df75297d48f487fa"
@@ -173,7 +173,7 @@
   loc: "p. 272"
   tema: "Rango medio"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "845de5c83d04a7e2d8738f2e9aa003d70e3df94fa4017bef8cb17492eb3f4029"
@@ -184,7 +184,7 @@
   loc: "p. 124"
   tema: "Supuestos de la prueba"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "292e35594d547cfecad069953edacbb5c0152d632219232da4fa968a1a61e996"
@@ -195,7 +195,7 @@
   loc: "p. 125"
   tema: "p bilateral"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "2f5a49df34f4141990ec68bf0f81f07d3477afa5177381097df793ed7a02b4c1"
@@ -206,7 +206,7 @@
   loc: "variable SEXO"
   tema: "Conteo por sexo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "microdato del catálogo 878"
     por: "Claude"
   extracto_sha256: "bf52452a726c3ce5c6941c389048b48cbe735fb3dd6744fa10fcd16ff0a964ef"
@@ -217,7 +217,7 @@
   loc: "binom.test, sec. Details"
   tema: "Clopper-Pearson en R"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "ed5a22111156246c0b2d6f9595d5bf9869b2d9e0fc07a0335223d3b1bea9f095"
@@ -228,7 +228,7 @@
   loc: "BinomTestResult.proportion_ci"
   tema: "Intervalo por defecto en SciPy"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "33ca4fb3db41377717d68cda513f0147dfab123e3c4eebf19d66635c8ebd626d"
@@ -239,7 +239,7 @@
   loc: "pp. 124-125"
   tema: "Ficha binomial"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "87d5ed5981715a7ee2f9e7b6096d813cb98fd47b935691a8f1fad9ad0f0192e6"
@@ -250,7 +250,7 @@
   loc: "pp. 157-158"
   tema: "Definición de la prueba del signo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "18ff8a0d55bc43b9b49e650be17f3f42dfc48a3498b58542c1f8082a5cbc322a"
@@ -261,7 +261,7 @@
   loc: "comunicado"
   tema: "Recomendación de la OMS"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "página de la OMS"
     por: "Claude"
   extracto_sha256: "19ed1d3b6937079e980dab1d46a422d04fd56c1fd6d65e86cdfca0b407797ef8"
@@ -272,7 +272,7 @@
   loc: "variable NUMCONSUL"
   tema: "Consultas en el registro"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "diccionario del catálogo 878"
     por: "Claude"
   extracto_sha256: "e114d81ae3e75d5372488edc370880e74be9d00636a8f2b9b7e140fb7eff042e"
@@ -283,7 +283,7 @@
   loc: ""
   tema: "Muestra de consultas"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "microdato del catálogo 878"
     por: "Claude"
   extracto_sha256: "58a77b1c07efaf1ecab138fbb534dcd7e0496fb449a2dbcc62bd1401c615e0c5"
@@ -294,7 +294,7 @@
   loc: "p. 143"
   tema: "Intervalo para la mediana"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "513db871d4bc153909121b700463ea5e6e192f5b6e215cc414eea74878e59b10"
@@ -305,7 +305,7 @@
   loc: "pp. 157-159"
   tema: "Ficha del signo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "a418f06483aeb5e3144636fea995ff007f5e5b1275f80c92ed0c429b98c3b694"
@@ -316,7 +316,7 @@
   loc: "p. 157"
   tema: "Signo con pares"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "48485c7e596c937baa09172065e3c56cb4d98728ead4e47c2595a40290f027ab"
@@ -327,7 +327,7 @@
   loc: "pp. 136-137"
   tema: "Prueba de cuantiles"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "622f32fae44b9ebedcaf70c2aeb338318074cedc235f7e4dc90ba87c2c48ffdb"
@@ -338,7 +338,7 @@
   loc: "resumen"
   tema: "Para qué sirve la AIAS"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "versión aprobada en arXiv 2312.07086"
     por: "Claude"
   extracto_sha256: "c5132521911f954290be9c055f93c6b52cb1555126ebab3145e7efd120ad9489"
@@ -349,7 +349,7 @@
   loc: "figura 1, p. 9"
   tema: "Cinco niveles revisados"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF de arXiv, página mirada como imagen"
     por: "Claude"
   extracto_sha256: "806323e785f30785c21e1fbe8823360024beafc3307e95b64dc3504536954780"
@@ -360,7 +360,7 @@
   loc: "tabla 1"
   tema: "Nombres de la primera versión"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "versión aprobada en arXiv 2312.07086"
     por: "Claude"
   extracto_sha256: "0d5dee5516e71c44b64d4c618490fe4ceb85dc209da24aa375ed17814804d398"

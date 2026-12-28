@@ -313,7 +313,7 @@ Es el R6 de la sección 3 del material, que trae además un distractor.
 ???
 Regla de calificación en el taller. Transición: con h declarado, falta preguntar qué está dibujando la curva.
 
-# Datos reales y bandas {seccion=sec4}
+# Registro, muestra y bandas {seccion=sec4}
 
 > ¿La curva describe a los recién nacidos o la manera de anotar su peso?
 
@@ -352,7 +352,7 @@ Tipo de error: interpretación indebida. La cuenta está bien hecha; la conclusi
 ![Banda bootstrap puntual y densidad del registro](../recursos/cap10/fig-banda.json){alto=440}
 
 ???
-Bootstrap del capítulo 3: se remuestrean los pesos, se recalcula la curva y en cada punto se toman los percentiles 2,5 y 97,5. La banda es punto por punto. La muestra se sorteó de los conteos del registro, con pesos de 500 a 6000 g.
+Bootstrap del capítulo 3: se remuestrean los pesos, se recalcula la curva y en cada punto se toman los percentiles 2,5 y 97,5. La banda es punto por punto. Entre 3050 y 3250 g el registro queda por encima; aplanado con el mismo ancho, vuelve a caber: es el sesgo del suavizado. En las colas no cabe ninguno, porque la muestra casi no tiene casos. La muestra se sorteó de los conteos del registro, con pesos de 500 a 6000 g.
 
 ## Banda y curva en dos puntos {columnas=1:1}
 

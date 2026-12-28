@@ -238,15 +238,15 @@ v.choice(np.arange(1, 101), 5, replace=False)
 
 - Datos ilustrativos; las medias difieren en 8 unidades
 - Hay 184 756 repartos: p exacto bilateral = 0,0486
-- Lo usual es Montecarlo: \(p=(k+1)/(B+1)\)
-- Se repite con mil semillas y B = 999
+- Lo usual es Montecarlo: \(p=(b+1)/(M+1)\)
+- Se repite con mil semillas y M = 999
 
 ???
 Como en el capítulo 2. Pedir que apuesten en qué rango caerán los mil p. Transición: miren el resultado.
 
 ## La mitad de las semillas queda a cada lado de 0,05 {.plena}
 
-![Modelo binomial del p de Montecarlo, p exacto 0,0486 y B = 999](recursos/cap16/fig-semillas.json){alto=430}
+![Modelo binomial del p de Montecarlo, p exacto 0,0486 y M = 999](recursos/cap16/fig-semillas.json){alto=430}
 
 ???
 Son las barras del modelo binomial del laboratorio R9. En la corrida del capítulo, los mil p en R fueron de 0,027 a 0,073 y el 52,5 % quedó bajo 0,05; la binomial predice 50,6 %. Transición: y las dos primeras semillas ya se contradicen.
@@ -260,23 +260,23 @@ La salida honesta, en orden: el p exacto; si no, muchas más réplicas; y siempr
 
 ## Para estrechar la nube a la décima parte hacen falta cien veces más réplicas
 
-| Réplicas B | Semillas con p < 0,05, p exacto 0,0486 |
+| Réplicas M | Semillas con p < 0,05, p exacto 0,0486 |
 |---:|---:|
 | 999 | cerca del 51 % |
 | 9 999 | 72 % |
 | 49 999 | 92 % |
 
-> El ancho baja como 1 sobre la raíz de B.
+> El ancho baja como 1 sobre la raíz de M.
 
 ???
-Abrir el laboratorio R9 y mover B en vivo. Cifras del modelo binomial. Transición: ahora calcúlenlo ustedes.
+Abrir el laboratorio R9 y mover M en vivo. Cifras del modelo binomial. Transición: ahora calcúlenlo ustedes.
 
-## Con k = 46 y con k = 51, y B = 999, ¿cuánto vale p? {.pregunta etiqueta="R1 · Traza"}
+## Con b = 46 y con b = 51, y M = 999, ¿cuánto vale p? {.pregunta etiqueta="R1 · Traza"}
 
-$$p=\frac{k+1}{B+1}$$
+$$p=\frac{b+1}{M+1}$$
 
 ::: respuesta
-0,047 y 0,052. Con k = 485 y B = 9999, 0,0486.
+0,047 y 0,052. Con b = 485 y M = 9999, 0,0486.
 :::
 
 ???

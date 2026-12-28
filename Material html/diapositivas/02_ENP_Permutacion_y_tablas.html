@@ -1625,11 +1625,11 @@ cat(extremos, "de", length(nula), "\n")
         </div>
         <div class="cuerpo"><div class="codigo" data-lang="r" data-foco="4-6"><div class="codigo-cabecera"><span class="codigo-titulo"><i aria-hidden="true" class="fas fa-chart-line"></i>60 casos por régimen, 9999 repartos</span><button class="btn-copiar" title="Copiar"><i aria-hidden="true" class="fas fa-copy"></i> Copiar</button></div><pre><code># z: las 120 edades; las 60 primeras, contributivo
 obs &lt;- mean(z[1:60]) - mean(z[61:120])
-set.seed(2027); m &lt;- 9999
-sim &lt;- replicate(m, { i &lt;- sample(120, 60)
+set.seed(2027); M &lt;- 9999
+sim &lt;- replicate(M, { i &lt;- sample(120, 60)
                       mean(z[i]) - mean(z[-i]) })
 b &lt;- sum(abs(sim) &gt;= abs(obs) - 1e-9)
-cat(obs, (b + 1) / (m + 1))
+cat(obs, (b + 1) / (M + 1))
 #&gt; 1.833333 0.2231</code></pre></div></div>
         
     </div>

@@ -8,7 +8,7 @@
   loc: "p. 157"
   tema: "Base natural para emparejar"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "7022f877c40b9c56807d3a3c476978c7f319c6860ef617cbcc12851eeb972746"
@@ -19,7 +19,7 @@
   loc: "p. 350"
   tema: "La pareja reducida a una diferencia"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "097d779b0deaa44132f5502856254d2f8c39e88f87dcf693f47f56ee1ab8ea6c"
@@ -30,7 +30,7 @@
   loc: "pp. 352-353"
   tema: "Procedimiento de rangos con signo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "c90bd6b5354fe56c1ea90b81ca4638a8df797a199bcdd1a9acc3e0d19f22f99d"
@@ -41,7 +41,7 @@
   loc: "wilcox.test, sec. Details"
   tema: "Hipótesis de simetría en R"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "ad9911c66eae7063afd2153719abe8374b46cf8f433cbe4a3faa07d929331c65"
@@ -52,7 +52,7 @@
   loc: "p. 358"
   tema: "Los signos son igualmente probables"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "020f1f6a34b7bc3317585c6e32ed7da62764a3468768c0cb6d9b27757f450864"
@@ -63,7 +63,7 @@
   loc: "p. 353"
   tema: "Cuándo usar la normal"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "353236028552a1a81425443b2e318383aa40f06ed66aba8bfbeabc718cfc13cf"
@@ -74,7 +74,7 @@
   loc: "p. 354"
   tema: "Corrección de continuidad"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "4abf9814cb632eb884a4bda451ce74e52b9ed6897e8fd22a33383eae14871f70"
@@ -85,7 +85,7 @@
   loc: "p. 358"
   tema: "Distribución condicional con empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "06a2374882e1ffeffa977c98ff4c1ff79c95f394bb9d6ef71239bbfb8ccbf41e"
@@ -96,7 +96,7 @@
   loc: "wilcox.test, sec. Details"
   tema: "Exacto por defecto en R"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "2fe8043d11d078ac805b5415ac8411e266d49513662c13625d8dde42b89b86d7"
@@ -107,7 +107,7 @@
   loc: "NEWS, versión 4.6.0"
   tema: "Empates exactos desde R 4.6.0"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "NEWS de R 4.6.2"
     por: "Claude"
   extracto_sha256: "7aa6487f3cc2f3eba6e0bfb92c8ad321f224e5bb19ee336a506cdc3e85ef3deb"
@@ -118,7 +118,7 @@
   loc: "wilcoxon, sec. Notes"
   tema: "SciPy con empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "7c437155375898542c306dcae2e1b6ef8d31d4a243bbc7859760efa4b7faae18"
@@ -129,7 +129,7 @@
   loc: "wilcoxon, sec. Notes"
   tema: "El método exacto deja de serlo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "409298935f81142b3212a0059555feb064534b6eebf6a9786801aa393d7add69"
@@ -140,7 +140,7 @@
   loc: "wilcoxon, sec. Parameters"
   tema: "Redondeo de las diferencias"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "2bdd390dd5ee5db5964437de0eb0fa7c6ab378f23ee17006f5574022a5f14fa6"
@@ -151,7 +151,7 @@
   loc: "wilcox.test, sec. Details"
   tema: "digits.rank en R"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "74aecc559b9c199953cd7be96ba109d6380da73fc948b8edea8826a821ac5c01"
@@ -162,7 +162,7 @@
   loc: "p. 352"
   tema: "Método de Wilcoxon para los ceros"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "249257ba7a2e4e57a4c43d02264a87e0543f5b9c434568b480c534cf0467c021"
@@ -173,7 +173,7 @@
   loc: "p. 360"
   tema: "Método de Pratt"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "c001e6e71edc9ce94e2012d77c72bf7a779b1939272fbc4bbdae2f561b5d68a1"
@@ -184,7 +184,7 @@
   loc: "p. 360"
   tema: "Ninguno domina"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "f21004c73020f1287251f78132c85e0b010c84e54fa35cf4f0f2a15743438847"
@@ -195,7 +195,7 @@
   loc: "wilcox.test.default, código fuente"
   tema: "Ceros en el código de wilcox.test"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "código de stats en R 4.6.2"
     por: "Claude"
   extracto_sha256: "7e9c0cdfce018f1872597dcddee2d3f1324cd7c2a0bb705801be43a164225660"
@@ -206,7 +206,7 @@
   loc: "wilcoxsign_test, sec. Details"
   tema: "coin usa Pratt por defecto"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda de coin 1.4-6"
     por: "Claude"
   extracto_sha256: "c10f3ac7f636578929d0172340bd8b35a07e42a93ab954136d35c3d251048909"
@@ -217,7 +217,7 @@
   loc: "wilcoxon, sec. Parameters"
   tema: "zero_method en SciPy"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "8ecdbe93f3e9a2ba57916c532a4dbbd14796ed7ad3aaa71b6efef1c9d509fc0b"
@@ -228,7 +228,7 @@
   loc: "p. 353"
   tema: "Supuestos de rangos con signo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "68a4f760a2e355f64cdcb0a0f5f2fa3a1437503eafe893ed9a30a92d9ee4cc96"
@@ -239,7 +239,7 @@
   loc: "p. 352"
   tema: "Simetría y escala de intervalo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "168be8265907283cd71033d7bfeaf66135355649a9467c156db9c0c5666064ed"
@@ -250,7 +250,7 @@
   loc: "p. 21"
   tema: "Simetría por sorteo dentro de la pareja"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "c8680a208cff4d479f82b3af587950ca34bb5ae645a113befe2e70558d73d92c"
@@ -261,7 +261,7 @@
   loc: "p. 357"
   tema: "Sin simetría"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "5b836c9d7ad31c7558dbced8a0995cfe8cfc56859f68615aeefacf7357cbf146"
@@ -272,7 +272,7 @@
   loc: "pp. 157-158"
   tema: "Supuestos de la prueba del signo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "da819525a7d7ff6dac728ac9d8345bb3d3b77c1a82fec1b0cf4f4a328d3ce517"
@@ -283,7 +283,7 @@
   loc: "pp. 352-354"
   tema: "Ficha de rangos con signo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "b9dbd10d9ab56368783c9fc5e8f06392eb6d5d76f4d4778f49e2d3508cd23375"
@@ -294,7 +294,7 @@
   loc: "rank_biserial, sec. Details"
   tema: "Correlación biserial de rangos pareada"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "página de documentación"
     por: "Claude"
   extracto_sha256: "45960993944bb417151dcbd63ee42b99dafad2e1b1eeb4fd9de46352c6216d9b"
@@ -305,7 +305,7 @@
   loc: "resumen"
   tema: "Qué informa el Apgar"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "resumen en Europe PMC (PMID 26416932)"
     por: "Claude"
   extracto_sha256: "0d8b8783b0edb7f5529c1249a5f1d412db7ad5598bf825abfcde3daac3209f33"
@@ -316,7 +316,7 @@
   loc: "variables APGAR1 y APGAR2"
   tema: "Apgar al minuto y a los cinco"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "diccionario del catálogo 878"
     por: "Claude"
   extracto_sha256: "107c4c251b736b42d07f4b934f0d456d92c7f643163c00f25ca5dfe271ecbd16"
@@ -327,7 +327,7 @@
   loc: ""
   tema: "Conteos del cambio"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "microdato del catálogo 878"
     por: "Claude"
   extracto_sha256: "8e20505801d30efaeb5fff1905f596c21df060a4ffd17d69194005582e82555d"

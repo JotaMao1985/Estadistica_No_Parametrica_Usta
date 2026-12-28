@@ -453,13 +453,13 @@ Transición: eso es lo que muestran los pesos.
 ![Q-Q de la muestra y del registro, con bandas](../recursos/cap11/fig-qq.json){alto=440}
 
 ???
-Cada punto promedia diez casos. En el registro, el primer grupo está en −2,51 y se esperaba en −2,05: faltan 0,46 desviaciones, unos 250 g. En la muestra faltan 0,19, unos 100 g. A la derecha, el registro queda apenas por debajo. Transición: ¿y las bandas?
+Cada punto promedia diez casos. En el registro, el primer grupo está en −2,51 y se esperaba en −2,05: faltan 0,46 desviaciones, unos 250 g. En la muestra faltan 0,19, unos 100 g, y ese punto sigue dentro de las dos bandas. Abajo se resta la diagonal para verlo; el círculo marca el único grupo, el penúltimo, que sale de la puntual. A la derecha, el registro queda apenas por debajo. Transición: ¿y las bandas?
 
 ## La banda puntual no contiene enteras el 95 % de las muestras {fuente="Simulación del capítulo, muestras normales de 200"}
 
 - **Puntual:** en cada puesto, el 95 % de las muestras normales
 - **Simultánea:** más ancha; deja dentro completa a cerca del 95 %
-- Con 200 puestos, más de ocho de cada diez muestras normales sacan algún punto
+- Con los 200 puestos sin agrupar, más de ocho de cada diez muestras normales sacan algún punto; con 20 grupos, cerca de 46 de cada 100
 
 ???
 Punto por punto, los 200 pesos tienen 13 o 14 fuera de la puntual y ninguno fuera de la simultánea. Shapiro suma muchas desviaciones pequeñas: no hay contradicción. Transición: en código.

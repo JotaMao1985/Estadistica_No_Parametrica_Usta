@@ -8,7 +8,7 @@
   loc: "p. 19"
   tema: "HL de una muestra"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "cd32881c1002c4a84ce21ad75ffff8dec8defa994d07c3f0bc58060844793223"
@@ -19,7 +19,7 @@
   loc: "p. 29"
   tema: "Punto de ruptura"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "13dd34d621a63d84771e08e3b988513a78a130cf124674c433b0198d2bf148f9"
@@ -30,7 +30,7 @@
   loc: "wilcox.test, sec. Details"
   tema: "La pseudomediana"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda local de R 4.6.2"
     por: "Claude"
   extracto_sha256: "ff44ed93c26fdbbc2d13f837052d70be71601033321bb5e2b2d753a909bab7a3"
@@ -41,7 +41,7 @@
   loc: "p. 57"
   tema: "HL de dos muestras"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "5441c96ac7004e3746b7702a372fdf1e2967188c9e258cf766c4b92713dfb901"
@@ -52,7 +52,7 @@
   loc: "wilcox.test, sec. Details"
   tema: "No es la diferencia de medianas"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "d5205059c458279a44874ca1477b4f965e18abbce87352024280b148478aa151"
@@ -63,7 +63,7 @@
   loc: "p. 282"
   tema: "Supuesto de desplazamiento"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "6c23cf4ba02c6d04000cf9e668e03ccc7dfb8b14c4c8b0e7c984c3659da78622"
@@ -74,7 +74,7 @@
   loc: "p. 362"
   tema: "Intervalo por inversión"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "6b7c27a44bb8f72d7a67fef20fd3c30438474dc2c4e2207550dc1e2abaa35a06"
@@ -85,7 +85,7 @@
   loc: "p. 362"
   tema: "T+ y promedios corridos"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "69422538b4d879c69dce705406e27f68bda0556c549046989f22ccb5655c3dc7"
@@ -96,7 +96,7 @@
   loc: "p. 283"
   tema: "Inversión con dos muestras"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "006e86557017a6d1c9c19fdc3eb9c61cd656d344e0aea3be12891b5cd6bc8fb9"
@@ -107,7 +107,7 @@
   loc: "pp. 360-362"
   tema: "Puestos del intervalo"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "21983bf75fdbfe84421fb2828393f40cf405e545152b1758b6d201cefab8f5a1"
@@ -118,7 +118,7 @@
   loc: "p. 19"
   tema: "Cobertura exacta"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "74cc19315261252fc4b4979071f829f7ca6605a71fa8d07533552ff27e836e10"
@@ -129,7 +129,7 @@
   loc: "wilcox.test, sec. Details"
   tema: "Comportamiento de wilcox.test"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "ayuda y código de R 4.6.2"
     por: "Claude"
   extracto_sha256: "6b9c1a7ef2743ab08fc1d188d7976db425f133303a5accc6319d48d9bf11b6cb"
@@ -140,7 +140,7 @@
   loc: "p. 282"
   tema: "Tabla con empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "91c7dc3cffd39b93aa9143ebbecf7480b702f1c53f87c729205893af2b91395a"
@@ -151,7 +151,7 @@
   loc: "variable NUMCONSUL"
   tema: "Conteos de consultas"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "microdato y diccionario del catálogo 878"
     por: "Claude"
   extracto_sha256: "96c89550b5ffcb6294ae2e355c5c4a398bacd3aa3c2ee2c270fb21592ae6b9d5"
@@ -162,7 +162,7 @@
   loc: ""
   tema: "Conteos de la figura"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "microdato del catálogo 878"
     por: "Claude"
   extracto_sha256: "351c60ff403b8fc1f55457d40a977bd0e3c661be40a82fd04ebc182ab6d0ced2"
@@ -173,7 +173,7 @@
   loc: "p. 282"
   tema: "Extremos incluidos"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "96359c49354fe02f619b28612cc6b4742898f372221a0382f9d3f33c29e6dea0"
@@ -184,7 +184,7 @@
   loc: "p. 112"
   tema: "Definición de ARE"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "36809120e293a5d2288975238c5987559426cb7de3a42659019f5dc68e500a90"
@@ -195,7 +195,7 @@
   loc: "p. 72"
   tema: "Fórmula de la ARE"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "40e8fed74fe570acb71ad1953319914fa063359c209997c0228ef7e0d6829cd5"
@@ -206,7 +206,7 @@
   loc: "p. 72"
   tema: "ARE de estimadores"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "98280287061d7af6a3551b9550b413b325655549a10758d5c2e4c185002e912d"
@@ -217,7 +217,7 @@
   loc: "pp. 164 y 363-364"
   tema: "Tabla de ARE"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "bbb3d0f2ab6a4ba8c5861ac4a109631c677d2cc6b4da82d7949532ab29f6b5ee"
@@ -228,7 +228,7 @@
   loc: "p. 284"
   tema: "ARE de Mann-Whitney"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "49cb86136b72ecd56bdc98e935d0eeefc22f1eb93b6133edbeef0ea1f0ff85f2"
@@ -239,7 +239,7 @@
   loc: "p. 72"
   tema: "Normal contaminada"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "1b0597cbaf6f57fa5f8d12c9b81abed47ded0d28001bf003a2dd72eea3509d47"
@@ -250,7 +250,7 @@
   loc: "p. 364"
   tema: "Muestras pequeñas"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "e880198ed157c1739b57292d98a288db7f3b927f3c7d48024ffc0336fea8ff27"
@@ -261,7 +261,7 @@
   loc: "p. 116"
   tema: "Colas livianas"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "32bdec6362d497263a748d8b4019a9b69146eca26ef72e4c6f68cd9dc3630339"
@@ -272,7 +272,7 @@
   loc: "p. 117"
   tema: "Valores extremos"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local, imagen de la página"
     por: "Claude"
   extracto_sha256: "0e53b3e4521f0bbf5b370d22bbeb4c2c3a5955efd9cadc607141718fc67f21c4"

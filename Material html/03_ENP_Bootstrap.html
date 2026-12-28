@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3398,6 +3440,74 @@
             return out;
         })();
 
+        /* Animación: sacar con reemplazo de {2, 4, 9}, calcular la media y apilarla.
+           Cada réplica guarda qué posiciones de la muestra salieron; las dos primeras son las que se dibujan paso a paso. */
+        const MP_X = [2, 4, 9];
+        const MP_REPLICAS = (() => {
+            const todas = [[1, 1, 2], [0, 2, 0]];
+            [0, 1, 2].forEach(i => [0, 1, 2].forEach(j => [0, 1, 2].forEach(k => {
+                if (!todas.some(t => t[0] === i && t[1] === j && t[2] === k)) todas.push([i, j, k]);
+            })));
+            const alto = {};
+            return todas.map(ix => {
+                const s = ix.reduce((c, i) => c + MP_X[i], 0);
+                alto[s] = (alto[s] || 0) + 1;
+                return { ix, media: s / 3, piso: alto[s] };
+            });
+        })();
+        const MP_PASOS = [
+            ['La muestra', 'Tres tiempos de espera: 2, 4 y 9 minutos. En el mundo bootstrap hacen las veces de población.'],
+            ['Sacar uno y devolverlo', 'Sale el 4 y se anota. El 4 vuelve a su lugar, así que los tres siguen disponibles.'],
+            ['Sacar otro', 'Vuelve a salir el 4. Puede pasar, porque se había devuelto.'],
+            ['Completar la remuestra', 'Sale el 9. La remuestra es 4, 4 y 9: tiene tres datos, igual que la muestra.'],
+            ['Calcular la media', 'La media de 4, 4 y 9 es 5,67. Esa es una réplica, y se marca con un punto.'],
+            ['Otra remuestra', 'Se empieza de nuevo. Salen 2, 9 y 2, con media 4,33: otro punto.'],
+            ['Las 27 remuestras', 'Un punto por cada remuestra posible. Su promedio es 5, la media de la muestra. Su desviación estándar, 1,70, es el error estándar bootstrap.'],
+        ];
+        const RemuestraPasos = () => (
+            <PasoAPaso pasos={MP_PASOS} lienzo={[[720, 300], [340, 450]]} alto={['3.5rem', '8.75rem']}>{({ paso, angosto, mov, ver, T }) => {
+                // Muestra y remuestra a la izquierda (o arriba); eje de las medias a la derecha (o abajo).
+                const fx = i => (angosto ? 80 : 75) + 90 * i, yM = 62, yR = 178, base = angosto ? 402 : 240;
+                const eje = angosto ? [28, 322] : [380, 695], X = m => eje[0] + (m - 2) / 7 * (eje[1] - eje[0]), r = angosto ? 6.2 : 6.8;
+                const Y = piso => base - r - 1 - (piso - 1) * (2 * r + 1);
+                const Ficha = ({ x, y, v, color, estilo }) => (
+                    <g style={estilo}>
+                        <rect x={x - 24} y={y - 24} width="48" height="48" rx="10" fill={color} />
+                        <text x={x} y={y + 7} textAnchor="middle" style={{ fontSize: 20, fontWeight: 700, fill: '#FFFFFF' }}>{v}</text>
+                    </g>);
+                const sorteo = paso >= 5 ? 1 : 0;
+                return (
+                    <>
+                        <text x={fx(0) - 24} y={yM - 34} style={T}>Muestra</text>
+                        {MP_X.map((v, i) => <Ficha key={i} x={fx(i)} y={yM} v={v} color={MORADO} estilo={{}} />)}
+                        <text x={fx(0) - 24} y={yR - 34} style={T}>Remuestra</text>
+                        {[0, 1, 2].map(j => <rect key={j} x={fx(j) - 22} y={yR - 22} width="44" height="44" rx="8" fill="none" stroke="#64748B" strokeDasharray="4 4" />)}
+                        {[0, 1].map(s => MP_REPLICAS[s].ix.map((i, j) => {
+                            const puesta = s === 0 ? paso >= j + 1 : paso >= 5, visible = s === 0 ? puesta && paso <= 4 : paso === 5;
+                            return <Ficha key={`${s}-${j}`} x={fx(j)} y={yR} v={MP_X[i]} color={VERDE}
+                                estilo={{ transform: puesta ? 'translate(0px, 0px)' : `translate(${fx(i) - fx(j)}px, ${yM - yR}px)`, opacity: visible ? 1 : 0, ...mov(s === 1 && paso === 5 ? 0.35 * j : 0) }} />;
+                        }))}
+                        <text x={fx(1)} y={yR + 50} textAnchor="middle" style={{ ...T, fontWeight: 700, fill: ROSA, ...ver(paso === 4 || paso === 5) }}>{`Media ${dec(MP_REPLICAS[sorteo].media, 2)}`}</text>
+
+                        <line x1={eje[0] - 8} x2={eje[1] + 8} y1={base} y2={base} stroke="#64748B" />
+                        {[2, 3, 4, 5, 6, 7, 8, 9].map(v => <text key={v} x={X(v)} y={base + 18} textAnchor="middle" style={T}>{v}</text>)}
+                        <text x={(eje[0] + eje[1]) / 2} y={base + 38} textAnchor="middle" style={T}>Media de la remuestra</text>
+                        <line x1={X(5)} x2={X(5)} y1={base} y2={base - 118} stroke={ROSA} strokeWidth="2" strokeDasharray="5 4" style={ver(paso >= 6)} />
+                        {MP_REPLICAS.map(({ media, piso }, k) => {
+                            const puesto = k < 2 ? paso >= 4 + k : paso >= 6;
+                            return <circle key={k} cx={X(media)} cy={Y(piso)} r={r} fill={k < 2 && paso === 4 + k ? ROSA : MORADO}
+                                style={{ transform: puesto ? 'translate(0px, 0px)' : 'translate(0px, -70px)', opacity: puesto ? 1 : 0, ...mov(paso === 6 && k > 1 ? 0.05 * k : paso === 5 && k === 1 ? 1.2 : 0) }} />;
+                        })}
+                    </>
+                );
+            }}</PasoAPaso>
+        );
+
+        /* Diferencia de edades medias: las 9999 réplicas de COD_IC en R, contadas cada 0,25 años.
+           Salida de cap03/figuras.R. La primera casilla llega hasta −3,75. */
+        const REPLICAS_DESDE = -4;
+        const REPLICAS_CONTEO = [2, 1, 1, 5, 7, 10, 16, 22, 31, 47, 59, 93, 144, 158, 223, 310, 345, 383, 442, 536, 566, 660, 692, 645, 673, 613, 565, 515, 452, 412, 355, 271, 236, 150, 131, 83, 49, 25, 28, 17, 8, 11, 2, 4, 1];
+
         /* Distribución exacta de la mediana bootstrap (consultas, subsidiado). */
         const MEDIANAS = [5, 5.5, 6, 6.5, 7, 7.5, 8];
         const PROB_MEDIANAS = [0.0244, 0.0191, 0.6988, 0.0759, 0.1794, 0.0013, 0.0010];
@@ -4029,6 +4139,12 @@ ic = 2 * x.mean() - q`,
                         3³ = 27 remuestras ordenadas, todas igual de probables. No hace falta azar: se
                         pueden escribir todas.
                     </p>
+                    <p>
+                        Avance de a un paso. Antes del quinto, diga si el punto quedará a la izquierda o a la
+                        derecha de 5, la media de la muestra.
+                    </p>
+                    <RemuestraPasos />
+                    <Fuente ilustrativo />
                     <CodeTabs titulo="Las 27 remuestras" bloques={COD_MINI}
                         nota="Datos ilustrativos. El divisor 27 aparece porque se tienen todas las remuestras, no una muestra de ellas." />
                     <ChartFrame id="fig-27" height="chart-h-320" fuente={{ ilustrativo: true }}
@@ -4168,7 +4284,41 @@ ic = 2 * x.mean() - q`,
         /* ============================================================
            SECCIÓN 3
         ============================================================ */
-        const Seccion3 = () => (
+        const Seccion3 = () => {
+            usePlotly('fig-replicas',
+                () => {
+                    const x = REPLICAS_CONTEO.map((_, i) => REPLICAS_DESDE + 0.25 * i + 0.125);
+                    return [{
+                        x, y: REPLICAS_CONTEO, width: 0.24, type: 'bar',
+                        marker: { color: x.map(v => v < -1.13 || v > 4.70 ? ROSA : MORADO) },
+                        text: x.map((v, i) => i ? `${dec(v - 0.125, 2)} a ${dec(v + 0.125, 2)} años` : 'Menos de −3,75 años'), textposition: 'none',
+                        hovertemplate: '%{text}: %{y} réplicas<extra></extra>',
+                    }];
+                },
+                () => ({
+                    margin: { t: 45, r: 15, b: 45, l: 50 }, showlegend: false, separators: ', ',
+                    xaxis: { title: 'Diferencia de medias (años)', range: [-4.2, 7.6], dtick: 2 }, yaxis: { title: 'Réplicas' },
+                    shapes: [[-1.13, '#0F172A', 'dash'], [1.83, '#FFFFFF', 'solid'], [4.70, '#0F172A', 'dash']].map(([x, color, dash]) => ({ type: 'line', x0: x, x1: x, yref: 'paper', y0: 0, y1: 1, line: { color, width: 2, dash } })),
+                    annotations: [[-1.13, '<b>−1,13</b>'], [1.83, 'Observada<br>1,83'], [4.70, '<b>4,70</b>']].map(([x, text]) => ({ x, yref: 'paper', y: 1, yanchor: 'bottom', showarrow: false, text, font: { size: 13 } })),
+                }), []);
+            usePlotly('fig-seis',
+                () => {
+                    const fila = (name, color, symbol, dy, lim) => ({
+                        name, x: [1.83, 1.83, 1.83], y: [3, 2, 1].map(v => v + dy), type: 'scatter', mode: 'markers', marker: { color, size: 10, symbol },
+                        error_x: { type: 'data', symmetric: false, array: lim.map(l => l[1] - 1.83), arrayminus: lim.map(l => 1.83 - l[0]), color, thickness: 2.5, width: 6 },
+                        text: lim.map((l, i) => `${['Percentil', 'Básico', 'BCa'][i]}, ${name}: ${dec(l[0])} a ${dec(l[1])}`), hovertemplate: '%{text}<extra></extra>',
+                    });
+                    return [
+                        fila('R', MORADO, 'circle', 0.14, [[-1.13, 4.70], [-1.03, 4.80], [-1.18, 4.66]]),
+                        fila('Python', ROSA, 'diamond', -0.14, [[-1.10, 4.67], [-1.00, 4.77], [-1.16, 4.62]]),
+                    ];
+                },
+                () => ({
+                    margin: { t: 35, r: 15, b: 45, l: 75 }, separators: ',.', legend: { orientation: 'h', y: 1.03, yanchor: 'bottom' },
+                    xaxis: { title: 'Diferencia de medias (años)', range: [-2, 5.6], dtick: 1, zeroline: true, zerolinewidth: 2, zerolinecolor: '#0F172A' },
+                    yaxis: { tickvals: [3, 2, 1], ticktext: ['Percentil', 'Básico', 'BCa'], range: [0.5, 3.5], zeroline: false },
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-ruler-horizontal"
                     gancho="Con miles de réplicas en la mano, ¿cuáles de ellas marcan los extremos del intervalo?">
@@ -4185,6 +4335,12 @@ ic = 2 * x.mean() - q`,
                     advierte que esa transformación exacta rara vez existe.
                 </p>
                 <Eq>{'$$\\left[\\;q^*_{0{,}025},\\;q^*_{0{,}975}\\;\\right]$$'}</Eq>
+                <p>
+                    Con las 9999 réplicas de la diferencia de edades se cuentan cerca de 250 desde cada
+                    extremo. Donde termina la cuenta quedan los límites:
+                </p>
+                <ChartFrame id="fig-replicas" height="chart-h-320" fuente={{ k: 'dane2024' }}
+                    caption="Réplicas en R, contadas cada 0,25 años. Las líneas punteadas son los límites del percentil. En rosa, las casillas que quedan fuera." />
 
                 <h3>Básico, o pivotal</h3>
                 <p>
@@ -4211,6 +4367,8 @@ ic = 2 * x.mean() - q`,
                         { celdas: ['BCa', '−1,18 a 4,66', '−1,16 a 4,62'] },
                     ]}
                 />
+                <ChartFrame id="fig-seis" height="chart-h-320" fuente={{ k: 'dane2024' }}
+                    caption="Los mismos seis intervalos. El punto es la diferencia observada, 1,83 años. La línea vertical oscura marca el cero." />
                 <p>
                     Los seis intervalos dicen lo mismo: los datos son compatibles con que el padre sea
                     cerca de un año menor, o hasta casi cinco años mayor, en el contributivo.
@@ -4241,7 +4399,8 @@ ic = 2 * x.mean() - q`,
                     justo hacia el lado contrario del que conviene <Cita k="hesterberg2014" loc="p. 55" />.
                 </p>
             </>
-        );
+            );
+        };
 
         /* ============================================================
            SECCIÓN 4

@@ -620,9 +620,9 @@ Datos ilustrativos de la sección 2; los 210 repartos. Transición: con 120 madr
 ```r F sobre las consultas por régimen {resaltar=3-5}
 set.seed(2027)
 obs <- F_de(g)
-m <- 9999
-b <- sum(replicate(m, F_de(sample(g))) >= obs - 1e-9)
-cat(sprintf("F = %.2f   b = %d   p = %.4f\n", obs, b, (b + 1) / (m + 1)))
+M <- 9999
+b <- sum(replicate(M, F_de(sample(g))) >= obs - 1e-9)
+cat(sprintf("F = %.2f   b = %d   p = %.4f\n", obs, b, (b + 1) / (M + 1)))
 #> F = 19.62   b = 0   p = 0.0001
 ```
 

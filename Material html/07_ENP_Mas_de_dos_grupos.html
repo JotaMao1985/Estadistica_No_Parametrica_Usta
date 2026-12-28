@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3921,10 +3963,10 @@ F_de <- function(etiquetas) {
 }
 set.seed(2027)
 obs <- F_de(g)
-m <- 9999
-b <- sum(replicate(m, F_de(sample(g))) >= obs - 1e-9)
-cat(sprintf("F = %.2f   b = %d   p = (b + 1)/(m + 1) = %.4f\\n", obs, b, (b + 1) / (m + 1)))
-#> F = 19.62   b = 0   p = (b + 1)/(m + 1) = 0.0001`,
+M <- 9999
+b <- sum(replicate(M, F_de(sample(g))) >= obs - 1e-9)
+cat(sprintf("F = %.2f   b = %d   p = (b + 1)/(M + 1) = %.4f\\n", obs, b, (b + 1) / (M + 1)))
+#> F = 19.62   b = 0   p = (b + 1)/(M + 1) = 0.0001`,
             python: `import numpy as np
 
 veces = np.arange(16)
@@ -3938,10 +3980,10 @@ def F_de(y):                                     # una permutación por fila
     return (entre / 2) / ((np.sum((x - x.mean()) ** 2) - entre) / 117)
 
 rng = np.random.default_rng(2027)
-obs, m = F_de(x), 9999
-b = np.sum(F_de(rng.permuted(np.tile(x, (m, 1)), axis=1)) >= obs - 1e-9)
-print(f"F = {obs:.2f}   b = {b}   p = (b + 1)/(m + 1) = {(b + 1) / (m + 1):.4f}")
-#> F = 19.62   b = 0   p = (b + 1)/(m + 1) = 0.0001`,
+obs, M = F_de(x), 9999
+b = np.sum(F_de(rng.permuted(np.tile(x, (M, 1)), axis=1)) >= obs - 1e-9)
+print(f"F = {obs:.2f}   b = {b}   p = (b + 1)/(M + 1) = {(b + 1) / (M + 1):.4f}")
+#> F = 19.62   b = 0   p = (b + 1)/(M + 1) = 0.0001`,
         };
 
         const COD_TRAZA_H = {
@@ -4120,8 +4162,10 @@ np.cumsum(U)`,
                         valores.push(12 / 56 * (sA * sA / 2 + sB * sB / 2 + sC * sC / 3) - 24);
                     }));
                     const hs = Array.from({ length: 111 }, (_, i) => i * 0.05);
+                    const saltos = [...new Set(valores.map(v => +v.toFixed(6)))].sort((a, b) => a - b);      // valores que H puede tomar
+                    const cola = saltos.map(h => valores.filter(v => v >= h - 1e-5).length / valores.length);
                     return [
-                        { x: hs, y: hs.map(h => valores.filter(v => v >= h - 1e-9).length / valores.length), type: 'scatter', mode: 'lines', name: 'Exacta, 210 repartos', line: { color: MORADO, width: 3 } },
+                        { x: [0, ...saltos, 5.5], y: [1, ...cola, 0], type: 'scatter', mode: 'lines', name: 'Exacta, 210 repartos', line: { color: MORADO, width: 3, shape: 'vh' } },
                         { x: hs, y: hs.map(h => Math.exp(-h / 2)), type: 'scatter', mode: 'lines', name: 'Ji-cuadrado, 2 gl', line: { color: ROSA, width: 3, dash: 'dot' } },
                     ];
                 },
@@ -4207,7 +4251,7 @@ np.cumsum(U)`,
                     </p>
                     <CodeTabs titulo="Los 210 repartos" bloques={COD_NULA} />
                     <ChartFrame id="fig-nula" height="chart-h-320" fuente={{ ilustrativo: true }}
-                        caption="Probabilidad de que H llegue a h o más, con grupos de 2, 2 y 3. La línea vertical marca 4,714." />
+                        caption="Probabilidad de que H llegue a h o más, con grupos de 2, 2 y 3. La exacta baja a saltos porque H solo puede tomar unos pocos valores. La línea vertical marca 4,714." />
                     <p>
                         La enumeración da 0,048 y la ji-cuadrado, 0,095. Con el umbral en 5 %, la
                         decisión cambia. La ji-cuadrado con <em>k</em> − 1 grados de libertad es una
@@ -4368,15 +4412,21 @@ np.cumsum(U)`,
         ============================================================ */
         const Seccion4 = () => {
             usePlotly('fig-reg',
-                () => CONSULTAS.map(([name, c, color]) => ({
-                    x: c.map((_, i) => i), y: c.map(v => 100 * v / 40), type: 'bar', name, marker: { color },
+                () => CONSULTAS.map(([name, c, color], k) => ({
+                    x: c.map((_, i) => i), y: c.map(v => 100 * v / 40), type: 'bar', name, marker: { color }, yaxis: k ? 'y' + (k + 1) : 'y',
                     hovertemplate: '%{x} consultas: %{y:.1f} %<extra>' + name + '</extra>',
                 })),
-                () => ({
-                    margin: { t: 40, r: 15, b: 45, l: 50 }, separators: ',.', barmode: 'group',
-                    xaxis: { title: 'Consultas prenatales', dtick: 1 }, yaxis: { title: '% del grupo', rangemode: 'tozero' },
-                    legend: { orientation: 'h', y: 1.2 },
-                }), []);
+                () => {
+                    const mediana = c => { const s = c.flatMap((v, i) => Array(v).fill(i)); return (s[19] + s[20]) / 2; };
+                    const alto = [[0.72, 1], [0.36, 0.64], [0, 0.28]], eje = k => k ? 'y' + (k + 1) : 'y';
+                    const panel = k => ({ domain: alto[k], range: [0, 36], dtick: 15, title: k === 1 ? '% del grupo' : '' });
+                    return {
+                        margin: { t: 15, r: 15, b: 45, l: 50 }, separators: ',.', showlegend: false,
+                        xaxis: { title: 'Consultas prenatales', dtick: 1, anchor: 'y3' }, yaxis: panel(0), yaxis2: panel(1), yaxis3: panel(2),
+                        shapes: CONSULTAS.map(([, c], k) => ({ type: 'line', yref: eje(k), x0: mediana(c), x1: mediana(c), y0: 0, y1: 36, line: { color: '#0F172A', width: 2, dash: 'dash' } })),
+                        annotations: CONSULTAS.map(([name, c], k) => ({ xref: 'paper', x: 1, xanchor: 'right', yref: eje(k), y: 34, yanchor: 'top', showarrow: false, text: `<b>${name}</b>, mediana ${dec(mediana(c), 1)}`, font: { size: 13 } })),
+                    };
+                }, []);
             return (
                 <>
                     <Motivacion icon="fa-stethoscope"
@@ -4395,8 +4445,8 @@ np.cumsum(U)`,
                         De cada grupo (contributivo, subsidiado y no asegurado) se sortearon 40 madres a
                         partir de su tabla de frecuencias.
                     </p>
-                    <ChartFrame id="fig-reg" height="chart-h-320" fuente={{ k: 'dane2024', loc: 'variables NUMCONSUL y SEG_SOCIAL' }}
-                        caption="Muestra de 40 madres por régimen." />
+                    <ChartFrame id="fig-reg" height="chart-h-400" fuente={{ k: 'dane2024', loc: 'variables NUMCONSUL y SEG_SOCIAL' }}
+                        caption="Muestra de 40 madres por régimen, con el mismo eje. La línea a trazos es la mediana de cada grupo." />
                     <CodeTabs titulo="Kruskal-Wallis y dos cifras de efecto" bloques={COD_REGIMEN} />
                     <p>
                         Los datos no son compatibles con tres distribuciones iguales: <em>H</em> = 32,07
@@ -4734,15 +4784,14 @@ con 40 madres por régimen."` }, nota: '' }}
 
                 <h3>Con muchos datos se simula</h3>
                 <p>
-                    Con 40 por grupo no hay cómo listar los repartos. Se sortean <em>m</em> y se informa
-                    (<em>b</em> + 1)/(<em>m</em> + 1), con <em>b</em> el número de repartos tan extremos como
+                    Con 40 por grupo no hay cómo listar los repartos. Se sortean <em>M</em> y se informa (<em>b</em> + 1)/(<em>M</em> + 1), con <em>b</em> el número de repartos tan extremos como
                     el observado (capítulo 2).
                 </p>
                 <CodeTabs titulo="F sobre las consultas por régimen" bloques={COD_PERMG}
                     nota="9 999 permutaciones, semilla 2027." />
                 <p>
                     Ninguna de las 9 999 alcanzó <em>F</em> = 19,62, así que se informa p = 0,0001, el
-                    menor posible con ese <em>m</em>. Como efecto, la proporción de la variación de las
+                    menor posible con ese <em>M</em>. Como efecto, la proporción de la variación de las
                     consultas que queda entre grupos es
                     (<em>k</em> − 1)<em>F</em>/((<em>k</em> − 1)<em>F</em> + <em>N</em> − <em>k</em>) = 2 · 19,62/(2 · 19,62 + 117) = 0,25. La de sus
                     rangos es el ε² de la sección 4: 0,27, con intervalo de 0,15 a 0,42.

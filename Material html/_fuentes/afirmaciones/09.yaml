@@ -8,7 +8,7 @@
   loc: "p.adjust, sec. Details"
   tema: "Holm, control fuerte"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de R 4.6.2"
     por: "Claude"
   extracto_sha256: "2cc2cb961adedc2d6e1c8029ee6e3d648ef78a2c50b6068bb6441ee0aac23abb"
@@ -19,7 +19,7 @@
   loc: "p.adjust, sec. Details, párrafo segundo"
   tema: "Holm domina a Bonferroni"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de R 4.6.2"
     por: "Claude"
   extracto_sha256: "17023db46c351cae96ebc85ee8003f32db75a58d5f80d1cd2efc321f28f405a4"
@@ -30,7 +30,7 @@
   loc: "dunn.test, sec. Details, método bh"
   tema: "BH y dependencia positiva"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de dunn.test 1.4.3"
     por: "Claude"
   extracto_sha256: "4b08672f5208da9582c0fa377afb85dee4aa3490fefa303f64edd7028e6cd43b"
@@ -41,7 +41,7 @@
   loc: "p.adjust, sec. Details, método BY"
   tema: "BY y dependencia cualquiera"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de R 4.6.2"
     por: "Claude"
   extracto_sha256: "cdc3083fa38cc0869b046c86258ee32b71e6f4c3d99b63814cc2740c1a062d6b"
@@ -52,7 +52,7 @@
   loc: "p.adjust, sec. Details, definición de FDR"
   tema: "Definición de FDR"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de R 4.6.2"
     por: "Claude"
   extracto_sha256: "6e050a5e7d2f9969b98d4f499da0b16bb85ddb130a75ee19c089da557e4d14d0"
@@ -63,7 +63,7 @@
   loc: "dunn.test, sec. Details"
   tema: "dunn.test, una cola"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de dunn.test 1.4.3"
     por: "Claude"
   extracto_sha256: "50415b52349520b38dead8168fdacbdaec1d1fa0528556f1ee7309aa96d8fbdd"
@@ -74,7 +74,7 @@
   loc: "variables NUMCONSUL y SEG_SOCIAL"
   tema: "Consultas por régimen"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "datos/preparar_unidad_3.py sobre el microdato"
     por: "Claude"
   extracto_sha256: "b80a7d027afc05dd2e582b363eb270133945415fd7ac34ba354adb6bb3262979"
@@ -85,7 +85,7 @@
   loc: "p. 290"
   tema: "Conover exige rechazo global KW"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Conover, página leída como imagen"
     por: "Claude"
   extracto_sha256: "2cd85a82f8851f55bb329c81843998ff80edd5cf770564674e68fcb1b4d8a4a4"
@@ -96,7 +96,7 @@
   loc: "p. 371"
   tema: "Conover exige rechazo global Friedman"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "PDF local de Conover, página leída como imagen"
     por: "Claude"
   extracto_sha256: "e6276161269958a8907d47f50d29acc74e8985892535f5062aa584847388e3df"
@@ -107,7 +107,7 @@
   loc: "frdAllPairsNemenyiTest, sec. Details"
   tema: "Nemenyi y rango estudentizado"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda y código de PMCMRplus 1.9.13"
     por: "Claude"
   extracto_sha256: "fa50d972960f0cd59a80bffeea23070f6de712f4c043eed357dea3cb15f7e87b"
@@ -118,7 +118,7 @@
   loc: ""
   tema: "Cesáreas, rangos promedio"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "datos/preparar_unidad_3.py sobre el microdato"
     por: "Claude"
   extracto_sha256: "33defb4155d055d3183431dd7c24e2efd2d40e8fd569ac44e2204ca7bd3b6789"
@@ -129,7 +129,7 @@
   loc: "posthoc_nemenyi_friedman, sec. Notes"
   tema: "Nemenyi sin empates en scikit"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Docstring instalado de scikit-posthocs"
     por: "Claude"
   extracto_sha256: "6533e642dbb7ae86de1d092afbdb891b9c3dabb1b13355e67ce0d6a21b6e4ab1"
@@ -140,7 +140,7 @@
   loc: "variable NUMCONSUL"
   tema: "Consultas por departamento"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "datos/preparar_unidad_3.py sobre el microdato"
     por: "Claude"
   extracto_sha256: "68e12426ca3c7d832a10aed48dccfa55ce3ebe84fb0d03b1b071f513d9861dc5"
@@ -151,7 +151,7 @@
   loc: "wilcox.test, sec. Details"
   tema: "wilcox.test exacto con empates"
   leido:
-    fecha: "2026-12-27"
+    fecha: "2026-12-28"
     medio: "Ayuda instalada de R 4.6.2"
     por: "Claude"
   extracto_sha256: "8199a427479da69db7627228b72cf9303a4d9571aa5337eaf27b0241c694c5b3"

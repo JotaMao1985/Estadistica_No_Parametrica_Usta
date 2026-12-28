@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3421,7 +3463,8 @@ print(f"con gaussian_kde: {d(3.1)[0]:.4f} por kg")
         };
 
         const COD_HIST = {
-            r: `peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
+            r: `# 300 pesos simulados a partir de los conteos del registro
+peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
         2725, 2730, 2740, 2743, 2750, 2760, 2765, 2770, 2778, 2780, 2780, 2780, 2795, 2800,
@@ -3458,6 +3501,7 @@ for (inicio in c(0, 100)) {
 #> cortes desde 300: barra más alta 3300 a 3500 con 49 casos; picos: 4`,
             python: `import numpy as np
 
+# 300 pesos simulados a partir de los conteos del registro
 peso = np.array([1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
@@ -3495,7 +3539,8 @@ for inicio in (0, 100):
         };
 
         const COD_REGLAS = {
-            r: `peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
+            r: `# 300 pesos simulados a partir de los conteos del registro
+peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
         2725, 2730, 2740, 2743, 2750, 2760, 2765, 2770, 2778, 2780, 2780, 2780, 2795, 2800,
@@ -3535,6 +3580,7 @@ from scipy.stats import gaussian_kde, iqr
 from statsmodels.nonparametric.kde import KDEUnivariate
 from sklearn.neighbors import KernelDensity
 
+# 300 pesos simulados a partir de los conteos del registro
 peso = np.array([1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
@@ -3580,7 +3626,8 @@ print(f"sklearn 'scott':           {KernelDensity(bandwidth='scott').fit(X).band
         };
 
         const COD_VC = {
-            r: `peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
+            r: `# 300 pesos simulados a partir de los conteos del registro
+peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
         2725, 2730, 2740, 2743, 2750, 2760, 2765, 2770, 2778, 2780, 2780, 2780, 2795, 2800,
@@ -3617,6 +3664,7 @@ cat(sprintf("h por validación cruzada: %.0f g\\n", mejor))
 from scipy.stats import norm
 from scipy.optimize import minimize_scalar
 
+# 300 pesos simulados a partir de los conteos del registro
 peso = np.array([1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
@@ -3748,7 +3796,8 @@ for h in (5, 20):
         };
 
         const COD_BANDA = {
-            r: `peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
+            r: `# 300 pesos simulados a partir de los conteos del registro
+peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
         2725, 2730, 2740, 2743, 2750, 2760, 2765, 2770, 2778, 2780, 2780, 2780, 2795, 2800,
@@ -3785,6 +3834,7 @@ for (x0 in c(2500, 3300)) {
             python: `import numpy as np
 from scipy.stats import norm, iqr
 
+# 300 pesos simulados a partir de los conteos del registro
 peso = np.array([1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
@@ -3929,7 +3979,8 @@ for p in [(39, 3300), (34, 2200), (34, 3300)]:
         };
 
         const COD_ANOM = {
-            r: `peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
+            r: `# 300 pesos simulados a partir de los conteos del registro
+peso <- c(1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
         2725, 2730, 2740, 2743, 2750, 2760, 2765, 2770, 2778, 2780, 2780, 2780, 2795, 2800,
@@ -3967,6 +4018,7 @@ cat(sprintf("el mayor, %d g: con el propio dato %.4f; sin él %.4f\\n", peso[i],
             python: `import numpy as np
 from scipy.stats import norm, iqr
 
+# 300 pesos simulados a partir de los conteos del registro
 peso = np.array([1389, 1440, 1450, 1673, 1840, 2020, 2060, 2126, 2140, 2150, 2185, 2240, 2260, 2296,
         2340, 2363, 2420, 2440, 2460, 2495, 2500, 2505, 2525, 2551, 2560, 2570, 2590, 2590,
         2595, 2600, 2637, 2637, 2637, 2640, 2640, 2650, 2660, 2674, 2680, 2690, 2722, 2722,
@@ -4141,7 +4193,7 @@ informe("media +- 3 s ", np.where(np.abs(nuevo - referencia.mean()) > 3 * refere
                     { title: 'Histograma', desc: 'Depende del ancho y del origen' },
                     { title: 'Kernel', desc: 'Una campana sobre cada dato' },
                     { title: 'Ancho h', desc: 'Sesgo contra varianza' },
-                    { title: 'Datos reales', desc: 'Dígitos preferidos y bandas' },
+                    { title: 'Registro', desc: 'Dígitos preferidos y bandas' },
                     { title: 'Extensiones', desc: 'Fronteras y dos variables' },
                     { title: 'Anomalías', desc: 'Densidad baja y umbral' },
                 ]} />
@@ -4189,9 +4241,9 @@ informe("media +- 3 s ", np.where(np.abs(nuevo - referencia.mean()) > 3 * refere
                     hovertemplate: '%{x}: %{y}<extra>' + name + '</extra>',
                 })),
                 () => ({
-                    margin: { t: 30, r: 15, b: 45, l: 45 }, separators: ',.',
+                    margin: { t: 30, r: 15, b: 45, l: 55 }, separators: ',.',
                     xaxis: { title: 'Peso (g)', range: [1000, 5500], anchor: 'y2' },
-                    yaxis: { domain: [0.55, 1] }, yaxis2: { domain: [0, 0.45] },
+                    yaxis: { domain: [0.55, 1], range: [0, 66], title: 'Casos' }, yaxis2: { domain: [0, 0.45], range: [0, 66], title: 'Casos' },
                     legend: { orientation: 'h', y: 1.12 },
                 }), []);
             usePlotly('fig-mano',
@@ -4389,7 +4441,7 @@ np.cumsum(K)`,
                     <Laboratorio
                         titulo="R9 · Mueva el ancho con la verdad a la vista"
                         id="lab-h"
-                        enunciado="La curva morada usa los 300 pesos de la muestra. La gris es la densidad del registro completo. Mueva h."
+                        enunciado="La curva morada usa los 300 pesos simulados. La gris es la densidad del registro completo. Mueva h."
                         controles={[{ id: 'h', etiqueta: 'Ancho h (g)', min: 30, max: 500, paso: 10, valor: 140 }]}
                         calcular={(p) => {
                             const g = rango(500, 6000, 20);
@@ -4513,7 +4565,7 @@ np.cumsum(K)`,
                     </p>
 
                     <DetectaError
-                        titulo="R3 · Audita a la IA: una curva con trescientos dientes"
+                        titulo="R3 · Audita a la IA: una curva con cientos de dientes"
                         enunciado="Se pidió a un modelo de lenguaje la densidad de los pesos, en gramos, con la regla de Scott. SciPy aplica la regla de Scott como n^(−1/5) multiplicado por la desviación estándar. El programa corre sin avisos y la curva sale erizada. Señale la línea defectuosa y clasifique el error. En este capítulo, «prueba inadecuada» incluye un procedimiento que no corresponde a la escala de los datos."
                         lineas={IA_ANCHO}
                         lineaCorrecta={{ r: 5, python: 7 }}
@@ -4617,17 +4669,20 @@ np.cumsum(K)`,
                 () => ({
                     margin: { t: 30, r: 15, b: 45, l: 55 }, separators: ',.', legend: { orientation: 'h', y: 1.18 },
                     xaxis: { title: 'Peso (g)', range: [3150, 3350], anchor: 'y2' }, yaxis: { title: 'Por gramo', domain: [0.55, 1] },
-                    yaxis2: { title: 'Curvas', domain: [0, 0.42], rangemode: 'tozero' },
+                    yaxis2: { title: 'Densidad (por g)', domain: [0, 0.42], rangemode: 'tozero' },
                 }), []);
+            /* Lo que la banda persigue: el registro (ya suavizado con 30 g) llevado a h = 145,2 g. */
+            const suavizada = x => { const s = Math.sqrt(145.2 ** 2 - 30 ** 2); return REG_G.reduce((t, g, i) => t + REG_F[i] * normalDens((x - g) / s) / s, 0) * 20 * 1000; };
             usePlotly('fig-banda',
                 () => [
                     { x: BANDA.g, y: BANDA.hi, type: 'scatter', mode: 'lines', line: { width: 0 }, showlegend: false, hoverinfo: 'skip' },
                     { x: BANDA.g, y: BANDA.lo, type: 'scatter', mode: 'lines', line: { width: 0 }, fill: 'tonexty', fillcolor: 'rgba(61,0,141,0.18)', name: 'Banda 95 %' },
                     { x: BANDA.g, y: BANDA.f, type: 'scatter', mode: 'lines', line: { color: MORADO, width: 2.5 }, name: 'Muestra de 300' },
                     { x: REG_G, y: REG_F.map(v => v * 1000), type: 'scatter', mode: 'lines', line: { color: ROSA, width: 2.5, dash: 'dash' }, name: 'Registro' },
+                    { x: BANDA.g, y: BANDA.g.map(suavizada), type: 'scatter', mode: 'lines', line: { color: TEAL, width: 2.5, dash: 'dot' }, name: 'Registro suavizado con el mismo h' },
                 ],
                 () => ({
-                    margin: { t: 30, r: 15, b: 45, l: 50 }, separators: ',.', legend: { orientation: 'h', y: 1.18 },
+                    margin: { t: 30, r: 15, b: 45, l: 50 }, separators: ',.', legend: { orientation: 'h', y: 1.03, yanchor: 'bottom' },
                     xaxis: { title: 'Peso (g)', range: [1000, 5500] }, yaxis: { title: 'Densidad (por kg)', rangemode: 'tozero' },
                 }), []);
             return (
@@ -4679,11 +4734,11 @@ np.cumsum(K)`,
                         toman los percentiles 2,5 y 97,5.
                     </p>
                     <ChartFrame id="fig-banda" height="chart-h-360" fuente={{ k: 'nchs2024' }}
-                        caption="Muestra simulada de 300 con h = 145,2 g fijo, 4 000 remuestras, semilla 2027. La banda es punto por punto. La línea a trazos es el registro, con pesos entre 500 y 6000 g, suavizado con 30 g." />
+                        caption="Muestra simulada de 300 con h = 145,2 g fijo, 4 000 remuestras, semilla 2027. La banda es punto por punto. La línea a trazos es el registro, con pesos entre 500 y 6000 g, suavizado con 30 g. La de puntos es el mismo registro aplanado con 145,2 g: es a la que apunta la banda." />
                     <CodeTabs titulo="La banda en dos puntos" bloques={COD_BANDA}
                         nota="R y Python usan generadores distintos; difieren en la tercera cifra, dentro del error de simulación." />
                     <p>
-                        La banda describe la variación, no corrige el sesgo. Llamemos <strong><em>f</em> suavizada</strong> a la curva que quedaría al promediar, sobre muchísimas muestras, las estimaciones hechas con ese <em>h</em>: es la verdadera <em>f</em> ya aplanada por el kernel, y lo que las separa es el sesgo. La banda apunta a <em>f</em> suavizada, no a <em>f</em>. Para histogramas, Wasserman
+                        Entre 3050 y 3250 g el registro queda por encima de la banda; aplanado con el mismo ancho, vuelve a caber. Por debajo de 1150 g y cerca de 4800 g no cabe ninguno de los dos, porque ahí la muestra casi no tiene casos. La banda describe la variación, no corrige el sesgo. Llamemos <strong><em>f</em> suavizada</strong> a la curva que quedaría al promediar, sobre muchísimas muestras, las estimaciones hechas con ese <em>h</em>: es la verdadera <em>f</em> ya aplanada por el kernel, y lo que las separa es el sesgo. La banda apunta a <em>f</em> suavizada, no a <em>f</em>. Para histogramas, Wasserman
                         hace las afirmaciones de confianza sobre la versión promediada de la densidad y no
                         sobre ella misma <Cita k="wasserman2006" loc="p. 130" />. La simulación lo muestra
                         con estos pesos, con 2 000 muestras de 300 y 999 remuestras en cada una:
@@ -4974,24 +5029,27 @@ K = lambda u: np.where(np.abs(u) < 1, 0.75 * (1 - u**2), 0)
                     <Laboratorio
                         titulo="R9 · Mueva el ancho y el umbral"
                         id="lab-sensor"
-                        enunciado="Las barras son las lecturas de referencia. Cada círculo es una lectura nueva: rosa si el método la señala. Las cruces marcan las anomalías sembradas."
+                        enunciado="Las barras y la curva son las lecturas de referencia. Bajo el eje van las 40 lecturas nuevas: rombo rosa si el método la señala, círculo si no. Las cruces de la última fila marcan las anomalías sembradas."
                         controles={[
                             { id: 'h', etiqueta: 'Ancho h (grados)', min: 0.3, max: 12, paso: 0.1, valor: 1, formato: v => dec(v, 1) },
                             { id: 'q', etiqueta: 'Cuantil del umbral', min: 0.5, max: 15, paso: 0.5, valor: 2, formato: v => dec(v, 1) + ' %' },
                         ]}
                         calcular={(p) => {
                             const g = rango(28, 74, 0.2), { corte, marca } = avisos(p.h, p.q / 100);
-                            const y = kde(SEN_REF, p.h, SEN_NUEVO);
+                            const curva = kde(SEN_REF, p.h, g), alto = Math.max(0.17, ...curva) * 1.05;
+                            const grupo = (si, color, symbol, name) => { const x = SEN_NUEVO.filter((_, i) => marca[i] === si); return { x, y: x.map(() => -0.07 * alto), type: 'scatter', mode: 'markers', name, marker: { size: 10, color, symbol, opacity: 0.85 }, hovertemplate: '%{x} grados<extra>' + name + '</extra>' }; };
                             return {
                                 traces: [
-                                    { x: SEN_REF, type: 'histogram', histnorm: 'probability density', xbins: { start: 28, end: 74, size: 1 }, marker: { color: '#E2E8F0' /* contraste-ok: barras, no texto */ }, hoverinfo: 'skip' },
-                                    { x: g, y: kde(SEN_REF, p.h, g), type: 'scatter', mode: 'lines', line: { color: MORADO, width: 2.5 }, hoverinfo: 'skip' },
-                                    { x: SEN_NUEVO, y, type: 'scatter', mode: 'markers', marker: { size: 9, color: marca.map(m => m ? ROSA : TEAL) }, hovertemplate: '%{x} grados<extra></extra>' },
-                                    { x: SEN_PUESTAS.map(i => SEN_NUEVO[i]), y: SEN_PUESTAS.map(i => y[i]), type: 'scatter', mode: 'markers', marker: { symbol: 'x-thin', size: 14, line: { color: '#0F172A', width: 2 } }, hoverinfo: 'skip' },
+                                    { x: SEN_REF, type: 'histogram', histnorm: 'probability density', xbins: { start: 28, end: 74, size: 1 }, marker: { color: '#E2E8F0' /* contraste-ok: barras, no texto */ }, hoverinfo: 'skip', showlegend: false },
+                                    { x: g, y: curva, type: 'scatter', mode: 'lines', line: { color: MORADO, width: 2.5 }, hoverinfo: 'skip', showlegend: false },
+                                    grupo(false, TEAL, 'circle', 'No señalada'),
+                                    grupo(true, ROSA, 'diamond', 'Señalada'),
+                                    { x: SEN_PUESTAS.map(i => SEN_NUEVO[i]), y: SEN_PUESTAS.map(() => -0.16 * alto), type: 'scatter', mode: 'markers', name: 'Anomalía sembrada', marker: { symbol: 'x-thin-open', size: 11, color: '#0F172A', line: { color: '#0F172A', width: 2.5 } }, hovertemplate: '%{x} grados<extra>sembrada</extra>' },
                                 ],
                                 layout: {
-                                    margin: { t: 15, r: 15, b: 45, l: 50 }, separators: ',.', showlegend: false,
-                                    xaxis: { title: 'Temperatura (grados)', range: [28, 74] }, yaxis: { title: 'Densidad', rangemode: 'tozero' },
+                                    margin: { t: 40, r: 15, b: 45, l: 50 }, separators: ',.', legend: { orientation: 'h', y: 1.03, yanchor: 'bottom' },
+                                    xaxis: { title: 'Temperatura (grados)', range: [28, 74], zeroline: false },
+                                    yaxis: { title: 'Densidad', range: [-0.22 * alto, alto], tickvals: rango(0, alto, alto > 0.3 ? 0.1 : 0.04), tickformat: '.2f', zeroline: true, zerolinecolor: '#0F172A' },
                                     shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: corte, y1: corte, line: { color: ROSA, width: 1.5, dash: 'dash' } }],
                                 },
                             };
@@ -5226,6 +5284,10 @@ el cuantil 2 % de densidad
                     <li>Cerca de un borde y en muchas variables, el método pierde.</li>
                     <li>Densidad baja quiere decir raro, no erróneo.</li>
                 </ul>
+                <p>
+                    Aquí la forma salió de los datos. El capítulo 11 hace la pregunta contraria: si un modelo ya
+                    escogido, como la normal, es compatible con ellos.
+                </p>
 
                 <Referencias />
                 <ParaProfundizar k="rosenblatt1956; parzen1962; silverman1986; sheather1991; liu2008" />
@@ -5240,7 +5302,7 @@ el cuantil 2 % de densidad
             { id: 'sec1', title: '1. Del histograma al kernel', icon: 'BarChart', component: Seccion1 },
             { id: 'sec2', title: '2. Sesgo y varianza', icon: 'Sliders', component: Seccion2 },
             { id: 'sec3', title: '3. Elegir el ancho', icon: 'Calculator', component: Seccion3 },
-            { id: 'sec4', title: '4. Datos reales y bandas', icon: 'Activity', component: Seccion4 },
+            { id: 'sec4', title: '4. Registro, muestra y bandas', icon: 'Activity', component: Seccion4 },
             { id: 'sec5', title: '5. Fronteras', icon: 'Table', component: Seccion5 },
             { id: 'sec6', title: '6. Dos variables', icon: 'Layers', component: Seccion6 },
             { id: 'sec7', title: '7. Anomalías', icon: 'Bug', component: Seccion7 },

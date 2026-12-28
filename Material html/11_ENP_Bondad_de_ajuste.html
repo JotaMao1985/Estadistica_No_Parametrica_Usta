@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3494,11 +3536,11 @@ D <- function(v) {                       # estima los dos parámetros CADA vez
   max((1:n) / n - F, F - (0:(n - 1)) / n)
 }
 set.seed(2027)
-m <- 9999
-simulados <- replicate(m, D(rnorm(length(x))))
+M <- 9999
+simulados <- replicate(M, D(rnorm(length(x))))
 b <- sum(simulados >= D(x))
-p <- (b + 1) / (m + 1)
-cat(sprintf("b = %d de %d, p = %.4f, error de simulación %.4f\\n", b, m, p, sqrt(p * (1 - p) / m)))
+p <- (b + 1) / (M + 1)
+cat(sprintf("b = %d de %d, p = %.4f, error de simulación %.4f\\n", b, M, p, sqrt(p * (1 - p) / M)))
 #> b = 6538 de 9999, p = 0.6539, error de simulación 0.0048`,
             python: `import numpy as np, pandas as pd
 from scipy.special import ndtr
@@ -3512,11 +3554,11 @@ def D(v):                                # estima los dos parámetros en CADA fi
     i = np.arange(1, n + 1)
     return np.maximum((i / n - F).max(1), (F - (i - 1) / n).max(1))
 
-m = 9999
-simulados = D(np.random.default_rng(2027).standard_normal((m, len(x))))
+M = 9999
+simulados = D(np.random.default_rng(2027).standard_normal((M, len(x))))
 b = np.sum(simulados >= D(x[None, :])[0])
-p = (b + 1) / (m + 1)
-print(f"b = {b} de {m}, p = {p:.4f}, error de simulación {np.sqrt(p * (1 - p) / m):.4f}")
+p = (b + 1) / (M + 1)
+print(f"b = {b} de {M}, p = {p:.4f}, error de simulación {np.sqrt(p * (1 - p) / M):.4f}")
 #> b = 6504 de 9999, p = 0.6505, error de simulación 0.0048`,
 };
 
@@ -4231,7 +4273,7 @@ print("sintéticos:", A(falsos))
             usePlotly('fig-qq',
                 () => {
                     const linea = (y, name, color, dash, extra) => ({ x: QQ_T, y, type: 'scatter', mode: 'lines', name, line: { color, width: 1.5, dash }, hoverinfo: 'skip', ...extra });
-                    return [
+                    const trazos = [
                         linea(QQ_GLO, 'Banda simultánea', '#64748B' /* contraste-ok: trazo */, 'dot'),
                         linea(QQ_GHI, 'sup', '#64748B' /* contraste-ok: trazo */, 'dot', { showlegend: false }),
                         linea(QQ_LO, 'Banda puntual', '#A78BFA' /* contraste-ok: trazo */, 'solid'),
@@ -4240,11 +4282,17 @@ print("sintéticos:", A(falsos))
                         { x: QQ_T, y: QQ_REG, type: 'scatter', mode: 'lines', name: 'Registro', line: { color: TEAL, width: 3, dash: 'dash' } },
                         { x: QQ_T, y: QQ_M, type: 'scatter', mode: 'markers', name: 'Muestra, grupos de 10', marker: { color: ROSA, size: 7 } },
                     ];
+                    // Abajo, lo mismo menos la diagonal: así se ve lo que arriba no se distingue.
+                    const resta = trazos.map(t => ({ ...t, y: t.y.map((v, i) => +(v - QQ_T[i]).toFixed(2)), yaxis: 'y2', showlegend: false }));
+                    const fuera = QQ_T.map((_, i) => i).filter(i => QQ_M[i] < QQ_LO[i] || QQ_M[i] > QQ_HI[i]);
+                    return [...trazos, ...resta,
+                        { x: fuera.map(i => QQ_T[i]), y: fuera.map(i => QQ_M[i] - QQ_T[i]), yaxis: 'y2', type: 'scatter', mode: 'markers', name: 'Fuera de la puntual', marker: { symbol: 'circle-open', size: 16, color: '#0F172A', line: { width: 2 } } }];
                 },
                 () => ({
-                    margin: { t: 55, r: 10, b: 45, l: 45 }, separators: ',.',
-                    xaxis: { title: 'Cuantil normal' }, yaxis: { title: 'Peso estandarizado' },
-                    legend: { orientation: 'h', y: 1.25 },
+                    margin: { t: 60, r: 10, b: 45, l: 55 }, separators: ',.',
+                    xaxis: { title: 'Cuantil normal', anchor: 'y2' }, yaxis: { title: 'Peso estandar.', domain: [0.5, 1] },
+                    yaxis2: { title: 'Menos la diagonal', domain: [0, 0.42], range: [-0.55, 0.45] },
+                    legend: { orientation: 'h', y: 1.03, yanchor: 'bottom' },
                 }), []);
             return (
                 <>
@@ -4265,25 +4313,25 @@ print("sintéticos:", A(falsos))
                         por encima a la derecha, una cola derecha más larga; una curva, asimetría; escalones,
                         valores repetidos.
                     </p>
-                    <ChartFrame id="fig-qq" height="chart-h-400" fuente={{ k: 'nchs2024' }}
-                        caption="Los 200 datos ordenados se promedian de diez en diez: cada punto es un grupo. Así se ve la forma sin publicar pesos individuales. El registro, la diagonal y las bandas al 95 %, simuladas con muestras normales, están promediados igual." />
+                    <ChartFrame id="fig-qq" height="chart-h-520" fuente={{ k: 'nchs2024' }}
+                        caption="Los 200 datos ordenados se promedian de diez en diez: cada punto es un grupo. Así se ve la forma sin publicar pesos individuales. El registro, la diagonal y las bandas al 95 %, simuladas con muestras normales, están promediados igual. El panel de abajo es el mismo gráfico menos la diagonal." />
                     <p>
                         El registro completo se hunde a la izquierda: su cola de pesos bajos es mucho más
                         larga que la normal. A la derecha queda apenas por debajo. La muestra también baja en el primer grupo, aunque menos.
-                    La distancia vertical a la diagonal se lee en desviaciones estándar: en el registro, ese grupo está en −2,51 y se esperaba en −2,05. Le faltan 0,46 desviaciones, unos 250 g. En la muestra le faltan 0,19, unos 100 g.
+                    La distancia vertical a la diagonal se lee en desviaciones estándar: en el registro, ese grupo está en −2,51 y se esperaba en −2,05. Le faltan 0,46 desviaciones, unos 250 g. En la muestra le faltan 0,19, unos 100 g, y ese punto sigue dentro de las dos bandas.
                     </p>
 
                     <h3>Dos bandas distintas</h3>
                     <p>
                         La banda <strong>puntual</strong> contiene, en cada puesto, el 95 % de las muestras
-                        normales. No contiene enteras el 95 % de las muestras: con 200 puestos, más de ocho de cada diez sacan algún punto. La banda <strong>simultánea</strong> es más ancha y deja dentro
+                        normales. No contiene enteras el 95 % de las muestras: con los 200 datos sin agrupar, más de ocho de cada diez sacan algún punto. Con los 20 grupos de la figura son menos, cerca de 46 de cada 100, pero siguen siendo muchas. La banda <strong>simultánea</strong> es más ancha y deja dentro
                         completa a cerca del 95 %.
                     </p>
                     <CodeTabs titulo="Cuántas muestras normales se salen de la banda puntual" bloques={COD_QQ}
                         nota="Unas pocas unidades de diferencia entre lenguajes vienen del sorteo." />
                     <p>
                         Punto por punto, los 200 pesos tienen 13 o 14 fuera de la banda puntual, según la simulación, y
-                    ninguno fuera de la simultánea. En la figura, que promedia de diez en diez, solo un grupo de los 20 sale de la puntual. Que Shapiro-Wilk rechace no contradice esa
+                    ninguno fuera de la simultánea. En la figura, que promedia de diez en diez, solo un grupo de los 20 sale de la puntual: el penúltimo, por muy poco. Es el que lleva un círculo en el panel de abajo. Que Shapiro-Wilk rechace no contradice esa
                         banda: la banda simultánea solo avisa cuando algún punto, por sí solo, se aleja mucho; la prueba suma muchas desviaciones pequeñas.
                     </p>
 

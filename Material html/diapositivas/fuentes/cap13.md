@@ -819,7 +819,7 @@ Decirlo sin rodeos: no se entrega ese número como hallazgo. Transición: el reg
 Semanas 37 a 41: entre −128 y −147 g en p10, p50 y p90.
 
 ???
-No se ve que el percentil 90 se salve. Antes de la 34 las diferencias oscilan alrededor de cero, cosa que un solo coeficiente no puede mostrar. La comparación orienta, no cierra. Transición: una lectura.
+No se ve que el percentil 90 se salve. Las barras son intervalos del 95 % por bootstrap. Antes de la 34 hay entre 280 y 861 fumadoras por semana y 10 de los 12 intervalos contienen el cero: ahí no se ve la brecha de término, aunque tampoco se puede dar por nula. La comparación orienta, no cierra. Transición: una lectura.
 
 ## En p10, «hipertensión» vale −400 g sin semanas y −90 g con ellas {.pregunta etiqueta="R2 · Lee" fuente="Caso ilustrativo"}
 
@@ -965,12 +965,14 @@ Sin semanas salen 713 g, que además es muy frágil; con semanas, 268. Aquí «p
 3. ¿Qué fracción de los nacidos pesó menos de 2 500 g?
 4. ¿Cuánto cambia el peso medio por año de edad, supuesta una recta?
 
+**A.** Cuantil sin semanas · **B.** Regresión lineal · **C.** GAM con curva de semanas · **D.** Proporción con su intervalo · **E.** Cuantil con semanas
+
 ::: respuesta
-1, GAM con curva de semanas. 2, cuantil con semanas. 3, proporción con su intervalo. 4, regresión lineal. Sobra cuantil sin semanas.
+1, C. 2, E. 3, D. 4, B. Sobra A, cuantil sin semanas.
 :::
 
 ???
-Ofrecer las cinco herramientas en el tablero antes de revelar. Transición: cerrar.
+Transición: cerrar.
 
 ## El promedio va con un GAM; la cola, con cuantiles {.cierre}
 

@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3806,8 +3848,7 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
                 <Box type="warn" label="Los datos son de Estados Unidos, no de Colombia">
                     El capítulo usa nacimientos de 2024 en Estados Unidos, de un solo bebé, de madres residentes, entre 24 y 42 semanas, entre 500 y 6000 g y con las demás variables del curso completas <Cita k="nchs2024" />. La razón es que los microdatos del DANE dan el peso
                     y las semanas solo por intervalos <Cita k="dane2024" loc="diccionario, variables PESO_NAC y T_GES" />.
-                    Los programas leen la carpeta <span className="inline-code">datos/</span>. La muestra
-                    de registros se entrega por el aula y no está en el repositorio público. Se infiere
+                    Los programas leen la carpeta <span className="inline-code">datos/</span>. La muestra de registros se entrega por el aula y no está en el repositorio público. Viene repartida en partes con un oficio distinto: «entrena» sirve para ajustar curvas y modelos, y es la única que se usa aquí; «calibra» y «prueba» se reservan para los capítulos 13 a 15. Se infiere
                     al registro de 2024, no a otros países ni años.
                 </Box>
 
@@ -4021,7 +4062,7 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
         const Seccion3 = () => {
             usePlotly('fig-u',
                 () => [{ x: [1, 2, 3, 4, 5], y: [4, 1, 0, 1, 4], type: 'scatter', mode: 'markers', marker: { color: MORADO, size: 13 } }],
-                () => ({ margin: { t: 15, r: 10, b: 45, l: 45 }, showlegend: false, xaxis: { title: 'x' }, yaxis: { title: 'y' } }), []);
+                () => ({ margin: { t: 15, r: 10, b: 45, l: 45 }, showlegend: false, separators: ',.', xaxis: { title: 'x', dtick: 1 }, yaxis: { title: 'y' } }), []);
             return (
                 <>
                     <Motivacion icon="fa-clone"
@@ -4318,17 +4359,20 @@ semanas y peso."`,
         const linea = (y, name, color, dash) => ({ x: SEMANAS, y, type: 'scatter', mode: 'lines', name, line: { color, width: 2.5, dash } });
         const ejes = () => ({
             margin: { t: 60, r: 10, b: 45, l: 50 }, separators: ',.',
-            xaxis: { title: 'Semanas' }, yaxis: { title: 'Peso medio (g)', range: [0, 4200] },
-            legend: { orientation: 'h', y: 1.25 },
+            xaxis: { title: 'Semanas', anchor: 'y2' }, yaxis: { title: 'Peso medio (g)', range: [0, 4200], domain: [0.5, 1] },
+            yaxis2: { title: 'Menos registro (g)', domain: [0, 0.4] },
+            legend: { orientation: 'h', y: 1.03, yanchor: 'bottom' },
         });
+        /* Panel de abajo: cada trazo menos la media del registro en esa semana. */
+        const conResta = trazos => [...trazos, ...trazos.map(t => ({ ...t, y: t.y.map((v, i) => v - CALC.reg[i]), yaxis: 'y2', showlegend: false }))];
         const Seccion6 = () => {
             usePlotly('fig-curvas',
-                () => [
+                () => conResta([
                     linea(CALC.recta, 'Recta local, h = 1,25', MORADO, 'solid'),
                     linea(CALC.loess, 'loess', ROSA, 'dash'),
                     linea(CALC.lowess, 'lowess', GRIS, 'dot'),
                     curvaReg(),
-                ], ejes, []);
+                ]), ejes, []);
             return (
                 <>
                     <Motivacion icon="fa-sliders"
@@ -4385,8 +4429,8 @@ semanas y peso."`,
                     </p>
                     <CodeTabs titulo="Tres curvas, seis semanas" bloques={COD_LOESS}
                         nota="Python no trae en statsmodels una loess de grado 2: la función reproduce la de R con surface = direct." />
-                    <ChartFrame id="fig-curvas" height="chart-h-400" fuente={{ k: 'nchs2024' }}
-                        caption="Curvas ajustadas a los 2000 nacidos de «entrena» y media del registro por semana. La media del registro usa las casillas con 100 casos o más de la tabla pública: antes de la semana 30 y en la 42 solo entran madres que no fumaron." />
+                    <ChartFrame id="fig-curvas" height="chart-h-520" fuente={{ k: 'nchs2024' }}
+                        caption="Curvas ajustadas a los 2000 nacidos de «entrena» y media del registro por semana. Abajo, cada curva menos esa media. La media del registro usa las casillas con 100 casos o más de la tabla pública: antes de la semana 30 y en la 42 solo entran madres que no fumaron." />
                     <p>
                         A las 24 semanas <span className="inline-code">lowess</span> queda 336 g por debajo
                         del registro. Una sola recta no puede seguir una relación que se va doblando. En la semana 24 su vecindario llega hasta la 39, con la mayor parte del peso en los prematuros, y la recta que resume todo ese tramo pasa muy por debajo en el extremo. Con los mismos vecinos y pesos, una parábola da 663 g. La robustez casi no influye: sin
@@ -4472,12 +4516,12 @@ semanas y peso."`,
         ============================================================ */
         const Seccion7 = () => {
             usePlotly('fig-banda',
-                () => [
+                () => conResta([
                     { x: SEMANAS, y: CALC.lo, type: 'scatter', mode: 'lines', line: { width: 0 }, showlegend: false, hoverinfo: 'skip' },
                     { x: SEMANAS, y: CALC.hi, type: 'scatter', mode: 'lines', line: { width: 0 }, fill: 'tonexty', fillcolor: 'rgba(124,58,237,0.22)', name: 'Banda 95 % por punto' },
                     linea(CALC.recta, 'Recta local', MORADO, 'solid'),
                     curvaReg(),
-                ], ejes, []);
+                ]), ejes, []);
             return (
                 <>
                     <Motivacion icon="fa-circle-exclamation"
@@ -4494,12 +4538,12 @@ semanas y peso."`,
                     </p>
                     <CodeTabs titulo="La curva con su intervalo en seis semanas" bloques={COD_BANDA}
                         nota="2000 remuestras con semilla 2027. Los extremos difieren entre lenguajes por el sorteo, sobre todo donde hay pocos datos." />
-                    <ChartFrame id="fig-banda" height="chart-h-400" fuente={{ k: 'nchs2024' }}
-                        caption="Banda de 10 000 remuestras con h = 1,25, semana por semana, y media del registro. El programa de arriba usa 2000; por eso sus extremos difieren en algunos gramos." />
+                    <ChartFrame id="fig-banda" height="chart-h-520" fuente={{ k: 'nchs2024' }}
+                        caption="Banda de 10 000 remuestras con h = 1,25, semana por semana, y media del registro. Abajo, lo mismo menos esa media: donde la franja no toca el cero, el registro queda fuera. El programa de arriba usa 2000; por eso sus extremos difieren en algunos gramos." />
                     <p>
                         En la semana 24 el intervalo va de unos 250 a 880 g: hay un solo nacido, y cuando no
                         sale en una remuestra la recta se prolonga desde las semanas vecinas. En las
-                        semanas 34, 35 y 39 el registro queda <em>fuera</em>: 2321 g frente a una banda de 2160 a 2296, 2587 frente a 2430 a 2557, y 3415 frente a 3365 a 3406. En la figura casi no se nota. Las razones no son la misma. En la 39 pesa el error sistemático: aplicada a todo el registro, esta recta local da 3392 g y la media es 3415. En la 34 y la 35 da casi la media; fue esta muestra la que salió baja (en la 34, 2161 g en promedio), y una banda del 95 % a veces falla. La banda describe cuánto
+                        semanas 34, 35 y 39 el registro queda <em>fuera</em>: 2321 g frente a una banda de 2160 a 2296, 2587 frente a 2430 a 2557, y 3415 frente a 3365 a 3406. Arriba casi no se nota; en el panel de abajo sí. Las razones no son la misma. En la 39 pesa el error sistemático: aplicada a todo el registro, esta recta local da 3392 g y la media es 3415. En la 34 y la 35 da casi la media; fue esta muestra la que salió baja (en la 34, 2161 g en promedio), y una banda del 95 % a veces falla. La banda describe cuánto
                         cambiaría la curva con otra muestra. No incluye el error sistemático del
                         suavizado: rodea a la curva promedio que produce el método, no necesariamente a la
                         verdadera <Cita k="wasserman2006" loc="p. 89" />. Además, es punto por punto y no

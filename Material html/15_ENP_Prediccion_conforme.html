@@ -191,6 +191,10 @@
             height: 420px;
         }
 
+        .chart-h-520 {
+            height: 520px;
+        }
+
         .prose-np p {
             margin-bottom: 1rem;
             line-height: 1.75;
@@ -2704,6 +2708,44 @@
             );
         };
 
+        /* Figura que avanza solo con los botones. `pasos` es una lista de
+           [título, texto]. `children` es una función: recibe
+           { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
+           `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
+           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           Con «reducir movimiento» activado, los cambios son inmediatos. */
+        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+            const [paso, setPaso] = useState(0);
+            const caja = useRef(null);
+            const [angosto, setAngosto] = useState(false);
+            useEffect(() => {
+                const el = caja.current; if (!el) return;
+                const medir = () => setAngosto(el.clientWidth < 560);
+                medir();
+                if (typeof ResizeObserver === 'undefined') return;
+                const obs = new ResizeObserver(medir); obs.observe(el);
+                return () => obs.disconnect();
+            }, []);
+            const quieto = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const mov = (extra = 0) => quieto ? {} : { transition: `transform 0.9s ease-in-out ${extra}s, opacity 0.5s ease ${extra / 2}s` };
+            const ver = si => ({ opacity: si ? 1 : 0, ...mov() });
+            const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
+            return (
+                <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
+                    <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
+                    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
+                        {children({ paso, angosto, W, H, mov, ver, T: { fontSize: 13, fill: '#334155' } })}
+                    </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                        <button type="button" disabled={paso === 0} onClick={() => setPaso(paso - 1)} className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-semibold" style={{ opacity: paso === 0 ? 0.4 : 1 }}>← Anterior</button>
+                        <button type="button" onClick={() => setPaso(0)} className="text-sm underline" style={{ visibility: paso ? 'visible' : 'hidden' }}>Al inicio</button>
+                        <button type="button" disabled={paso === fin} onClick={() => setPaso(paso + 1)} className="px-3 py-2 rounded-lg text-sm font-semibold text-white" style={{ background: '#3D008D', opacity: paso === fin ? 0.4 : 1 }}>{angosto ? 'Siguiente →' : 'Paso siguiente →'}</button>
+                    </div>
+                </div>
+            );
+        };
+
         /* ============================================================
            FICHA DE UNA PRUEBA
            Una prueba no es su función: es una pregunta, una hipótesis nula
@@ -3372,7 +3414,89 @@
         const dec = (x, n = 1) => x.toFixed(n).replace('.', ',');
         const MORADO = '#3D008D', ROSA = '#BE185D', TEAL = '#0E7490', GRIS = '#64748B';
 
-        /* Laboratorio 1: puesto k y cobertura Beta(k, n + 1 - k) según alfa y n.
+/* Figuras (cap15/figuras.R). Conteos de los 2 000 errores absolutos en casillas de 50 g; la última es «1 200 o más». */
+        const PUNTAJES_CONTEO = [206, 202, 181, 176, 166, 176, 136, 130, 102, 107, 82, 63, 49, 50, 44, 37, 20, 12, 15, 6, 8, 6, 8, 5, 13];
+        /* Perfil fijo, semanas 33 a 41: GAM y límites de la regresión cuantil conformada (g). */
+        const PERFIL_SEM = [33, 34, 35, 36, 37, 38, 39, 40, 41];
+        const PERFIL_GAM = [1972, 2196, 2443, 2700, 2947, 3165, 3343, 3484, 3599];
+        const PERFIL_BAJO = [1423, 1597, 1792, 2009, 2250, 2504, 2723, 2873, 3025];
+        const PERFIL_ALTO = [2546, 2854, 3149, 3421, 3659, 3857, 4020, 4141, 4148];
+
+        /* ============================================================
+           ANIMACIÓN «PASO A PASO»
+           Avanza solo con los botones. Los errores viajan de la nube a la
+           fila ordenada sin cambiar de tamaño: son los mismos segmentos.
+        ============================================================ */
+        const PP_AJUSTE = [[33, 2.0], [34, 2.5], [35, 2.4], [36, 2.9], [37, 2.8], [38, 3.3], [39, 3.2], [40, 3.6], [41, 3.5]];
+        const PP_CALIBRA = [[33.5, 2.45], [34.5, 1.9], [35.5, 2.6], [36.5, 2.55], [37.5, 3.5], [38.5, 2.8], [39.5, 3.3], [40.5, 2.75], [41.5, 4.0]];
+        const PP = (() => {
+            const n = PP_AJUSTE.length, mx = PP_AJUSTE.reduce((s, p) => s + p[0], 0) / n, my = PP_AJUSTE.reduce((s, p) => s + p[1], 0) / n;
+            const b = PP_AJUSTE.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / PP_AJUSTE.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+            const recta = x => my + b * (x - mx);
+            const err = PP_CALIBRA.map(p => Math.abs(p[1] - recta(p[0])));
+            const orden = [...err].sort((a, c) => a - c), k = Math.ceil((err.length + 1) * 8 / 10);
+            return { recta, err, puesto: err.map(v => orden.indexOf(v) + 1), k, q: orden[k - 1], nuevo: 38 };
+        })();
+        const PP_PASOS = [
+            ['Los casos', 'Dieciocho nacimientos inventados, con sus semanas y su peso. Todavía no se ha hecho nada con ellos.'],
+            ['Separar', 'Al azar, nueve casos quedan para ajustar (círculos) y nueve para calibrar (rombos).'],
+            ['Ajustar', 'La recta se calcula solo con los círculos. Los rombos no intervienen.'],
+            ['Medir el error', 'En cada rombo se mide la distancia vertical a la recta, sin importar si queda arriba o abajo. Son los nueve puntajes.'],
+            ['Ordenar', 'Los mismos nueve segmentos, de menor a mayor.'],
+            ['Tomar el puesto', `Para un 80 %, el puesto es ⌈(9 + 1) × 0,8⌉ = ${PP.k}. El octavo puntaje mide q = ${dec(PP.q, 2)} kg.`],
+            ['Formar el intervalo', `Llega un caso nuevo de 38 semanas. La recta predice ${dec(PP.recta(38), 2)} kg; se resta y se suma q: de ${dec(PP.recta(38) - PP.q, 2)} a ${dec(PP.recta(38) + PP.q, 2)} kg.`],
+        ];
+        const ConformePasos = () => (
+            <PasoAPaso pasos={PP_PASOS}>{({ paso, angosto, mov, ver, T }) => {
+            // Nube a la izquierda (o arriba) y fila ordenada a la derecha (o abajo), con la misma escala vertical.
+            const nx = angosto ? [46, 330] : [50, 410], ny = [290, 20];
+            const X = x => nx[0] + (x - 32.5) / 9.5 * (nx[1] - nx[0]), Y = y => ny[0] - (y - 1.5) / 3 * (ny[0] - ny[1]);
+            const kg = v => v / 3 * (ny[0] - ny[1]);
+            const base = angosto ? 436 : 290, px = i => (angosto ? 62 : 470) + (i - 1) * (angosto ? 30 : 27);
+            const rombo = (x, y, r = 6) => `M${x},${y - r}L${x + r},${y}L${x},${y + r}L${x - r},${y}Z`;
+            return (
+                <>
+                        {[2, 3, 4].map(v => <g key={v}><line x1={nx[0]} x2={nx[1]} y1={Y(v)} y2={Y(v)} stroke="#E2E8F0" /* contraste-ok: rejilla */ /><text x={nx[0] - 8} y={Y(v) + 4} textAnchor="end" style={T}>{v}</text></g>)}
+                        {[34, 36, 38, 40].map(v => <text key={v} x={X(v)} y={ny[0] + 18} textAnchor="middle" style={T}>{v}</text>)}
+                        <line x1={nx[0]} x2={nx[1]} y1={ny[0]} y2={ny[0]} stroke="#64748B" />
+                        <text x={nx[0] - 38} y={13} style={T}>Peso (kg)</text>
+                        <text x={(nx[0] + nx[1]) / 2} y={ny[0] + 35} textAnchor="middle" style={T}>Semanas de gestación</text>
+                        <g style={ver(paso >= 6)}>
+                            <polygon points={[[33, 1], [41.5, 1], [41.5, -1], [33, -1]].map(([x, s]) => `${X(x)},${Y(PP.recta(x) + s * PP.q)}`).join(' ')} fill="rgba(61,0,141,0.12)" />
+                        </g>
+                        <line x1={X(33)} x2={X(41.5)} y1={Y(PP.recta(33))} y2={Y(PP.recta(41.5))} stroke={MORADO} strokeWidth="3" style={ver(paso >= 2)} />
+                        {PP_AJUSTE.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r="6" fill={paso ? MORADO : GRIS} style={{ opacity: paso >= 3 ? 0.35 : 1, ...mov() }} />)}
+                        <g style={{ opacity: paso >= 4 ? 1 : 0.45, ...mov() }}>
+                            <text x={px(1) - 14} y={angosto ? 350 : 178} style={T}>Puntajes ordenados</text>
+                            <line x1={px(1) - 14} x2={px(9) + 14} y1={base} y2={base} stroke="#64748B" />
+                            {PP.err.map((_, i) => <text key={i} x={px(i + 1)} y={base + 18} textAnchor="middle" style={{ ...T, fontWeight: paso >= 5 && i + 1 === PP.k ? 700 : 400, fill: paso >= 5 && i + 1 === PP.k ? ROSA : '#334155' }}>{i + 1}</text>)}
+                        </g>
+                        {PP_CALIBRA.map(([x, y], i) => {
+                            const alto = kg(PP.err[i]), arriba = Math.min(Y(y), Y(PP.recta(x))), r = PP.puesto[i], elegido = paso >= 5 && r === PP.k;
+                            const viaje = paso >= 4 ? `translate(${px(r) - X(x)}px, ${base - alto - arriba}px)` : 'translate(0px, 0px)';
+                            return (
+                                <g key={i}>
+                                    {paso ? <path d={rombo(X(x), Y(y))} fill={TEAL} style={{ opacity: paso >= 4 ? 0.35 : 1, ...mov() }} />
+                                        : <circle cx={X(x)} cy={Y(y)} r="6" fill={GRIS} />}
+                                    <rect x={X(x) - 2.5} y={arriba} width="5" height={alto} fill={elegido ? ROSA : TEAL}
+                                        style={{ transform: viaje, opacity: paso >= 3 ? 1 : 0, ...mov(paso === 4 ? r * 0.12 : 0) }} />
+                                </g>);
+                        })}
+                        <g style={ver(paso >= 5)}>
+                            <line x1={px(1) - 14} x2={px(9) + 14} y1={base - kg(PP.q)} y2={base - kg(PP.q)} stroke={ROSA} strokeDasharray="5 4" strokeWidth="1.5" />
+                            <text x={px(1) - 14} y={base - kg(PP.q) - 6} style={{ ...T, fill: ROSA, fontWeight: 700 }}>{`q = ${dec(PP.q, 2)} kg`}</text>
+                        </g>
+                        <g style={ver(paso >= 6)}>
+                            <line x1={X(38)} x2={X(38)} y1={Y(PP.recta(38) - PP.q)} y2={Y(PP.recta(38) + PP.q)} stroke={ROSA} strokeWidth="4" />
+                            {[1, -1].map(s => <line key={s} x1={X(38) - 8} x2={X(38) + 8} y1={Y(PP.recta(38) + s * PP.q)} y2={Y(PP.recta(38) + s * PP.q)} stroke={ROSA} strokeWidth="4" />)}
+                            <text x={X(38)} y={Y(PP.recta(38) + PP.q) - 9} textAnchor="middle" style={{ ...T, fill: ROSA, fontWeight: 700 }}>Caso nuevo</text>
+                        </g>
+                </>
+            );
+            }}</PasoAPaso>
+        );
+
+                /* Laboratorio 1: puesto k y cobertura Beta(k, n + 1 - k) según alfa y n.
            [n, k, media %, percentil 5, percentil 95]; k > n significa intervalo infinito. */
         const NS = [9, 19, 50, 100, 500, 1000, 2000];
         const TABLA_BETA = {
@@ -4264,7 +4388,22 @@ cubre = puntajes[i] <= q`,
             ],
         };
 
-        const Seccion3 = () => (
+        const Seccion3 = () => {
+            usePlotly('fig-puntajes',
+                () => [{
+                    x: PUNTAJES_CONTEO.map((_, i) => 50 * i + 25), y: PUNTAJES_CONTEO, width: 48, type: 'bar',
+                    marker: { color: PUNTAJES_CONTEO.map((_, i) => 50 * i >= 671.6 ? ROSA : MORADO) },
+                    text: PUNTAJES_CONTEO.map((_, i) => i === 24 ? '1 200 g o más' : `${50 * i} a ${50 * i + 50} g`), textposition: 'none',
+                    hovertemplate: '%{text}: %{y} casos<extra></extra>',
+                }],
+                () => ({
+                    margin: { t: 15, r: 15, b: 45, l: 55 }, showlegend: false, separators: ', ',
+                    xaxis: { title: 'Error absoluto en «calibra» (g)', range: [0, 1255], tickvals: [0, 200, 400, 600, 800, 1000, 1200], ticktext: ['0', '200', '400', '600', '800', '1 000', '1 200+'] },
+                    yaxis: { title: 'Casos' },
+                    shapes: [{ type: 'line', x0: 671.6, x1: 671.6, yref: 'paper', y0: 0, y1: 1, line: { color: '#0F172A', width: 2, dash: 'dash' } }],
+                    annotations: [{ x: 671.6, yref: 'paper', y: 0.97, xanchor: 'left', xshift: 8, showarrow: false, align: 'left', text: '<b>Puesto 1 801</b><br>q = 671,6 g', font: { size: 13 } }],
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-scissors"
                     gancho="¿Qué intervalo le corresponde a cada bebé con el modelo que ya se tiene?">
@@ -4291,6 +4430,21 @@ cubre = puntajes[i] <= q`,
                     ]}
                 />
 
+                <h3>Los mismos pasos, dibujados</h3>
+                <p>
+                    Avance de a un paso. Antes de pasar del quinto al sexto, diga cuál de los nueve puntajes
+                    va a quedar marcado.
+                </p>
+                <ConformePasos />
+                <p className="text-xs text-gray-500 italic text-center" style={{ marginBottom: '0.2rem' }}>
+                    En kilogramos y con nivel de 80 %, para que se vea con nueve casos.
+                </p>
+                <Fuente ilustrativo />
+                <p>
+                    El ancho del intervalo no salió de la recta ni de una fórmula. Salió de los errores en casos que
+                    la recta no había visto.
+                </p>
+
                 <h3>A mano y con librería</h3>
                 <CodeTabs titulo="El GAM con intervalo conforme del 90 %" bloques={COD_SPLIT}
                     nota="En R se usa probably; en Python, MAPIE." />
@@ -4308,6 +4462,11 @@ cubre = puntajes[i] <= q`,
                     nota="El intervalo de Clopper-Pearson del 95 % para 1 822 de 2 000 va de 89,8 a 92,3 %. Habla de la cobertura de este umbral, con este modelo y esta calibración."
                 />
                 <p>
+                    La figura muestra de dónde sale el umbral de R: 1 800 errores quedan por debajo de q y 199 por encima.
+                </p>
+                <ChartFrame id="fig-puntajes" height="chart-h-320" fuente={{ k: 'nchs2024' }}
+                    caption="Los 2 000 errores absolutos del GAM en «calibra», en casillas de 50 g. La línea es el error del puesto 1 801; en rosa, las casillas que quedan enteras por encima." />
+                <p>
                     Las librerías repiten la cuenta a mano. La diferencia entre R y Python está antes, en el
                     modelo: mgcv y statsmodels usan bases de curvas distintas y fijan el suavizado de otra forma (el primero lo escoge de los datos; en el segundo va escrito en el código). Se comprobó pasando las predicciones de mgcv por los pasos de Python: sale
                     671,6 g y 91,1 %.
@@ -4322,8 +4481,8 @@ cubre = puntajes[i] <= q`,
                     enunciado="Se le pidió a un asistente un intervalo conforme del 90 % para el peso. El programa corre. Señale la línea donde nace el error y clasifíquelo."
                     lineas={IA_SIGNO}
                     lineaCorrecta={{ r: 6, python: 9 }}
-                    tipos={[...TIPOS_ERROR_NP, PUNTAJE_MAL, FUGA]}
-                    tipoCorrecto={TIPOS_ERROR_NP.length}
+                    tipos={[...TIPOS_ERROR_NP, FUGA, PUNTAJE_MAL]}
+                    tipoCorrecto={TIPOS_ERROR_NP.length + 1}
                     explicacion="Falta el valor absoluto. Con el signo, un peso muy por debajo de lo predicho cuenta como un puntaje pequeño, y ±q ya no corresponde a ningún nivel anunciado."
                     impacto="Sale un q de unos 520 g en vez de unos 670 g. En «prueba» ese intervalo cubre 82,5 % en R y 82,7 % en Python, no 90 %."
                 />
@@ -4407,11 +4566,31 @@ cubre = puntajes[i] <= q`,
                     <p>Anote sus tres respuestas antes de abrir la solución.</p>
                 </Reto>
             </>
-        );
+            );
+        };
         /* ============================================================
            SECCIÓN 4
         ============================================================ */
-        const Seccion4 = () => (
+        const Seccion4 = () => {
+            usePlotly('fig-anchos',
+                () => {
+                    const franja = (bajo, alto, color, fill, name, dash) => [
+                        { x: PERFIL_SEM, y: bajo, type: 'scatter', mode: 'lines', line: { color, width: 2, dash }, showlegend: false, hovertemplate: 'Semana %{x}, desde %{y:.0f} g<extra>' + name + '</extra>' },
+                        { x: PERFIL_SEM, y: alto, type: 'scatter', mode: 'lines', line: { color, width: 2, dash }, fill: 'tonexty', fillcolor: fill, name, hovertemplate: 'Semana %{x}, hasta %{y:.0f} g<extra>' + name + '</extra>' },
+                    ];
+                    return [
+                        ...franja(PERFIL_GAM.map(v => v - 671.6), PERFIL_GAM.map(v => v + 671.6), MORADO, 'rgba(61,0,141,0.06)', 'GAM ± q', 'solid'),
+                        ...franja(PERFIL_BAJO, PERFIL_ALTO, ROSA, 'rgba(190,24,93,0.10)', 'Cuantil conformada', 'dash'),
+                        { x: PERFIL_SEM, y: PERFIL_GAM.map(() => 1343), yaxis: 'y2', type: 'scatter', mode: 'lines+markers', line: { color: MORADO, width: 2 }, showlegend: false, hovertemplate: 'Semana %{x}: %{y:.0f} g<extra>GAM ± q</extra>' },
+                        { x: PERFIL_SEM, y: PERFIL_ALTO.map((v, i) => v - PERFIL_BAJO[i]), yaxis: 'y2', type: 'scatter', mode: 'lines+markers', line: { color: ROSA, width: 2, dash: 'dash' }, marker: { symbol: 'diamond', size: 8 }, showlegend: false, hovertemplate: 'Semana %{x}: %{y:.0f} g<extra>Cuantil conformada</extra>' },
+                    ];
+                },
+                () => ({
+                    margin: { t: 40, r: 15, b: 45, l: 60 }, separators: ', ', legend: { orientation: 'h', y: 1.03, yanchor: 'bottom' },
+                    xaxis: { title: 'Semanas de gestación', dtick: 1, anchor: 'y2' }, yaxis: { title: 'Peso (g)', domain: [0.42, 1] },
+                    yaxis2: { title: 'Ancho (g)', domain: [0, 0.32], range: [1000, 1500], dtick: 200 },
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-users"
                     gancho="Si el intervalo acierta 90 de cada 100 veces, ¿acierta 90 de cada 100 en los prematuros?">
@@ -4532,6 +4711,13 @@ cubre = puntajes[i] <= q`,
                     sin conformar ya cubría 91,3 % en «prueba», así que aquí conformar cambia poco. Lo que
                     agrega es la garantía.
                 </p>
+                <ChartFrame id="fig-anchos" height="chart-h-520" fuente={{ k: 'nchs2024' }}
+                    caption="Intervalos del 90 % para un mismo perfil (niña, madre de 30 años con IMC de 26,4, sin tabaco ni hipertensión, con hijos previos), semanas 33 a 41. Abajo, el ancho de cada uno." />
+                <p>
+                    El GAM con un solo q da siempre 1 343 g. La regresión cuantil conformada da 1 123 g en la
+                    semana 33 y 1 411 g en la 36. No se dibujan las semanas 30 a 32 ni la 42, porque «entrena» tiene cinco casos o menos en
+                    cada una.
+                </p>
                 <p>
                     En los 35 casos de 33 semanas o menos cubre 71,4 % (IC 95 %: 53,7 a 85,4), y es donde da
                     el intervalo más angosto, unos 820 g. Que el ancho se adapte no asegura cobertura en un
@@ -4576,7 +4762,8 @@ cubre = puntajes[i] <= q`,
                     solucion={[1, 4, 2, 0]}
                 />
             </>
-        );
+            );
+        };
 
         /* ============================================================
            SECCIÓN 5
@@ -4637,8 +4824,8 @@ cubre = puntajes[i] <= q`,
                     enunciado="Se le pidió a un asistente un bosque con intervalo conforme del 90 %. El programa corre. Señale la línea donde nace el error y clasifíquelo."
                     lineas={IA_AJUSTE}
                     lineaCorrecta={{ r: 6, python: 7 }}
-                    tipos={[...TIPOS_ERROR_NP, PUNTAJE_MAL, FUGA]}
-                    tipoCorrecto={TIPOS_ERROR_NP.length + 1}
+                    tipos={[...TIPOS_ERROR_NP, FUGA, PUNTAJE_MAL]}
+                    tipoCorrecto={TIPOS_ERROR_NP.length}
                     explicacion="Los puntajes se calculan sobre los mismos casos con que se ajustó el bosque. Deben salir de casos apartados, aquí «calibra»."
                     impacto="En «prueba» ese intervalo cubre 79,5 % en R y 84,2 % en Python, aunque se pidió 90 %."
                 />
@@ -4930,6 +5117,10 @@ conforme no exige normalidad."` }, nota: '' }}
                     <li>El modelo decide qué tan útil es el intervalo.</li>
                     <li>Con estos nacimientos, métodos más simples también cubrieron cerca de 90 %.</li>
                 </ul>
+                <p>
+                    Con esto termina la parte de métodos. El capítulo 16 trata de que otra persona pueda repetir el
+                    análisis y de que usted pueda defenderlo.
+                </p>
 
                 <Referencias />
             </>
