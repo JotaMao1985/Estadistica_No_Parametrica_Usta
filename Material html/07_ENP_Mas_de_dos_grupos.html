@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3492,6 +3651,13 @@ H <- 12 / (N * (N + 1)) * sum(R^2 / n) - 3 * (N + 1)
 
 cat("Sumas de rangos:", R, "\\n")
 #> Sumas de rangos: 4 6 18 
+medio <- R / n                                          # rango promedio de cada grupo
+entre <- sum(n * (medio - (N + 1) / 2)^2)               # separación entre grupos
+total <- sum((r - (N + 1) / 2)^2)                       # toda la variación de los rangos
+cat("Rangos promedio:", medio, "\\n")
+#> Rangos promedio: 2 3 6 
+cat("Separación:", entre, "de", total, "  (N - 1) x cociente =", sprintf("%.4f", (N - 1) * entre / total), "\\n")
+#> Separación: 22 de 28   (N - 1) x cociente = 4.7143 
 cat(sprintf("H a mano = %.4f\\n", H))
 #> H a mano = 4.7143
 kw <- kruskal.test(list(a, b, c_))
@@ -3510,6 +3676,13 @@ H = 12 / (N * (N + 1)) * sum(p.sum() ** 2 / len(p) for p in partes) - 3 * (N + 1
 
 print("Sumas de rangos:", " ".join(f"{v:g}" for v in R))
 #> Sumas de rangos: 4 6 18
+medio = [p.mean() for p in partes]                      # rango promedio de cada grupo
+entre = sum(len(p) * (p.mean() - (N + 1) / 2) ** 2 for p in partes)     # separación entre grupos
+total = np.sum((r - (N + 1) / 2) ** 2)                  # toda la variación de los rangos
+print("Rangos promedio:", " ".join(f"{v:g}" for v in medio))
+#> Rangos promedio: 2 3 6
+print(f"Separación: {entre:g} de {total:g}   (N - 1) x cociente = {(N - 1) * entre / total:.4f}")
+#> Separación: 22 de 28   (N - 1) x cociente = 4.7143
 print(f"H a mano = {H:.4f}")
 #> H a mano = 4.7143
 kw = kruskal(a, b, c)
@@ -3565,6 +3738,8 @@ C <- 1 - sum(t_^3 - t_) / (N^3 - N)
 
 cat("Rangos:", r, "\\n")
 #> Rangos: 1 2.5 2.5 4.5 4.5 6 7 
+cat("Variación total de los rangos:", sum((r - mean(r))^2), "  sin empates sería 28\\n")
+#> Variación total de los rangos: 27   sin empates sería 28
 cat(sprintf("Sin corregir: %.4f  factor: %.4f  corregido: %.4f\\n", H0, C, H0 / C))
 #> Sin corregir: 4.4375  factor: 0.9643  corregido: 4.6019
 cat(sprintf("kruskal.test: %.4f\\n", kruskal.test(x, factor(g))$statistic))
@@ -3581,6 +3756,9 @@ C = 1 - np.sum(t**3 - t) / (N**3 - N)
 
 print("Rangos:", " ".join(f"{v:g}" for v in rankdata(x)))
 #> Rangos: 1 2.5 2.5 4.5 4.5 6 7
+r = rankdata(x)
+print(f"Variación total de los rangos: {np.sum((r - r.mean()) ** 2):g}   sin empates sería 28")
+#> Variación total de los rangos: 27   sin empates sería 28
 print(f"Sin corregir: {H0:.4f}  factor: {C:.4f}  corregido: {H0 / C:.4f}")
 #> Sin corregir: 4.4375  factor: 0.9643  corregido: 4.6019
 print(f"kruskal: {kruskal(*np.split(x, [2, 4])).statistic:.4f}")
@@ -3621,9 +3799,7 @@ print(f"Desviaciones 1-1-5, 10-10-40:    {rechazo([10, 10, 40], [1, 1, 5]):.3f}"
         };
 
         const COD_REGIMEN = {
-            r: `library(rstatix)
-
-veces <- 0:15                                                        # consultas prenatales
+            r: `veces <- 0:15                                                        # consultas prenatales
 contributivo <- rep(veces, c(0, 0, 1, 0, 0, 4, 5, 9, 13, 1, 2, 1, 1, 0, 2, 1))
 subsidiado   <- rep(veces, c(5, 1, 0, 1, 5, 7, 3, 11, 3, 1, 2, 0, 0, 1, 0, 0))
 no_asegurado <- rep(veces, c(5, 4, 3, 3, 10, 2, 5, 3, 3, 2, 0, 0, 0, 0, 0, 0))
@@ -3636,12 +3812,7 @@ kw <- kruskal.test(consultas ~ regimen, data = d)
 cat(sprintf("H = %.2f, gl = %d, p = %.1e\\n", kw$statistic, kw$parameter, kw$p.value))
 #> H = 32.07, gl = 2, p = 1.1e-07
 cat(sprintf("H / (N - 1) = %.3f\\n", kw$statistic / 119))
-#> H / (N - 1) = 0.269
-cat(sprintf("rstatix por defecto:     %.3f\\n", kruskal_effsize(d, consultas ~ regimen)$effsize))
-#> rstatix por defecto:     0.257
-cat(sprintf("rstatix con \\"epsilon2\\": %.3f\\n",
-            kruskal_effsize(d, consultas ~ regimen, method = "epsilon2")$effsize))
-#> rstatix con "epsilon2": 0.269`,
+#> H / (N - 1) = 0.269`,
             python: `import numpy as np
 from scipy.stats import kruskal
 
@@ -3657,9 +3828,27 @@ N, k = 120, 3
 print(f"H = {kw.statistic:.2f}, gl = {k - 1}, p = {kw.pvalue:.1e}")
 #> H = 32.07, gl = 2, p = 1.1e-07
 print(f"H / (N - 1) = {kw.statistic / (N - 1):.3f}")
-#> H / (N - 1) = 0.269
-print(f"(H - k + 1) / (N - k) = {(kw.statistic - k + 1) / (N - k):.3f}")
-#> (H - k + 1) / (N - k) = 0.257`,
+#> H / (N - 1) = 0.269`,
+        };
+
+        const COD_RSTATIX = {
+            r: `library(rstatix)
+
+veces <- 0:15
+d <- data.frame(consultas = c(rep(veces, c(0, 0, 1, 0, 0, 4, 5, 9, 13, 1, 2, 1, 1, 0, 2, 1)),   # contributivo
+                              rep(veces, c(5, 1, 0, 1, 5, 7, 3, 11, 3, 1, 2, 0, 0, 1, 0, 0)),   # subsidiado
+                              rep(veces, c(5, 4, 3, 3, 10, 2, 5, 3, 3, 2, 0, 0, 0, 0, 0, 0))),  # no asegurado
+                regimen = factor(rep(1:3, each = 40)))
+cat(sprintf("rstatix por defecto:     %.3f\\n", kruskal_effsize(d, consultas ~ regimen)$effsize))
+#> rstatix por defecto:     0.257
+cat(sprintf("rstatix con \\"epsilon2\\": %.3f\\n",
+            kruskal_effsize(d, consultas ~ regimen, method = "epsilon2")$effsize))
+#> rstatix con "epsilon2": 0.269`,
+            python: `H, N, k = 32.07, 120, 3                  # H de las consultas por régimen
+print(f"(H - k + 1) / (N - k) = {(H - k + 1) / (N - k):.3f}")
+#> (H - k + 1) / (N - k) = 0.257
+print(f"H / (N - 1)           = {H / (N - 1):.3f}")
+#> H / (N - 1)           = 0.269`,
         };
 
         const COD_EFECTO = {
@@ -3749,6 +3938,46 @@ print(f"H = {kw.statistic:.1f}, p = {kw.pvalue:.1e}")
 #> H = 143.6, p = 6.7e-32
 print(f"epsilon2 = {kw.statistic / (N - 1):.5f}")
 #> epsilon2 = 0.00033`,
+        };
+
+        const COD_ORDEN90 = {
+            r: `baja <- c(5, 7); media <- c(9, 11); alta <- c(12, 14)     # datos ilustrativos
+x <- c(baja, media, alta)
+r <- rank(x)                                                 # sin empates: rangos 1 a 6
+grupos <- unlist(combn(6, 2, function(i)
+  combn(setdiff(1:6, i), 2, function(j) list(i, j, setdiff(1:6, c(i, j))), simplify = FALSE),
+  simplify = FALSE), recursive = FALSE)
+
+H <- sapply(grupos, function(g) 12 / (6 * 7) * sum(sapply(g, function(i) sum(r[i]))^2 / 2) - 3 * 7)
+J <- sapply(grupos, function(g) sum(outer(x[g[[2]]], x[g[[1]]], ">")) +
+              sum(outer(x[g[[3]]], x[g[[1]]], ">")) + sum(outer(x[g[[3]]], x[g[[2]]], ">")))
+h_obs <- H[1]; j_obs <- J[1]                                 # el primer reparto es el observado
+
+cat("Repartos:", length(grupos), "\\n")
+#> Repartos: 90 
+cat(sprintf("Kruskal-Wallis: H = %.3f, p = %d/90 = %.4f\\n", h_obs, sum(H >= h_obs - 1e-9), mean(H >= h_obs - 1e-9)))
+#> Kruskal-Wallis: H = 4.571, p = 6/90 = 0.0667
+cat(sprintf("Jonckheere:     J = %d,     p = %d/90 = %.4f\\n", j_obs, sum(J >= j_obs), mean(J >= j_obs)))
+#> Jonckheere:     J = 12,     p = 1/90 = 0.0111`,
+            python: `import numpy as np
+from itertools import combinations
+from scipy.stats import rankdata
+
+x = np.array([5, 7, 9, 11, 12, 14])                          # baja, media, alta (datos ilustrativos)
+r = rankdata(x)                                              # sin empates: rangos 1 a 6
+grupos = [(a, b, tuple(sorted(set(range(6)) - set(a) - set(b))))     # qué datos van a cada grupo
+          for a in combinations(range(6), 2) for b in combinations(sorted(set(range(6)) - set(a)), 2)]
+
+H = np.array([12 / (6 * 7) * sum(sum(r[list(i)]) ** 2 / 2 for i in g) - 3 * 7 for g in grupos])
+J = np.array([sum(x[v] > x[u] for i, k in ((0, 1), (0, 2), (1, 2)) for u in g[i] for v in g[k]) for g in grupos])
+h_obs, j_obs = H[0], J[0]                                    # el primer reparto es el observado
+
+print("Repartos:", len(grupos))
+#> Repartos: 90
+print(f"Kruskal-Wallis: H = {h_obs:.3f}, p = {np.sum(H >= h_obs - 1e-9)}/90 = {np.mean(H >= h_obs - 1e-9):.4f}")
+#> Kruskal-Wallis: H = 4.571, p = 6/90 = 0.0667
+print(f"Jonckheere:     J = {j_obs},     p = {np.sum(J >= j_obs)}/90 = {np.mean(J >= j_obs):.4f}")
+#> Jonckheere:     J = 12,     p = 1/90 = 0.0111`,
         };
 
         const COD_JTMANO = {
@@ -4066,11 +4295,24 @@ np.cumsum(U)`,
                     era una sola.
                 </Motivacion>
 
+                <RutaEsencial clase={4} autonomas={5}
+                    llevarse={[
+                        'Con tres grupos o más se hace una sola pregunta. H mide cuánto se separan los rangos promedio, y el p-valor sale de contar en cuántos repartos se separan tanto.',
+                        'Rechazar no dice cuánto. ε² es la parte de la variación de los rangos que queda entre los grupos, y se informa con su intervalo.',
+                        'Si el orden de los grupos se anunció antes de mirar, Jonckheere-Terpstra busca solo en esa dirección y gana potencia. Si la diferencia no sigue ese orden, la pierde.',
+                    ]}
+                    primera="secciones 1 a 6, en orden. La 7 es de repaso. Puede dejar para después lo plegado, el laboratorio de la sección 3 y los retos."
+                    minutos="secciones 1 (15 minutos), 2 (55), 3 (35), 4 (40), 5 (45), 6 (15) y 7 (10). Quedan 25 para preguntas."
+                    despues="los retos, el cuestionario, el bloque «Estudie con IA» y los plegables que le interesen."
+                />
+
+                <Cuadernos num="07" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Calcular <em>H</em> a mano y construir su distribución nula exacta con pocos datos.</li>
                     <li>Decir qué contrasta Kruskal-Wallis y qué pasa cuando las dispersiones difieren.</li>
-                    <li>Acompañar el p-valor de un tamaño del efecto y saber qué fórmula usa cada programa.</li>
+                    <li>Acompañar el p-valor de un tamaño del efecto y escribir con qué fórmula se calculó.</li>
                     <li>Usar Jonckheere-Terpstra cuando los grupos tienen un orden fijado de antemano.</li>
                     <li>Hacer un análisis de varianza por permutación y relacionar su <em>F</em> con <em>H</em>.</li>
                 </ul>
@@ -4085,15 +4327,6 @@ np.cumsum(U)`,
                     { title: 'Permutar F', desc: 'Datos o rangos' },
                     { title: 'Auditoría', desc: 'Lo que escribe una IA' },
                 ]} />
-
-                <Box type="info" label="Cómo repartir las 4 horas (240 minutos)">
-                    Sección 1, 20 minutos. Sección 2, 45. Sección 3, 40. Sección 4, 30. Sección 5, 45.
-                    Sección 6, 20. Sección 7, 15. Quedan 25 minutos para preguntas. Lo que dice
-                    «Para la casa» en su título y el cuestionario son trabajo independiente.
-                </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. En el taller el nivel sube." />
 
                 <Box type="info" label="Qué se necesita de antes">
                     La permutación de etiquetas (capítulo 2), el bootstrap (capítulo 3) y la suma de
@@ -4110,18 +4343,18 @@ np.cumsum(U)`,
             <>
                 <Motivacion icon="fa-dice"
                     gancho="Si los tres grupos son iguales, ¿con qué frecuencia alguna de las tres comparaciones sale «significativa»?">
-                    Tres sedes aplican la misma encuesta y en realidad no hay diferencia alguna entre
-                    ellas. Un analista compara la primera con la segunda, la primera con la tercera y la
-                    segunda con la tercera, cada vez al 5 %. Si alguna de las tres cruza el umbral,
-                    escribirá que encontró una diferencia. El 5 % que cree estar usando ya no es el que
-                    está usando.
+                    Tres grupos de 30 datos salen de la misma población: no hay ninguna diferencia que
+                    encontrar. Se comparan de a dos, cada vez al 5 %, y se anuncia un hallazgo si alguna
+                    comparación cruza el umbral. Repetido 10 000 veces, el anuncio aparece cerca de 12
+                    de cada 100. Quien lo hace cree estar usando un 5 %.
                 </Motivacion>
 
                 <h3>Tres pruebas al 5 % no son una prueba al 5 %</h3>
                 <p>
                     Con <em>k</em> grupos hay <em>k(k − 1)/2</em> parejas: 3 con tres grupos, 10 con
                     cinco. Cada prueba tiene su propia oportunidad de equivocarse. Aquí las tres
-                    comparten datos, así que no son independientes y la cuenta 1 − 0,95³ no aplica. Es
+                    comparten datos, así que no son independientes. Por eso no sirve la cuenta
+                    1 − 0,95³, que multiplica probabilidades de sucesos independientes. Es
                     más honesto simular: tres grupos de 30 sacados de la misma población, 10 000 veces.
                 </p>
                 <CodeTabs titulo="Cuántas veces aparece algo cuando no hay nada" bloques={COD_PARES}
@@ -4153,6 +4386,19 @@ np.cumsum(U)`,
            SECCIÓN 2
         ============================================================ */
         const Seccion2 = () => {
+            usePlotly('fig-rangos',
+                () => {
+                    const canales = [['Chat', [1, 3], MORADO], ['Correo', [2, 4], ROSA], ['Formulario', [5, 6, 7], TEAL]];
+                    return canales.flatMap(([nombre, r, color]) => [
+                        { x: r, y: r.map(() => nombre), type: 'scatter', mode: 'markers', marker: { color, size: 12 }, hoverinfo: 'x+y' },
+                        { x: [r.reduce((s, v) => s + v, 0) / r.length], y: [nombre], type: 'scatter', mode: 'markers', marker: { color: 'rgba(0,0,0,0)', size: 22, symbol: 'diamond', line: { color, width: 3 } }, hoverinfo: 'x+y' },
+                    ]);
+                },
+                () => ({
+                    margin: { t: 10, r: 15, b: 45, l: 85 }, showlegend: false, separators: ',.',
+                    xaxis: { title: 'Rango', dtick: 1, range: [0.5, 7.5] }, yaxis: { autorange: 'reversed' },
+                    shapes: [{ type: 'line', x0: 4, x1: 4, yref: 'paper', y0: 0, y1: 1, line: { color: '#0F172A', width: 2, dash: 'dash' } }],
+                }), []);
             usePlotly('fig-nula',
                 () => {
                     const r = [1, 2, 3, 4, 5, 6, 7], valores = [];
@@ -4178,35 +4424,108 @@ np.cumsum(U)`,
             return (
                 <>
                     <Motivacion icon="fa-ranking-star"
-                        gancho="Con siete datos en tres grupos, ¿cuántos repartos se ven tan separados como el que se observó?">
-                        Una oficina anota cuántos minutos tarda en responder por tres canales: dos
-                        casos por chat, dos por correo y tres por formulario. Los tres del formulario
-                        son los más lentos. Alguien dice que con siete datos no se puede concluir nada.
-                        Antes de opinar se puede contar, porque los repartos posibles son apenas 210.
+                        gancho="¿Cómo se mide cuánto se separan tres grupos, y cuándo es mucho?">
+                        Siete tiempos de respuesta, en minutos. Por chat, 11 y 14. Por correo, 12 y 17.
+                        Por formulario, 21, 25 y 30. Los tres más lentos son del formulario. Con siete
+                        datos se puede contar de cuántas maneras habrían podido repartirse los puestos
+                        entre los tres canales.
                     </Motivacion>
 
-                    <h3>El estadístico</h3>
+                    <h3>Paso 1: cambie los minutos por puestos</h3>
                     <p>
-                        Se juntan las <em>k</em> muestras, se ordenan los <em>N</em> datos y a cada uno
-                        se le da su rango. Sea <em>n<sub>i</sub></em> el tamaño del grupo <em>i</em> y{' '}
-                        <em>R<sub>i</sub></em> su suma de rangos. Sin empates, el estadístico de
+                        Como en el capítulo 5, se juntan los siete datos, se ordenan y cada uno recibe su
+                        rango, de 1 a 7. Después se saca el rango promedio de cada canal.
+                    </p>
+                    <TablaResultados
+                        titulo="Los tres canales, en rangos"
+                        columnas={['Canal', 'Rangos', 'Promedio', 'Minutos', 'Suma']}
+                        filas={[
+                            { celdas: ['Chat', '1 y 3', '2', '11 y 14', '4'] },
+                            { celdas: ['Correo', '2 y 4', '3', '12 y 17', '6'] },
+                            { celdas: ['Formulario', '5, 6 y 7', '6', '21, 25 y 30', '18'] },
+                            { celdas: ['Todos', '1 a 7', '4', 'siete datos', '28'] },
+                        ]}
+                    />
+                    <Fuente ilustrativo />
+
+                    <h3>Paso 2: mida la separación</h3>
+                    <p>
+                        Si los canales no se distinguieran, cada uno tendría un rango promedio cercano a 4,
+                        el de todos. El chat queda 2 por debajo, el correo 1 por debajo y el formulario 2
+                        por encima.
+                    </p>
+                    <ChartFrame id="fig-rangos" height="chart-h-300" fuente={{ ilustrativo: true }}
+                        caption="Cada punto es el rango de un dato; el rombo, el rango promedio del canal. La línea a trazos marca 4, el promedio de los siete." />
+                    <p>
+                        Las distancias se elevan al cuadrado, para que las de abajo no cancelen a las de
+                        arriba. Cada una se cuenta tantas veces como datos tiene el canal, porque un
+                        promedio de tres datos pesa más que uno de dos:
+                    </p>
+                    <Eq>{'$$2\\,(2-4)^2+2\\,(3-4)^2+3\\,(6-4)^2=8+2+12=22$$'}</Eq>
+                    <p>
+                        Esa cifra vale 0 cuando los tres promedios son 4 y crece cuando se separan.
+                    </p>
+
+                    <h3>Paso 3: ¿22 es mucho? Reparta usted</h3>
+                    <p>
+                        Piense en siete fichas numeradas de 1 a 7. Se entregan dos al chat, dos al correo
+                        y tres al formulario, y se repite la cuenta.
+                    </p>
+                    <TablaResultados
+                        titulo="Tres repartos de las siete fichas"
+                        columnas={['Reparto', 'Separación', 'Chat · correo · formulario', 'Promedios']}
+                        filas={[
+                            { celdas: ['Muy mezclado', '0', '1, 7 · 2, 6 · 3, 4, 5', '4 · 4 · 4'] },
+                            { celdas: ['El observado', '22', '1, 3 · 2, 4 · 5, 6, 7', '2 · 3 · 6'] },
+                            { celdas: ['Sin mezclarse', '25', '1, 2 · 3, 4 · 5, 6, 7', '1,5 · 3,5 · 6'] },
+                        ]}
+                    />
+                    <Fuente ilustrativo />
+                    <p>
+                        Haga uno más antes de seguir: chat 1 y 2, correo 6 y 7, formulario 3, 4 y 5.
+                        Calcule los promedios y la separación. Debe darle 25 otra vez.
+                    </p>
+                    <p>
+                        Si las tres distribuciones son iguales, las etiquetas de canal no dicen nada y
+                        cualquier reparto es igual de probable. Hay 21 maneras de elegir las fichas del
+                        chat y, con las cinco que quedan, 10 de elegir las del correo: 210 repartos. Los
+                        que se separan tanto como el observado, o más, se pueden contar a mano:
+                    </p>
+                    <ul>
+                        <li>Separación 25: los canales no se mezclan. Hay 3! = 6 maneras de ponerlos en fila.</li>
+                        <li>Separación 22: el formulario se queda con un extremo (5, 6 y 7, o 1, 2 y 3) y los otros dos se alternan. Son 4 repartos.</li>
+                        <li>No hay más repartos con 22 o más. El programa de más abajo lo comprueba con los 210.</li>
+                    </ul>
+                    <p>
+                        El p-valor exacto es la fracción de repartos tan separados como el observado:
+                        (6 + 4)/210 = 0,048. No ha hecho falta ninguna fórmula ni ninguna tabla.
+                    </p>
+
+                    <h3>Paso 4: H es esa separación en otra escala</h3>
+                    <p>
+                        Los siete rangos varían alrededor de 4. Toda esa variación es
+                        9 + 4 + 1 + 0 + 1 + 4 + 9 = 28, y 22 de esos 28 quedan entre los canales. El
+                        estadístico de Kruskal-Wallis, <em>H</em>, es esa fracción multiplicada por
+                        {' '}<em>N</em> − 1, donde <em>N</em> es el total de datos:
+                    </p>
+                    <Eq>{'$$H=(N-1)\\,\\frac{\\text{separación entre grupos}}{\\text{variación total}}=6\\cdot\\frac{22}{28}=4{,}714$$'}</Eq>
+                    <p>
+                        El factor <em>N</em> − 1 deja la cifra en una escala que se puede comparar con la
+                        ji-cuadrado. Sin empates la variación total siempre es (<em>N</em> − 1)<em>N</em>(<em>N</em> + 1)/12,
+                        así que <em>H</em> se puede escribir con una sola constante. Llame{' '}
+                        <em>n<sub>i</sub></em> al tamaño del grupo <em>i</em> y <em>R̄<sub>i</sub></em> a su
+                        rango promedio:
+                    </p>
+                    <Eq>{'$$H=\\frac{12}{N(N+1)}\\sum_{i=1}^{k} n_i\\left(\\bar R_i-\\frac{N+1}{2}\\right)^{2}$$'}</Eq>
+                    <p>
+                        Aquí <em>k</em> es el número de grupos. Kloke y McKean lo escriben así, como un
+                        promedio ponderado de esas distancias al
+                        cuadrado <Cita k="kloke2014" loc="p. 126" />. Para calcular a mano suele ser más
+                        cómoda la forma con las sumas de rangos <em>R<sub>i</sub></em>, que da lo mismo.
+                        Sin empates, el estadístico de
                         Kruskal-Wallis es <Cita k="conover1999" loc="p. 289" />:
                     </p>
                     <Eq>{'$$H=\\frac{12}{N(N+1)}\\sum_{i=1}^{k}\\frac{R_i^2}{n_i}-3(N+1)$$'}</Eq>
-                    <p>
-                        <em>H</em> mide cuánto se alejan los rangos promedio de los grupos del rango
-                        promedio general, (<em>N</em> + 1)/2. Vale cero cuando todos los grupos tienen
-                        el mismo rango promedio y crece cuando se separan. Kloke y McKean lo escriben
-                        justamente así, como un promedio ponderado de esas distancias al
-                        cuadrado <Cita k="kloke2014" loc="p. 126" />.
-                    </p>
-
-                    <h3>A mano</h3>
-                    <p>
-                        Chat: 11 y 14 minutos. Correo: 12 y 17. Formulario: 21, 25 y 30. Ordenados, los
-                        rangos del chat son 1 y 3, los del correo 2 y 4, y los del formulario 5, 6 y 7.
-                        Las sumas son 4, 6 y 18, que juntas dan 28, como debe ser con siete rangos.
-                    </p>
                     <Eq>{'$$\\begin{aligned}H&=\\tfrac{12}{7\\cdot 8}\\left(\\tfrac{4^2}{2}+\\tfrac{6^2}{2}+\\tfrac{18^2}{3}\\right)-3\\cdot 8\\\\&=\\tfrac{12}{56}\\,(8+18+108)-24=4{,}714\\end{aligned}$$'}</Eq>
                     <CodeTabs titulo="La misma cuenta y la función" bloques={COD_H}
                         nota="Datos ilustrativos." />
@@ -4234,20 +4553,11 @@ np.cumsum(U)`,
                         4,714. ¿Qué grupos se entremezclan más, estos o los canales?
                     </p>
 
-                    <h3>La distribución nula</h3>
+                    <h3>La distribución nula completa</h3>
                     <p>
-                        Si las tres distribuciones son iguales, cualquier reparto de los siete rangos en
-                        grupos de 2, 2 y 3 es igual de probable. Son 21 maneras de elegir el primer
-                        grupo por 10 de elegir el segundo: 210. El p-valor exacto es la fracción de
-                        repartos con una <em>H</em> tan grande como la observada o mayor.
-                    </p>
-                    <p>
-                        Aquí se pueden listar a mano. <em>H</em> llega a su máximo, 5,357, cuando los grupos
-                        no se entremezclan: el que va primero ocupa los rangos más bajos, el segundo los
-                        siguientes y el tercero los más altos. Hay 3! = 6 maneras de ordenarlos. El valor
-                        observado, 4,714, sale en 4 repartos: el grupo de tres se queda con un extremo (5, 6 y 7,
-                        o 1, 2 y 3) y los dos grupos de dos se alternan, como 1 y 3 con 2 y 4. No hay otros
-                        valores tan altos. El p-valor exacto es (6 + 4)/210 = 0,048.
+                        El conteo del paso 3, hecho con <em>H</em>. Como <em>H</em> es 6/28 de la separación,
+                        ordena los repartos igual que ella: el máximo, 5,357, es la separación 25, y 4,714
+                        es la de 22. El programa recorre los 210 repartos.
                     </p>
                     <CodeTabs titulo="Los 210 repartos" bloques={COD_NULA} />
                     <ChartFrame id="fig-nula" height="chart-h-320" fuente={{ ilustrativo: true }}
@@ -4255,7 +4565,7 @@ np.cumsum(U)`,
                     <p>
                         La enumeración da 0,048 y la ji-cuadrado, 0,095. Con el umbral en 5 %, la
                         decisión cambia. La ji-cuadrado con <em>k</em> − 1 grados de libertad es una
-                        aproximación para muestras grandes. Conover trae tablas exactas para tres grupos
+                        aproximación para muestras grandes: es el atajo cuando hay demasiados repartos para contarlos. Conover trae tablas exactas para tres grupos
                         de hasta cinco casos sin empates, y con empates o sin tabla usa la
                         ji-cuadrado <Cita k="conover1999" loc="p. 290" />.
                     </p>
@@ -4297,16 +4607,22 @@ np.cumsum(U)`,
                 <h3>Con empates</h3>
                 <p>
                     Los empatados comparten el <Termino def="Promedio de las posiciones que ocuparían los valores empatados si se pudieran ordenar.">rango medio</Termino>.
-                    Se calcula <em>H</em> como antes y se divide por un factor de corrección. Da lo mismo que
+                    Suponga que el correo tardó 14 y 17 minutos y que el formulario tardó 17, 25 y 30.
+                    Con el chat en 11 y 14, los rangos son 1; 2,5; 2,5; 4,5; 4,5; 6 y 7. Al compartir
+                    puesto, los rangos se parecen más entre sí y su variación total baja de 28 a 27.
+                </p>
+                <p>
+                    <em>H</em> es la fracción de esa variación que queda entre grupos, así que hay que
+                    dividir por la que de verdad hay. En la práctica se calcula <em>H</em> con la fórmula
+                    de antes y se divide por un factor de corrección. Da lo mismo que
                     ajustar la fórmula a la varianza de
                     los rangos que de verdad se usaron <Cita k="conover1999" loc="p. 289" />. Aquí{' '}
                     <em>t<sub>j</sub></em> es cuántos datos comparten el <em>j</em>-ésimo valor repetido:
                 </p>
                 <Eq>{'$$H_c=\\frac{H}{1-\\dfrac{\\sum_j (t_j^3-t_j)}{N^3-N}}$$'}</Eq>
                 <p>
-                    Suponga que el correo tardó 14 y 17 minutos y que el formulario tardó 17, 25 y 30.
-                    Hay dos parejas empatadas, cada una con <em>t</em> = 2, y la suma es 6 + 6 = 12. El
-                    factor vale 1 − 12/336 = 0,964.
+                    En el ejemplo hay dos parejas empatadas, cada una con <em>t</em> = 2, y la suma es
+                    6 + 6 = 12. El factor vale 1 − 12/336 = 0,964, que es 27/28.
                 </p>
                 <CodeTabs titulo="La corrección por empates" bloques={COD_EMPATES}
                     nota="Datos ilustrativos. kruskal.test ya corrige." />
@@ -4350,8 +4666,16 @@ np.cumsum(U)`,
                     inmune a ellas. Si la pregunta es de dispersión, se usa una prueba de escala
                     (capítulo 5).
                 </p>
+                <p>
+                    ¿Por qué pesa el tamaño? La ji-cuadrado cuenta con que cada rango promedio se aleje
+                    por azar solo cierta distancia, que depende del número de datos del grupo. En una
+                    simulación con 30, 30 y 10 casos, el promedio del grupo disperso se movió con una
+                    desviación de 8,6, cuando la prueba cuenta con 6,0: se ven separaciones «raras» más a
+                    menudo. Con 10, 10 y 40, los de los dos grupos pequeños se movieron 3,6, frente a 5,0:
+                    casi nunca se ven.
+                </p>
 
-                <h3>Para la casa: misma mediana, otra forma</h3>
+                <Plegable titulo="misma mediana, otra forma">
                 <p>
                     Dos grupos normales y uno exponencial, desplazado para que su mediana también sea cero. Con {SIM.formas.map(f => f.n).join(', ')} casos
                     por grupo, Kruskal-Wallis rechaza en el {SIM.formas.map(f => Math.round(100 * f.kw) + ' %').join(', ')} de las
@@ -4359,6 +4683,7 @@ np.cumsum(U)`,
                     tres medianas coincidan.
                 </p>
                 <Fuente propia />
+                </Plegable>
 
                 <Laboratorio
                     titulo="R9 · Mueva un grupo, o solo su dispersión"
@@ -4438,6 +4763,13 @@ np.cumsum(U)`,
                         de qué fórmula salió.
                     </Motivacion>
 
+                    <h3>Primero en pequeño</h3>
+                    <p>
+                        En los canales de la sección 2, 22 de los 28 de variación de los rangos quedaban
+                        entre grupos: 22/28 = 0,79. Esa proporción ya responde «cuánto», y es la misma que
+                        sale de <em>H</em>/(<em>N</em> − 1) = 4,714/6. Ahora con datos de verdad.
+                    </p>
+
                     <h3>Los datos</h3>
                     <p>
                         De los nacimientos registrados en 2024 se tomó el número de consultas prenatales
@@ -4447,13 +4779,13 @@ np.cumsum(U)`,
                     </p>
                     <ChartFrame id="fig-reg" height="chart-h-400" fuente={{ k: 'dane2024', loc: 'variables NUMCONSUL y SEG_SOCIAL' }}
                         caption="Muestra de 40 madres por régimen, con el mismo eje. La línea a trazos es la mediana de cada grupo." />
-                    <CodeTabs titulo="Kruskal-Wallis y dos cifras de efecto" bloques={COD_REGIMEN} />
+                    <CodeTabs titulo="Kruskal-Wallis y su efecto" bloques={COD_REGIMEN} />
                     <p>
                         Los datos no son compatibles con tres distribuciones iguales: <em>H</em> = 32,07
                         con 2 grados de libertad (gl).
                     </p>
 
-                    <h3>Cuánto: ε² y sus primos</h3>
+                    <h3>Cuánto: épsilon cuadrado</h3>
                     <p>
                         En este curso <Termino def="Proporción de la variación de los rangos que queda entre los grupos.">épsilon cuadrado</Termino> es:
                     </p>
@@ -4464,13 +4796,29 @@ np.cumsum(U)`,
                         a 1, cuando dentro de cada grupo todos los datos empatan y los grupos no.
                     </p>
                     <p>
-                        El paquete rstatix no entrega esa cifra por defecto: calcula (<em>H</em> − <em>k</em> + 1)/(<em>N</em> − <em>k</em>),
-                        que llama eta cuadrado de <em>H</em>, y da <em>H</em>/(<em>N</em> − 1) al pedir{' '}
-                        <code>method = "epsilon2"</code> <Cita k="rstatix2026" loc="kruskal_effsize, sec. Arguments" />.
-                        <em> H</em>/(<em>N</em> − 1) es la proporción sin ajustar; la otra le descuenta lo que
-                        aparecería por azar con <em>k</em> grupos. El nombre solo no basta para saber cuál
-                        es: escriba siempre la fórmula.
+                        Hay otra cifra parecida, (<em>H</em> − <em>k</em> + 1)/(<em>N</em> − <em>k</em>), que a la
+                        proporción le descuenta lo que aparecería por azar con <em>k</em> grupos: sin diferencias,{' '}
+                        <em>H</em> vale en promedio cerca de <em>k</em> − 1, sus grados de libertad. Por eso
+                        el nombre no basta: escriba siempre la fórmula.
                     </p>
+                    <Plegable titulo="rstatix no entrega esa cifra por defecto" tipo="programa">
+                        <p>
+                            El paquete rstatix calcula por defecto (<em>H</em> − <em>k</em> + 1)/(<em>N</em> − <em>k</em>),
+                            que llama eta cuadrado de <em>H</em>, y da <em>H</em>/(<em>N</em> − 1) al pedir{' '}
+                            <code>method = "epsilon2"</code> <Cita k="rstatix2026" loc="kruskal_effsize, sec. Arguments" />.
+                        </p>
+                        <CodeTabs titulo="Las dos cifras del mismo H" bloques={COD_RSTATIX} />
+                        <Ejercicio tipo="R2">
+                            <MCQ
+                                pregunta="Un informe copia «efecto = 0,257» de rstatix sin más argumentos, con H = 32,07, N = 120 y k = 3. ¿Qué fórmula está informando?"
+                                opciones={[
+                                    { texto: 'La que descuenta el azar de k grupos', correcta: true, justificacion: 'Es (H − k + 1)/(N − k), el valor por defecto.' },
+                                    { texto: 'La proporción de variación sin ajuste', correcta: false, justificacion: 'Esa es H/(N − 1) = 0,269.' },
+                                    { texto: 'La probabilidad de que un grupo gane', correcta: false, justificacion: 'Esa es A, del capítulo 5.' },
+                                ]}
+                            />
+                        </Ejercicio>
+                    </Plegable>
                     <FichaPrueba
                         prueba="Kruskal-Wallis"
                         responde="¿Algún grupo tiende a valores mayores que otro?"
@@ -4488,7 +4836,8 @@ np.cumsum(U)`,
 
                     <h3>Con qué incertidumbre, y entre quiénes</h3>
                     <p>
-                        Para el intervalo de ε² se remuestrea dentro de cada régimen, como en el capítulo
+                        Con otras 120 madres, ε² habría salido distinto. Para saber cuánto puede variar se
+                        imita ese sorteo con los datos que hay. Para el intervalo de ε² se remuestrea dentro de cada régimen, como en el capítulo
                         3, y se toman los percentiles 2,5 y 97,5. Para describir las parejas se usa{' '}
                         <em>A</em> con el intervalo del capítulo 5: la probabilidad de que una madre del
                         primer grupo tenga más consultas que una del segundo, contando los empates a la
@@ -4506,7 +4855,8 @@ np.cumsum(U)`,
                         La tabla completa de consultas por régimen, <code>consultas_regimen3_2024.csv</code>, tiene
                         440 396 registros, y con todos ε² vale 0,107, por fuera del intervalo.
                         La muestra tiene 40 por grupo; en el registro las no aseguradas son menos del 4 %.
-                        Si se pondera la tabla completa para que cada régimen pese un tercio, ε² da 0,243,
+                        Si se pondera la tabla completa, es decir, si cada madre cuenta con un peso tal que cada
+                        régimen sume un tercio, ε² da 0,243,
                         que el intervalo sí contiene. Una muestra con grupos igualados estima el efecto de
                         esa población igualada, no el de la población real.
                     </Box>
@@ -4582,16 +4932,45 @@ con 40 madres por régimen."` }, nota: '' }}
                     prueba no está usando, y lo dejó escrito antes de mirar.
                 </Motivacion>
 
+                <h3>Por qué anunciar el orden da potencia</h3>
+                <p>
+                    Tres dosis, con dos respuestas cada una (datos ilustrativos): baja 5 y 7, media 9 y
+                    11, alta 12 y 14. Se había anunciado que la respuesta sube con la dosis, y salió la
+                    separación perfecta. Cuente como en la sección 2. Con seis fichas en grupos de 2, 2 y
+                    2 hay 90 repartos.
+                </p>
+                <ul>
+                    <li>
+                        Kruskal-Wallis mide separación, sin mirar quién va primero. Los 3! = 6 repartos en
+                        que los grupos no se mezclan dan la misma <em>H</em>: p = 6/90 = 0,067.
+                    </li>
+                    <li>
+                        La prueba ordenada cuenta cuántas parejas de datos van en el sentido anunciado.
+                        Las 12 van así solo en uno de los 90 repartos: p = 1/90 = 0,011.
+                    </li>
+                </ul>
+                <p>
+                    Con la separación más grande posible, Kruskal-Wallis no puede rechazar al 5 % y la
+                    prueba ordenada sí. La primera reparte su 5 % entre todas las maneras de diferir; la
+                    segunda lo pone en una sola. Por eso gana potencia cuando el orden anunciado es el
+                    que hay, y no ve nada cuando el patrón es otro.
+                </p>
+                <CodeTabs titulo="Los 90 repartos, contados de las dos maneras" bloques={COD_ORDEN90}
+                    nota="Datos ilustrativos, sin empates." />
+
                 <h3>El estadístico</h3>
                 <p>
-                    Se ordenan los grupos como dice la hipótesis. Para cada pareja de grupos, <em>u</em> antes
+                    Lo que se acaba de contar es el estadístico de Jonckheere-Terpstra, <em>J</em>. Se
+                    ordenan los grupos como dice la hipótesis. Para cada pareja de grupos, <em>u</em> antes
                     que <em>v</em>, se cuenta en cuántas parejas de datos gana el de <em>v</em>, con medio
-                    punto por empate: es la <em>U</em> del capítulo 5. Jonckheere-Terpstra suma todas
+                    punto por empate: es la <em>U</em> del capítulo 5. <em>J</em> suma todas
                     esas <em>U</em> y rechaza para valores grandes <Cita k="kloke2014" loc="p. 142" />.
                 </p>
                 <Eq>{'$$J=\\sum_{u<v}U_{uv},\\qquad \\mathbb{E}(J)=\\frac{N^2-\\sum n_i^2}{4}$$'}</Eq>
-                <p>Sin empates, la varianza bajo la hipótesis nula es <Cita k="kloke2014" loc="p. 142" />:</p>
-                <Eq>{'$$\\operatorname{Var}(J)=\\frac{N^2(2N+3)-\\sum n_i^2(2n_i+3)}{72}$$'}</Eq>
+                <p>
+                    <em>E</em>(<em>J</em>), lo que se espera sin tendencia, es la mitad de las parejas de
+                    datos que están en grupos distintos.
+                </p>
 
                 <TablaTraza
                     titulo="R1 · Sume las U"
@@ -4621,66 +5000,17 @@ con 40 madres por régimen."` }, nota: '' }}
                 <CodeTabs titulo="Una dosis-respuesta, contada completa" bloques={COD_JTMANO}
                     nota="Datos ilustrativos, sin empates. clinfun calcula aquí la distribución exacta; Python enumera los 34 650 repartos." />
                 <p>
-                    <em>J</em> = 41 de 48 parejas posibles. Con las fórmulas de arriba, <em>N</em> = 12 y
-                    tres grupos de 4:
-                </p>
-                <Eq>{'$$\\begin{aligned}\\mathbb{E}(J)&=\\tfrac{144-48}{4}=24\\\\ \\operatorname{Var}(J)&=\\tfrac{144\\cdot 27-3\\cdot 16\\cdot 11}{72}=46{,}67\\\\ z&=\\tfrac{41-24}{6{,}83}=2{,}49\\end{aligned}$$'}</Eq>
-                <p>
-                    La normal da p = 0,0064 a una cola y la enumeración, 0,0061. Kruskal-Wallis exacto da
+                    <em>J</em> = 41 de 48 parejas posibles, cuando sin tendencia se esperarían 24. La
+                    enumeración da p = 0,0061 a una cola. Kruskal-Wallis exacto, con los mismos datos, da
                     0,037, seis veces más; la función informa 0,049, el de la ji-cuadrado.
                 </p>
-
-                <h3>Consultas por nivel educativo</h3>
-                <p>
-                    De los registros de 2024 se sortearon 25 madres en cada uno de cinco niveles:
-                    primaria o menos, secundaria, media, técnica o tecnológica, y profesional o
-                    más <Cita k="dane2024" loc="variables NUMCONSUL y NIV_EDUM" />. Las consultas de 15 o
-                    más van agrupadas en 15.
-                </p>
-                <CodeTabs titulo="La tendencia en la muestra" bloques={COD_JT}
-                    nota="Python no trae la prueba con este nombre en SciPy 1.18.1. Se arma J con sumas de U, y el p-valor asintótico sale de la tau de Kendall entre el nivel y las consultas: un conteo de parejas concordantes menos discordantes, que aquí equivale a J. Se estudia en el capítulo 12." />
-                <p>
-                    <em>J</em> = 4 323, frente a 3 125 sin tendencia. El efecto se lee sobre las 6 250
-                    parejas de madres de niveles distintos: en el 69 % (IC 95 %: 63 a 75) tiene más
-                    consultas la de nivel más alto, contando los empates a la mitad. Es una asociación en
-                    el registro. No dice que estudiar produzca más consultas.
-                </p>
-
-                <Box type="warn" label="Antes de correrla">
-                    Los grupos deben ir como números o como factor ordenado, en el orden de la hipótesis.
-                    Un <code>factor()</code> sin <code>levels</code> se ordena alfabéticamente, y{' '}
-                    <code>jonckheereTest</code> lo acepta sin avisar. Con empates, clinfun y PMCMRplus dan
-                    p-valores distintos: si las muestras son pequeñas, pida <code>nperm</code> en clinfun o
-                    enumere.
-                </Box>
-
-                <h3>Para la casa: dos funciones de R, dos p-valores</h3>
-                <p>
-                    Las dos cuentan el mismo <em>J</em>. <code>jonckheereTest</code> de PMCMRplus corrige
-                    la varianza por los empates y aproxima con la normal <Cita k="pohlert2026" loc="jonckheereTest, secs. Details y Source" />.
-                    <code> jonckheere.test</code> de clinfun calcula exacto sin empates y hasta con 100
-                    datos; en su versión 1.1.6, el código usa con empates la normal sin corregir la
-                    varianza, salvo que se pida <code>nperm</code> <Cita k="clinfun2026" loc="jonckheere.test, código de la función" />.
-                    Su ayuda dice que con empates devuelve un p-valor de permutación. El código no lo
-                    hace.
-                </p>
-                <CodeTabs titulo="Seis datos y un empate" bloques={COD_JTEMP}
-                    nota="Las dos funciones de R van a dos colas por defecto. clinfun llama «increasing» a lo que PMCMRplus llama «greater»." />
-
-                <FichaPrueba
-                    prueba="Jonckheere-Terpstra"
-                    responde="¿Los valores tienden a subir siguiendo un orden de los grupos fijado antes?"
-                    escala="ordinal"
-                    h0="Los k grupos provienen de la misma distribución."
-                    h1="Las distribuciones se corren hacia valores mayores siguiendo el orden, con al menos una diferencia."
-                    supuestos={['Muestras aleatorias e independientes.', 'Valores que se puedan ordenar.', 'Orden de los grupos decidido sin mirar los datos.']}
-                    estadistico={'$$J=\\sum_{u<v}U_{uv}$$'}
-                    r="clinfun::jonckheere.test(x, g)"
-                    python="sumas de mannwhitneyu y kendalltau(g, x)"
-                    defectos="Dos colas en ambos paquetes de R. Con empates, clinfun no corrige la varianza."
-                    efecto="J dividido por el número de parejas entre grupos, con su intervalo."
-                    k="kloke2014" loc="pp. 142-143"
-                />
+                <Plegable titulo="la varianza de J y la aproximación normal">
+                    <p>Sin empates, la varianza bajo la hipótesis nula es <Cita k="kloke2014" loc="p. 142" />:</p>
+                    <Eq>{'$$\\operatorname{Var}(J)=\\frac{N^2(2N+3)-\\sum n_i^2(2n_i+3)}{72}$$'}</Eq>
+                    <p>En el ejemplo, con <em>N</em> = 12 y tres grupos de 4:</p>
+                    <Eq>{'$$\\begin{aligned}\\mathbb{E}(J)&=\\tfrac{144-48}{4}=24\\\\ \\operatorname{Var}(J)&=\\tfrac{144\\cdot 27-3\\cdot 16\\cdot 11}{72}=46{,}67\\\\ z&=\\tfrac{41-24}{6{,}83}=2{,}49\\end{aligned}$$'}</Eq>
+                    <p>La normal da p = 0,0064 a una cola, cerca del 0,0061 de la enumeración.</p>
+                </Plegable>
 
                 <h3>Cuándo gana potencia, y cuándo la pierde</h3>
                 <TablaResultados
@@ -4701,6 +5031,85 @@ con 40 madres por régimen."` }, nota: '' }}
                     con una apuesta sobre la forma de la diferencia. Kloke y McKean señalan que, para
                     alternativas ordenadas, Kruskal-Wallis suele tener menos potencia <Cita k="kloke2014" loc="p. 144" />.
                 </p>
+
+                <h3>Consultas por nivel educativo</h3>
+                <p>
+                    De los registros de 2024 se sortearon 25 madres en cada uno de cinco niveles:
+                    primaria o menos, secundaria, media, técnica o tecnológica, y profesional o
+                    más <Cita k="dane2024" loc="variables NUMCONSUL y NIV_EDUM" />. Las consultas de 15 o
+                    más van agrupadas en 15.
+                </p>
+                <CodeTabs titulo="La tendencia en la muestra" bloques={COD_JT}
+                    nota="Python no trae la prueba con este nombre en SciPy 1.18.1. Se arma J con sumas de U, y el p-valor asintótico sale de la tau de Kendall entre el nivel y las consultas: un conteo de parejas concordantes menos discordantes, que aquí equivale a J. Se estudia en el capítulo 12." />
+                <p>
+                    <em>J</em> = 4 323, frente a 3 125 sin tendencia. El efecto se lee sobre las 6 250
+                    parejas de madres de niveles distintos. Es como la <em>A</em> del capítulo 5, sumada
+                    sobre todas las parejas de grupos: en el 69 % (IC 95 %: 63 a 75) tiene más
+                    consultas la de nivel más alto, contando los empates a la mitad. Es una asociación en
+                    el registro. No dice que estudiar produzca más consultas.
+                </p>
+
+                <p>
+                    ¿De dónde sale la <em>z</em> de la salida? Con pocos datos se cuentan los repartos. Con
+                    muchos, <em>J</em> se compara con una normal: <em>z</em> dice cuántas desviaciones
+                    estándar queda <em>J</em> por encima de <em>E</em>(<em>J</em>), lo esperado sin tendencia.
+                    Los empates reducen la varianza de <em>J</em>, porque dos valores iguales valen medio
+                    punto en cualquier orden, y por eso hay que corregirla.
+                </p>
+                <p>
+                    Las dos funciones de R cuentan el mismo <em>J</em> y dan p-valores distintos porque
+                    PMCMRplus corrige esa varianza por los empates y clinfun 1.1.6 no. Informe el
+                    corregido. Python llega a la misma cifra con <code>kendalltau</code>, que cuenta las
+                    parejas de madres que van en el orden de los niveles menos las que van al revés: es
+                    otra manera de contar <em>J</em>.
+                </p>
+
+                <Box type="warn" label="Antes de correrla">
+                    Los grupos deben ir como números o como factor ordenado, en el orden de la hipótesis.
+                    Un <code>factor()</code> sin <code>levels</code> se ordena alfabéticamente, y{' '}
+                    <code>jonckheereTest</code> lo acepta sin avisar. Si las muestras son pequeñas y hay
+                    empates, pida <code>nperm</code> (repartos sorteados) en clinfun o enumere.
+                </Box>
+
+                <Plegable titulo="dos funciones de R, dos p-valores" tipo="programa">
+                <p>
+                    Las dos cuentan el mismo <em>J</em>. <code>jonckheereTest</code> de PMCMRplus corrige
+                    la varianza por los empates y aproxima con la normal <Cita k="pohlert2026" loc="jonckheereTest, secs. Details y Source" />.
+                    <code> jonckheere.test</code> de clinfun calcula exacto sin empates y hasta con 100
+                    datos; en su versión 1.1.6, el código usa con empates la normal sin corregir la
+                    varianza, salvo que se pida <code>nperm</code> <Cita k="clinfun2026" loc="jonckheere.test, código de la función" />.
+                    Su ayuda dice que con empates devuelve un p-valor de permutación. El código no lo
+                    hace.
+                </p>
+                <CodeTabs titulo="Seis datos y un empate" bloques={COD_JTEMP}
+                    nota="Las dos funciones de R van a dos colas por defecto. clinfun llama «increasing» a lo que PMCMRplus llama «greater»." />
+                <Ejercicio tipo="R2">
+                    <MCQ
+                        pregunta="Jonckheere-Terpstra con seis datos y un empate. ¿Qué p-valor conviene informar?"
+                        opciones={[
+                            { texto: 'El de contar todos los repartos', correcta: true, justificacion: 'Con tan pocos datos se cuentan todos. Las dos normales son aproximaciones.' },
+                            { texto: 'El de la normal sin corregir nada', correcta: false, justificacion: 'Ignora el empate.' },
+                            { texto: 'El de la normal con corrección', correcta: false, justificacion: 'Sigue siendo una aproximación, con seis datos.' },
+                            { texto: 'El menor que entregue el programa', correcta: false, justificacion: 'Elegir la menor es mirar el resultado.' },
+                        ]}
+                    />
+                </Ejercicio>
+                </Plegable>
+
+                <FichaPrueba
+                    prueba="Jonckheere-Terpstra"
+                    responde="¿Los valores tienden a subir siguiendo un orden de los grupos fijado antes?"
+                    escala="ordinal"
+                    h0="Los k grupos provienen de la misma distribución."
+                    h1="Las distribuciones se corren hacia valores mayores siguiendo el orden, con al menos una diferencia."
+                    supuestos={['Muestras aleatorias e independientes.', 'Valores que se puedan ordenar.', 'Orden de los grupos decidido sin mirar los datos.']}
+                    estadistico={'$$J=\\sum_{u<v}U_{uv}$$'}
+                    r="clinfun::jonckheere.test(x, g)"
+                    python="sumas de mannwhitneyu y kendalltau(g, x)"
+                    defectos="Dos colas en ambos paquetes de R. Con empates, clinfun no corrige la varianza."
+                    efecto="J dividido por el número de parejas entre grupos, con su intervalo."
+                    k="kloke2014" loc="pp. 142-143"
+                />
 
                 <DetectaError
                     titulo="R3 · Audita a la IA: la dosis que no hacía nada"
@@ -4746,11 +5155,23 @@ con 40 madres por régimen."` }, nota: '' }}
 
                 <h3>El procedimiento</h3>
                 <p>
-                    Se calcula <em>F</em>, el cociente entre la variación entre grupos y la de dentro, y
-                    se recalcula al repartir de nuevo las etiquetas. Con pocos datos se recorren todos los
-                    repartos. Se puede hacer sobre los datos o sobre sus rangos: son dos pruebas
-                    distintas.
+                    El conteo de la sección 2 sirve para cualquier estadístico. Ahora, en cada reparto de
+                    las etiquetas, se calcula la <em>F</em> del análisis de varianza: el cociente entre la
+                    variación entre grupos y la de dentro. El p-valor es la fracción de repartos con una
+                    {' '}<em>F</em> tan grande como la observada o mayor. Se puede hacer sobre los datos o
+                    sobre sus rangos: son dos pruebas distintas.
                 </p>
+                <p>
+                    Cada variación se divide antes por sus grados de libertad, <em>k</em> − 1 la de entre
+                    grupos y <em>N</em> − <em>k</em> la de dentro, como en el análisis de varianza. Una{' '}
+                    <em>F</em> grande indica grupos separados.
+                </p>
+                <p>
+                    Sobre los rangos, <em>F</em> no trae nada nuevo. La variación total de los rangos es
+                    fija, así que lo que gana la parte de entre grupos lo pierde la de dentro, y
+                    {' '}<em>F</em> sube siempre que sube <em>H</em>:
+                </p>
+                <Eq>{'$$F=\\frac{H/(k-1)}{(N-1-H)/(N-k)}$$'}</Eq>
                 <Ejercicio tipo="R2">
                     <MCQ
                         pregunta="Con los mismos datos y los mismos repartos sorteados, se permuta H y luego la F de los rangos. ¿Cómo salen los dos p-valores?"
@@ -4771,7 +5192,7 @@ con 40 madres por régimen."` }, nota: '' }}
                     antes cuál responde su pregunta.
                 </p>
 
-                <h3>Para la casa: de H a F</h3>
+                <Plegable titulo="de H a F en tres pasos">
                 <Derivacion
                     titulo="La F de los rangos, a partir de H"
                     pasos={[
@@ -4781,6 +5202,7 @@ con 40 madres por régimen."` }, nota: '' }}
                     ]}
                     cierre="F crece siempre que crece H. Ordenan igual los repartos, así que su p-valor por permutación es el mismo."
                 />
+                </Plegable>
 
                 <h3>Con muchos datos se simula</h3>
                 <p>
@@ -4810,7 +5232,7 @@ con 40 madres por régimen."` }, nota: '' }}
                     subtitulo="KW: Kruskal-Wallis"
                     columnas={['Tamaños', 'Desv.', 'F perm.', 'KW']}
                     filas={SIM.dispersion.map(d => ({ celdas: [d.n.join(' · '), d.desv.join(' · '), dec(d.perm_F, 3), dec(d.kw, 3)] }))}
-                    nota="Semilla 2027. Kruskal-Wallis, 20 000 réplicas."
+                    nota="Semilla 2027. Kruskal-Wallis, 20 000 réplicas: es otra simulación y sus cifras difieren un poco de las de la sección 3."
                 />
                 <Fuente propia />
                 <p>
@@ -4934,7 +5356,7 @@ con 40 madres por régimen."` }, nota: '' }}
                         ],
                     },
                     {
-                        pregunta: 'El grupo pequeño es mucho más disperso y los centros coinciden. ¿Qué tasa de rechazo se espera de Kruskal-Wallis al 5 %?',
+                        pregunta: 'De tres grupos con igual centro, el pequeño es mucho más disperso. ¿Qué tasa de rechazo se espera de Kruskal-Wallis al 5 %?',
                         justificacion: 'En la simulación con 30, 30 y 10 casos rechaza cerca de 13 de cada 100 veces.',
                         opciones: [
                             { texto: 'Mayor que la nominal', correcta: true },
@@ -4984,13 +5406,13 @@ con 40 madres por régimen."` }, nota: '' }}
                         ],
                     },
                     {
-                        pregunta: 'Jonckheere-Terpstra con seis datos y un empate. ¿Qué p-valor conviene informar?',
-                        justificacion: 'Con tan pocos datos se cuentan todos los repartos. Las dos normales son aproximaciones, y elegir la menor es mirar el resultado.',
+                        pregunta: 'Tres grupos quedan sin mezclarse, en el orden anunciado. ¿Por qué Jonckheere-Terpstra da un p menor que Kruskal-Wallis?',
+                        justificacion: 'Kruskal-Wallis da la misma H a las seis maneras de poner tres grupos en fila; la prueba ordenada cuenta solo la anunciada.',
                         opciones: [
-                            { texto: 'El de contar todos los repartos', correcta: true },
-                            { texto: 'El de la normal sin corregir nada', correcta: false },
-                            { texto: 'El de la normal con corrección', correcta: false },
-                            { texto: 'El menor que entregue el programa', correcta: false },
+                            { texto: 'Cuenta como extremo solo el orden anunciado', correcta: true },
+                            { texto: 'Usa los datos originales en lugar de los rangos', correcta: false },
+                            { texto: 'Recorre muchos más repartos de las etiquetas', correcta: false },
+                            { texto: 'Supone que cada grupo viene de una normal', correcta: false },
                         ],
                     },
                     {
@@ -5004,6 +5426,27 @@ con 40 madres por régimen."` }, nota: '' }}
                         ],
                     },
                 ]} />
+
+                <EstudieConIA
+                    antes="resuelva la traza de rangos (sección 2) y la de las U (sección 5). Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio Kruskal-Wallis por primera vez. Tengo tres grupos de dos datos: A tiene 3 y 8; B tiene 5 y 12; C tiene 9 y 15. Explíqueme cuánto se separan los rangos promedio, cómo de ahí sale H y cómo se obtiene el p-valor exacto contando repartos, sin empezar por la fórmula. Termine con una pregunta para ver si entendí.',
+                            compruebe: 'los rangos promedio son 2, 3,5 y 5, la separación es 9 de 17,5, H = 2,57 y el p exacto es 36/90 = 0,4. Si le da 0,276 y lo llama exacto, usó la ji-cuadrado.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre cuándo Jonckheere-Terpstra detecta más que Kruskal-Wallis y cuándo menos. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'compare con la tabla de potencia de la sección 5: con medias que suben y bajan, la prueba ordenada rechaza 0,037 de las veces y Kruskal-Wallis, 0,613. Si le dice que la ordenada siempre gana, se equivoca.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta conclusión sobre una comparación de tres grupos: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise qué prueba se usó, el tamaño del efecto con su intervalo y si afirmo algo que una prueba global no permite.',
+                            compruebe: 'use la sección 7: un rechazo global permite decir que al menos un grupo tiende a valores mayores que otro. Si su frase habla de medianas o de que todos difieren y el asistente la deja pasar, se equivoca.',
+                        },
+                    ]}
+                />
 
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
@@ -5137,7 +5580,7 @@ con 40 madres por régimen."` }, nota: '' }}
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

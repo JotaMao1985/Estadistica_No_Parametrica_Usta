@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3456,6 +3615,42 @@ for codigo in [codigo1, codigo2]:
 #> medias: 2.00 y 4.00   medianas: 2 y 1`,
         };
 
+        const COD_ESPERAS = {
+            r: `siete <- c(11, 12, 12, 13, 14, 15, 90)     # minutos; se prometieron 10
+cinco <- c(11, 12, 12, 13, 14)
+
+for (x in list(siete, cinco)) {
+  t <- t.test(x, mu = 10)
+  s <- binom.test(sum(x > 10), sum(x != 10))
+  cat(sprintf("Media %.1f (IC 95 %%: %.1f a %.1f), prueba t: p-valor = %.4f\\n",
+              mean(x), t$conf.int[1], t$conf.int[2], t$p.value))
+  cat(sprintf("Por encima %d de %d (IC 95 %%: %.0f a %.0f %%), signo: p-valor = %.4f\\n",
+              sum(x > 10), length(x), 100 * s$conf.int[1], 100 * s$conf.int[2], s$p.value))
+}
+#> Media 23.9 (IC 95 %: -3.1 a 50.9), prueba t: p-valor = 0.2559
+#> Por encima 7 de 7 (IC 95 %: 59 a 100 %), signo: p-valor = 0.0156
+#> Media 12.4 (IC 95 %: 11.0 a 13.8), prueba t: p-valor = 0.0093
+#> Por encima 5 de 5 (IC 95 %: 48 a 100 %), signo: p-valor = 0.0625`,
+            python: `import numpy as np
+from scipy.stats import ttest_1samp, binomtest
+
+siete = [11, 12, 12, 13, 14, 15, 90]        # minutos; se prometieron 10
+cinco = [11, 12, 12, 13, 14]
+
+for x in [siete, cinco]:
+    t = ttest_1samp(x, 10)
+    ic_t = t.confidence_interval()
+    arriba = sum(v > 10 for v in x)
+    s = binomtest(arriba, sum(v != 10 for v in x))
+    ic_s = s.proportion_ci()
+    print(f"Media {np.mean(x):.1f} (IC 95 %: {ic_t.low:.1f} a {ic_t.high:.1f}), prueba t: p-valor = {t.pvalue:.4f}")
+    print(f"Por encima {arriba} de {len(x)} (IC 95 %: {100 * ic_s.low:.0f} a {100 * ic_s.high:.0f} %), signo: p-valor = {s.pvalue:.4f}")
+#> Media 23.9 (IC 95 %: -3.1 a 50.9), prueba t: p-valor = 0.2559
+#> Por encima 7 de 7 (IC 95 %: 59 a 100 %), signo: p-valor = 0.0156
+#> Media 12.4 (IC 95 %: 11.0 a 13.8), prueba t: p-valor = 0.0093
+#> Por encima 5 de 5 (IC 95 %: 48 a 100 %), signo: p-valor = 0.0625`,
+        };
+
         const COD_RANGOS = {
             r: `x <- c(9, 3, 12, 7, 30, 12, 7, 12)     # minutos de espera
 
@@ -3499,8 +3694,12 @@ rankdata(x)`,
 cola <- sum(choose(n, exitos:n)) / 2^n          # P(S >= 8) con p = 1/2
 cat(sprintf("Una cola: %.4f   dos colas: %.4f\\n", cola, 2 * cola))
 #> Una cola: 0.0547   dos colas: 0.1094
-cat(sprintf("binom.test: %.4f\\n", binom.test(exitos, n, p = 0.5)$p.value))
-#> binom.test: 0.1094`,
+prueba <- binom.test(exitos, n, p = 0.5)
+cat(sprintf("binom.test: %.4f\\n", prueba$p.value))
+#> binom.test: 0.1094
+cat(sprintf("Éxitos: %.0f %% (IC 95 %%: %.0f a %.0f)\\n", 100 * exitos / n,
+            100 * prueba$conf.int[1], 100 * prueba$conf.int[2]))
+#> Éxitos: 80 % (IC 95 %: 44 a 97)`,
             python: `from math import comb
 from scipy.stats import binomtest
 
@@ -3509,8 +3708,12 @@ n, exitos = 10, 8
 cola = sum(comb(n, k) for k in range(exitos, n + 1)) / 2**n     # P(S >= 8) con p = 1/2
 print(f"Una cola: {cola:.4f}   dos colas: {2 * cola:.4f}")
 #> Una cola: 0.0547   dos colas: 0.1094
-print(f"binomtest: {binomtest(exitos, n, p=0.5).pvalue:.4f}")
-#> binomtest: 0.1094`,
+prueba = binomtest(exitos, n, p=0.5)
+print(f"binomtest: {prueba.pvalue:.4f}")
+#> binomtest: 0.1094
+ic = prueba.proportion_ci()
+print(f"Éxitos: {100 * exitos / n:.0f} % (IC 95 %: {100 * ic.low:.0f} a {100 * ic.high:.0f})")
+#> Éxitos: 80 % (IC 95 %: 44 a 97)`,
         };
 
         const COD_SEXO = {
@@ -3524,8 +3727,8 @@ cat(sprintf("Diferencia con 50 %%: %.2f puntos\\n", 100 * (prueba$estimate - 0.5
 #> Diferencia con 50 %: 1.29 puntos
 cat(sprintf("IC 95 %%: %.2f a %.2f\\n", 100 * prueba$conf.int[1], 100 * prueba$conf.int[2]))
 #> IC 95 %: 51.14 a 51.43
-cat(sprintf("p = %.2g\\n", prueba$p.value))
-#> p = 2e-67`,
+cat(sprintf("p-valor = %.2g\\n", prueba$p.value))
+#> p-valor = 2e-67`,
             python: `from scipy.stats import binomtest
 
 varones = 232784
@@ -3539,8 +3742,8 @@ print(f"Diferencia con 50 %: {100 * (prueba.statistic - 0.5):.2f} puntos")
 ic = prueba.proportion_ci(confidence_level=0.95)      # Clopper-Pearson
 print(f"IC 95 %: {100 * ic.low:.2f} a {100 * ic.high:.2f}")
 #> IC 95 %: 51.14 a 51.43
-print(f"p = {prueba.pvalue:.2g}")
-#> p = 2e-67`,
+print(f"p-valor = {prueba.pvalue:.2g}")
+#> p-valor = 2e-67`,
         };
 
         const COD_SIGNO_MINI = {
@@ -3551,9 +3754,12 @@ abajo  <- sum(consultas < 8)
 iguales <- sum(consultas == 8)
 cat("Arriba:", arriba, " abajo:", abajo, " iguales:", iguales, "\\n")
 #> Arriba: 1  abajo: 9  iguales: 2
-p <- binom.test(arriba, arriba + abajo)$p.value
-cat(sprintf("p = %.4f\\n", p))
-#> p = 0.0215`,
+prueba <- binom.test(arriba, arriba + abajo)
+cat(sprintf("p-valor = %.4f\\n", prueba$p.value))
+#> p-valor = 0.0215
+cat(sprintf("Sin empates, por encima: %.0f %% (IC 95 %%: %.1f a %.1f)\\n",
+            100 * prueba$estimate, 100 * prueba$conf.int[1], 100 * prueba$conf.int[2]))
+#> Sin empates, por encima: 10 % (IC 95 %: 0.3 a 44.5)`,
             python: `import numpy as np
 from scipy.stats import binomtest
 
@@ -3564,9 +3770,12 @@ abajo = int(np.sum(consultas < 8))
 iguales = int(np.sum(consultas == 8))
 print(f"Arriba: {arriba}  abajo: {abajo}  iguales: {iguales}")
 #> Arriba: 1  abajo: 9  iguales: 2
-p = binomtest(arriba, arriba + abajo).pvalue
-print(f"p = {p:.4f}")
-#> p = 0.0215`,
+prueba = binomtest(arriba, arriba + abajo)
+print(f"p-valor = {prueba.pvalue:.4f}")
+#> p-valor = 0.0215
+ic = prueba.proportion_ci()
+print(f"Sin empates, por encima: {100 * prueba.statistic:.0f} % (IC 95 %: {100 * ic.low:.1f} a {100 * ic.high:.1f})")
+#> Sin empates, por encima: 10 % (IC 95 %: 0.3 a 44.5)`,
         };
 
         const COD_SIGNO = {
@@ -3575,20 +3784,23 @@ casos   <- c(1, 3, 1, 7, 11, 10, 8, 9, 5, 2, 1, 1, 1)
 x <- rep(valores, casos)                        # 60 madres, régimen subsidiado
 
 arriba <- sum(x > 8); abajo <- sum(x < 8)
-cat("n =", length(x), " abajo:", abajo, " iguales:", sum(x == 8), " arriba:", arriba, "\\n")
-#> n = 60  abajo: 41  iguales: 9  arriba: 10
+cat("Madres:", length(x), " abajo:", abajo, " iguales:", sum(x == 8), " arriba:", arriba, "\\n")
+#> Madres: 60  abajo: 41  iguales: 9  arriba: 10
 prueba <- binom.test(arriba, arriba + abajo)
-cat(sprintf("p = %.2g\\n", prueba$p.value))
-#> p = 1.5e-05
+cat(sprintf("p-valor = %.2g\\n", prueba$p.value))
+#> p-valor = 1.5e-05
 cat(sprintf("Sin empates, por encima de 8: %.1f %% (IC 95 %%: %.1f a %.1f)\\n",
             100 * prueba$estimate, 100 * prueba$conf.int[1], 100 * prueba$conf.int[2]))
 #> Sin empates, por encima de 8: 19.6 % (IC 95 %: 9.8 a 33.1)
 
-n <- length(x)                                  # intervalo para la mediana
-r <- qbinom(0.025, n, 0.5); s <- n - r + 1
-cobertura <- 1 - 2 * pbinom(r - 1, n, 0.5)
+total <- length(x)                              # intervalo para la mediana: cuentan todas
+bajo <- qbinom(0.025, total, 0.5); alto <- total - bajo + 1     # puestos de los extremos
+cobertura <- 1 - 2 * pbinom(bajo - 1, total, 0.5)
+cat(sprintf("P(S <= %d) = %.4f   P(S <= %d) = %.4f\\n", bajo - 1, pbinom(bajo - 1, total, 0.5),
+            bajo, pbinom(bajo, total, 0.5)))
+#> P(S <= 21) = 0.0137   P(S <= 22) = 0.0259
 cat(sprintf("Mediana: %g, intervalo %g a %g (cobertura %.1f %%)\\n",
-            median(x), sort(x)[r], sort(x)[s], 100 * cobertura))
+            median(x), sort(x)[bajo], sort(x)[alto], 100 * cobertura))
 #> Mediana: 6, intervalo 5 a 7 (cobertura 97.3 %)`,
             python: `import numpy as np
 from scipy.stats import binomtest, binom
@@ -3598,20 +3810,22 @@ casos = [1, 3, 1, 7, 11, 10, 8, 9, 5, 2, 1, 1, 1]
 x = np.repeat(valores, casos)                   # 60 madres, régimen subsidiado
 
 arriba, abajo = int(np.sum(x > 8)), int(np.sum(x < 8))
-print(f"n = {len(x)}  abajo: {abajo}  iguales: {np.sum(x == 8)}  arriba: {arriba}")
-#> n = 60  abajo: 41  iguales: 9  arriba: 10
+print(f"Madres: {len(x)}  abajo: {abajo}  iguales: {np.sum(x == 8)}  arriba: {arriba}")
+#> Madres: 60  abajo: 41  iguales: 9  arriba: 10
 prueba = binomtest(arriba, arriba + abajo)
-print(f"p = {prueba.pvalue:.2g}")
-#> p = 1.5e-05
+print(f"p-valor = {prueba.pvalue:.2g}")
+#> p-valor = 1.5e-05
 ic = prueba.proportion_ci()
 print(f"Sin empates, por encima de 8: {100 * prueba.statistic:.1f} % (IC 95 %: {100 * ic.low:.1f} a {100 * ic.high:.1f})")
 #> Sin empates, por encima de 8: 19.6 % (IC 95 %: 9.8 a 33.1)
 
-n = len(x)                                      # intervalo para la mediana
-r = int(binom.ppf(0.025, n, 0.5)); s = n - r + 1
-cobertura = 1 - 2 * binom.cdf(r - 1, n, 0.5)
+total = len(x)                                  # intervalo para la mediana: cuentan todas
+bajo = int(binom.ppf(0.025, total, 0.5)); alto = total - bajo + 1       # puestos de los extremos
+cobertura = 1 - 2 * binom.cdf(bajo - 1, total, 0.5)
+print(f"P(S <= {bajo - 1}) = {binom.cdf(bajo - 1, total, 0.5):.4f}   P(S <= {bajo}) = {binom.cdf(bajo, total, 0.5):.4f}")
+#> P(S <= 21) = 0.0137   P(S <= 22) = 0.0259
 orden = np.sort(x)                              # Python cuenta desde 0
-print(f"Mediana: {np.median(x):g}, intervalo {orden[r - 1]} a {orden[s - 1]} (cobertura {100 * cobertura:.1f} %)")
+print(f"Mediana: {np.median(x):g}, intervalo {orden[bajo - 1]} a {orden[alto - 1]} (cobertura {100 * cobertura:.1f} %)")
 #> Mediana: 6, intervalo 5 a 7 (cobertura 97.3 %)`,
         };
 
@@ -3648,6 +3862,38 @@ cumsum(signo != 0)                  # n que se va acumulando`,
 consultas = np.array([3, 8, 6, 11, 8, 7])
 signo = np.sign(consultas - 8)      # -1, 0 o 1
 np.cumsum(signo != 0)               # n que se va acumulando`,
+        };
+
+        const COD_JUGUETE = {
+            r: `informes <- c("el resultado fue significativo", "el resultado fue significativo",
+              "el resultado fue nulo", "el resultado fue significativo",
+              "el resultado fue dudoso", "el resultado fue significativo")
+
+palabras <- strsplit(informes, " ")
+siguiente <- sapply(palabras, function(p) p[which(p == "fue") + 1])   # qué viene después de «fue»
+cuenta <- sort(table(siguiente), decreasing = TRUE)
+for (w in names(cuenta)) cat(sprintf("%-14s %d de 6\\n", w, cuenta[[w]]))
+#> significativo  4 de 6
+#> dudoso         1 de 6
+#> nulo           1 de 6
+cat("El modelo completa: el resultado fue", names(cuenta)[1], "\\n")
+#> El modelo completa: el resultado fue significativo`,
+            python: `from collections import Counter
+
+informes = ["el resultado fue significativo", "el resultado fue significativo",
+            "el resultado fue nulo", "el resultado fue significativo",
+            "el resultado fue dudoso", "el resultado fue significativo"]
+
+palabras = [frase.split() for frase in informes]
+siguiente = [p[p.index("fue") + 1] for p in palabras]                 # qué viene después de «fue»
+cuenta = sorted(Counter(siguiente).items(), key=lambda par: (-par[1], par[0]))
+for w, n in cuenta:
+    print(f"{w:<14} {n} de 6")
+#> significativo  4 de 6
+#> dudoso         1 de 6
+#> nulo           1 de 6
+print("El modelo completa: el resultado fue", cuenta[0][0])
+#> El modelo completa: el resultado fue significativo`,
         };
 
         /* Lo que «escribió» la IA. Sin salida #> a propósito: trae un error plantado. */
@@ -3698,14 +3944,53 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
         ============================================================ */
         const PortadaSection = () => (
             <>
-                <Motivacion icon="fa-scale-balanced"
-                    gancho="¿Tiene sentido todo lo que se puede calcular con un número?">
-                    Una hoja de cálculo acepta promediar cualquier columna de números: el sexo escrito
-                    como 1 y 2, el dolor escrito como 1, 2 y 3, el puntaje de un recién nacido. El
-                    programa no protesta y entrega decimales. Quien firma el informe responde por
-                    ellos. Este curso enseña métodos que piden menos a los datos, y a decir con
-                    precisión qué es lo que siguen pidiendo.
+                <Motivacion icon="fa-stopwatch"
+                    gancho="Si las siete personas pasaron la promesa, ¿por qué la prueba no lo ve?">
+                    Una oficina promete atender en 10 minutos. Siete personas esperaron 11, 12, 12, 13,
+                    14, 15 y 90 minutos: todas más de lo prometido. La prueba t contra 10 minutos da
+                    p-valor 0,26, es decir, «no hay evidencia».
                 </Motivacion>
+
+                <h3>Para qué sirve este curso: un caso de siete datos</h3>
+                <p>
+                    La prueba t resume los datos con el promedio y la desviación estándar. El 90 sube el
+                    promedio a 23,9, pero sube mucho más la desviación: es 29,2 minutos, cuando las otras seis
+                    esperas van de 11 a 15. Con tanta dispersión, su intervalo del 95 % para el promedio va de
+                    −3,1 a 50,9 minutos, e incluye tiempos negativos.
+                </p>
+                <p>
+                    Hay otra manera: <strong>contar</strong>. Si lo corriente fuera esperar 10 minutos, cada
+                    persona podría quedar por encima o por debajo, como una moneda, sin depender de las demás.
+                    Con siete personas hay 2 × 2 × 2 × 2 × 2 × 2 × 2 = 128 resultados posibles, todos igual de
+                    probables. Solo en uno quedan las siete arriba y solo en uno las siete abajo. Un resultado
+                    tan extremo como el observado sale 2 de 128 veces: <strong>0,016</strong>.
+                </p>
+                <ul>
+                    <li><strong>Eso es un p-valor:</strong> qué tan a menudo saldría algo tan extremo como lo suyo si la hipótesis de partida fuera cierta. Aquí es poco, y se duda de los 10 minutos.</li>
+                    <li><strong>El tamaño:</strong> 7 de 7 esperaron más de 10 minutos, y la espera central (la mediana) fue de 13.</li>
+                    <li><strong>La incertidumbre:</strong> son solo siete. La proporción que espera más de 10 minutos podría ser de 59 % a 100 % (intervalo del 95 %).</li>
+                </ul>
+                <p>
+                    Contar no usa cuánto pasó cada persona, así que el 90 pesa igual que un 11. De eso trata la
+                    <strong> estadística no paramétrica</strong>: métodos que trabajan con conteos o con el orden
+                    de los datos y no piden que sigan una curva en particular. Siguen pidiendo otras cosas, y
+                    pierden información. Ojo: la t pregunta por el promedio y el conteo pregunta por la mitad de
+                    la gente. Si lo que importa son los minutos totales, el promedio es la cifra. La sección 2
+                    muestra lo que se gana y lo que se pierde, con el programa.
+                </p>
+
+                <RutaEsencial clase={3} autonomas={4}
+                    llevarse={[
+                        'No paramétrico supone menos, no nada. Protege ante datos raros y, a cambio, pierde las distancias entre los datos.',
+                        'El rango de un dato es su puesto al ordenar. Los datos iguales reciben el promedio de sus puestos.',
+                        'Un p-valor se puede contar: qué parte de los resultados posibles es tan extrema como el observado. Va siempre con el tamaño de lo observado y su intervalo.',
+                    ]}
+                    primera="secciones 1 a 6, en orden. Los laboratorios, los retos marcados R7 y lo que está plegado pueden esperar."
+                    minutos="portada (10 minutos) y secciones 1 (25), 2 (25), 3 (30), 4 (40) y 5 (45). Quedan 5 para preguntas. La sección 6 no se ve en clase."
+                    despues="los laboratorios, los retos R7, el cuestionario y los plegables que le interesen."
+                />
+
+                <Cuadernos num="01" />
 
                 <h3>La pregunta que recorre el curso</h3>
                 <p>
@@ -3719,13 +4004,15 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                 <Box type="ok" label="El proyecto del curso empieza antes de la mitad">
                     La primera entrega es en la semana 8: una página con la pregunta y los datos. Lea desde ahora{' '}
                     <a className="underline" href="../proyecto/guia.html">la guía del proyecto</a> y vaya buscando
-                    un tema.
+                    un tema. Para encontrar un archivo y saber si lo puede usar, está{' '}
+                    <a className="underline" href="../proyecto/datos.html">Consiga sus datos</a>.
                 </Box>
 
-                <h3>Bienvenida: cómo usar este material</h3>
+                <h3>Cómo usar este material</h3>
                 <ul>
                     <li>Las secciones están en el menú lateral. Vaya en orden: cada una usa lo anterior.</li>
-                    <li>Cada bloque de código tiene una pestaña de <strong>R</strong> y otra de <strong>Python</strong>. Las líneas que empiezan por <span className="inline-code">#&gt;</span> son la salida del programa.</li>
+                    <li><strong>No instale nada todavía.</strong> Los cuadernos de arriba ejecutan los programas en el navegador. La instalación en su computador se explica en el taller.</li>
+                    <li>Cada bloque de código tiene una pestaña de <strong>R</strong> y otra de <strong>Python</strong>. Las líneas que empiezan por <span className="inline-code">#&gt;</span> son la salida del programa. Primero lea la cuenta a mano; el programa la repite.</li>
                     <li>Los ejercicios llevan una etiqueta de R1 a R9 (traza, predicción, auditoría, laboratorio y otros). Aquí <em>R9</em> es el tipo de ejercicio, no el lenguaje R. Sirven para practicar: no se califican.</li>
                     <li>Las citas entre paréntesis abren su referencia. Las palabras con subrayado punteado muestran una definición.</li>
                     <li>Hace falta conexión a internet: varias piezas de la página se cargan de la red.</li>
@@ -3747,19 +4034,18 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                     { title: 'Rangos', desc: 'Orden sin distancia' },
                     { title: 'Binomial', desc: 'Una proporción' },
                     { title: 'Signo', desc: 'Una mediana' },
-                    { title: 'IA', desc: 'Reglas de uso del curso' },
+                    { title: 'IA', desc: 'Qué es, por qué inventa y cómo usarla' },
                 ]} />
 
-                <Box type="info" label="Cómo repartir las 3 horas">
-                    En clase: secciones 1 a 5. Como trabajo independiente: los dos laboratorios, los retos R7, la comparación de funciones de la sección 5, la sección 6 y el cuestionario.
+                <Box type="info" label="IA para estudiar: primero solo, después con tutor">
+                    Intente cada ejercicio sin ayuda. Después puede usar un asistente para que le explique o le
+                    pregunte, y compruebe lo que diga. La sección 6 cuenta por qué. En talleres y evaluaciones
+                    vale lo que diga cada uno.
                 </Box>
 
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA. La sección 6 explica los niveles." />
-
                 <Box type="info" label="Qué se necesita de antes">
-                    Media, mediana, varianza, distribución binomial, la prueba t y la idea de p-valor.
-                    Nada más: la notación nueva se define cuando aparece.
+                    Media, mediana, desviación estándar, la prueba t y la idea de p-valor. Si la distribución
+                    binomial está olvidada, la sección 4 la reconstruye contando.
                 </Box>
             </>
         );
@@ -3774,6 +4060,40 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                     Dos salas de urgencias anotan el dolor como leve, moderado o intenso. Una lo codifica
                     1, 2 y 3; la otra, 1, 2 y 10, porque quiere que el dolor intenso «pese». Si las dos analizan los mismos registros, una concluye que el grupo A está peor y la otra, que está mejor. Ninguna inventó un dato: la diferencia la produjo el código que cada sala eligió.
                 </Motivacion>
+
+                <h3>Un ejemplo a mano</h3>
+                <p>
+                    Grupo A: tres pacientes con dolor moderado. Grupo B: dos con dolor leve y uno con
+                    dolor intenso. Haga la cuenta con los dos códigos:
+                </p>
+                <TablaResultados
+                    titulo="Los mismos seis pacientes, con dos numeraciones"
+                    columnas={['Código (leve, moderado, intenso)', 'Grupo A', 'Grupo B', 'Media de A', 'Media de B']}
+                    filas={[
+                        { celdas: ['1, 2, 3', '2, 2, 2', '1, 1, 3', '6/3 = 2,00', '5/3 = 1,67'] },
+                        { celdas: ['1, 2, 10', '2, 2, 2', '1, 1, 10', '6/3 = 2,00', '12/3 = 4,00'] },
+                    ]}
+                    nota="Datos ilustrativos."
+                />
+                <Fuente propia />
+                <p>
+                    Las medias se invierten: con el primer código A tiene la media más alta; con el segundo, B. Las
+                    medianas siguen diciendo lo mismo. Con tres pacientes por grupo la mediana es el dato del
+                    centro al ordenar: en A es «moderado» y en B es «leve», con cualquiera de los dos códigos.
+                </p>
+                <CodeTabs titulo="El mismo dolor, dos maneras de numerarlo" bloques={COD_CODIGOS}
+                    nota="Datos ilustrativos." />
+                <p>
+                    En una
+                    {' '}<Termino def="Escala en la que los valores se pueden ordenar, pero la distancia entre ellos no tiene un significado fijo.">escala ordinal</Termino>,{' '}
+                    como esta, cualquier numeración creciente es tan legítima como otra. Una conclusión que depende
+                    de cuál se eligió no es una conclusión sobre los pacientes.
+                </p>
+                <p>
+                    Cuidado con los grupos de tamaño par: ahí la mediana promedia los dos datos centrales, y promediar
+                    ya usa distancias. Con el código 1, 2 y 3, un grupo con un dolor leve y uno intenso tiene
+                    mediana 2, igual que otro de dos moderados. Con 1, 2 y 10 su mediana es 5,5 y el empate se rompe.
+                </p>
 
                 <h3>Cuatro escalas</h3>
                 <p>
@@ -3804,26 +4124,11 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                     con claridad en ninguna de las cuatro. Además, la escala no se descubre mirando los
                     números, sino preguntando qué se midió y cómo <Cita k="conover1999" loc="p. 75" />.
                 </p>
-
-                <h3>Un ejemplo a mano</h3>
                 <p>
-                    Grupo A: tres pacientes con dolor moderado. Grupo B: dos con dolor leve y uno con
-                    dolor intenso. Cambie el código del dolor intenso de 3 a 10 y vuelva a promediar.
-                </p>
-                <CodeTabs titulo="El mismo dolor, dos maneras de numerarlo" bloques={COD_CODIGOS}
-                    nota="Datos ilustrativos." />
-                <p>
-                    Las medias se invierten: con el primer código A tiene la media más alta; con el segundo, B. Las
-                    medianas siguen diciendo lo mismo: con tres pacientes por grupo la mediana es el dato
-                    central, y renumerar sin cambiar el orden no mueve cuál es. En una
-                    {' '}<Termino def="Escala en la que los valores se pueden ordenar, pero la distancia entre ellos no tiene un significado fijo.">escala ordinal</Termino>{' '}
-                    cualquier numeración creciente es tan legítima como otra. Una conclusión que depende de cuál
-                    se eligió no es una conclusión sobre los pacientes.
-                </p>
-                <p>
-                    Cuidado con los grupos de tamaño par: ahí la mediana promedia los dos datos centrales, y promediar
-                    ya usa distancias. Un grupo con un dolor leve y uno intenso empata con otro de dos
-                    moderados si el código es 1, 2 y 3, pero no si es 1, 2 y 10.
+                    Tres palabras de la tabla: la <strong>moda</strong> es el valor más repetido; un{' '}
+                    <strong>cuantil</strong> es un valor que deja por debajo una parte dada de los datos (la mediana
+                    es el del 50 %); el <strong>coeficiente de variación</strong> es la desviación estándar dividida
+                    por la media.
                 </p>
 
                 <h3>El caso del Apgar</h3>
@@ -3884,7 +4189,8 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
 
                 <h3>Qué significa «no paramétrico»</h3>
                 <p>
-                    Un modelo <strong>paramétrico</strong> fija la forma de la distribución y deja unos pocos números
+                    Un <strong>parámetro</strong> es un número que describe a la población, como su media. Un modelo{' '}
+                    <strong>paramétrico</strong> fija la forma de la distribución y deja unos pocos parámetros
                     por estimar: la normal, con media y varianza. Los métodos no paramétricos no suponen una
                     distribución poblacional particular, pero comparten otros supuestos con los paramétricos,
                     como que la muestra sea aleatoria <Cita k="conover1999" loc="p. 116" />.
@@ -3894,16 +4200,42 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                     resume la idea como inferir suponiendo lo menos posible, y advierte que una definición
                     precisa es difícil <Cita k="wasserman2006" loc="p. 1" />.
                 </p>
+
+                <h3>Qué se gana y qué se pierde</h3>
                 <p>
-                    Oirá también <Termino def="Propiedad de un estadístico cuya distribución bajo la hipótesis nula no depende de la distribución de los datos.">libre de distribución</Termino>.
-                    En la prueba del signo, la distribución del estadístico bajo la hipótesis nula no depende
-                    de la distribución de la medida; bajo la alternativa sí <Cita k="kloke2014" loc="p. 16" />.
+                    <strong>Se gana</strong> en el caso de la portada. Un solo dato raro, el 90, dejó a la prueba t
+                    sin conclusión; el conteo no se movió.
+                </p>
+                <p>
+                    <strong>Se pierde</strong> con estas cinco esperas, sin ningún dato raro: 11, 12, 12, 13 y 14
+                    minutos, contra los mismos 10. La prueba t da p-valor 0,009. El conteo tiene 2 × 2 × 2 × 2 × 2 = 32
+                    resultados posibles, y el más extremo sale 2 de 32 veces: 0,063. Con cinco datos, contar
+                    arriba y abajo nunca baja de 0,05, por lejos que estén los datos de 10. La t llega más lejos
+                    porque usa las distancias y supone que los datos vienen de una normal.
+                </p>
+                <CodeTabs titulo="Los dos casos, con las dos pruebas" bloques={COD_ESPERAS}
+                    nota="Datos ilustrativos. t.test y ttest_1samp hacen la prueba t; binom.test y binomtest cuentan cuántos quedan por encima." />
+                <p>
+                    No pedir normalidad, entonces, tampoco garantiza ganar. Las <strong>colas</strong> de una
+                    distribución son sus valores extremos, y la <strong>potencia</strong> de una prueba es la
+                    probabilidad de que detecte una diferencia que sí existe. Con colas más livianas que las de la normal,
+                    los métodos basados en la normal suelen tener buena potencia, igual o mayor que la de los
+                    métodos de rangos; con colas pesadas o datos atípicos ocurre lo
+                    contrario <Cita k="conover1999" loc="pp. 116-117" />. Cuánto se gana o se pierde es el
+                    tema del capítulo 6.
                 </p>
 
                 <h3>Supone menos, no nada</h3>
+                <p>
+                    Quitar la normalidad no quita lo demás. Las pruebas de este capítulo piden{' '}
+                    <strong>observaciones independientes</strong> <Cita k="conover1999" loc="p. 124" />: saber cómo
+                    salió una no dice nada sobre cómo saldrá otra. Diez respuestas de una misma persona no lo son.
+                    Y ninguna prueba arregla unos datos que se recogieron mal.
+                </p>
+                <Plegable titulo="lo que pide cada prueba, incluidas las de capítulos siguientes">
                 <TablaResultados
                     titulo="Qué pide cada prueba"
-                    subtitulo="Todas piden observaciones independientes"
+                    subtitulo="Todas piden observaciones independientes. Las hay que se estudian más adelante"
                     columnas={['Prueba', '¿Normal?', 'Escala', 'Además']}
                     filas={[
                         { celdas: ['t, una muestra', 'Sí*', 'Intervalo', 'Interés en la media'] },
@@ -3918,14 +4250,8 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                     Fuente: binomial <Cita k="conover1999" loc="p. 124" />, signo <Cita k="conover1999" loc="pp. 157-158" />,
                     rangos con signo <Cita k="conover1999" loc="p. 353" />, Mann-Whitney <Cita k="conover1999" loc="pp. 272-276" />.
                 </p>
-                <p>
-                    No pedir normalidad tampoco garantiza ganar. Con colas más livianas que las de la normal,
-                    los métodos basados en la normal suelen tener buena potencia, igual o mayor que la de los
-                    métodos de rangos; con colas pesadas o datos atípicos ocurre lo
-                    contrario <Cita k="conover1999" loc="pp. 116-117" />. Cuánto se gana o se pierde es el
-                    tema del capítulo 6.
-                </p>
-                <SelectorPrueba hasta={1} />
+                    <SelectorPrueba hasta={1} />
+                </Plegable>
 
                 <h3>A quién se generaliza</h3>
                 <p>
@@ -3978,23 +4304,42 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                     jefe convoca reunión. Aun con el error, su puesto al ordenar los tiempos no cambia: sigue siendo el último.
                 </Motivacion>
 
-                <h3>Del valor al puesto</h3>
+                <h3>Del valor al puesto, a mano</h3>
                 <p>
-                    Con <em>n</em> datos <em>x₁, …, xₙ</em>, el <strong>rango</strong> <em>Rᵢ</em> del
-                    dato <em>xᵢ</em> es su puesto al ordenarlos de menor a mayor. Cuando varios
-                    valores son iguales, cada uno recibe el promedio de los puestos que habrían ocupado
-                    sin empate <Cita k="conover1999" loc="p. 272" />. Ese promedio es el <strong>rango medio</strong>.
+                    Cinco esperas, en minutos: 9, 3, 30, 12 y 7. Ordénelas y numérelas: 3, 7, 9, 12, 30 quedan
+                    en los puestos 1, 2, 3, 4 y 5. Ese puesto es el <strong>rango</strong> de cada dato. El 30
+                    tiene rango 5, y lo tendría igual si fuera 3000.
                 </p>
                 <p>
-                    A mano, con los tiempos 3, 7, 7, 9, 12, 12, 12 y 30: los dos sietes ocupan los puestos
-                    2 y 3, y reciben 2,5. Los tres doces ocupan 5, 6 y 7, y reciben 6.
+                    Ahora con datos repetidos: ocho esperas, 3, 7, 7, 9, 12, 12, 12 y 30. Los dos sietes ocupan los
+                    puestos 2 y 3. Como son iguales, no hay razón para que uno vaya antes: cada uno recibe el
+                    promedio, (2 + 3) / 2 = 2,5. Los tres doces ocupan 5, 6 y 7, y cada uno recibe 6.
                 </p>
-                <CodeTabs titulo="Rangos con empates" bloques={COD_RANGOS}
-                    nota="Datos ilustrativos. rank() en R y rankdata() en SciPy promedian los empates si no se les pide otra cosa." />
+                <TablaResultados
+                    titulo="Ocho esperas y sus rangos"
+                    columnas={['Puesto', '1', '2', '3', '4', '5', '6', '7', '8']}
+                    filas={[
+                        { celdas: ['Minutos', '3', '7', '7', '9', '12', '12', '12', '30'] },
+                        { celdas: ['Rango', '1', '2,5', '2,5', '4', '6', '6', '6', '8'] },
+                    ]}
+                    nota="Datos ilustrativos."
+                />
+                <Fuente propia />
                 <p>
-                    Promediar los empates no altera la suma: siempre es la de los puestos 1 a <em>n</em>.
+                    Sume la fila de rangos: da 36, lo mismo que 1 + 2 + … + 8. Repartir el promedio no cambia el
+                    total, y esa suma sirve para revisar la cuenta. No hace falta sumar uno por uno: 1 + 8, 2 + 7,
+                    3 + 6 y 4 + 5 son cuatro parejas de 9, es decir, 8 × 9 / 2.
+                </p>
+                <p>
+                    Dicho en general: con <em>n</em> datos <em>x₁, …, xₙ</em>, el rango <em>Rᵢ</em> (esta{' '}
+                    <em>R</em> no es el lenguaje) del dato <em>xᵢ</em> es su puesto al ordenarlos de menor a mayor.
+                    Cuando varios valores son iguales, cada uno recibe
+                    el promedio de los puestos que habrían ocupado sin empate <Cita k="conover1999" loc="p. 272" />. Ese promedio es el{' '}
+                    <strong>rango medio</strong>. Y la suma siempre es
                 </p>
                 <Eq>{'$$\\sum_{i=1}^{n}R_i=\\frac{n(n+1)}{2}$$'}</Eq>
+                <CodeTabs titulo="Rangos con empates" bloques={COD_RANGOS}
+                    nota="Datos ilustrativos. rank() en R y rankdata() en SciPy dan rangos y promedian los empates si no se les pide otra cosa. La última línea pregunta si los rangos cambian al tomar logaritmos; FALSE es «no»." />
 
                 <TablaTraza
                     titulo="R1 · Asigne los rangos"
@@ -4084,20 +4429,59 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                 </Ejercicio>
             </>
         );
+
         /* ============================================================
            SECCIÓN 4
         ============================================================ */
-        const Seccion4 = () => (
+        const Seccion4 = () => {
+            usePlotly('fig-caras',
+                () => {
+                    const k = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+                    const listas = [1, 10, 45, 120, 210, 252, 210, 120, 45, 10, 1];
+                    return [{
+                        x: k, y: listas, type: 'bar', text: listas.map(String), textposition: 'outside', cliponaxis: false,
+                        marker: { color: k.map(v => (v >= 8 || v <= 2) ? ROSA : '#C4B5FD' /* contraste-ok: relleno, no texto */) },
+                        hovertemplate: '%{x} caras: %{y} de 1024 listas<extra></extra>',
+                    }];
+                },
+                () => ({
+                    margin: { t: 25, r: 10, b: 45, l: 45 }, separators: ',.', showlegend: false,
+                    xaxis: { title: 'Número de caras', dtick: 1 }, yaxis: { title: 'Listas', range: [0, 285] },
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-baby"
                     gancho="¿Puede una diferencia de poco más de un punto ser a la vez segura y pequeña?">
-                    Una periodista revisa las cifras de nacimientos y escribe: «nacen más niños que niñas».
-                    Su editor pregunta si eso no será casualidad. Ella responde que el p-valor tiene
-                    sesenta y seis ceros. El editor entiende que la diferencia es enorme y pide portada.
-                    Los dos leyeron el mismo número y uno de los dos lo leyó mal.
+                    En 2024 el registro anotó 232 784 varones y 221 095 mujeres. Contra la idea de que
+                    ambos son igual de probables, la prueba da un p-valor con sesenta y seis ceros después
+                    de la coma. Y la proporción de varones se aparta de 50 % apenas 1,3 puntos.
                 </Motivacion>
 
-                <h3>La pregunta y el modelo</h3>
+                <h3>Primero contar: ocho caras en diez lanzamientos</h3>
+                <p>
+                    Una moneda cae cara 8 veces de 10. ¿Está cargada? Se parte de lo contrario, la{' '}
+                    <strong>hipótesis nula</strong>: cara y sello tienen probabilidad 1/2 y un lanzamiento no
+                    influye en otro. Si es cierta, las listas posibles de diez resultados son 2¹⁰ = 1024, todas
+                    igual de probables.
+                </p>
+                <ul>
+                    <li>Con 10 caras hay 1 lista.</li>
+                    <li>Con 9 caras hay 10: el único sello puede ir en cualquiera de los diez puestos.</li>
+                    <li>Con 8 caras hay 45: son las maneras de escoger los dos puestos de los sellos.</li>
+                </ul>
+                <p>
+                    Ocho o más caras salen en 45 + 10 + 1 = 56 listas. Del otro lado, dos o menos caras son
+                    igual de raras y suman otras 56. En total, 112 de 1024: el <strong>p-valor</strong> es 0,109.
+                </p>
+                <ChartFrame id="fig-caras" height="chart-h-320" fuente={{ propia: true }}
+                    caption="Cuántas de las 1024 listas dan cada número de caras. En rosa, los resultados tan extremos como 8 caras: suman 112." />
+                <p>
+                    Lo usual es rechazar la hipótesis nula cuando el p-valor es de 0,05 o menos. Con 0,109 no se
+                    rechaza. Eso no demuestra que la moneda sea justa: se vieron 80 % de caras, y con diez
+                    lanzamientos la probabilidad de cara podría estar entre 44 % y 97 % (intervalo del 95 %).
+                </p>
+
+                <h3>La regla general</h3>
                 <p>
                     Hay <em>n</em> casos y cada uno es de una de dos clases; a una la llamamos éxito. La
                     prueba binomial supone que los casos son independientes y que todos tienen la misma
@@ -4107,18 +4491,17 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                 </p>
                 <Eq>{'$$P(S=k)=\\binom{n}{k}p_0^{\\,k}(1-p_0)^{n-k}$$'}</Eq>
                 <p>
-                    El p-valor bilateral se toma como el doble de la menor de las dos
-                    colas <Cita k="conover1999" loc="p. 125" />. Con <em>p₀</em> = 1/2 la distribución es simétrica,
+                    Se lee así: el primer factor cuenta las listas con <em>k</em> éxitos (el 45 de arriba) y los
+                    otros dos dan la probabilidad de cada una. Con <em>p₀</em> = 1/2 todas valen 1/1024.
+                    No confunda <em>p</em>, la probabilidad de éxito, con el p-valor.
+                    El p-valor bilateral (de dos colas: los dos lados) se toma como el doble de la menor de las dos
+                    colas <Cita k="conover1999" loc="p. 125" />. Aquí una <strong>cola</strong> es la probabilidad
+                    de un solo lado: la de salir tanto o más, o tanto o menos, que lo observado. Con <em>p₀</em> = 1/2 la distribución es simétrica,
                     y en los ejemplos de este capítulo eso coincide con lo que imprimen R y SciPy. El
                     capítulo 2 vuelve sobre las definiciones del bilateral.
                 </p>
-
-                <h3>Primero a mano</h3>
-                <p>
-                    De 10 intentos, 8 son éxitos, y se contrasta <em>p</em> = 1/2. La cola de 8 o más reúne
-                    45 + 10 + 1 = 56 de las 1024 secuencias posibles. El doble es 112/1024 = 0,109.
-                </p>
-                <CodeTabs titulo="Ocho de diez" bloques={COD_BINOM_MINI} nota="Datos ilustrativos." />
+                <CodeTabs titulo="Ocho de diez" bloques={COD_BINOM_MINI}
+                    nota="Datos ilustrativos. choose(10, 8) en R y comb(10, 8) en Python valen 45. binom.test y binomtest hacen la prueba completa." />
 
                 <h3>Los nacimientos de 2024</h3>
                 <p>
@@ -4132,16 +4515,22 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                     nota="Conteos agregados. Fuente: Departamento Administrativo Nacional de Estadística: www.dane.gov.co." />
                 <Fuente k="dane2024" loc="variable SEXO" />
                 <p>
-                    El intervalo que entregan las dos funciones es el de Clopper-Pearson, que garantiza al
-                    menos el nivel pedido y no suele ser el más
-                    corto <Cita k="rcore2026" loc="binom.test, sec. Details" />. En SciPy es la opción por
-                    defecto de <span className="inline-code">proportion_ci</span> <Cita k="scipy2026" loc="BinomTestResult.proportion_ci" />.
+                    El intervalo es el de Clopper-Pearson. A grandes rasgos, reúne los valores de <em>p</em> que
+                    los datos no rechazan al 5 %.
                 </p>
+                <Plegable titulo="qué intervalo calculan las dos funciones" tipo="programa">
+                    <p>
+                        El intervalo que entregan las dos funciones es el de Clopper-Pearson, que garantiza al
+                        menos el nivel pedido y no suele ser el más
+                        corto <Cita k="rcore2026" loc="binom.test, sec. Details" />. En SciPy es la opción por
+                        defecto de <span className="inline-code">proportion_ci</span> <Cita k="scipy2026" loc="BinomTestResult.proportion_ci" />.
+                    </p>
+                </Plegable>
                 <p>
                     Lectura completa: la proporción de varones fue 51,29 % (IC 95 %: 51,14 a 51,43),
-                    1,29 puntos sobre 50 %, con p = 2·10⁻⁶⁷. El p-valor dice que con este modelo un
-                    resultado así sería rarísimo si <em>p</em> fuera 1/2. El tamaño del efecto son esos
-                    1,29 puntos, y el p-valor no lo agranda.
+                    1,29 puntos sobre 50 %, con p-valor = 2·10⁻⁶⁷ (la salida lo escribe <span className="inline-code">2e-67</span>).
+                    El p-valor dice que con este modelo un resultado así sería rarísimo si <em>p</em> fuera 1/2.
+                    El tamaño del efecto son esos 1,29 puntos, y el p-valor no lo agranda.
                 </p>
 
                 <FichaPrueba
@@ -4189,10 +4578,10 @@ np.cumsum(signo != 0)               # n que se va acumulando`,
                     lectura={(c) => {
                         const n = 10 ** c.k, m = 1.96 * Math.sqrt(c.p * (1 - c.p) / n);
                         const z = Math.abs(c.p - 0.5) * 2 * Math.sqrt(n), v = Math.min(1, 2 * colaNormal(z));
-                        return `Intervalo aproximado: ${dec(100 * (c.p - m), 2)} % a ${dec(100 * (c.p + m), 2)} %. p aproximado: ${v < 0.0001 ? 'menor que 0,0001' : dec(v, 4)}.`;
+                        return `Intervalo aproximado: ${dec(100 * (c.p - m), 2)} % a ${dec(100 * (c.p + m), 2)} %. p-valor aproximado: ${v < 0.0001 ? 'menor que 0,0001' : dec(v, 4)}.`;
                     }}
                     pregunta="Deje la proporción en 51,3 %. ¿Alrededor de cuántos casos el intervalo deja de contener 50 %? ¿Cambió la proporción?"
-                    nota="La banda es el intervalo que se obtendría con cada número de casos; la línea punteada marca 50 %. Usa la aproximación normal, no el cálculo exacto de binom.test. "
+                    nota="La banda es el intervalo que se obtendría con cada número de casos; la línea punteada marca 50 %. Usa la aproximación normal (una curva de campana en lugar del conteo exacto de binom.test), buena con muchos casos. "
                 />
                 <Reto titulo="Compare con su lectura"
                     solucion={<p>
@@ -4261,7 +4650,8 @@ muy distinta de 50 %
                     impacto="El intervalo sale más estrecho y el p-valor más pequeño de lo que justifican 40 personas. Habría que definir un resultado por paciente antes de contar."
                 />
             </>
-        );
+            );
+        };
 
         /* ============================================================
            SECCIÓN 5
@@ -4287,7 +4677,33 @@ muy distinta de 50 %
                         ninguna consulta y otra con quince, y que basta con contar cuántas pasan de ocho.
                     </Motivacion>
 
-                    <h3>La idea</h3>
+                    <h3>Primero a mano: doce madres contra ocho</h3>
+                    <p>
+                        Doce madres tuvieron 4, 5, 5, 6, 6, 7, 7, 8, 8, 5, 6 y 10 consultas. Compare cada dato
+                        con 8 y anote solo el lado: «menos» (−), «más» (+) o empate (0).
+                    </p>
+                    <TablaResultados
+                        titulo="Un signo por madre"
+                        columnas={['Consultas', '4', '5', '5', '6', '6', '7', '7', '8', '8', '5', '6', '10']}
+                        filas={[{ celdas: ['Signo', '−', '−', '−', '−', '−', '−', '−', '0', '0', '−', '−', '+'] }]}
+                        nota="Datos ilustrativos."
+                    />
+                    <Fuente propia />
+                    <p>
+                        Hay 1 «más», 9 «menos» y 2 empates. Un 8 no se inclina a ningún lado, así que los empates
+                        no cuentan: quedan 10 signos. Si fuera igual de probable quedar arriba que abajo, cada signo
+                        sería un lanzamiento de la moneda de la sección 4. De las 1024 listas, 1 no tiene ningún «más» y
+                        10 tienen uno solo: 11/1024. Con los dos lados, 22/1024: p-valor 0,0215. Se rechaza que
+                        los dos lados sean igual de probables.
+                    </p>
+                    <p>
+                        El tamaño: de las 10 que no están en 8, solo 1 la supera (10 %; IC 95 %: 0,3 a 44,5). La
+                        mediana de las doce fue 6 consultas.
+                    </p>
+                    <CodeTabs titulo="Doce madres contra ocho consultas" bloques={COD_SIGNO_MINI}
+                        nota="Datos ilustrativos. sum(consultas > 8) cuenta cuántas pasan de 8." />
+
+                    <h3>La regla</h3>
                     <p>
                         Se compara cada dato con el valor de referencia <em>m₀</em> y se anota un signo: más,
                         menos o empate. Si la mediana fuera <em>m₀</em> y no hubiera empates, los «más» y los
@@ -4298,19 +4714,19 @@ muy distinta de 50 %
                         miembro de cada pareja.
                     </p>
                     <p>
+                        Se dice que la prueba es{' '}
+                        <Termino def="Propiedad de un estadístico cuya distribución bajo la hipótesis nula no depende de la distribución de los datos.">libre de distribución</Termino>:
+                        lo acaba de ver. Para contar las 1024 listas no hizo falta saber cómo se reparten las
+                        consultas. La distribución del estadístico bajo la hipótesis nula no depende
+                        de la distribución de la medida (la alternativa es lo que vale si la nula es falsa); bajo la alternativa sí <Cita k="kloke2014" loc="p. 16" />.
+                    </p>
+                    <p>
                         Cuando hay empates, la prueba compara cuántos quedan por encima y cuántos por debajo, y eso no
                         es lo mismo que preguntar por la mediana. Si de 100 datos 45 son menores que 8, 50 son
                         iguales a 8 y 5 son mayores, la mediana es 8, pero los «menos» son nueve veces los «más».
                         Para contrastar la mediana contando los empates existe la prueba de
                         cuantiles <Cita k="conover1999" loc="pp. 136-137" />.
                     </p>
-
-                    <h3>Primero a mano</h3>
-                    <p>
-                        Doce madres: 4, 5, 5, 6, 6, 7, 7, 8, 8, 5, 6 y 10 consultas, contra 8. Hay un «más»,
-                        nueve «menos» y dos empates. Quedan 10 signos, y P(<em>S</em> ≤ 1) = 11/1024. El doble es 0,0215.
-                    </p>
-                    <CodeTabs titulo="Doce madres contra ocho consultas" bloques={COD_SIGNO_MINI} nota="Datos ilustrativos." />
 
                     <TablaTraza
                         titulo="R1 · Cuente los signos"
@@ -4345,21 +4761,37 @@ muy distinta de 50 %
                     <ChartFrame id="fig-consultas" height="chart-h-320" fuente={{ k: 'dane2024' }}
                         caption="Muestra de 60 madres del régimen subsidiado, 2024. La línea punteada marca 8 consultas; en gris, los empates." />
                     <CodeTabs titulo="Prueba del signo, efecto e intervalo" bloques={COD_SIGNO} plegable={false}
-                        nota="Se usa la función binomial de base, para que se vea cada paso." />
+                        nota="Se usa la función binomial de base, para que se vea cada paso. En la segunda parte, qbinom (R) y binom.ppf (Python) buscan el puesto del extremo bajo." />
                     <p>
-                        De las 51 madres que no están en 8, solo 10 la superan. </p>
+                        De las 51 madres que no están en 8, solo 10 la superan.
+                    </p>
                     <p>
-                        La mediana también lleva intervalo. Se ordenan los 60 datos y se toman como extremos dos
-                        de ellos, con los puestos tomados de una binomial con <em>n</em> = 60
-                        y <em>p</em> = 1/2 <Cita k="conover1999" loc="p. 143" />. Aquí son los puestos 22 y 39, y los datos
-                        que los ocupan son 5 y 7. La <strong>cobertura</strong> es la probabilidad de que un intervalo
-                        construido así contenga la mediana de la población. Como los puestos son enteros, no se
-                        consigue 95 % justo: con estos es al menos 97,3 %.
+                        La mediana también lleva intervalo, y sale de contar. Vuelva a las siete esperas de la
+                        portada y tome como intervalo del menor al mayor, de 11 a 90. Solo falla si las siete caen
+                        del mismo lado de la mediana de la población, y eso pasa 2 de 128 veces. Acierta el resto:
+                        98,4 %. A eso se le llama <strong>cobertura</strong>, la probabilidad de que un intervalo
+                        construido así contenga la mediana de la población.
+                    </p>
+                    <p>
+                        Con 60 datos no hay que ir hasta los extremos. Se ordenan y se toman dos de ellos,
+                        con los puestos tomados de una binomial con 60 casos
+                        y <em>p</em> = 1/2 <Cita k="conover1999" loc="p. 143" />. El 60 cuenta todas las madres, con
+                        empates: no es la <em>n</em> de la prueba, que es 51.
+                    </p>
+                    <p>
+                        La cuenta es esta. Sea <em>S</em> el número de datos que caen por debajo de la mediana de la
+                        población: cada uno cae abajo con probabilidad 1/2. El intervalo del puesto 22 al 39 falla por
+                        abajo si <em>S</em> es 21 o menos, y eso tiene probabilidad 0,0137; por arriba falla igual.
+                        La cobertura es 1 − 2 × 0,0137 = 97,3 %. Se buscan los puestos más cercanos al centro que
+                        todavía cubran 95 %. Con los puestos 23 y 38 cada lado fallaría con probabilidad 0,0259, y la
+                        cobertura bajaría a 94,8 %: no alcanza. Por eso quedan 22 y 39, y los datos que los ocupan
+                        son 5 y 7. Se dice «al menos 97,3 %» porque con valores repetidos, como aquí, la cobertura
+                        puede ser mayor.
                     </p>
                     <p>
                         Redacción: «la mediana de consultas en la muestra fue 6 (intervalo de 5 a 7, nivel
                         97,3 %). Por debajo de 8 quedó el 68 % de las madres, en 8 el 15 % y por encima
-                        el 17 % (prueba del signo, p = 0,000015)». La conclusión se refiere a las madres
+                        el 17 % (prueba del signo, p-valor = 0,000015)». Cada cifra responde algo distinto: el intervalo de 5 a 7 habla de la mediana y queda entero por debajo de 8; la prueba del signo dice que quedar por debajo de 8 es más probable que quedar por encima. La conclusión se refiere a las madres
                         subsidiadas del registro de 2024, de donde salió el sorteo. Allí, la tabla completa
                         da mediana 6, y entre quienes no están en 8 la supera el 14,6 %, dentro del intervalo
                         de la muestra (9,8 a 33,1).
@@ -4379,7 +4811,7 @@ muy distinta de 50 %
                         k="conover1999" loc="pp. 157-159"
                     />
 
-                    <h3>Las funciones ya hechas</h3>
+                    <Plegable titulo="tres funciones ya hechas y lo que cambia entre ellas" tipo="programa">
                     <CodeTabs titulo="Tres funciones, un mismo p-valor" bloques={COD_FUNCIONES}
                         nota="R 4.6.2 con DescTools y BSDA; Python con statsmodels 0.15.0." />
                     <p>
@@ -4388,6 +4820,7 @@ muy distinta de 50 %
                         intervalo se anuncia igual: DescTools informa el nivel que alcanza, 97,3 %, y BSDA
                         interpola para presentar 95 %. Diga siempre cuál usó.
                     </p>
+                    </Plegable>
 
                     <h3>Si las medidas vienen en parejas</h3>
                     <p>
@@ -4424,7 +4857,7 @@ muy distinta de 50 %
                     <Ejercicio tipo="R7">
                         <Reto titulo="R7 · El otro régimen"
                             solucion={<p>
-                                Con 20 «más» y 26 «menos», la prueba del signo da p = 0,46; de quienes no están
+                                Con 20 «más» y 26 «menos», la prueba del signo da p-valor = 0,46; de quienes no están
                                 en 8, la supera el 43 % (IC 95 %: 29 a 59). Contando todos: 43 % por debajo, 23 % en 8
                                 y 33 % por encima. Los porcentajes suman 99 por el redondeo. No rechazar no prueba que la mediana poblacional sea 8. Con estos dos p-valores no se pueden comparar los regímenes: eso pide una prueba de dos muestras.
                             </p>}>
@@ -4450,6 +4883,58 @@ muy distinta de 50 %
                     párrafo que habla de causas que nadie midió. Al día siguiente el docente pregunta por
                     qué se supuso independencia. El modelo ya no está en la sala.
                 </Motivacion>
+
+                <h3>Qué es un modelo de lenguaje</h3>
+                <p>
+                    Un modelo de lenguaje se construye, en su primera etapa, aprendiendo cómo se distribuye el
+                    lenguaje en una colección enorme de textos <Cita k="kalai2025" loc="sec. 1.1" />. Muchos lo hacen
+                    prediciendo cada palabra a partir de las anteriores <Cita k="kalai2025" loc="sec. 3" />. Un juguete con
+                    seis frases muestra la idea: contar qué palabra sigue a «fue» y escribir la más frecuente.
+                </p>
+                <CodeTabs titulo="Un modelo de juguete" bloques={COD_JUGUETE}
+                    nota="Frases ilustrativas. Un modelo real es incomparablemente más grande y no se limita a copiar la palabra más frecuente." />
+                <p>
+                    El juguete dice que el resultado fue significativo. ¿El de cuál estudio? De ninguno: no vio
+                    datos, vio frases. Un asistente real hace mucho más que esto, y algunos además pueden ejecutar
+                    programas. Pero la advertencia se mantiene: <strong>escribir un p-valor no es calcularlo</strong>.
+                </p>
+
+                <h3>Por qué «alucina»</h3>
+                <p>
+                    Se llama <Termino def="Afirmación falsa y verosímil que un modelo de lenguaje presenta como si fuera cierta.">alucinación</Termino> a
+                    una falsedad que suena bien, dicha con seguridad <Cita k="kalai2025" loc="sec. 1" />. Kalai y
+                    otros señalan dos causas:
+                </p>
+                <ul>
+                    <li><strong>El aprendizaje inicial.</strong> Aunque los textos no tuvieran errores, el objetivo estadístico con que se entrena el modelo lo llevaría a cometerlos <Cita k="kalai2025" loc="sec. 1.1" />.</li>
+                    <li><strong>La manera de calificar.</strong> El entrenamiento y las pruebas con que se evalúa premian adivinar más que reconocer una duda <Cita k="kalai2025" loc="resumen" />. Es como un examen en el que nunca conviene dejar la respuesta en blanco.</li>
+                </ul>
+                <p>En un análisis estadístico, eso puede aparecer de cuatro maneras:</p>
+                <TablaResultados
+                    titulo="Qué puede inventar y cómo se descubre"
+                    columnas={['Lo que escribe', 'Cómo lo comprueba usted']}
+                    filas={[
+                        { celdas: ['Una cifra que nadie calculó', 'Ejecute el código y compare'] },
+                        { celdas: ['Una prueba que no va con el diseño', 'Revise escala, dependencia y pregunta'] },
+                        { celdas: ['Una función o una opción que no existe', 'Abra la ayuda del paquete'] },
+                        { celdas: ['Un artículo o una página que no existe', 'Abra la fuente antes de citarla'] },
+                    ]}
+                    nota="Criterio del curso."
+                />
+
+                <h3>Primero solo, después con tutor</h3>
+                <p>
+                    Para estudiar este material puede usar un asistente, en este orden:
+                </p>
+                <ol>
+                    <li><strong>Intente</strong> el ejercicio y escriba su respuesta, aunque dude.</li>
+                    <li><strong>Pida</strong> una explicación, una pista o una crítica. No pida la respuesta para entregarla.</li>
+                    <li><strong>Compruebe</strong> con una cuenta, con el código o con el texto del capítulo.</li>
+                </ol>
+                <p>
+                    El orden importa. Quien pregunta primero no se entera de qué era lo que no sabía, y en el parcial y en la
+                    defensa no habrá asistente.
+                </p>
 
                 <h3>Los niveles AIAS</h3>
                 <p>
@@ -4478,7 +4963,7 @@ muy distinta de 50 %
 
                 <h3>Las reglas del curso</h3>
                 <ul>
-                    <li>Este material se estudia sin IA, para construir el criterio con que después se audita. Es un compromiso suyo: en la escala, el nivel 1 de una evaluación supone un entorno supervisado.</li>
+                    <li>Los niveles son para lo que se entrega o se califica. Para estudiar vale la regla anterior: primero solo, después con tutor.</li>
                     <li>El syllabus pide que el quiz conceptual de la unidad 1 sea sin IA, y que el caso práctico introductorio lleve bitácora de uso de IA.</li>
                     <li>El nivel exacto de cada instrumento lo fija el docente. Si no está escrito, pregunte antes de usar IA.</li>
                     <li>Con bitácora significa anotar qué se pidió, qué se recibió, qué se comprobó y qué se cambió.</li>
@@ -4543,13 +5028,13 @@ muy distinta de 50 %
                         ],
                     },
                     {
-                        pregunta: 'Con n = 15 datos y varios empates, ¿cuánto suman los rangos medios?',
-                        justificacion: 'El promedio de los puestos empatados conserva la suma: 15 · 16 / 2 = 120.',
+                        pregunta: 'Sin recibir los datos, un asistente responde: «la prueba dio p = 0,031». ¿Qué es esa cifra?',
+                        justificacion: 'Sin datos no hay cálculo posible: el modelo completó una frase con algo que suena bien.',
                         opciones: [
-                            { texto: '120', correcta: true },
-                            { texto: '105', correcta: false },
-                            { texto: '112', correcta: false },
-                            { texto: '136', correcta: false },
+                            { texto: 'Un texto verosímil que nadie calculó', correcta: true },
+                            { texto: 'Un cálculo hecho con datos parecidos', correcta: false },
+                            { texto: 'Un valor aproximado que se redondeó', correcta: false },
+                            { texto: 'Un promedio de los estudios que leyó', correcta: false },
                         ],
                     },
                     {
@@ -4560,6 +5045,16 @@ muy distinta de 50 %
                             { texto: 'Observar una proporción cercana a cero', correcta: false },
                             { texto: 'Contrastar un valor distinto de un medio', correcta: false },
                             { texto: 'Trabajar con menos de veinte casos', correcta: false },
+                        ],
+                    },
+                    {
+                        pregunta: 'Una muestra tiene solo cuatro datos y los cuatro quedan por encima de la referencia. ¿Cuál es el p-valor bilateral de la prueba del signo?',
+                        justificacion: 'De las 16 listas posibles, una tiene los cuatro arriba y otra los cuatro abajo: 2/16.',
+                        opciones: [
+                            { texto: '0,125', correcta: true },
+                            { texto: '0,0625', correcta: false },
+                            { texto: '0,500', correcta: false },
+                            { texto: '0,004', correcta: false },
                         ],
                     },
                     {
@@ -4614,11 +5109,33 @@ muy distinta de 50 %
                     },
                 ]} />
 
+                <EstudieConIA
+                    antes="haga la traza de los rangos (sección 3) y la de los signos (sección 5) sin ayuda, y escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Tengo cinco esperas, de 11, 12, 12, 13 y 14 minutos, y quiero contrastar con la prueba del signo que lo corriente es esperar 10. Explíqueme el p-valor bilateral contando listas de signos, sin fórmulas, y por qué con cinco datos no puede bajar de 0,05. Termine con una pregunta para ver si entendí.',
+                            compruebe: 'son 32 listas, 2 igual de extremas, y el p-valor es 0,0625. Si le da 0,031, contó un solo lado; si le da 0,009, hizo la prueba t y no la del signo. La sección 2 trae la cuenta.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, para asignar a mano rangos a datos con empates y revisar su suma. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'para 4, 9, 9, 9 y 15 los rangos son 1, 3, 3, 3 y 5, y suman 15. Si le acepta 1, 2, 2, 2 y 3, se equivoca: la suma debe ser n(n+1)/2.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta conclusión de una prueba del signo: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise el tamaño de lo observado, la incertidumbre, el p-valor, a qué población se refiere y si digo algo que los datos no permiten.',
+                            compruebe: 'compare con la redacción de la sección 5: mediana 6, de 5 a 7 con nivel 97,3 %; 68 % por debajo de 8, 15 % en 8 y 17 % por encima; p-valor = 0,000015; madres subsidiadas del registro de 2024. Puede dejar pasar una causa inventada o una conclusión sobre otros años: búsquelas usted.',
+                        },
+                    ]}
+                />
+
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
                     <li>La escala decide qué operaciones significan algo. Se sabe por lo que se midió, no por los números.</li>
                     <li>No paramétrico supone menos, no nada: el diseño y la independencia siguen ahí.</li>
                     <li>Los rangos conservan orden y empates, y pierden distancia.</li>
+                    <li>Un p-valor se puede contar: la parte de los resultados posibles tan extremos como el observado, si la hipótesis nula fuera cierta.</li>
                     <li>La binomial contrasta una proporción; la del signo es la binomial aplicada a más y menos.</li>
                     <li>Toda conclusión dice su tamaño, su incertidumbre y su población.</li>
                 </ul>
@@ -4628,7 +5145,7 @@ muy distinta de 50 %
                 </p>
 
                 <Referencias />
-                <ParaProfundizar k="stevens1946" />
+                <ParaProfundizar k="stevens1946; bastani2025" />
             </>
         );
 
@@ -4642,7 +5159,7 @@ muy distinta de 50 %
             { id: 'sec3', title: '3. Rangos', icon: 'Layers', component: Seccion3 },
             { id: 'sec4', title: '4. La prueba binomial', icon: 'Binary', component: Seccion4 },
             { id: 'sec5', title: '5. La prueba del signo', icon: 'BarChart', component: Seccion5 },
-            { id: 'sec6', title: '6. Uso de IA en el curso', icon: 'Cpu', component: Seccion6 },
+            { id: 'sec6', title: '6. La IA: qué es y cómo usarla', icon: 'Cpu', component: Seccion6 },
             { id: 'eval', title: 'Cierre y cuestionario', icon: 'Award', component: EvaluacionSection },
         ];
 
@@ -4745,7 +5262,7 @@ muy distinta de 50 %
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>
@@ -4868,12 +5385,13 @@ muy distinta de 50 %
     <script type="application/json" id="np-referencias">
 {
   "v": 2,
-  "huella": "71dd2590cf3abcc2e6eac4c4b67951297657cf73477f7d7ea07f6ee313a9eadc",
-  "sello": "fe8ed7fa708650391b2cfbc437461cfd0b7a75223bd1e5df887310e44779f4a4",
+  "huella": "03322db7a357260b55f5aa51aeb97d42ece0ca96ca7ccfeaac593c3ce456f22a",
+  "sello": "6eedfdfe9e95bd08666bb933ec23684171403b4151de7adaf93c2df4560bd8c4",
   "orden": [
     "aap2015",
     "conover1999",
     "dane2024",
+    "kalai2025",
     "kloke2014",
     "oms2016",
     "perkins2024",
@@ -4900,6 +5418,12 @@ muy distinta de 50 %
       "anio": "2024",
       "html": "Departamento Administrativo Nacional de Estadística. (2024). \u003cem>Estadísticas Vitales, EEVV 2024: nacimientos\u003c/em> [Dataset]. www.dane.gov.co. \u003ca href=\"https://microdatos.dane.gov.co/index.php/catalog/878\">https://microdatos.dane.gov.co/index.php/catalog/878\u003c/a>",
       "plano": "Departamento Administrativo Nacional de Estadística. (2024). Estadísticas Vitales, EEVV 2024: nacimientos [Dataset]. www.dane.gov.co. https://microdatos.dane.gov.co/index.php/catalog/878"
+    },
+    "kalai2025": {
+      "autor": "Kalai et al.",
+      "anio": "2025",
+      "html": "Kalai, A. T., Nachum, O., Vempala, S. S., y Zhang, E. (2025). \u003cem>Why language models hallucinate\u003c/em>. arXiv. \u003ca href=\"https://doi.org/10.48550/arXiv.2509.04664\">https://doi.org/10.48550/arXiv.2509.04664\u003c/a>",
+      "plano": "Kalai, A. T., Nachum, O., Vempala, S. S., y Zhang, E. (2025). Why language models hallucinate. arXiv. https://doi.org/10.48550/arXiv.2509.04664"
     },
     "kloke2014": {
       "autor": "Kloke y McKean",
@@ -4946,9 +5470,14 @@ muy distinta de 50 %
   },
   "profundizar": {
     "orden": [
+      "bastani2025",
       "stevens1946"
     ],
     "entradas": {
+      "bastani2025": {
+        "html": "Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., y Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. \u003cem>Proceedings of the National Academy of Sciences\u003c/em>, \u003cem>122\u003c/em>(26), Article e2422633122. \u003ca href=\"https://doi.org/10.1073/pnas.2422633122\">https://doi.org/10.1073/pnas.2422633122\u003c/a>",
+        "plano": "Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., y Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. Proceedings of the National Academy of Sciences, 122(26), Article e2422633122. https://doi.org/10.1073/pnas.2422633122"
+      },
       "stevens1946": {
         "html": "Stevens, S. S. (1946). On the theory of scales of measurement. \u003cem>Science\u003c/em>, \u003cem>103\u003c/em>(2684), 677-680. \u003ca href=\"https://doi.org/10.1126/science.103.2684.677\">https://doi.org/10.1126/science.103.2684.677\u003c/a>",
         "plano": "Stevens, S. S. (1946). On the theory of scales of measurement. Science, 103(2684), 677-680. https://doi.org/10.1126/science.103.2684.677"

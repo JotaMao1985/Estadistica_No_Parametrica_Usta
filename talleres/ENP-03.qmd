@@ -18,7 +18,7 @@ stopifnot(file.exists("../datos/edad_padre_regimen_2024.csv"),
 ::: {.callout-important}
 ## Uso de IA
 
-Las partes 1 a 5 se hacen sin asistencia de IA (nivel 1 de la escala AIAS). En la parte 6 se consulta un modelo de lenguaje **solo** para obtener la respuesta que usted va a auditar; la auditoría es suya. Todo intercambio se anota en la bitácora.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: las partes 1 a 5 se hacen sin asistencia de IA (nivel 1 de la escala AIAS). En la parte 6 se consulta un modelo de lenguaje **solo** para obtener la respuesta que usted va a auditar; la auditoría es suya. Todo intercambio se anota en la bitácora.
 :::
 
 ::: {.callout-note}

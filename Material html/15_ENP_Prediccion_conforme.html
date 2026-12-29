@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3386,6 +3449,102 @@
                 </span>
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
+        );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
         );
         /* === NP-CORE FIN === */
 
@@ -4087,6 +4246,19 @@ for H in (1, 5, 50, 500):
                     puede entregar con una promesa que alguien pueda demostrar?
                 </Motivacion>
 
+                <RutaEsencial clase={4} autonomas={5}
+                    llevarse={[
+                        'Si el caso nuevo es del mismo tipo que los de calibración, su error puede caer en cualquiera de n + 1 puestos con la misma probabilidad. De ahí sale el umbral.',
+                        'El modelo se ajusta con unos casos y el umbral se mide en otros que el modelo no vio. Si se mide en los mismos, el intervalo queda corto.',
+                        'La promesa es un promedio sobre muchos casos intercambiables. No dice nada seguro de una persona ni de un grupo.',
+                    ]}
+                    primera="secciones 1 a 6, en orden y sin abrir lo plegado."
+                    minutos="secciones 1 (25 minutos), 2 (50), 3 (35), 4 (55), 5 (40) y 6 (20). Quedan 15 para preguntas."
+                    despues="el cuestionario, los plegables que le interesen y el taller. Los programas que leen la muestra se ejecutan en su computador."
+                />
+
+                <Cuadernos num="15" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Distinguir un intervalo para la media de uno para un caso nuevo.</li>
@@ -4105,12 +4277,6 @@ for H in (1, 5, 50, 500):
                     { title: 'Fallos', desc: 'Qué la rompe' },
                     { title: 'La frase', desc: 'Cómo escribirla' },
                 ]} />
-
-                <Box type="info" label="Cómo repartir las 4 horas">
-                    En clase, 220 minutos: sección 1 (25), sección 2 (45), sección 3 (40), sección 4 (55),
-                    sección 5 (35) y sección 6 (20). Quedan 20 minutos para preguntas. Como trabajo
-                    independiente: lo marcado «Para la casa» y el cuestionario.
-                </Box>
 
                 <Box type="info" label="Tres muestras, tres papeles">
                     <p>
@@ -4133,9 +4299,6 @@ for H in (1, 5, 50, 500):
                     puede entregar cuando ese dato ya se conoce, no en una consulta de la semana 20.
                 </Box>
 
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio para juzgar lo que un asistente proponga. En el taller el nivel sube." />
-
                 <Box type="info" label="Qué se necesita de antes">
                     Del capítulo 2, la idea de que los órdenes son igual de probables. Del capítulo 13, el modelo
                     aditivo (GAM) y la regresión cuantil. Del capítulo 14, por qué no se evalúa con los datos de
@@ -4156,7 +4319,26 @@ for H in (1, 5, 50, 500):
                     preguntó por el promedio de miles: preguntó por una.
                 </Motivacion>
 
-                <h3>Dos intervalos distintos</h3>
+                <h3>Dos intervalos, con números</h3>
+                <p>
+                    Suponga que el peso de las niñas de 39 semanas tiene media 3 300 g y desviación estándar 400 g
+                    (datos ilustrativos), estimadas con <em>n</em> nacimientos. Al 90 % se puede preguntar por dos
+                    cosas: dónde está la media, o entre qué valores caerá el peso de una niña más. La primera
+                    cuenta es 3 300 ± 1,645 × 400/√<em>n</em>; la segunda, 3 300 ± 1,645 × 400 × √(1 + 1/<em>n</em>).
+                    El 1,645 es el valor de la normal que deja 90 % en el centro.
+                </p>
+                <TablaResultados
+                    titulo="La media y un caso, con 100 y con 10 000 nacimientos"
+                    columnas={['Casos', 'Para la media', 'Para una niña más']}
+                    filas={[
+                        { celdas: ['100', '3 234 a 3 366 g (±66)', '2 639 a 3 961 g (±661)'] },
+                        { celdas: ['10 000', '3 293 a 3 307 g (±7)', '2 642 a 3 958 g (±658)'] },
+                    ]}
+                    nota="Datos ilustrativos. Con 100 veces más casos, el primer intervalo se vuelve 10 veces más angosto y el segundo casi no cambia."
+                />
+                <p>
+                    A la familia le interesa la última columna. Los dos intervalos tienen nombre.
+                </p>
                 <p>
                     El <Termino def="Rango de valores compatibles con los datos para un parámetro, aquí la media de una población.">intervalo de confianza</Termino> de
                     la media habla de un promedio y se encoge al llegar más datos. El <Termino def="Rango que pretende contener el valor de un caso que todavía no se ha observado.">intervalo de predicción</Termino> habla
@@ -4165,13 +4347,14 @@ for H in (1, 5, 50, 500):
                     la proporción de veces que acierta.
                 </p>
                 <p>
-                    La receta clásica supone que los datos son normales. Con una muestra de tamaño <em>n</em>,
+                    La receta clásica para el segundo supone que los datos son normales. Con una muestra de tamaño <em>n</em>,
                     media ȳ y desviación estándar <em>s</em>:
                 </p>
                 <Eq>{'$$\\bar y \\pm t_{n-1}\\, s\\sqrt{1+1/n}$$'}</Eq>
                 <p>
                     El 1 dentro de la raíz es la variación del caso nuevo y el 1/<em>n</em>, la duda sobre la
-                    media. Con un modelo se usa ŷ ± 1,645 <em>s</em> para un 90 %, donde ŷ es la predicción
+                    media. El factor <em>t</em><sub><em>n</em>−1</sub> sale de la t de Student y con muchos datos es
+                    casi el 1,645 de arriba. Con un modelo se usa ŷ ± 1,645 <em>s</em> para un 90 %, donde ŷ es la predicción
                     y <em>s</em>, la desviación de los errores. Ambas recetas ponen la forma de la campana.
                 </p>
 
@@ -4231,10 +4414,10 @@ for H in (1, 5, 50, 500):
         const Seccion2 = () => (
             <>
                 <Motivacion icon="fa-ranking-star"
-                    gancho="¿Qué se sabe del error del próximo caso si solo se tienen los errores de los anteriores?">
-                    Un modelo ya está ajustado. Se prueba en cuatro casos que no vio y se anota cuánto falló en
-                    cada uno. Mañana llega un quinto. No se sabe qué distribución tienen los errores, y con
-                    cuatro datos no hay cómo averiguarlo. Aun así se puede decir algo exacto.
+                    gancho="¿Qué se puede decir, de forma exacta, sobre el error del bebé que falta?">
+                    Estos son los errores de un modelo del peso en nueve bebés que no había visto, en gramos y ya
+                    ordenados (datos ilustrativos): 60, 110, 150, 210, 260, 330, 400, 520 y 700. Mañana nace el
+                    décimo. No se sabe qué distribución tienen estos errores, y con nueve no hay cómo averiguarlo.
                 </Motivacion>
 
                 <h3>Puntajes e intercambiabilidad</h3>
@@ -4248,24 +4431,66 @@ for H in (1, 5, 50, 500):
                     se les aplica la misma regla: si los casos son intercambiables, sus puntajes también.
                 </p>
 
-                <h3>Enumerar antes de demostrar</h3>
+                <h3>Nueve errores y uno que falta</h3>
                 <p>
-                    Tome cinco puntajes ilustrativos: 7, 12, 25, 30 y 41. Cualquiera de los cinco pudo ser el
-                    último en llegar, y las cinco posibilidades son igual de probables. Para cada uno, los otros cuatro
-                    calibran: se ordenan y se toma como umbral <em>q</em> el puntaje que ocupa el puesto <em>k</em>. El caso nuevo
-                    queda <em>cubierto</em> si su puntaje no pasa de <em>q</em>.
+                    Los nueve errores dejan diez huecos: uno antes del 60, ocho entre vecinos y uno después del 700.
+                    Numérelos del 1 al 10. El error del décimo bebé caerá en uno de ellos. Ese número es su
+                    <strong> puesto</strong> entre los diez (se supone que no hay dos errores iguales).
                 </p>
-                <CodeTabs titulo="Cada caso hace una vez de nuevo" bloques={COD_MANO} />
+                <div className="bg-white border border-gray-200 rounded-xl p-3 my-3">
+                    <svg viewBox="0 0 340 92" style={{ width: '100%', maxWidth: '520px', margin: '0 auto', display: 'block', height: 'auto' }} role="img"
+                        aria-label="Nueve errores ordenados dejan diez huecos, numerados del 1 al 10. Los huecos 1 a 8 quedan a la izquierda del octavo error, 520 gramos.">
+                        <rect x="6" y="20" width="262" height="30" fill="rgba(61,0,141,0.10)" />
+                        <line x1="6" x2="334" y1="50" y2="50" stroke="#64748B" />
+                        {[60, 110, 150, 210, 260, 330, 400, 520, 700].map((v, i) => (
+                            <g key={v}>
+                                <line x1={38.8 + 32.8 * i} x2={38.8 + 32.8 * i} y1="24" y2="56" stroke={i === 7 ? ROSA : MORADO} strokeWidth={i === 7 ? 4 : 2.5} />
+                                <text x={38.8 + 32.8 * i} y="70" textAnchor="middle" style={{ fontSize: 12, fill: i === 7 ? ROSA : '#334155', fontWeight: i === 7 ? 700 : 400 }}>{v}</text>
+                            </g>
+                        ))}
+                        {Array.from({ length: 10 }, (_, i) => <text key={i} x={22.4 + 32.8 * i} y="40" textAnchor="middle" style={{ fontSize: 13, fill: '#334155' }}>{i + 1}</text>)}
+                        <text x="6" y="12" style={{ fontSize: 12, fill: '#334155' }}>Huecos (puestos)</text>
+                        <text x="6" y="87" style={{ fontSize: 12, fill: '#334155' }}>Errores anotados (g)</text>
+                    </svg>
+                </div>
+                <Fuente ilustrativo />
                 <p>
-                    Con <em>k</em> = 4 se cubren 4 de 5 y con <em>k</em> = 3, 3 de 5. No importa cuánto valgan
-                    los números: solo falla el que queda por encima del puesto elegido.
+                    <strong>¿Por qué los diez puestos son igual de probables?</strong> Escriba en diez tarjetas los
+                    diez errores, los nueve anotados y el que falta. «El de mañana» es simplemente el bebé que quedó
+                    de último. Si los diez son intercambiables, llegar de último no hace que un bebé sea de los que
+                    el modelo falla mucho o poco: cualquiera de las diez tarjetas pudo ser la suya. Son diez casos
+                    igual de probables, y en cada uno el nuevo queda en un puesto distinto. Por eso cada puesto tiene
+                    probabilidad 1/10. El 10 es <em>n</em> + 1: los nueve anotados más el que falta.
+                </p>
+                <p>
+                    <strong>Ahora elija el umbral.</strong> Tome como <em>q</em> el octavo error, 520 g. El error
+                    del nuevo no pasa de 520 si cae en uno de los huecos 1 a 8: ocho de diez, 80 %. El nuevo queda
+                    entonces <em>cubierto</em>, es decir, su peso está entre la predicción menos 520 g y la
+                    predicción más 520 g.
+                </p>
+                <TablaResultados
+                    titulo="Cuánto cubre cada umbral, con nueve errores"
+                    columnas={['Umbral q', 'Huecos que cubre', 'Probabilidad de cubrir']}
+                    filas={[
+                        { celdas: ['El 7.º, 400 g', '1 a 7', '7/10 = 70 %'] },
+                        { celdas: ['El 8.º, 520 g', '1 a 8', '8/10 = 80 %'] },
+                        { celdas: ['El 9.º, 700 g', '1 a 9', '9/10 = 90 %'] },
+                        { celdas: ['Para 95 % haría falta un 10.º', 'No existe', 'Intervalo sin límites'] },
+                    ]}
+                    nota="Datos ilustrativos. La probabilidad vale antes de ver los nueve errores y el nuevo, no para un q ya calculado (sección 5)."
+                />
+                <p>
+                    <strong>¿Y por qué contar sobre diez y no sobre los nueve anotados?</strong> Porque el caso nuevo
+                    también ocupa un puesto. Pruebe con 75 %, redondeando siempre hacia arriba. Sobre nueve, 0,75 × 9 = 6,75
+                    señala el séptimo error, que solo cubre 7 de 10: no alcanza. Sobre diez, 0,75 × 10 = 7,5 señala el
+                    octavo, que cubre 8 de 10. Para 80 % es 0,8 × 10 = 8, también el octavo.
                 </p>
 
-                <h3>El argumento del puesto</h3>
+                <h3>La fórmula, con cualquier n</h3>
                 <p>
-                    Ahora con cualquier <em>n</em>. Se escribe <em>s</em><sub>(<em>k</em>)</sub> para el <em>k</em>-ésimo puntaje de
-                    calibración, de menor a mayor. Esta <em>s</em> es un puntaje, no la desviación estándar de
-                    la sección 1.
+                    Con <em>n</em> errores de calibración hay <em>n</em> + 1 puestos. Se escribe{' '}
+                    <em>s</em><sub>(<em>k</em>)</sub> para el <em>k</em>-ésimo puntaje de calibración, de menor a
+                    mayor. Esta <em>s</em> es un puntaje, no la desviación estándar de la sección 1.
                 </p>
                 <Derivacion
                     titulo="De dónde sale ⌈(n + 1)(1 − α)⌉"
@@ -4278,6 +4503,19 @@ for H in (1, 5, 50, 500):
                     ]}
                     cierre="El intervalo es ŷ ± q: contiene todos los pesos cuyo puntaje no pasa de q."
                 />
+                <h3>Compruébelo en el programa</h3>
+                <p>
+                    Tome ahora cinco puntajes ilustrativos: 7, 12, 25, 30 y 41. Cualquiera de los cinco pudo ser el
+                    último en llegar, y las cinco posibilidades son igual de probables. Para cada uno, los otros cuatro
+                    calibran: se ordenan y se toma como umbral <em>q</em> el puntaje que ocupa el puesto <em>k</em>. El caso nuevo
+                    queda <em>cubierto</em> si su puntaje no pasa de <em>q</em>.
+                </p>
+                <CodeTabs titulo="Cada caso hace una vez de nuevo" bloques={COD_MANO} />
+                <p>
+                    Con <em>k</em> = 4 se cubren 4 de 5 y con <em>k</em> = 3, 3 de 5. No importa cuánto valgan
+                    los números: solo falla el que queda por encima del puesto elegido.
+                </p>
+
                 <p>
                     Nada de esto pidió normalidad ni un buen modelo. Un modelo malo da errores grandes,
                     un <em>q</em> grande y un intervalo ancho: cubre igual y sirve menos. La utilidad depende
@@ -4446,6 +4684,11 @@ cubre = puntajes[i] <= q`,
                 </p>
 
                 <h3>A mano y con librería</h3>
+                <p>
+                    En el programa, <span className="inline-code">r</span> son los errores de «calibra»,{' '}
+                    <span className="inline-code">i</span> el puesto y <span className="inline-code">q</span> el
+                    umbral. Una librería (<em>probably</em> en R, <em>MAPIE</em> en Python) repite la misma cuenta.
+                </p>
                 <CodeTabs titulo="El GAM con intervalo conforme del 90 %" bloques={COD_SPLIT}
                     nota="En R se usa probably; en Python, MAPIE." />
                 <TablaResultados
@@ -4459,7 +4702,7 @@ cubre = puntajes[i] <= q`,
                         { celdas: ['Cobertura', '91,1 %', '91,0 %'] },
                         { celdas: ['Ancho 2q (g)', '1 343', '1 330'] },
                     ]}
-                    nota="El intervalo de Clopper-Pearson del 95 % para 1 822 de 2 000 va de 89,8 a 92,3 %. Habla de la cobertura de este umbral, con este modelo y esta calibración."
+                    nota="El intervalo de confianza del 95 % para 1 822 de 2 000 (binomial exacto, llamado de Clopper-Pearson) va de 89,8 a 92,3 %. Habla de la cobertura del q ya calculado, con este modelo y esta calibración; la sección 5 explica por qué eso no es el 90 % prometido."
                 />
                 <p>
                     La figura muestra de dónde sale el umbral de R: 1 800 errores quedan por debajo de q y 199 por encima.
@@ -4494,7 +4737,12 @@ cubre = puntajes[i] <= q`,
                     tiene un solo lado.
                 </Box>
 
-                <h3>Qué hace cada librería</h3>
+                <h3>Qué cambia entre librerías</h3>
+                <p>
+                    Las dos librerías toman el mismo puesto. Sus niveles por defecto no coinciden (0,95 en
+                    probably y 0,9 en MAPIE): escriba siempre el nivel. Se separan solo cuando hay muy pocos casos.
+                </p>
+                <Plegable titulo="qué hace cada librería, sobre todo con pocos casos" tipo="programa">
                 <p>
                     Se leyó el código instalado. <span className="inline-code">int_conformal_split</span> de
                     probably 1.2.0 ordena los errores absolutos y toma el puesto
@@ -4511,8 +4759,9 @@ cubre = puntajes[i] <= q`,
                     que aquí es 10. Con <span className="inline-code">allow_infinite_bounds=True</span> entrega
                     el intervalo de −9 a 9.
                 </p>
+                </Plegable>
 
-                <Box type="info" label="Para la casa: tres «cuantiles» que no son el puesto">
+                <Plegable titulo="tres «cuantiles» que no son el puesto" tipo="programa">
                     <p>
                         Los programas tienen varias definiciones de cuantil. Pedir el cuantil <em>k</em>/<em>n</em> solo devuelve el puesto <em>k</em> con la definición correcta, y a veces ni así: con 35 puntajes, el redondeo de 29/35 lleva al puesto 30. Es más seguro ordenar y tomar el puesto.
                     </p>
@@ -4523,48 +4772,7 @@ cubre = puntajes[i] <= q`,
                         En este ejemplo toma el puesto siguiente: el intervalo sale más ancho y sigue
                         cubriendo al menos lo prometido.
                     </p>
-                </Box>
-
-                <Laboratorio
-                    titulo="R9 · Nivel y tamaño de la calibración"
-                    id="lab-beta"
-                    enunciado="Cambie el nivel y el número de casos de calibración. Los puntos son la cobertura promedio; la barra, el rango donde cae la cobertura en 90 % de las calibraciones posibles, sin empates."
-                    controles={[
-                        { id: 'a', etiqueta: 'Nivel', min: 0, max: 2, paso: 1, valor: 1, formato: v => ['80 %', '90 %', '95 %'][v] },
-                        { id: 'j', etiqueta: 'Casos de calibración', min: 0, max: 6, paso: 1, valor: 3, formato: v => String(NS[v]) },
-                    ]}
-                    calcular={(p) => {
-                        const nivel = [80, 90, 95][p.a];
-                        const f = TABLA_BETA[nivel].filter(t => t[2] !== null);
-                        const sel = TABLA_BETA[nivel][p.j];
-                        return {
-                            traces: [
-                                { x: f.map(t => String(t[0])), y: f.map(t => t[2]), type: 'scatter', mode: 'markers', name: 'Promedio y rango', marker: { color: MORADO, size: 9 },
-                                  error_y: { type: 'data', symmetric: false, array: f.map(t => t[4] - t[2]), arrayminus: f.map(t => t[2] - t[3]), color: MORADO } },
-                                ...(sel[2] === null ? [] : [{ x: [String(sel[0])], y: [sel[2]], type: 'scatter', mode: 'markers', name: 'Elegido', marker: { color: ROSA, size: 15, symbol: 'circle-open', line: { width: 3 } } }]),
-                                { x: NS.map(String), y: NS.map(() => nivel), type: 'scatter', mode: 'lines', name: 'Prometido', line: { color: GRIS, dash: 'dash' } },
-                            ],
-                            layout: { margin: { t: 10, r: 10, b: 100, l: 50 }, separators: ', ', legend: { orientation: 'h', y: -0.32 }, xaxis: { title: 'Casos de calibración', type: 'category', categoryorder: 'array', categoryarray: NS.map(String) }, yaxis: { title: 'Cobertura (%)', range: [55, 101] } },
-                        };
-                    }}
-                    lectura={(p) => {
-                        const nivel = [80, 90, 95][p.a];
-                        const t = TABLA_BETA[nivel][p.j];
-                        const datos = `Con los 2 000 nacimientos, q = ${dec(Q_DATOS[nivel][0])} g y cubre ${dec(Q_DATOS[nivel][1])} % en «prueba».`;
-                        return t[2] === null
-                            ? `n = ${t[0]}: el puesto ${t[1]} no existe y el intervalo es infinito. ${datos}`
-                            : `n = ${t[0]}, puesto ${t[1]}: promedio ${dec(t[2])} %, entre ${dec(t[3])} y ${dec(t[4])} %. ${datos}`;
-                    }}
-                    pregunta="Con 90 %, ¿entre qué valores se mueve la cobertura con 19 casos? ¿Y con 1 000? ¿Qué le pasa al q en gramos al subir el nivel?"
-                />
-                <Reto titulo="Compare con su lectura"
-                    solucion={<p>
-                        Con 19 casos va de 77,4 a 98,1 %; con 1 000, de 88,4 a 91,5 %. El promedio casi no cambia:
-                        lo que se gana con más casos es estabilidad. Subir de 90 a 95 % agranda q de 671,6 a
-                        791,6 g.
-                    </p>}>
-                    <p>Anote sus tres respuestas antes de abrir la solución.</p>
-                </Reto>
+                </Plegable>
             </>
             );
         };
@@ -4594,10 +4802,29 @@ cubre = puntajes[i] <= q`,
             <>
                 <Motivacion icon="fa-users"
                     gancho="Si el intervalo acierta 90 de cada 100 veces, ¿acierta 90 de cada 100 en los prematuros?">
-                    El 90 % de la sección anterior es un promedio sobre todos los nacimientos. Una neonatóloga
-                    solo ve prematuros. A ella no le sirve saber que los aciertos de los bebés a término
-                    compensan los fallos de sus pacientes.
+                    Un intervalo anunciado al 90 % se probó en los 35 nacimientos de 33 semanas o menos de «prueba»
+                    y acertó en 25: el 71,4 %. En todos los nacimientos juntos acertaba el 91,0 %. No hubo error de
+                    cálculo. Al final de esta sección se ve qué intervalo era.
                 </Motivacion>
+
+                <h3>Cien nacimientos a mano</h3>
+                <p>
+                    Antes de los datos, una cuenta inventada. Un servicio entrega 100 intervalos «del 90 %».
+                </p>
+                <TablaResultados
+                    titulo="Un 90 % que no es del 90 % para todos"
+                    columnas={['Grupo', 'Nacimientos', 'Aciertos', 'Cobertura']}
+                    filas={[
+                        { celdas: ['A término', '90', '86', '95,6 %'] },
+                        { celdas: ['Prematuros', '10', '4', { v: '40,0 %', lee: 'Fallan 6 de cada 10.' }] },
+                        { celdas: ['Todos', '100', '90', '90,0 %'] },
+                    ]}
+                    nota="Datos ilustrativos."
+                />
+                <p>
+                    El anuncio es cierto para el total y falso para los prematuros. Como son pocos, casi no mueven
+                    el promedio.
+                </p>
 
                 <h3>Dos promesas distintas</h3>
                 <p>
@@ -4607,6 +4834,17 @@ cubre = puntajes[i] <= q`,
                     la que vale para un caso con unas características dadas, por ejemplo un prematuro. La
                     conforme garantiza la primera, no la segunda <Cita k="angelopoulos2023" loc="p. 13" />.
                 </p>
+                <Box type="warn" label="Qué promete y qué no">
+                    <p>
+                        <strong>Promete:</strong> con casos intercambiables, al aplicar el procedimiento muchas veces,
+                        los intervalos contienen el valor en al menos 90 de cada 100, en promedio.
+                    </p>
+                    <p style={{ marginBottom: 0 }}>
+                        <strong>No promete nada a una persona:</strong> calculado su intervalo, el peso de ese bebé
+                        estará dentro o fuera. <strong>Tampoco a un grupo</strong>, como los prematuros, salvo que se
+                        calibre aparte (más abajo).
+                    </p>
+                </Box>
 
                 <h3>Un mundo donde se conoce la verdad</h3>
                 <p>
@@ -4671,7 +4909,7 @@ cubre = puntajes[i] <= q`,
                     Podría pedirse cobertura para cada valor posible de las variables. Hay un resultado
                     negativo. Si un método garantiza cobertura condicional, sea cual sea la distribución, su
                     intervalo tiene en promedio longitud infinita en casi todos los valores de una variable
-                    continua <Cita k="barber2021" loc="p. 7" />. Es un intervalo inútil. No prohíbe garantías para grupos definidos de antemano, ni
+                    continua <Cita k="barber2021" loc="p. 7" />. En palabras: para casi cualquier valor exacto, como una edad con todos sus decimales, el largo promedio sobre las muestras posibles no es finito. Es un intervalo inútil. No prohíbe garantías para grupos definidos de antemano, ni
                     buenos resultados cuando se suponen cosas sobre la distribución.
                 </p>
 
@@ -4699,13 +4937,43 @@ cubre = puntajes[i] <= q`,
 
                 <h3>Remedio 2: conformar una regresión cuantil</h3>
                 <p>
+                    Calibrar por grupos pide decir dónde termina cada grupo. Pero la dispersión puede cambiar poco a
+                    poco con las semanas o con el índice de masa corporal, y entonces no hay dónde cortar. Un solo{' '}
+                    <em>q</em> queda ancho donde los pesos varían poco y corto donde varían mucho. ¿Se puede hacer
+                    que el ancho cambie solo, sin perder la garantía?
+                </p>
+                <p>
+                    La regresión cuantil del capítulo 13 ya da un intervalo de ancho variable, pero sin garantía.
+                    La idea es medir su error de otra manera. Suponga que para tres bebés de calibración dio el mismo
+                    intervalo, de 2 800 a 3 900 g.
+                </p>
+                <TablaResultados
+                    titulo="Cuánto se sale cada peso del intervalo"
+                    columnas={['Peso observado', 'Dónde queda', 'Puntaje']}
+                    filas={[
+                        { celdas: ['3 000 g', 'Dentro, a 200 g del borde más cercano', '−200'] },
+                        { celdas: ['2 600 g', '200 g por debajo', '200'] },
+                        { celdas: ['4 050 g', '150 g por encima', '150'] },
+                    ]}
+                    nota="Datos ilustrativos. El puntaje es el mayor entre (2 800 − peso) y (peso − 3 900)."
+                />
+                <p>
+                    Con estos puntajes se hace lo mismo de la sección 2: se ordenan y se toma el del puesto{' '}
+                    <em>k</em>. Ese umbral se llama <em>Q</em>. Si <em>Q</em> = 150, cada intervalo se ensancha 150 g
+                    por lado, y el de 2 800 a 3 900 queda de 2 650 a 4 050. Si <em>Q</em> es negativo, se encoge.
+                </p>
+                <p>
                     La <Termino def="Se ajustan dos cuantiles, uno bajo y otro alto, y con los casos de calibración se calcula cuánto ensanchar o encoger ambos.">regresión cuantil conformada</Termino> (CQR)
                     parte de un intervalo que ya cambia de ancho: los percentiles 5 y 95 del capítulo 13. El
                     puntaje es cuánto se sale el peso de ese intervalo, y es negativo si queda dentro. El
                     umbral <em>Q</em> se toma en el mismo puesto, se resta al cuantil bajo y se suma al alto <Cita k="romano2019" loc="pp. 5-6" />.
                 </p>
+                <p>
+                    En el programa, <span className="inline-code">E</span> son los puntajes de «calibra» y{' '}
+                    <span className="inline-code">Q</span> el umbral.
+                </p>
                 <CodeTabs titulo="Cuantiles sin conformar y conformados" bloques={COD_CQR}
-                    nota="En R se hace a mano: la función de probably para este caso ajusta un bosque con quantregForest, que no está instalado." />
+                    nota="En R se hace a mano: la función de probably para este caso ajusta un bosque con quantregForest, que no está instalado. En Python, las dos últimas líneas son de MAPIE; con symmetric_correction=True coincide con la cuenta a mano." />
                 <p>
                     <em>Q</em> sale negativo, −6,3 g: el intervalo se <em>encoge</em>. La regresión cuantil
                     sin conformar ya cubría 91,3 % en «prueba», así que aquí conformar cambia poco. Lo que
@@ -4719,15 +4987,48 @@ cubre = puntajes[i] <= q`,
                     cada una.
                 </p>
                 <p>
-                    En los 35 casos de 33 semanas o menos cubre 71,4 % (IC 95 %: 53,7 a 85,4), y es donde da
+                    Este es el intervalo del comienzo de la sección. En los 35 casos de 33 semanas o menos cubre 71,4 %
+                    (intervalo de confianza del 95 %: 53,7 a 85,4), y es donde da
                     el intervalo más angosto, unos 820 g. Que el ancho se adapte no asegura cobertura en un
                     grupo. «Entrena» tiene solo 38 casos así, y aquí no se averiguó por qué quedó corto.
                 </p>
+                <p>
+                    Los 820 g son un promedio de casos distintos. Los 24 nacimientos de 24 a 32 semanas reciben en
+                    promedio 643 g, y los 11 de la semana 33, 1 196 g. Los dos métodos, lado a lado (R):
+                </p>
+                <TablaResultados
+                    titulo="Cobertura y ancho medio en «prueba», al 90 %"
+                    columnas={['Nacimientos', 'GAM ± q', 'Cuantil conformada']}
+                    filas={[
+                        { celdas: ['Todos (2 000)', '91,1 % · 1 343 g', '91,0 % · 1 355 g'] },
+                        { celdas: ['33 semanas o menos (35)', '88,6 % · 1 343 g', '71,4 % · 817 g'] },
+                    ]}
+                    nota="Cada celda es cobertura y ancho medio. Con 35 casos las cifras del grupo son poco precisas."
+                />
+                <Plegable titulo="la opción symmetric_correction de MAPIE" tipo="programa">
                 <p>
                     MAPIE, por defecto, corrige cada extremo por separado, con la mitad de α en cada uno
                     (<span className="inline-code">symmetric_correction=False</span>) <Cita k="mapie2026" loc="clase de CQR, código" />.
                     La versión con un solo <em>Q</em> es la del artículo y la que coincide con la cuenta a mano.
                 </p>
+                </Plegable>
+
+                <h3>Qué se entrega</h3>
+                <Box type="ok" label="La recomendación">
+                    <p>
+                        <strong>Por defecto, conforme dividida con el error absoluto: predicción ± q.</strong> Es la
+                        más simple, se comprueba ordenando una lista y, con estos nacimientos, es la que se
+                        entregaría (± 672 g en R). La regresión cuantil conformada no ganó aquí: casi no cambió el
+                        total y en 33 semanas o menos cubrió menos.
+                    </p>
+                    <p style={{ marginBottom: 0 }}>
+                        Cámbiela en dos casos, decididos antes de mirar «calibra» y «prueba». Si en «entrena» la
+                        dispersión de los errores cambia mucho con alguna variable, conforme una regresión cuantil.
+                        Si hay que prometer el nivel dentro de un grupo, calibre un <em>q</em> por grupo: al 90 % cada
+                        grupo necesita 9 casos como mínimo, y con pocos casos la cobertura varía mucho de una
+                        calibración a otra (sección 5).
+                    </p>
+                </Box>
 
                 <Ejercicio tipo="R2">
                     <MCQ
@@ -4803,16 +5104,18 @@ cubre = puntajes[i] <= q`,
 
                 <h3>Calibrar con los datos de ajuste</h3>
                 <p>
-                    Un modelo flexible queda más cerca de los casos que vio que de los nuevos. Sus errores de
+                    Piense en un modelo que se aprende de memoria los pesos que vio. En ellos su error es 0, así que{' '}
+                    <em>q</em> = 0 y el intervalo es un solo punto, que casi nunca acertará un peso nuevo. Sin llegar
+                    a tanto, un modelo flexible queda más cerca de los casos que vio que de los nuevos. Sus errores de
                     ajuste no son intercambiables con el error de un caso nuevo.
                 </p>
                 <CodeTabs titulo="Un bosque calibrado de dos formas" bloques={COD_AJUS}
                     nota="Bosques de 500 árboles, siete variables en cada corte y mínimo de 5 casos por hoja." />
                 <p>
                     Con los errores de ajuste el intervalo «del 90 %» cubre 79,5 % en R y 84,2 % en Python;
-                    con «calibra», 91,8 % en ambos. Las dos librerías no hacen el mismo bosque: ranger cuenta
-                    las filas repetidas de la muestra bootstrap para el mínimo por hoja y scikit-learn no. Al
-                    repetirlas a mano, scikit-learn da 78,8 % y 91,6 %.
+                    con «calibra», 91,8 % en ambos. Las dos librerías no hacen el mismo bosque. Cada árbol usa una
+                    muestra bootstrap, con filas repetidas: al exigir 5 casos por hoja, ranger cuenta las repeticiones
+                    y scikit-learn no. Cuando a scikit-learn se le entregan las filas ya repetidas, da 78,8 % y 91,6 %.
                 </p>
                 <p>
                     Con el GAM, que es mucho menos flexible, calibrar con «entrena» habría dado 91,4 % en vez
@@ -4834,7 +5137,8 @@ cubre = puntajes[i] <= q`,
                 <p>
                     Se calibró el GAM solo con embarazos a término y se aplicó a prematuros: cubre 90,5 %
                     (152 de 168). En este caso no se rompió, aunque nada lo aseguraba. En el mundo simulado de
-                    la sección 4, un umbral calibrado solo con el grupo 1 cubriría 41,7 % del grupo 3, porque
+                    la sección 4, un umbral calibrado solo con el grupo 1 cubriría 41,7 % del grupo 3. Ese umbral es
+                    de 1,645 desviaciones del grupo 1, que para el grupo 3 son apenas 1,645/3 de las suyas, y
                     2Φ(1,645/3) − 1 = 0,417, donde Φ es la probabilidad acumulada de la normal.
                 </p>
                 <p>
@@ -4842,7 +5146,12 @@ cubre = puntajes[i] <= q`,
                     variables, se sabe cuánto cambia y la relación entre ellas y el peso sigue igual <Cita k="angelopoulos2023" loc="pp. 20-21" />.
                 </p>
 
-                <h3>Para la casa: casos que vienen en racimos</h3>
+                <h3>Casos que vienen en racimos</h3>
+                <p>
+                    Los partos de un mismo hospital se parecen entre sí. Si todos los casos de calibración son de un
+                    hospital y el bebé nuevo es de otro, no son intercambiables y el nivel puede no cumplirse.
+                </p>
+                <Plegable titulo="cuánto se pierde al calibrar con pocos hospitales">
                 <p>
                     Los partos de un mismo hospital, o de una misma madre, se parecen. Se simulan hospitales
                     con un nivel propio y 500 casos de calibración repartidos entre <em>H</em> hospitales. El
@@ -4856,17 +5165,67 @@ cubre = puntajes[i] <= q`,
                     90,0 %: ahí sí son intercambiables. Con muchos hospitales el promedio vuelve cerca de 90 %. Importa cuántos
                     hospitales hay, no solo cuántos partos.
                 </p>
+                </Plegable>
 
                 <h3>Una calibración concreta</h3>
                 <p>
-                    Las simulaciones repiten la calibración miles de veces. Usted tiene una sola. Con casos independientes, de la
-                    misma distribución y puntajes sin empates, la cobertura que deja esa muestra sigue una
-                    distribución Beta(<em>n</em> + 1 − <em>l</em>, <em>l</em>),
+                    El 80 % o el 90 % del puesto es un promedio sobre muchas calibraciones posibles. Usted tiene una
+                    sola. Con otros casos de calibración saldría otro <em>q</em>, que dejaría cubierta una proporción
+                    distinta de los casos nuevos. ¿Cuánto se mueve esa proporción? Depende sobre todo de cuántos
+                    casos calibran. Cambie ese número aquí.
+                </p>
+                <Laboratorio
+                    titulo="R9 · Nivel y tamaño de la calibración"
+                    id="lab-beta"
+                    enunciado="Cambie el nivel y el número de casos de calibración. Los puntos son la cobertura promedio; la barra, el rango donde cae la cobertura en 90 % de las calibraciones posibles, sin empates."
+                    controles={[
+                        { id: 'a', etiqueta: 'Nivel', min: 0, max: 2, paso: 1, valor: 1, formato: v => ['80 %', '90 %', '95 %'][v] },
+                        { id: 'j', etiqueta: 'Casos de calibración', min: 0, max: 6, paso: 1, valor: 3, formato: v => String(NS[v]) },
+                    ]}
+                    calcular={(p) => {
+                        const nivel = [80, 90, 95][p.a];
+                        const f = TABLA_BETA[nivel].filter(t => t[2] !== null);
+                        const sel = TABLA_BETA[nivel][p.j];
+                        return {
+                            traces: [
+                                { x: f.map(t => String(t[0])), y: f.map(t => t[2]), type: 'scatter', mode: 'markers', name: 'Promedio y rango', marker: { color: MORADO, size: 9 },
+                                  error_y: { type: 'data', symmetric: false, array: f.map(t => t[4] - t[2]), arrayminus: f.map(t => t[2] - t[3]), color: MORADO } },
+                                ...(sel[2] === null ? [] : [{ x: [String(sel[0])], y: [sel[2]], type: 'scatter', mode: 'markers', name: 'Elegido', marker: { color: ROSA, size: 15, symbol: 'circle-open', line: { width: 3 } } }]),
+                                { x: NS.map(String), y: NS.map(() => nivel), type: 'scatter', mode: 'lines', name: 'Prometido', line: { color: GRIS, dash: 'dash' } },
+                            ],
+                            layout: { margin: { t: 10, r: 10, b: 100, l: 50 }, separators: ', ', legend: { orientation: 'h', y: -0.32 }, xaxis: { title: 'Casos de calibración', type: 'category', categoryorder: 'array', categoryarray: NS.map(String) }, yaxis: { title: 'Cobertura (%)', range: [55, 101] } },
+                        };
+                    }}
+                    lectura={(p) => {
+                        const nivel = [80, 90, 95][p.a];
+                        const t = TABLA_BETA[nivel][p.j];
+                        const datos = `Con los 2 000 nacimientos, q = ${dec(Q_DATOS[nivel][0])} g y cubre ${dec(Q_DATOS[nivel][1])} % en «prueba».`;
+                        return t[2] === null
+                            ? `n = ${t[0]}: el puesto ${t[1]} no existe y el intervalo es infinito. ${datos}`
+                            : `n = ${t[0]}, puesto ${t[1]}: promedio ${dec(t[2])} %, entre ${dec(t[3])} y ${dec(t[4])} %. ${datos}`;
+                    }}
+                    pregunta="Con 90 %, ¿entre qué valores se mueve la cobertura con 19 casos? ¿Y con 1 000? ¿Qué le pasa al q en gramos al subir el nivel?"
+                />
+                <Reto titulo="Compare con su lectura"
+                    solucion={<p>
+                        Con 19 casos va de 77,4 a 98,1 %; con 1 000, de 88,4 a 91,5 %. El promedio casi no cambia:
+                        lo que se gana con más casos es estabilidad. Subir de 90 a 95 % agranda q de 671,6 a
+                        791,6 g.
+                    </p>}>
+                    <p>Anote sus tres respuestas antes de abrir la solución.</p>
+                </Reto>
+
+                <p>
+                    Esas barras tienen fórmula. La Beta, que vio en Probabilidad, es una distribución para números entre 0
+                    y 1. Con casos independientes, de la misma distribución y puntajes sin empates, la cobertura que
+                    deja una calibración sigue una distribución Beta(<em>n</em> + 1 − <em>l</em>, <em>l</em>),
                     con <em>l</em> = ⌊(<em>n</em> + 1)α⌋ <Cita k="angelopoulos2023" loc="p. 14" />. Los corchetes
                     ⌊ ⌋ redondean hacia abajo. El primer parámetro es el mismo puesto <em>k</em>.
                 </p>
-                <CodeTabs titulo="Cobertura de una sola calibración" bloques={COD_BETA}
-                    nota="Semilla 2027; 20 000 calibraciones simuladas frente a la Beta." />
+                <Plegable titulo="la simulación que comprueba la distribución Beta">
+                    <CodeTabs titulo="Cobertura de una sola calibración" bloques={COD_BETA}
+                        nota="Semilla 2027; 20 000 calibraciones simuladas frente a la Beta." />
+                </Plegable>
                 <p>
                     Con 100 casos, una de cada cuatro o cinco calibraciones deja menos de 88 % (22,6 %). Con
                     2 000, casi ninguna (0,2 %), y la cobertura cae entre 88,9 y 91,1 % en nueve de cada diez.
@@ -4889,14 +5248,14 @@ cubre = puntajes[i] <= q`,
                         solucion={<p>
                             k = ⌈45 × 0,90⌉ = 41 y la cobertura promedio es 41/45 = 91,1 %. Con la Beta(41, 4),
                             la de su calibración concreta queda entre 83 y 97 % en nueve de cada diez casos. Puede
-                            prometer el 90 % como promedio para nacimientos de 33 semanas o menos del mismo tipo,
-                            sin empates para la Beta. No puede prometerlo para una semana exacta, para un bebé
+                            prometer el 90 % como promedio para nacimientos de 33 semanas o menos del mismo tipo.
+                            El rango de 83 a 97 % supone además errores sin empates. No puede prometerlo para una semana exacta, para un bebé
                             concreto ni para su unidad si sus pacientes difieren de estos.
                         </p>}>
                         <p>
                             «Calibra» tiene 44 nacimientos de 33 semanas o menos. Si se calibra ese grupo aparte
-                            al 90 %, ¿qué puesto se usa, cuánto se puede mover la cobertura de esa calibración y
-                            qué puede prometer ella?
+                            al 90 %, la cobertura de una calibración así queda, en nueve de cada diez, entre 83 y
+                            97 %. ¿Qué puesto se usa, qué dice ese rango y qué puede prometer la neonatóloga?
                         </p>
                     </Reto>
                 </Ejercicio>
@@ -4975,7 +5334,7 @@ conforme no exige normalidad."` }, nota: '' }}
                     </Reto>
                 </Ejercicio>
 
-                <h3>Para la casa: más allá de este caso</h3>
+                <Plegable titulo="más allá de este caso">
                 <ul>
                     <li>
                         <strong>Clasificación:</strong> en vez de un intervalo se entrega un conjunto de
@@ -4991,6 +5350,7 @@ conforme no exige normalidad."` }, nota: '' }}
                         El 27 de diciembre de 2026 su página de CRAN no existía, y por eso aquí se usa probably.
                     </li>
                 </ul>
+                </Plegable>
             </>
         );
 
@@ -5062,7 +5422,7 @@ conforme no exige normalidad."` }, nota: '' }}
                         justificacion: 'Se promedia sobre lo que todavía no se sabe qué será.',
                         opciones: [
                             { texto: 'Las muestras de calibración y los casos nuevos', correcta: true },
-                            { texto: 'Solo los casos nuevos que tengan el mismo valor', correcta: false },
+                            { texto: 'Solo los casos nuevos con las mismas variables', correcta: false },
                             { texto: 'Los distintos modelos que se habrían ajustado', correcta: false },
                             { texto: 'Los casos de ajuste, dejando fija la calibración', correcta: false },
                         ],
@@ -5091,8 +5451,8 @@ conforme no exige normalidad."` }, nota: '' }}
                         pregunta: 'Se calibra con los datos de ajuste de un bosque. ¿Qué es de esperar?',
                         justificacion: 'El bosque queda más cerca de los casos que vio.',
                         opciones: [
-                            { texto: 'Un umbral corto y menor cobertura que la anunciada', correcta: true },
-                            { texto: 'Un umbral largo y una cobertura sobre la anunciada', correcta: false },
+                            { texto: 'Umbral pequeño y menor cobertura que la anunciada', correcta: true },
+                            { texto: 'Un umbral grande y una cobertura sobre la anunciada', correcta: false },
                             { texto: 'El mismo umbral que daría una muestra apartada', correcta: false },
                             { texto: 'Un intervalo infinito por falta de casos nuevos', correcta: false },
                         ],
@@ -5102,12 +5462,33 @@ conforme no exige normalidad."` }, nota: '' }}
                         justificacion: 'La garantía es del procedimiento y en promedio.',
                         opciones: [
                             { texto: 'Acierta en promedio al menos 9 de cada 10 casos del mismo tipo', correcta: true },
-                            { texto: 'Este paciente tiene 9 de 10 de quedar dentro de su propio rango', correcta: false },
+                            { texto: 'Este paciente tiene 90 % de probabilidad de quedar en su rango', correcta: false },
                             { texto: 'En cada subgrupo acierta por lo menos 9 de cada 10', correcta: false },
                             { texto: 'En cualquier población acierta 9 de cada 10 casos', correcta: false },
                         ],
                     },
                 ]} />
+
+                <EstudieConIA
+                    antes="resuelva la traza de seis puntajes (sección 2) y cambie el número de casos en el laboratorio de la sección 5. Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio predicción conforme por primera vez. Un modelo se probó en nueve casos que no vio y sus errores absolutos, en gramos, fueron 35, 80, 95, 140, 190, 240, 310, 450 y 600. Explíqueme con puestos, sin empezar por la fórmula, qué umbral q uso para un 75 % y por qué se cuenta sobre diez y no sobre nueve. Termine con una pregunta para ver si entendí.',
+                            compruebe: 'el puesto es el 8 y q = 450 g, porque 0,75 × 10 = 7,5 y se redondea hacia arriba. Si le da 310 g, contó sobre nueve: ese umbral solo cubre 7 de 10. Puede dar 450 g con una razón equivocada; la razón debe contar el caso nuevo como uno de los diez puestos.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre qué promete y qué no promete un intervalo conforme del 90 %: a una persona, a un grupo como los prematuros y en otra población. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'compare con la tabla de frases de la sección 6. Si le acepta «este bebé tiene 90 % de probabilidad de caer en el rango» o «entre los prematuros también acierta», se equivoca ella.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí este párrafo sobre lo que promete un intervalo conforme: [pegue su párrafo]. Señale qué le falta o qué está mal, sin reescribirlo. Revise si dice con qué casos se calibró, si habla de un promedio y de casos del mismo tipo, qué no garantiza y si atribuye una probabilidad a una persona.',
+                            compruebe: 'compare con el párrafo modelo de la sección 6. La crítica puede dejar pasar un error: busque usted «al menos», «en promedio» y la condición sobre los casos.',
+                        },
+                    ]}
+                />
 
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
@@ -5239,7 +5620,7 @@ conforme no exige normalidad."` }, nota: '' }}
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

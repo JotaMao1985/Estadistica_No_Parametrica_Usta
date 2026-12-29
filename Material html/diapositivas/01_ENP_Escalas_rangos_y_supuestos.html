@@ -486,7 +486,9 @@
             border-top: 4px solid var(--primary);
             padding: 0.8em 1em 0.7em;
             font-size: 0.86em;
-            transition: all 0.3s ease;
+            /* Solo lo que cambia al pasar el ratón: con `all` se animaba también el
+               tamaño de letra, y el ajuste medía la tarjeta antes de que creciera. */
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
         }
 
         .tarjeta:nth-child(even) { border-top-color: var(--secondary); }
@@ -1292,7 +1294,7 @@
             <h2 style="margin-bottom:34px">Lo que vamos a construir hoy</h2>
             <div class="ra-caja"><div class="etq">Resultado de aprendizaje</div><div class="ra">RA1</div></div>
             <div class="chips"><span>Escalas de medida</span><span>Qué es no paramétrico</span><span>Rangos</span><span>Prueba binomial</span><span>Prueba del signo</span><span>Uso de IA</span></div>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">2 / 39</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">2 / 43</span></div>
         </div>
     </div>
 </section>
@@ -1300,10 +1302,29 @@
     <div class="brillo"></div>
     <div class="marco">
         <div class="etq-gancho"><span class="punto"><i aria-hidden="true" class="fas fa-question"></i></span>La pregunta de hoy</div>
-        <h2>¿Tiene sentido todo lo que se puede calcular con un número?</h2>
-        <div class="cuerpo"><p>El sexo como 1 y 2, el dolor como 1, 2 y 3: el programa promedia y no protesta.</p></div>
+        <h2>Las siete pasaron de 10 minutos y la prueba no lo ve. ¿Por qué?</h2>
+        <div class="cuerpo"><p>Esperas: 11, 12, 12, 13, 14, 15 y 90 minutos. Prueba t contra 10: p-valor 0,26.</p></div>
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">3 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">3 / 43</span></div>
+</section>
+<section class="diapo ">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg></div>
+            <div><div class="antetitulo">Escalas, rangos y supuestos</div><h2>Contando, el p-valor es 2 de 128</h2></div>
+        </div>
+        <div class="cuerpo"><ul>
+<li>Si lo corriente fuera 10 minutos, cada persona caería arriba o abajo como una moneda</li>
+<li>128 resultados posibles; las siete del mismo lado, solo 2</li>
+<li>p-valor <strong>0,016</strong> · 7 de 7 por encima (IC 95 %: 59 a 100 %) · mediana 13</li>
+</ul></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">4 / 43</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -1340,7 +1361,7 @@
             <h2>Escalas de medida</h2>
             <div class="gancho"><p>¿Qué cuentas sobreviven si alguien cambia los números sin cambiar lo que significan?</p></div>
             <a class="enlace-material" href="../01_ENP_Escalas_rangos_y_supuestos.html" target="_blank" rel="noopener" data-indice="1"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 1. Escalas de medida <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">4 / 39</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">5 / 43</span></div>
         </div>
     </div>
 </section>
@@ -1358,7 +1379,7 @@
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Con medias, depende del código. Con medianas, A queda por encima con los dos.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">5 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">6 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -1385,7 +1406,7 @@ for (codigo in list(codigo1, codigo2)) {
 <p><small>Datos ilustrativos.</small></p></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">6 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">7 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -1406,7 +1427,7 @@ for (codigo in list(codigo1, codigo2)) {
 <div class="cita"><p>La escala no se ve en los números: se sabe por lo que se midió.</p></div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 73-75; las columnas del medio son la regla del curso</span></span><span class="num">7 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 73-75; las columnas del medio son la regla del curso</span></span><span class="num">8 / 43</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1427,7 +1448,7 @@ for (codigo in list(codigo1, codigo2)) {
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Nominal, ordinal, intervalo y razón, en ese orden.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">8 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">9 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -1443,7 +1464,7 @@ for (codigo in list(codigo1, codigo2)) {
 <p>Quien quiera <strong>promediarlo</strong> debe decir que está suponiendo esa igualdad.</p></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: AAP y ACOG (2015); DANE, variables APGAR1 y APGAR2</span></span><span class="num">9 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: AAP y ACOG (2015); DANE, variables APGAR1 y APGAR2</span></span><span class="num">10 / 43</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -1480,30 +1501,9 @@ for (codigo in list(codigo1, codigo2)) {
             <h2>Supuestos y población</h2>
             <div class="gancho"><p>Si no se supone normalidad, ¿qué se sigue suponiendo?</p></div>
             <a class="enlace-material" href="../01_ENP_Escalas_rangos_y_supuestos.html" target="_blank" rel="noopener" data-indice="2"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 2. Supuestos y población <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">10 / 39</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">11 / 43</span></div>
         </div>
     </div>
-</section>
-<section class="diapo ">
-    
-    <div class="marco">
-        <div class="cabecera">
-            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="3" x2="12" y2="21"/>
-                    <line x1="6" y1="6" x2="18" y2="6"/>
-                    <path d="M6 6 2 14a4 4 0 0 0 8 0z"/>
-                    <path d="M18 6l-4 8a4 4 0 0 0 8 0z"/>
-                </svg></div>
-            <div><div class="antetitulo">Supuestos y población</div><h2>No paramétrico: sin suponer una familia de pocos parámetros</h2></div>
-        </div>
-        <div class="cuerpo"><div class="caja definicion"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-book"></i>Definición</span><div class="caja-cuerpo"><p>Sirve para datos nominales u ordinales, o para datos numéricos sin suponer que su distribución es de una familia como la normal.</p></div></div>
-<ul>
-<li>Se siguen pidiendo otras cosas, como una muestra aleatoria.</li>
-<li>La idea: inferir suponiendo lo menos posible.</li>
-</ul></div>
-        
-    </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 116 y 118; Wasserman (2006), p. 1</span></span><span class="num">11 / 39</span></div>
 </section>
 <section class="diapo ">
     
@@ -1526,7 +1526,27 @@ for (codigo in list(codigo1, codigo2)) {
 </tbody></table></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 124, 157-158, 353 y 272-276</span></span><span class="num">12 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 124, 157-158, 353 y 272-276</span></span><span class="num">12 / 43</span></div>
+</section>
+<section class="diapo ">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="3" x2="12" y2="21"/>
+                    <line x1="6" y1="6" x2="18" y2="6"/>
+                    <path d="M6 6 2 14a4 4 0 0 0 8 0z"/>
+                    <path d="M18 6l-4 8a4 4 0 0 0 8 0z"/>
+                </svg></div>
+            <div><div class="antetitulo">Supuestos y población</div><h2>Contar protege ante datos raros y pierde las distancias</h2></div>
+        </div>
+        <div class="cuerpo"><div class="tarjetas" style="--n:2">
+<div class="tarjeta"><h3>Se gana</h3><p>Con el 90, la t queda sin conclusión (p-valor 0,26). El conteo da 0,016.</p></div>
+<div class="tarjeta"><h3>Se pierde</h3><p>Con 11, 12, 12, 13 y 14, la t da 0,009. El conteo da 0,063 y con cinco datos no puede bajar de ahí.</p></div>
+</div></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">13 / 43</span></div>
 </section>
 <section class="diapo idea">
     <div class="marco">
@@ -1534,7 +1554,7 @@ for (codigo in list(codigo1, codigo2)) {
         <h2>No paramétrico supone menos, no nada</h2>
         <div class="cuerpo"><p>El diseño y la independencia siguen ahí.</p></div>
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">13 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">14 / 43</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1552,7 +1572,7 @@ for (codigo in list(codigo1, codigo2)) {
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>No. Los voluntarios pueden no parecerse a los pacientes y las respuestas repetidas no son independientes.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">14 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">15 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -1573,7 +1593,7 @@ for (codigo in list(codigo1, codigo2)) {
 </div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 70</span></span><span class="num">15 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 70</span></span><span class="num">16 / 43</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -1610,9 +1630,39 @@ for (codigo in list(codigo1, codigo2)) {
             <h2>Rangos</h2>
             <div class="gancho"><p>Si cada dato se cambia por su puesto, ¿qué se conserva y qué se pierde?</p></div>
             <a class="enlace-material" href="../01_ENP_Escalas_rangos_y_supuestos.html" target="_blank" rel="noopener" data-indice="3"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 3. Rangos <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">16 / 39</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">17 / 43</span></div>
         </div>
     </div>
+</section>
+<section class="diapo pregunta">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+                </svg></div>
+            <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>R1 · Traza</span></div><h2>¿Qué rangos tienen 5, 8, 8, 8, 11 y 40, y cuánto suman?</h2></div>
+        </div>
+        <div class="cuerpo"><p>Escriba los seis rangos antes de ver la respuesta.</p>
+<div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>1, 3, 3, 3, 5 y 6. Suman 21, que es 6 · 7 / 2.</p></div></div></div></div>
+        
+    </div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">18 / 43</span></div>
+</section>
+<section class="diapo pregunta">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+                </svg></div>
+            <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>A mano</span></div><h2>Tiempos 3, 7, 7, 9, 12, 12, 12 y 30: ¿qué puesto recibe cada uno?</h2></div>
+        </div>
+        <div class="cuerpo"><p>Numere los puestos del 1 al 8. ¿Qué hace con los repetidos?</p>
+<div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>1; 2,5; 2,5; 4; 6; 6; 6; 8. Los iguales reciben el promedio de sus puestos, y la suma sigue siendo 36.</p></div></div></div></div>
+        
+    </div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">19 / 43</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1627,22 +1677,7 @@ for (codigo in list(codigo1, codigo2)) {
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>La media pasa de 17 a 44 minutos. El puesto no cambia: sigue siendo el último.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">17 / 39</span></div>
-</section>
-<section class="diapo ">
-    
-    <div class="marco">
-        <div class="cabecera">
-            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
-                </svg></div>
-            <div><div class="antetitulo">Rangos</div><h2>El rango es el puesto, y los empates se promedian</h2></div>
-        </div>
-        <div class="cuerpo"><p>Tiempos <strong>3, 7, 7, 9, 12, 12, 12, 30</strong>: los sietes reciben 2,5 y los doces, 6.</p>
-<p>$$\sum_{i=1}^{n}R_i=\frac{n(n+1)}{2}$$</p></div>
-        
-    </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 272</span></span><span class="num">18 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">20 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -1664,22 +1699,22 @@ cat("¿Cambian al tomar logaritmos?", cambian, "\n")
 <p><small>Datos ilustrativos.</small></p></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">19 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">21 / 43</span></div>
 </section>
-<section class="diapo pregunta">
+<section class="diapo ">
     
     <div class="marco">
         <div class="cabecera">
             <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
                 </svg></div>
-            <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>R1 · Traza</span></div><h2>¿Qué rangos tienen 5, 8, 8, 8, 11 y 40, y cuánto suman?</h2></div>
+            <div><div class="antetitulo">Rangos</div><h2>El rango es el puesto, y los empates se promedian</h2></div>
         </div>
-        <div class="cuerpo"><p>Escriba los seis rangos antes de ver la respuesta.</p>
-<div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>1, 3, 3, 3, 5 y 6. Suman 21, que es 6 · 7 / 2.</p></div></div></div></div>
+        <div class="cuerpo"><p>Tiempos <strong>3, 7, 7, 9, 12, 12, 12, 30</strong>: los sietes reciben 2,5 y los doces, 6.</p>
+<p>$$\sum_{i=1}^{n}R_i=\frac{n(n+1)}{2}$$</p></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">20 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 272</span></span><span class="num">22 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -1697,7 +1732,7 @@ cat("¿Cambian al tomar logaritmos?", cambian, "\n")
 <div class="cita"><p>Es una pérdida cuando la distancia es la pregunta.</p></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">21 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">23 / 43</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -1734,7 +1769,7 @@ cat("¿Cambian al tomar logaritmos?", cambian, "\n")
             <h2>La prueba binomial</h2>
             <div class="gancho"><p>¿Puede una diferencia de poco más de un punto ser a la vez segura y pequeña?</p></div>
             <a class="enlace-material" href="../01_ENP_Escalas_rangos_y_supuestos.html" target="_blank" rel="noopener" data-indice="4"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 4. La prueba binomial <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">22 / 39</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">24 / 43</span></div>
         </div>
     </div>
 </section>
@@ -1758,7 +1793,44 @@ cat("¿Cambian al tomar logaritmos?", cambian, "\n")
 </ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 124-125</span></span><span class="num">23 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 124-125</span></span><span class="num">25 / 43</span></div>
+</section>
+<section class="diapo pregunta">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="2"/>
+                    <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
+                    <line x1="14" y1="7" x2="18" y2="7"/>
+                    <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
+                    <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
+                </svg></div>
+            <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>Contar</span></div><h2>Una moneda cae cara 8 veces de 10. ¿Está cargada?</h2></div>
+        </div>
+        <div class="cuerpo"><p>Con una moneda justa hay 1024 listas de diez lanzamientos.</p>
+<div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>8 o más caras: 45 + 10 + 1 = 56 listas. Con el otro lado, 112 de 1024: p-valor 0,109. No se rechaza.</p></div></div></div></div>
+        
+    </div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">26 / 43</span></div>
+</section>
+<section class="diapo plena">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="2"/>
+                    <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
+                    <line x1="14" y1="7" x2="18" y2="7"/>
+                    <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
+                    <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
+                </svg></div>
+            <div><div class="antetitulo">La prueba binomial</div><h2>Los resultados tan extremos como 8 caras suman 112 listas</h2></div>
+        </div>
+        <div class="cuerpo"><figure class="figura" style="--alto:440px"><div class="grafica" data-fuente="fig-caras"></div><figcaption>Número de listas según el número de caras</figcaption></figure></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Elaboración propia</span></span><span class="num">27 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -1771,24 +1843,24 @@ cat("¿Cambian al tomar logaritmos?", cambian, "\n")
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
                 </svg></div>
-            <div><div class="antetitulo">La prueba binomial</div><h2>Ocho éxitos en diez intentos dan p = 0,109</h2></div>
+            <div><div class="antetitulo">La prueba binomial</div><h2>Ocho de diez: 80 % de éxitos, de 44 a 97 %</h2></div>
         </div>
         <div class="cuerpo"><div class="columnas centradas" style="grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)">
 <div class="col"><ul>
-<li>Cola de 8 o más: 45 + 10 + 1 = 56</li>
-<li>Secuencias posibles: 1024</li>
-<li>Dos colas: 112 / 1024 = <strong>0,109</strong></li>
+<li>p-valor 0,109: no se rechaza 1/2</li>
+<li>Efecto: 30 puntos sobre 50 %</li>
+<li>Intervalo muy ancho: son diez casos</li>
 </ul></div>
 <div class="col"><div class="codigo" data-lang="r" data-foco=""><div class="codigo-cabecera"><span class="codigo-titulo"><i aria-hidden="true" class="fas fa-chart-line"></i>Ocho de diez</span><button class="btn-copiar" title="Copiar"><i aria-hidden="true" class="fas fa-copy"></i> Copiar</button></div><pre><code>n &lt;- 10; exitos &lt;- 8
-cola &lt;- sum(choose(n, exitos:n)) / 2^n
-2 * cola
+prueba &lt;- binom.test(exitos, n, p = 0.5)
+prueba$p.value
 #&gt; [1] 0.109375
-binom.test(exitos, n, p = 0.5)$p.value
-#&gt; [1] 0.109375</code></pre></div></div>
+round(100 * prueba$conf.int[1:2])
+#&gt; [1] 44 97</code></pre></div></div>
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">24 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">28 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -1809,11 +1881,11 @@ cat(sprintf("Proporción: %.2f %%\n", 100 * prueba$estimate))
 ic &lt;- 100 * prueba$conf.int
 cat(sprintf("IC 95 %%: %.2f a %.2f\n", ic[1], ic[2]))
 #&gt; IC 95 %: 51.14 a 51.43
-cat(sprintf("p = %.2g\n", prueba$p.value))
-#&gt; p = 2e-67</code></pre></div></div>
+cat(sprintf("p-valor = %.2g\n", prueba$p.value))
+#&gt; p-valor = 2e-67</code></pre></div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: DANE, Estadísticas Vitales 2024; sin los 22 casos indeterminados</span></span><span class="num">25 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: DANE, Estadísticas Vitales 2024; sin los 22 casos indeterminados</span></span><span class="num">29 / 43</span></div>
 </section>
 <section class="diapo dato">
     <div class="marco">
@@ -1822,7 +1894,7 @@ cat(sprintf("p = %.2g\n", prueba$p.value))
         <h2>puntos sobre 50 %: ese es el tamaño del efecto</h2>
         <div class="cuerpo"><p>El p-valor de 2·10⁻⁶⁷ no agranda la diferencia.</p></div>
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: DANE, Estadísticas Vitales 2024</span></span><span class="num">26 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: DANE, Estadísticas Vitales 2024</span></span><span class="num">30 / 43</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1844,28 +1916,7 @@ cat(sprintf("p = %.2g\n", prueba$p.value))
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>La B, que da la cifra y su margen. «Muy» traduce un p-valor pequeño y el lector entiende «grande».</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">27 / 39</span></div>
-</section>
-<section class="diapo pregunta">
-    
-    <div class="marco">
-        <div class="cabecera">
-            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="2" width="20" height="20" rx="2"/>
-                    <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
-                    <line x1="14" y1="7" x2="18" y2="7"/>
-                    <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
-                    <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg></div>
-            <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>R3 · Audite a la IA</span></div><h2>40 pacientes califican 5 sesiones cada uno. ¿Sirve binom.test con 128 de 200?</h2></div>
-        </div>
-        <div class="cuerpo"><div class="codigo" data-lang="r" data-foco=""><div class="codigo-cabecera"><span class="codigo-titulo"><i aria-hidden="true" class="fas fa-chart-line"></i>Lo que escribió la IA</span><button class="btn-copiar" title="Copiar"><i aria-hidden="true" class="fas fa-copy"></i> Copiar</button></div><pre><code>exitos &lt;- sum(mejoro)         # 128
-sesiones &lt;- length(mejoro)    # 200
-prueba &lt;- binom.test(exitos, sesiones, p = 0.5)</code></pre></div>
-<div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>No: dependencia ignorada. Las 200 sesiones vienen de 40 personas; habría que definir un resultado por paciente.</p></div></div></div></div>
-        
-    </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">28 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">31 / 43</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -1902,7 +1953,7 @@ prueba &lt;- binom.test(exitos, sesiones, p = 0.5)</code></pre></div>
             <h2>La prueba del signo</h2>
             <div class="gancho"><p>¿Se puede decir algo sobre la mediana usando solo quién quedó arriba y quién abajo?</p></div>
             <a class="enlace-material" href="../01_ENP_Escalas_rangos_y_supuestos.html" target="_blank" rel="noopener" data-indice="5"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 5. La prueba del signo <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">29 / 39</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">32 / 43</span></div>
         </div>
     </div>
 </section>
@@ -1924,7 +1975,7 @@ prueba &lt;- binom.test(exitos, sesiones, p = 0.5)</code></pre></div>
 </ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 157-159</span></span><span class="num">30 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 157-159</span></span><span class="num">33 / 43</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1941,7 +1992,26 @@ prueba &lt;- binom.test(exitos, sesiones, p = 0.5)</code></pre></div>
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Un «más», nueve «menos» y dos empates: n = 10. p = 2 · 11/1024 = 0,0215.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">31 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">34 / 43</span></div>
+</section>
+<section class="diapo pregunta">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="20" x2="12" y2="10"/>
+                    <line x1="18" y1="20" x2="18" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="16"/>
+                </svg></div>
+            <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>R3 · Audite a la IA</span></div><h2>40 pacientes califican 5 sesiones cada uno. ¿Sirve binom.test con 128 de 200?</h2></div>
+        </div>
+        <div class="cuerpo"><div class="codigo" data-lang="r" data-foco=""><div class="codigo-cabecera"><span class="codigo-titulo"><i aria-hidden="true" class="fas fa-chart-line"></i>Lo que escribió la IA</span><button class="btn-copiar" title="Copiar"><i aria-hidden="true" class="fas fa-copy"></i> Copiar</button></div><pre><code>exitos &lt;- sum(mejoro)         # 128
+sesiones &lt;- length(mejoro)    # 200
+prueba &lt;- binom.test(exitos, sesiones, p = 0.5)</code></pre></div>
+<div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>No: dependencia ignorada. Las 200 sesiones vienen de 40 personas; habría que definir un resultado por paciente.</p></div></div></div></div>
+        
+    </div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">35 / 43</span></div>
 </section>
 <section class="diapo plena">
     
@@ -1957,7 +2027,7 @@ prueba &lt;- binom.test(exitos, sesiones, p = 0.5)</code></pre></div>
         <div class="cuerpo"><figure class="figura" style="--alto:440px"><div class="grafica" data-fuente="fig-consultas"></div><figcaption>Consultas prenatales; la línea punteada marca 8 y en gris están los empates</figcaption></figure></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: DANE, Estadísticas Vitales 2024; muestra de 60 madres, régimen subsidiado</span></span><span class="num">32 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: DANE, Estadísticas Vitales 2024; muestra de 60 madres, régimen subsidiado</span></span><span class="num">36 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -1968,20 +2038,20 @@ prueba &lt;- binom.test(exitos, sesiones, p = 0.5)</code></pre></div>
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
                 </svg></div>
-            <div><div class="antetitulo">La prueba del signo</div><h2>41 por debajo, 9 en 8 y 10 por encima: p = 0,000015</h2></div>
+            <div><div class="antetitulo">La prueba del signo</div><h2>41 por debajo, 9 en 8 y 10 por encima: p-valor 0,000015</h2></div>
         </div>
         <div class="cuerpo"><div class="codigo" data-lang="r" data-foco="3"><div class="codigo-cabecera"><span class="codigo-titulo"><i aria-hidden="true" class="fas fa-chart-line"></i>Prueba del signo y su efecto</span><button class="btn-copiar" title="Copiar"><i aria-hidden="true" class="fas fa-copy"></i> Copiar</button></div><pre><code># x: consultas de las 60 madres
 arriba &lt;- sum(x &gt; 8); abajo &lt;- sum(x &lt; 8)
 prueba &lt;- binom.test(arriba, arriba + abajo)
-cat(sprintf("p = %.2g\n", prueba$p.value))
-#&gt; p = 1.5e-05
+cat(sprintf("p-valor = %.2g\n", prueba$p.value))
+#&gt; p-valor = 1.5e-05
 ic &lt;- 100 * prueba$conf.int
 cat(sprintf("Sin empates, por encima: %.1f %% (IC 95 %%: %.1f a %.1f)\n",
             100 * prueba$estimate, ic[1], ic[2]))
 #&gt; Sin empates, por encima: 19.6 % (IC 95 %: 9.8 a 33.1)</code></pre></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">33 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">37 / 43</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1998,7 +2068,7 @@ cat(sprintf("Sin empates, por encima: %.1f %% (IC 95 %%: %.1f a %.1f)\n",
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>La mediana es 8, pero los «menos» son nueve veces los «más». La prueba compara los dos lados.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">34 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">38 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -2014,11 +2084,12 @@ cat(sprintf("Sin empates, por encima: %.1f %% (IC 95 %%: %.1f a %.1f)\n",
         <div class="cuerpo"><ul>
 <li>Se ordenan los 60 datos</li>
 <li>Extremos: los puestos 22 y 39, según Bin(60, 1/2)</li>
-<li>Cobertura de al menos <strong>97,3 %</strong>: con puestos enteros no sale 95 % justo</li>
+<li>Cada lado falla con probabilidad 0,0137: cobertura de al menos <strong>97,3 %</strong></li>
+<li>Con 23 y 38 bajaría a 94,8 %: no alcanza</li>
 </ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 143</span></span><span class="num">35 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 143</span></span><span class="num">39 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -2031,11 +2102,11 @@ cat(sprintf("Sin empates, por encima: %.1f %% (IC 95 %%: %.1f a %.1f)\n",
                 </svg></div>
             <div><div class="antetitulo">La prueba del signo</div><h2>La frase completa lleva efecto, incertidumbre y población</h2></div>
         </div>
-        <div class="cuerpo"><div class="cita"><p>La mediana de consultas en la muestra fue 6 (de 5 a 7, nivel 97,3 %). Por debajo de 8 quedó el 68 % de las madres, en 8 el 15 % y por encima el 17 % (prueba del signo, p = 0,000015).</p></div>
+        <div class="cuerpo"><div class="cita"><p>La mediana de consultas en la muestra fue 6 (de 5 a 7, nivel 97,3 %). Por debajo de 8 quedó el 68 % de las madres, en 8 el 15 % y por encima el 17 % (prueba del signo, p-valor = 0,000015).</p></div>
 <p>Habla de las madres subsidiadas del registro de 2024, de donde salió el sorteo.</p></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">36 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">40 / 43</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2051,7 +2122,7 @@ cat(sprintf("Sin empates, por encima: %.1f %% (IC 95 %%: %.1f a %.1f)\n",
         <div class="cuerpo"><div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Queda igual: los empates no entran en n ni en S. Sí cambian los porcentajes, que por eso se informan.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">37 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">41 / 43</span></div>
 </section>
 <section class="diapo ">
     
@@ -2077,7 +2148,7 @@ cat(sprintf("Sin empates, por encima: %.1f %% (IC 95 %%: %.1f a %.1f)\n",
 </div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Capítulo 1, sección 5</span></span><span class="num">38 / 39</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Capítulo 1, sección 5</span></span><span class="num">42 / 43</span></div>
 </section>
 <section class="diapo cierre">
     <div class="brillo"></div>
@@ -2094,12 +2165,13 @@ cat(sprintf("Sin empates, por encima: %.1f %% (IC 95 %%: %.1f a %.1f)\n",
 <li>No todo lo que se calcula significa algo: manda la escala</li>
 <li>No paramétrico supone menos, no nada</li>
 <li>Los rangos guardan el orden y pierden la distancia</li>
+<li>Un p-valor se puede contar, y va con tamaño e intervalo</li>
 <li>Binomial para una proporción; signo para quién queda arriba y abajo</li>
 <li>Toda conclusión dice tamaño, incertidumbre y población</li>
 </ul></div>
         <div class="firma-cierre">Javier Mauricio Sierra</div>
     </div>
-    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">39 / 39</span></div>
+    <div class="pie"><span class="sello">Capítulo 01 · Escalas, rangos y supuestos</span><span>Estadística No Paramétrica · USTA</span><span class="num">43 / 43</span></div>
 </section>
         </div>
     </main>
@@ -2148,7 +2220,7 @@ cat(sprintf("Sin empates, por encima: %.1f %% (IC 95 %%: %.1f a %.1f)\n",
         </div>
     </div>
 
-    <script id="datos-mazo" type="application/json">{"config": {"asignatura": "Estadística No Paramétrica", "numero": "01", "titulo": "Escalas, rangos y supuestos", "ra": "RA1", "horas": 3, "stack": [], "institucion": "Universidad Santo Tomás", "sigla": "USTA", "unidad": "Capítulo", "duracion": 90.0, "storageKey": "enp_cap01_escalas"}, "diapos": [{"titulo": "Portada", "seccion": "", "k": -1, "notas": ""}, {"titulo": "Hoja de ruta", "seccion": "", "k": -1, "notas": ""}, {"titulo": "¿Tiene sentido todo lo que se puede calcular con un número?", "seccion": "", "k": -1, "notas": "<p>Pedir un ejemplo de promedio sin sentido y anotarlo en el tablero; el cierre vuelve a él. Transición: un caso donde el promedio decide quién está peor.<\/p>"}, {"titulo": "Escalas de medida", "seccion": "Escalas de medida", "k": 0, "notas": ""}, {"titulo": "Grupo A: tres dolores moderados. Grupo B: dos leves y uno intenso. ¿Quién está peor?", "seccion": "Escalas de medida", "k": 0, "notas": "<p>Datos ilustrativos. Que voten antes de revelar. Transición: se comprueba con seis líneas.<\/p>"}, {"titulo": "Cambiar el código invierte las medias y deja las medianas", "seccion": "Escalas de medida", "k": 0, "notas": "<p>Las medias se invierten. Con tres casos la mediana es el dato central y renumerar no lo mueve. Con tamaño par la mediana promedia los dos centrales y sí usa distancias. Transición: esto tiene nombre.<\/p>"}, {"titulo": "Cada escala admite unas comparaciones y no otras", "seccion": "Escalas de medida", "k": 0, "notas": "<p>Cada escala admite también lo de las de arriba. No hay acuerdo universal sobre las cuatro (Conover, p. 75). Transición: clasifiquen ustedes.<\/p>"}, {"titulo": "¿Cuál es la escala más exigente que admite cada variable?", "seccion": "Escalas de medida", "k": 0, "notas": "<p>El Apgar suele generar discusión. Transición: es una decisión y hay que decirla.<\/p>"}, {"titulo": "En este curso el Apgar es ordinal", "seccion": "Escalas de medida", "k": 0, "notas": "<p>El Apgar informa el estado del recién nacido. Transición: si no se promedia, ¿qué métodos sirven y qué exigen?<\/p>"}, {"titulo": "Supuestos y población", "seccion": "Supuestos y población", "k": 1, "notas": ""}, {"titulo": "No paramétrico: sin suponer una familia de pocos parámetros", "seccion": "Supuestos y población", "k": 1, "notas": "<p>Advertir que una definición precisa es difícil. «Libre de distribución» se refiere al estadístico bajo la nula. Transición: qué pide cada prueba.<\/p>"}, {"titulo": "Todas piden observaciones independientes", "seccion": "Supuestos y población", "k": 1, "notas": "<p>Las dos últimas filas son un adelanto. No pedir normalidad no garantiza ganar: con colas livianas la t suele tener igual o mayor potencia (capítulo 6). Transición: un caso.<\/p>"}, {"titulo": "No paramétrico supone menos, no nada", "seccion": "Supuestos y población", "k": 1, "notas": "<p>Regla para todo el semestre. Transición: un caso donde se olvida.<\/p>"}, {"titulo": "300 calificaciones voluntarias de 80 pacientes. ¿Basta con la prueba del signo?", "seccion": "Supuestos y población", "k": 1, "notas": "<p>Salida posible: una respuesta por persona y conclusión limitada a quienes responden. Transición: a quién se generaliza.<\/p>"}, {"titulo": "La conclusión vale para la población de la que salió el sorteo", "seccion": "Supuestos y población", "k": 1, "notas": "<p>Población objetivo frente a muestreada. Los datos del curso son el registro de 2024: 453 901 nacidos vivos. Esta declaración vale para todo el semestre.<\/p>"}, {"titulo": "Rangos", "seccion": "Rangos", "k": 2, "notas": ""}, {"titulo": "Alguien esperó 21 minutos y se anotó 210. ¿Qué cambia: la media, la mediana o su puesto?", "seccion": "Rangos", "k": 2, "notas": "<p>El laboratorio R9 del material deja mover el dato. Transición: ese puesto es el rango.<\/p>"}, {"titulo": "El rango es el puesto, y los empates se promedian", "seccion": "Rangos", "k": 2, "notas": "<p>Hacerlo en el tablero: puestos 2 y 3 para los sietes; 5, 6 y 7 para los doces. La suma no cambia al promediar. Transición: en R.<\/p>"}, {"titulo": "En R y en Python, los empates salen promediados", "seccion": "Rangos", "k": 2, "notas": "<p>En Python es scipy.stats.rankdata. Transición: ahora a mano, ustedes.<\/p>"}, {"titulo": "¿Qué rangos tienen 5, 8, 8, 8, 11 y 40, y cuánto suman?", "seccion": "Rangos", "k": 2, "notas": "<p>Los tres ochos ocupan los puestos 2, 3 y 4. Transición: qué se ganó y qué se perdió.<\/p>"}, {"titulo": "Los rangos guardan el orden y pierden la distancia", "seccion": "Rangos", "k": 2, "notas": "<p>Ejemplo de pérdida: el total de minutos que costó el turno. Preguntar qué transformación sí cambia los rangos: 1/x con valores positivos. Transición: antes de rangos, contemos.<\/p>"}, {"titulo": "La prueba binomial", "seccion": "La prueba binomial", "k": 3, "notas": ""}, {"titulo": "Bajo la hipótesis nula, el número de éxitos es binomial", "seccion": "La prueba binomial", "k": 3, "notas": "<p>El valor p₀ se fija antes de mirar. Con p₀ = 1/2 la distribución es simétrica y coincide con lo que imprimen R y SciPy; el capítulo 2 vuelve sobre esto. Transición: a mano.<\/p>"}, {"titulo": "Ocho éxitos en diez intentos dan p = 0,109", "seccion": "La prueba binomial", "k": 3, "notas": "<p>Datos ilustrativos. Transición: la misma función con 453 879 casos.<\/p>"}, {"titulo": "En 2024, el 51,29 % de los nacidos fueron varones", "seccion": "La prueba binomial", "k": 3, "notas": "<p>El intervalo es el de Clopper-Pearson. Se trata el año como muestra, según la declaración de la sección 2; los partos múltiples (cerca del 2 %) rompen un poco la independencia. Transición: ¿cuánto es eso?<\/p>"}, {"titulo": "puntos sobre 50 %: ese es el tamaño del efecto", "seccion": "La prueba binomial", "k": 3, "notas": "<p>El p-valor dice que un resultado así sería rarísimo si p fuera 1/2. Transición: cómo se redacta.<\/p>"}, {"titulo": "¿Cuál de las dos frases deja juzgar el tamaño de la diferencia?", "seccion": "La prueba binomial", "k": 3, "notas": "<p>Volver a la periodista y su editor. Transición: ¿y si los casos no son independientes?<\/p>"}, {"titulo": "40 pacientes califican 5 sesiones cada uno. ¿Sirve binom.test con 128 de 200?", "seccion": "La prueba binomial", "k": 3, "notas": "<p>El intervalo sale más estrecho y el p-valor más pequeño de lo que justifican 40 personas. Transición: la binomial también sirve para una mediana.<\/p>"}, {"titulo": "La prueba del signo", "seccion": "La prueba del signo", "k": 4, "notas": ""}, {"titulo": "La prueba del signo es la binomial con probabilidad 1/2", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Pide observaciones independientes, de una misma población, y la referencia fijada antes de mirar. Transición: a mano con doce casos.<\/p>"}, {"titulo": "Doce madres contra 8 consultas: ¿qué n usa la binomial y cuánto vale p?", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Datos ilustrativos. Transición: ahora 60 madres reales.<\/p>"}, {"titulo": "La mayoría de las 60 madres quedó por debajo de ocho", "seccion": "La prueba del signo", "k": 4, "notas": "<p>La OMS recomienda un mínimo de ocho contactos; no se afirma que consulta y contacto sean lo mismo. Cada fila del registro es un nacido vivo. Transición: la prueba.<\/p>"}, {"titulo": "41 por debajo, 9 en 8 y 10 por encima: p = 0,000015", "seccion": "La prueba del signo", "k": 4, "notas": "<p>El programa completo, con la creación de x, está en la sección 5. De 51 madres que no están en 8, solo 10 la superan. Transición: ¿es esto una prueba sobre la mediana?<\/p>"}, {"titulo": "¿Cuál es la mediana de estos 100 datos y qué ve la prueba del signo?", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Para contrastar la mediana contando los empates está la prueba de cuantiles (Conover, pp. 136-137). Transición: la mediana también lleva intervalo.<\/p>"}, {"titulo": "La mediana fue 6, con intervalo de 5 a 7", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Los datos en esos puestos son 5 y 7. La cobertura es la probabilidad de que un intervalo así contenga la mediana de la población. Transición: armar la frase completa.<\/p>"}, {"titulo": "La frase completa lleva efecto, incertidumbre y población", "seccion": "La prueba del signo", "k": 4, "notas": "<p>En la tabla completa la mediana es 6 y, sin empates, supera 8 el 14,6 %, dentro del intervalo 9,8 a 33,1. Transición: una última trampa.<\/p>"}, {"titulo": "Si se agregan 20 madres con exactamente 8, ¿qué le pasa al p-valor?", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Transición: el orden de trabajo.<\/p>"}, {"titulo": "Primero lo que no depende de ver los datos", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Es el ejercicio R5. Transición: volver a la pregunta del principio.<\/p>"}, {"titulo": "Lo que se llevan hoy", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Volver al ejemplo anotado al principio y preguntar qué lo arreglaría. Trabajo independiente: laboratorios, retos R7, comparación de funciones, sección 6 sobre uso de IA, cuestionario y taller 1.<\/p>"}], "secciones": [{"titulo": "Escalas de medida", "icono": "Table", "primera": 3, "diapos": [3, 4, 5, 6, 7, 8]}, {"titulo": "Supuestos y población", "icono": "Scale", "primera": 9, "diapos": [9, 10, 11, 12, 13, 14]}, {"titulo": "Rangos", "icono": "Layers", "primera": 15, "diapos": [15, 16, 17, 18, 19, 20]}, {"titulo": "La prueba binomial", "icono": "Binary", "primera": 21, "diapos": [21, 22, 23, 24, 25, 26, 27]}, {"titulo": "La prueba del signo", "icono": "BarChart", "primera": 28, "diapos": [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38]}], "iconos": {"BookOpen": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/>\n                    <path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>\n                <\/svg>", "Binary": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2\"/>\n                    <line x1=\"6\" y1=\"7\" x2=\"10\" y2=\"7\"/><line x1=\"8\" y1=\"5\" x2=\"8\" y2=\"9\"/>\n                    <line x1=\"14\" y1=\"7\" x2=\"18\" y2=\"7\"/>\n                    <line x1=\"6\" y1=\"13\" x2=\"10\" y2=\"13\"/><line x1=\"6\" y1=\"17\" x2=\"10\" y2=\"17\"/><line x1=\"14\" y1=\"17\" x2=\"18\" y2=\"17\"/>\n                    <line x1=\"14\" y1=\"13\" x2=\"18\" y2=\"13\"/><line x1=\"16\" y1=\"11\" x2=\"16\" y2=\"15\"/>\n                <\/svg>", "Cpu": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/>\n                    <rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/>\n                    <path d=\"M9 2v2\"/><path d=\"M15 2v2\"/><path d=\"M9 20v2\"/><path d=\"M15 20v2\"/>\n                    <path d=\"M2 9h2\"/><path d=\"M2 15h2\"/><path d=\"M20 9h2\"/><path d=\"M20 15h2\"/>\n                <\/svg>", "Calculator": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/>\n                    <line x1=\"8\" y1=\"6\" x2=\"16\" y2=\"6\"/><line x1=\"8\" y1=\"10\" x2=\"8\" y2=\"14\"/>\n                    <line x1=\"12\" y1=\"10\" x2=\"12\" y2=\"14\"/><line x1=\"16\" y1=\"10\" x2=\"16\" y2=\"14\"/>\n                    <line x1=\"8\" y1=\"18\" x2=\"16\" y2=\"18\"/>\n                <\/svg>", "Award": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"8\" r=\"7\"/>\n                    <polyline points=\"8.21 13.89 7 23 12 20 17 23 15.79 13.88\"/>\n                <\/svg>", "HelpCircle": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"/>\n                    <path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/>\n                    <line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/>\n                <\/svg>", "TrendingUp": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"23 6 13.5 15.5 8.5 10.5 1 18\"/>\n                    <polyline points=\"17 6 23 6 23 12\"/>\n                <\/svg>", "BarChart": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"10\"/>\n                    <line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"4\"/>\n                    <line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"16\"/>\n                <\/svg>", "Activity": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"22 12 18 12 15 21 9 3 6 12 2 12\"/>\n                <\/svg>", "Layers": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/>\n                <\/svg>", "Table": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"10\" y1=\"9\" x2=\"10\" y2=\"21\"/>\n                <\/svg>", "Clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"/>\n                    <polyline points=\"12 6 12 12 16 14\"/>\n                <\/svg>", "Bug": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"8\" y=\"6\" width=\"8\" height=\"14\" rx=\"4\"/>\n                    <path d=\"M8 12H3\"/><path d=\"M21 12h-5\"/><path d=\"M8 17l-4 3\"/><path d=\"M16 17l4 3\"/>\n                    <path d=\"M8 8L5 5\"/><path d=\"M16 8l3-3\"/>\n                <\/svg>", "Scale": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"21\"/>\n                    <line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"6\"/>\n                    <path d=\"M6 6 2 14a4 4 0 0 0 8 0z\"/>\n                    <path d=\"M18 6l-4 8a4 4 0 0 0 8 0z\"/>\n                <\/svg>", "Sliders": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"4\" y1=\"21\" x2=\"4\" y2=\"14\"/><line x1=\"4\" y1=\"10\" x2=\"4\" y2=\"3\"/>\n                    <line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"3\"/>\n                    <line x1=\"20\" y1=\"21\" x2=\"20\" y2=\"16\"/><line x1=\"20\" y1=\"12\" x2=\"20\" y2=\"3\"/>\n                    <line x1=\"1\" y1=\"14\" x2=\"7\" y2=\"14\"/><line x1=\"9\" y1=\"8\" x2=\"15\" y2=\"8\"/><line x1=\"17\" y1=\"16\" x2=\"23\" y2=\"16\"/>\n                <\/svg>", "ChevronLeft": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"15 18 9 12 15 6\"/>\n                <\/svg>", "ChevronRight": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"9 18 15 12 9 6\"/>\n                <\/svg>", "Workflow": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1\"/>\n                    <path d=\"M9 6h3a3 3 0 0 1 3 3v6\"/><path d=\"M6 9v3a3 3 0 0 0 3 3h3\"/>\n                <\/svg>", "ArrowDownUp": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M7 3v18\"/><polyline points=\"3 7 7 3 11 7\"/>\n                    <path d=\"M17 21V3\"/><polyline points=\"13 17 17 21 21 17\"/>\n                <\/svg>", "GitBranch": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"6\" y1=\"3\" x2=\"6\" y2=\"15\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>\n                    <path d=\"M18 9a9 9 0 0 1-9 9\"/>\n                <\/svg>", "Repeat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"17 1 21 5 17 9\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/>\n                    <polyline points=\"7 23 3 19 7 15\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/>\n                <\/svg>", "FileCode": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/>\n                    <polyline points=\"10 12 8 14 10 16\"/><polyline points=\"14 12 16 14 14 16\"/>\n                <\/svg>", "Grid": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"3\" y1=\"15\" x2=\"21\" y2=\"15\"/>\n                    <line x1=\"9\" y1=\"3\" x2=\"9\" y2=\"21\"/><line x1=\"15\" y1=\"3\" x2=\"15\" y2=\"21\"/>\n                <\/svg>", "FunctionSquare": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <path d=\"M9 17c0-4 1-9 3-9\"/><line x1=\"8\" y1=\"12\" x2=\"14\" y2=\"12\"/>\n                <\/svg>"}, "graficas": {"fig-consultas": {"data": [{"x": [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15], "y": [1, 3, 1, 7, 11, 10, 8, 9, 5, 2, 1, 1, 1], "type": "bar", "marker": {"color": ["#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#94A3B8", "#BE185D", "#BE185D", "#BE185D", "#BE185D", "#BE185D"]}, "hovertemplate": "%{x} consultas: %{y} madres<extra><\/extra>"}], "layout": {"margin": {"t": 20, "r": 15, "b": 45, "l": 45}, "separators": ",.", "showlegend": false, "xaxis": {"title": "Consultas prenatales", "dtick": 1}, "yaxis": {"title": "Madres"}, "shapes": [{"type": "line", "x0": 8, "x1": 8, "yref": "paper", "y0": 0, "y1": 1, "line": {"color": "#0F172A", "width": 2, "dash": "dash"}}]}}}}</script>
+    <script id="datos-mazo" type="application/json">{"config": {"asignatura": "Estadística No Paramétrica", "numero": "01", "titulo": "Escalas, rangos y supuestos", "ra": "RA1", "horas": 3, "stack": [], "institucion": "Universidad Santo Tomás", "sigla": "USTA", "unidad": "Capítulo", "duracion": 175.0, "storageKey": "enp_cap01_escalas"}, "diapos": [{"titulo": "Portada", "seccion": "", "k": -1, "notas": ""}, {"titulo": "Hoja de ruta", "seccion": "", "k": -1, "notas": ""}, {"titulo": "Las siete pasaron de 10 minutos y la prueba no lo ve. ¿Por qué?", "seccion": "", "k": -1, "notas": "<p>Recoger explicaciones antes de seguir: suele salir el 90. La media es 23,9 y la desviación 29,2. Transición: contemos.<\/p>"}, {"titulo": "Contando, el p-valor es 2 de 128", "seccion": "", "k": -1, "notas": "<p>La t habla del promedio y el conteo de la mitad de la gente: no preguntan lo mismo. Si importan los minutos totales, el promedio es la cifra. Transición: antes de contar, qué se puede hacer con cada tipo de número.<\/p>"}, {"titulo": "Escalas de medida", "seccion": "Escalas de medida", "k": 0, "notas": ""}, {"titulo": "Grupo A: tres dolores moderados. Grupo B: dos leves y uno intenso. ¿Quién está peor?", "seccion": "Escalas de medida", "k": 0, "notas": "<p>Datos ilustrativos. Que voten antes de revelar. Transición: se comprueba con seis líneas.<\/p>"}, {"titulo": "Cambiar el código invierte las medias y deja las medianas", "seccion": "Escalas de medida", "k": 0, "notas": "<p>Las medias se invierten. Con tres casos la mediana es el dato central y renumerar no lo mueve. Con tamaño par la mediana promedia los dos centrales y sí usa distancias. Transición: esto tiene nombre.<\/p>"}, {"titulo": "Cada escala admite unas comparaciones y no otras", "seccion": "Escalas de medida", "k": 0, "notas": "<p>Cada escala admite también lo de las de arriba. No hay acuerdo universal sobre las cuatro (Conover, p. 75). Transición: clasifiquen ustedes.<\/p>"}, {"titulo": "¿Cuál es la escala más exigente que admite cada variable?", "seccion": "Escalas de medida", "k": 0, "notas": "<p>El Apgar suele generar discusión. Transición: es una decisión y hay que decirla.<\/p>"}, {"titulo": "En este curso el Apgar es ordinal", "seccion": "Escalas de medida", "k": 0, "notas": "<p>El Apgar informa el estado del recién nacido. Transición: si no se promedia, ¿qué métodos sirven y qué exigen?<\/p>"}, {"titulo": "Supuestos y población", "seccion": "Supuestos y población", "k": 1, "notas": ""}, {"titulo": "Todas piden observaciones independientes", "seccion": "Supuestos y población", "k": 1, "notas": "<p>Las dos últimas filas son un adelanto. No pedir normalidad no garantiza ganar: con colas livianas la t suele tener igual o mayor potencia (capítulo 6). Transición: un caso.<\/p>"}, {"titulo": "Contar protege ante datos raros y pierde las distancias", "seccion": "Supuestos y población", "k": 1, "notas": "<p>32 resultados posibles, 2 extremos. La t llega más lejos porque usa las distancias y supone normalidad. Con colas livianas suele tener igual o mayor potencia (capítulo 6). Transición: lo que no se quita.<\/p>"}, {"titulo": "No paramétrico supone menos, no nada", "seccion": "Supuestos y población", "k": 1, "notas": "<p>Regla para todo el semestre. Transición: un caso donde se olvida.<\/p>"}, {"titulo": "300 calificaciones voluntarias de 80 pacientes. ¿Basta con la prueba del signo?", "seccion": "Supuestos y población", "k": 1, "notas": "<p>Salida posible: una respuesta por persona y conclusión limitada a quienes responden. Transición: a quién se generaliza.<\/p>"}, {"titulo": "La conclusión vale para la población de la que salió el sorteo", "seccion": "Supuestos y población", "k": 1, "notas": "<p>Población objetivo frente a muestreada. Los datos del curso son el registro de 2024: 453 901 nacidos vivos. Esta declaración vale para todo el semestre.<\/p>"}, {"titulo": "Rangos", "seccion": "Rangos", "k": 2, "notas": ""}, {"titulo": "¿Qué rangos tienen 5, 8, 8, 8, 11 y 40, y cuánto suman?", "seccion": "Rangos", "k": 2, "notas": "<p>Los tres ochos ocupan los puestos 2, 3 y 4. Transición: qué se ganó y qué se perdió.<\/p>"}, {"titulo": "Tiempos 3, 7, 7, 9, 12, 12, 12 y 30: ¿qué puesto recibe cada uno?", "seccion": "Rangos", "k": 2, "notas": "<p>En el tablero: puestos 2 y 3 para los sietes; 5, 6 y 7 para los doces. Cuatro parejas de 9 dan 36. Transición: la regla.<\/p>"}, {"titulo": "Alguien esperó 21 minutos y se anotó 210. ¿Qué cambia: la media, la mediana o su puesto?", "seccion": "Rangos", "k": 2, "notas": "<p>El laboratorio R9 del material deja mover el dato. Transición: ese puesto es el rango.<\/p>"}, {"titulo": "En R y en Python, los empates salen promediados", "seccion": "Rangos", "k": 2, "notas": "<p>En Python es scipy.stats.rankdata. Transición: ahora a mano, ustedes.<\/p>"}, {"titulo": "El rango es el puesto, y los empates se promedian", "seccion": "Rangos", "k": 2, "notas": "<p>Hacerlo en el tablero: puestos 2 y 3 para los sietes; 5, 6 y 7 para los doces. La suma no cambia al promediar. Transición: qué se gana y qué se pierde con el cambio.<\/p>"}, {"titulo": "Los rangos guardan el orden y pierden la distancia", "seccion": "Rangos", "k": 2, "notas": "<p>Ejemplo de pérdida: el total de minutos que costó el turno. Preguntar qué transformación sí cambia los rangos: 1/x con valores positivos. Transición: con los rangos vistos, ahora contemos.<\/p>"}, {"titulo": "La prueba binomial", "seccion": "La prueba binomial", "k": 3, "notas": ""}, {"titulo": "Bajo la hipótesis nula, el número de éxitos es binomial", "seccion": "La prueba binomial", "k": 3, "notas": "<p>El valor p₀ se fija antes de mirar. Con p₀ = 1/2 la distribución es simétrica y coincide con lo que imprimen R y SciPy; el capítulo 2 vuelve sobre esto. Transición: a mano.<\/p>"}, {"titulo": "Una moneda cae cara 8 veces de 10. ¿Está cargada?", "seccion": "La prueba binomial", "k": 3, "notas": "<p>Hipótesis nula: probabilidad 1/2 y lanzamientos independientes. No rechazar no prueba que sea justa. Transición: la figura.<\/p>"}, {"titulo": "Los resultados tan extremos como 8 caras suman 112 listas", "seccion": "La prueba binomial", "k": 3, "notas": "<p>Señalar las dos colas. Transición: 112 de 1024 es el p-valor; falta el tamaño y su intervalo.<\/p>"}, {"titulo": "Ocho de diez: 80 % de éxitos, de 44 a 97 %", "seccion": "La prueba binomial", "k": 3, "notas": "<p>Datos ilustrativos. Transición: la misma función con 453 879 casos.<\/p>"}, {"titulo": "En 2024, el 51,29 % de los nacidos fueron varones", "seccion": "La prueba binomial", "k": 3, "notas": "<p>El intervalo es el de Clopper-Pearson. Se trata el año como muestra, según la declaración de la sección 2; los partos múltiples (cerca del 2 %) rompen un poco la independencia. Transición: ¿cuánto es eso?<\/p>"}, {"titulo": "puntos sobre 50 %: ese es el tamaño del efecto", "seccion": "La prueba binomial", "k": 3, "notas": "<p>El p-valor dice que un resultado así sería rarísimo si p fuera 1/2. Transición: cómo se redacta.<\/p>"}, {"titulo": "¿Cuál de las dos frases deja juzgar el tamaño de la diferencia?", "seccion": "La prueba binomial", "k": 3, "notas": "<p>Volver a la periodista y su editor. Transición: ¿y si los casos no son independientes?<\/p>"}, {"titulo": "La prueba del signo", "seccion": "La prueba del signo", "k": 4, "notas": ""}, {"titulo": "La prueba del signo es la binomial con probabilidad 1/2", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Pide observaciones independientes, de una misma población, y la referencia fijada antes de mirar. Transición: a mano con doce casos.<\/p>"}, {"titulo": "Doce madres contra 8 consultas: ¿qué n usa la binomial y cuánto vale p?", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Datos ilustrativos. De las 10 que no están en 8, solo 1 la supera (10 %; IC 95 %: 0,3 a 44,5). Transición: la regla.<\/p>"}, {"titulo": "40 pacientes califican 5 sesiones cada uno. ¿Sirve binom.test con 128 de 200?", "seccion": "La prueba del signo", "k": 4, "notas": "<p>El intervalo sale más estrecho y el p-valor más pequeño de lo que justifican 40 personas. Transición: la binomial también sirve para una mediana.<\/p>"}, {"titulo": "La mayoría de las 60 madres quedó por debajo de ocho", "seccion": "La prueba del signo", "k": 4, "notas": "<p>La OMS recomienda un mínimo de ocho contactos; no se afirma que consulta y contacto sean lo mismo. Cada fila del registro es un nacido vivo. Transición: la prueba.<\/p>"}, {"titulo": "41 por debajo, 9 en 8 y 10 por encima: p-valor 0,000015", "seccion": "La prueba del signo", "k": 4, "notas": "<p>El programa completo, con la creación de x, está en la sección 5. De 51 madres que no están en 8, solo 10 la superan. Transición: ¿es esto una prueba sobre la mediana?<\/p>"}, {"titulo": "¿Cuál es la mediana de estos 100 datos y qué ve la prueba del signo?", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Para contrastar la mediana contando los empates está la prueba de cuantiles (Conover, pp. 136-137). Transición: la mediana también lleva intervalo.<\/p>"}, {"titulo": "La mediana fue 6, con intervalo de 5 a 7", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Los datos en esos puestos son 5 y 7. La cobertura es la probabilidad de que un intervalo así contenga la mediana de la población. Transición: armar la frase completa.<\/p>"}, {"titulo": "La frase completa lleva efecto, incertidumbre y población", "seccion": "La prueba del signo", "k": 4, "notas": "<p>En la tabla completa la mediana es 6 y, sin empates, supera 8 el 14,6 %, dentro del intervalo 9,8 a 33,1. Transición: una última trampa.<\/p>"}, {"titulo": "Si se agregan 20 madres con exactamente 8, ¿qué le pasa al p-valor?", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Transición: el orden de trabajo.<\/p>"}, {"titulo": "Primero lo que no depende de ver los datos", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Es el ejercicio R5. Transición: volver a la pregunta del principio.<\/p>"}, {"titulo": "Lo que se llevan hoy", "seccion": "La prueba del signo", "k": 4, "notas": "<p>Volver al ejemplo anotado al principio y preguntar qué lo arreglaría. Trabajo independiente: laboratorios, retos R7, comparación de funciones, sección 6 sobre uso de IA, cuestionario y taller 1.<\/p>"}], "secciones": [{"titulo": "Escalas de medida", "icono": "Table", "primera": 4, "diapos": [4, 5, 6, 7, 8, 9]}, {"titulo": "Supuestos y población", "icono": "Scale", "primera": 10, "diapos": [10, 11, 12, 13, 14, 15]}, {"titulo": "Rangos", "icono": "Layers", "primera": 16, "diapos": [16, 17, 18, 19, 20, 21, 22]}, {"titulo": "La prueba binomial", "icono": "Binary", "primera": 23, "diapos": [23, 24, 25, 26, 27, 28, 29, 30]}, {"titulo": "La prueba del signo", "icono": "BarChart", "primera": 31, "diapos": [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]}], "iconos": {"BookOpen": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/>\n                    <path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>\n                <\/svg>", "Binary": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2\"/>\n                    <line x1=\"6\" y1=\"7\" x2=\"10\" y2=\"7\"/><line x1=\"8\" y1=\"5\" x2=\"8\" y2=\"9\"/>\n                    <line x1=\"14\" y1=\"7\" x2=\"18\" y2=\"7\"/>\n                    <line x1=\"6\" y1=\"13\" x2=\"10\" y2=\"13\"/><line x1=\"6\" y1=\"17\" x2=\"10\" y2=\"17\"/><line x1=\"14\" y1=\"17\" x2=\"18\" y2=\"17\"/>\n                    <line x1=\"14\" y1=\"13\" x2=\"18\" y2=\"13\"/><line x1=\"16\" y1=\"11\" x2=\"16\" y2=\"15\"/>\n                <\/svg>", "Cpu": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/>\n                    <rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/>\n                    <path d=\"M9 2v2\"/><path d=\"M15 2v2\"/><path d=\"M9 20v2\"/><path d=\"M15 20v2\"/>\n                    <path d=\"M2 9h2\"/><path d=\"M2 15h2\"/><path d=\"M20 9h2\"/><path d=\"M20 15h2\"/>\n                <\/svg>", "Calculator": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/>\n                    <line x1=\"8\" y1=\"6\" x2=\"16\" y2=\"6\"/><line x1=\"8\" y1=\"10\" x2=\"8\" y2=\"14\"/>\n                    <line x1=\"12\" y1=\"10\" x2=\"12\" y2=\"14\"/><line x1=\"16\" y1=\"10\" x2=\"16\" y2=\"14\"/>\n                    <line x1=\"8\" y1=\"18\" x2=\"16\" y2=\"18\"/>\n                <\/svg>", "Award": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"8\" r=\"7\"/>\n                    <polyline points=\"8.21 13.89 7 23 12 20 17 23 15.79 13.88\"/>\n                <\/svg>", "HelpCircle": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"/>\n                    <path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/>\n                    <line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/>\n                <\/svg>", "TrendingUp": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"23 6 13.5 15.5 8.5 10.5 1 18\"/>\n                    <polyline points=\"17 6 23 6 23 12\"/>\n                <\/svg>", "BarChart": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"10\"/>\n                    <line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"4\"/>\n                    <line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"16\"/>\n                <\/svg>", "Activity": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"22 12 18 12 15 21 9 3 6 12 2 12\"/>\n                <\/svg>", "Layers": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/>\n                <\/svg>", "Table": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"10\" y1=\"9\" x2=\"10\" y2=\"21\"/>\n                <\/svg>", "Clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"/>\n                    <polyline points=\"12 6 12 12 16 14\"/>\n                <\/svg>", "Bug": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"8\" y=\"6\" width=\"8\" height=\"14\" rx=\"4\"/>\n                    <path d=\"M8 12H3\"/><path d=\"M21 12h-5\"/><path d=\"M8 17l-4 3\"/><path d=\"M16 17l4 3\"/>\n                    <path d=\"M8 8L5 5\"/><path d=\"M16 8l3-3\"/>\n                <\/svg>", "Scale": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"21\"/>\n                    <line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"6\"/>\n                    <path d=\"M6 6 2 14a4 4 0 0 0 8 0z\"/>\n                    <path d=\"M18 6l-4 8a4 4 0 0 0 8 0z\"/>\n                <\/svg>", "Sliders": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"4\" y1=\"21\" x2=\"4\" y2=\"14\"/><line x1=\"4\" y1=\"10\" x2=\"4\" y2=\"3\"/>\n                    <line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"3\"/>\n                    <line x1=\"20\" y1=\"21\" x2=\"20\" y2=\"16\"/><line x1=\"20\" y1=\"12\" x2=\"20\" y2=\"3\"/>\n                    <line x1=\"1\" y1=\"14\" x2=\"7\" y2=\"14\"/><line x1=\"9\" y1=\"8\" x2=\"15\" y2=\"8\"/><line x1=\"17\" y1=\"16\" x2=\"23\" y2=\"16\"/>\n                <\/svg>", "ChevronLeft": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"15 18 9 12 15 6\"/>\n                <\/svg>", "ChevronRight": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"9 18 15 12 9 6\"/>\n                <\/svg>", "Workflow": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1\"/>\n                    <path d=\"M9 6h3a3 3 0 0 1 3 3v6\"/><path d=\"M6 9v3a3 3 0 0 0 3 3h3\"/>\n                <\/svg>", "ArrowDownUp": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M7 3v18\"/><polyline points=\"3 7 7 3 11 7\"/>\n                    <path d=\"M17 21V3\"/><polyline points=\"13 17 17 21 21 17\"/>\n                <\/svg>", "GitBranch": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"6\" y1=\"3\" x2=\"6\" y2=\"15\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>\n                    <path d=\"M18 9a9 9 0 0 1-9 9\"/>\n                <\/svg>", "Repeat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"17 1 21 5 17 9\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/>\n                    <polyline points=\"7 23 3 19 7 15\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/>\n                <\/svg>", "FileCode": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/>\n                    <polyline points=\"10 12 8 14 10 16\"/><polyline points=\"14 12 16 14 14 16\"/>\n                <\/svg>", "Grid": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"3\" y1=\"15\" x2=\"21\" y2=\"15\"/>\n                    <line x1=\"9\" y1=\"3\" x2=\"9\" y2=\"21\"/><line x1=\"15\" y1=\"3\" x2=\"15\" y2=\"21\"/>\n                <\/svg>", "FunctionSquare": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <path d=\"M9 17c0-4 1-9 3-9\"/><line x1=\"8\" y1=\"12\" x2=\"14\" y2=\"12\"/>\n                <\/svg>"}, "graficas": {"fig-caras": {"data": [{"x": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "y": [1, 10, 45, 120, 210, 252, 210, 120, 45, 10, 1], "type": "bar", "text": ["1", "10", "45", "120", "210", "252", "210", "120", "45", "10", "1"], "textposition": "outside", "cliponaxis": false, "marker": {"color": ["#BE185D", "#BE185D", "#BE185D", "#C4B5FD", "#C4B5FD", "#C4B5FD", "#C4B5FD", "#C4B5FD", "#BE185D", "#BE185D", "#BE185D"]}, "hovertemplate": "%{x} caras: %{y} de 1024 listas<extra><\/extra>"}], "layout": {"margin": {"t": 25, "r": 10, "b": 45, "l": 45}, "separators": ",.", "showlegend": false, "xaxis": {"title": "Número de caras", "dtick": 1}, "yaxis": {"title": "Listas", "range": [0, 285]}}}, "fig-consultas": {"data": [{"x": [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15], "y": [1, 3, 1, 7, 11, 10, 8, 9, 5, 2, 1, 1, 1], "type": "bar", "marker": {"color": ["#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#94A3B8", "#BE185D", "#BE185D", "#BE185D", "#BE185D", "#BE185D"]}, "hovertemplate": "%{x} consultas: %{y} madres<extra><\/extra>"}], "layout": {"margin": {"t": 20, "r": 15, "b": 45, "l": 45}, "separators": ",.", "showlegend": false, "xaxis": {"title": "Consultas prenatales", "dtick": 1}, "yaxis": {"title": "Madres"}, "shapes": [{"type": "line", "x0": 8, "x1": 8, "yref": "paper", "y0": 0, "y1": 1, "line": {"color": "#0F172A", "width": 2, "dash": "dash"}}]}}}}</script>
 
     <script>
     (() => {

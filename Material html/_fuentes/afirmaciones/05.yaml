@@ -8,7 +8,7 @@
   loc: "resumen"
   tema: "Qué informa el Apgar"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "resumen en PubMed (PMID 26416932)"
     por: "Claude"
   extracto_sha256: "0d8b8783b0edb7f5529c1249a5f1d412db7ad5598bf825abfcde3daac3209f33"
@@ -19,7 +19,7 @@
   loc: "variable APGAR1"
   tema: "Rango del Apgar en el registro"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "diccionario del catálogo 878"
     por: "Claude"
   extracto_sha256: "0976bd747fe130ce8b789e821155e272c7a76dd3560c96295a40c99a28ad7a24"
@@ -30,7 +30,7 @@
   loc: "sec. Overview"
   tema: "Definición de pretérmino"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "página de la OMS"
     por: "Claude"
   extracto_sha256: "0331aef5b9944c25b9ea2936167d2ed702ef2a4edba97b8cc2a8313b5c071963"
@@ -41,7 +41,7 @@
   loc: "p. 272"
   tema: "Supuestos de Mann-Whitney"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "5e5ceab5a288b92dfebd532266d6cef94466a8048444385373feb5bd7d8ba356"
@@ -52,7 +52,7 @@
   loc: ""
   tema: "Conteos de las figuras"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "microdato del catálogo 878"
     por: "Claude"
   extracto_sha256: "60317650168aca3d834366e1949eb0924e64792709a234daddcdd850c761d469"
@@ -63,7 +63,7 @@
   loc: "wilcox.test, sec. Note"
   tema: "R resta el mínimo"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "27ed1e8d64d245b74565e88edbfce239e72b37d60794ffce3ba4a2dd8e5449c6"
@@ -74,7 +74,7 @@
   loc: "pp. 279-280"
   tema: "Arreglos igualmente probables"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "35d4567ce1645b603c5bb4e78fae0aaa9a2fdb77ad6accfacec5d895743d1e40"
@@ -85,7 +85,7 @@
   loc: "p. 273"
   tema: "Varianza con rangos medios"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "08cc54add3796f0957b5bda820277ffda8c528ffbfe14c9a37b29235fe080027"
@@ -96,7 +96,7 @@
   loc: "p. 270"
   tema: "Tablas exactas solo sin empates"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "6bbcb0fd110d302756e7696780adfedfd3f3670c9c209a98022dcbeaa86bd9a6"
@@ -107,7 +107,7 @@
   loc: "wilcox.test, sec. Details"
   tema: "Inferencia exacta condicional en R"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "2fe8043d11d078ac805b5415ac8411e266d49513662c13625d8dde42b89b86d7"
@@ -118,7 +118,7 @@
   loc: "mannwhitneyu, sec. Notes"
   tema: "SciPy no corrige por empates"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "4c372e35c77def9a20538342226f52a4185eb70cdf3640045ddf029d47cd16db"
@@ -129,7 +129,7 @@
   loc: "p. 55"
   tema: "Comportamiento anterior de R"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "b80b798fc315715050b4fb4419bfc4c68dbc4249999c9b266830ac24bcdc030e"
@@ -140,7 +140,7 @@
   loc: "p. 274"
   tema: "Alternativa con probabilidades"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "569febf0a7b4d3e2c85df4dee247eea7811f0c7c8e4f47977671d5a910015c67"
@@ -151,7 +151,7 @@
   loc: "p. 276"
   tema: "Supuesto de desplazamiento"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "8b835e4317874d6a2b300b7f61f208b825d4d66ab062a291b5f3ad017ddee98c"
@@ -162,7 +162,7 @@
   loc: "p. 54"
   tema: "Modelo de localización"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "c84feae14502d38382ad975084375b756d69ae8f14c2c9b110759161a8360c5d"
@@ -173,7 +173,7 @@
   loc: "pp. 272-276"
   tema: "Ficha de Mann-Whitney"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "94c3d65eaf11a878f86ac97fa4cdda8fecbba8e78c0d9bc9d8d17b43689270a0"
@@ -184,7 +184,7 @@
   loc: "p. 456"
   tema: "Consistencia de KS"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "d19bd69f7c5482e519c23d1b2128d302de026d8bf5021bb5151cf129dcb72f42"
@@ -195,7 +195,7 @@
   loc: "p. 457"
   tema: "KS conservadora con datos discretos"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "97821da589445745fac030dd0d510c9222fe00c80417dfa6eadbc2aaa6de05e8"
@@ -206,7 +206,7 @@
   loc: "ks.test, sec. Details"
   tema: "Cuándo ks.test calcula exacto"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "876cb34ddbfb21349e91b698d5f91c191b1d5a6439472a89fa9a9ae425fd74e5"
@@ -217,7 +217,7 @@
   loc: "pp. 456-458"
   tema: "Ficha de KS"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local"
     por: "Claude"
   extracto_sha256: "31ad1a27d49aede8fb99b1a4e60b49ddafbdc0f3fe2449b9bd99b4e676cd4041"
@@ -228,18 +228,18 @@
   loc: "ansari.test, sec. Details"
   tema: "Ansari-Bradley: solo escala"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "9817113d66d54f1483f92fe7a240d7d0731682fd316f1edfa6ddc7482eff5b83"
 - id: "c05-s6-a02"
   seccion: "6"
-  ancla: "resta primero a cada grupo su"
+  ancla: "mide la distancia de cada dato a la mediana de su propio grupo"
   clave: "rcore2026"
   loc: "fligner.test, sec. Details"
   tema: "Fligner-Killeen centra en la mediana"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "1781cd2a8ef8df28d3f16a7d856b155edc2d71cf87b3f2ddcff6b42097ba3c76"

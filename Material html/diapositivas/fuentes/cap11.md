@@ -8,9 +8,9 @@ duracion: 270
 
 <!--
   Capítulo 11 · Bondad de ajuste. Los 270 minutos que la portada marca «en clase»:
-  secciones 1 (50 min), 2 (40), 3 (60), 4 (35), 5 (35), 6 (20) y 7 (30), y 30 para preguntas.
+  secciones 1 (40 min), 2 (45), 3 (65), 4 (45), 5 (40), 6 (20) y 7 (15), y 30 para preguntas.
   El tiempo incluye trazas, programas, laboratorio y actividades del material.
-  Fuera: lo marcado «Para la casa» (retos R7 y R8, empates y redondeo, prueba previa) y el cuestionario.
+  Fuera: lo plegado, lo marcado «Para la casa» (retos R7 y R8) y el cuestionario.
 
   El arco:
   · La pregunta: una prueba dio p = 0,92 y la analista escribió «los datos son normales».
@@ -59,17 +59,6 @@ Las seis caras, lo esperado en cada una y una regla escrita antes de discutir.
 ???
 Dejar que propongan la regla. Anotar quien diga «p menor que 0,05». Transición: la estadística que resume las seis caras.
 
-## X² suma cuánto se aparta cada categoría de lo esperado {fuente="Conover (1999), pp. 240-241"}
-
-$$X^2=\sum_{j=1}^{c}\frac{(O_j-E_j)^2}{E_j},\qquad E_j=np_j$$
-
-- Muestra aleatoria; basta una escala nominal
-- Modelo completamente dado: se compara con ji-cuadrado de \(c-1\) grados de libertad
-- Es una aproximación: puede fallar con esperados muy pequeños
-
-???
-Señalar que cada sumando es el aporte de una categoría. Transición: hagámoslo.
-
 ## El seis pone 10 de los 13,4 puntos {fuente="Conteos ilustrativos"}
 
 | Cara | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -81,7 +70,18 @@ Señalar que cada sumando es el aporte de una categoría. Transición: hagámosl
 > \(X^2 = 13{,}4\), 5 grados de libertad, p = 0,02
 
 ???
-Calcular en el tablero las dos primeras columnas y el seis. Con la regla escrita antes, p = 0,02 es evidencia contra el dado justo. Transición: en R.
+Se esperan 10 por cara. Calcular en el tablero la primera cara y el seis: restar, elevar al cuadrado y dividir por lo esperado, porque diez de más pesan según cuánto se esperaba. Con la regla escrita antes, p = 0,02 es evidencia contra el dado justo. Transición: la regla general.
+
+## X² suma cuánto se aparta cada categoría de lo esperado {fuente="Conover (1999), pp. 240-241"}
+
+$$X^2=\sum_{j=1}^{c}\frac{(O_j-E_j)^2}{E_j},\qquad E_j=np_j$$
+
+- Muestra aleatoria; basta una escala nominal
+- Modelo completamente dado: se compara con ji-cuadrado de \(c-1\) grados de libertad
+- Es una aproximación: puede fallar con esperados muy pequeños
+
+???
+Es la cuenta que se acaba de hacer. Se resta 1 porque los conteos suman n: conocidos cinco, el sexto queda fijado. Transición: en R.
 
 ## La función confirma la cuenta a mano
 
@@ -125,18 +125,12 @@ X² se multiplica por diez y w queda igual.
 ???
 Es la semilla de la sección 6. Transición: ¿y si el modelo tiene parámetros que no conozco?
 
-## Restar parámetros solo vale si se estiman con los conteos {fuente="Kloke y McKean (2014), pp. 34-35; Conover (1999), p. 243"}
+## Cada parámetro estimado con los conteos resta un grado de libertad {.dato cifra="c − 1 − k" fuente="Kloke y McKean (2014), pp. 34-35"}
 
-| Cómo se estimó | Grados de libertad | Rechazos al 5 % |
-|---|---:|---:|
-| Con los conteos por clase | 5 | 4,8 % |
-| Con los datos sin agrupar | 5 | 6,1 % |
-| Con los datos sin agrupar | 7 | 1,5 % |
-
-> Simulación: 4000 muestras normales de 200 datos, con 8 clases fijadas.
+Con un parámetro y cuatro clases quedan \(4-1-1=2\).
 
 ???
-Con parámetros estimados, los grados son c − 1 − k. Con los datos sin agrupar ninguna de las dos cuentas da 5 %. Transición: también las clases son una decisión.
+La resta vale si el parámetro se estima a partir de los conteos por clase; la simulación que lo muestra está plegada en la sección 1. Transición: también las clases son una decisión.
 
 ## Probar cuatro agrupaciones y reportar la menor rechaza el 15,5 % {.dato cifra="15,5 %" fuente="Simulación del capítulo, 100 000 repeticiones con un dado justo"}
 
@@ -156,21 +150,12 @@ Esperas de la mañana: 0,8 · 1,5 · 2,1 · 3,0 · 6,4 minutos.
 ???
 Si pasa cada diez minutos y usted llega al azar, la espera es uniforme de 0 a 10. Preguntar qué esperarían ver. Datos ilustrativos. Transición: comparar escalones con una recta.
 
-## D es la mayor distancia vertical entre la muestra y el modelo {.plena fuente="Datos ilustrativos. Modelo: uniforme de 0 a 10"}
+## A los 3 minutos ya habían pasado 4 de 5 buses; el horario promete 0,30 {.dato cifra="0,80 − 0,30 = 0,50" fuente="Datos ilustrativos"}
 
-![La escalera es la muestra; la recta punteada, el modelo](../recursos/cap11/fig-ks.json){alto=440}
-
-???
-La escalera es S, la del capítulo 5; F0 se fija antes de ver datos. Señalar el segmento en 3 minutos. Transición: cómo se calcula.
-
-## D⁺ mira por encima del modelo y D⁻ por debajo {fuente="Nombres de R; Conover (1999), p. 431"}
-
-$$\begin{gathered}D^+=\max_i\left(\tfrac{i}{n}-F_0(x_{(i)})\right)\\D^-=\max_i\left(F_0(x_{(i)})-\tfrac{i-1}{n}\right)\end{gathered}$$
-
-\(D\) es la mayor de las dos; \(x_{(i)}\) es el dato del puesto \(i\).
+La escalera S sube 1/5 en cada espera. F0 es la línea del horario.
 
 ???
-Conover llama T⁺ a la distancia contraria, con el modelo por encima. Explicar por qué i menos 1 en la segunda: el escalón antes de saltar. Transición: las cinco cuentas.
+Medir en el tablero la distancia en 3 minutos y preguntar en qué otros puntos medir. Como la escalera salta, en cada dato se mide después (i/n) y antes ((i−1)/n). Transición: los cinco datos.
 
 ## Con las cinco esperas, D = 0,50 {fuente="Datos ilustrativos"}
 
@@ -183,7 +168,23 @@ Conover llama T⁺ a la distancia contraria, con el modelo por encima. Explicar 
 | 6,4 | 0,64 | 0,36 | −0,16 |
 
 ???
-A los 3 minutos ya había pasado el 80 % y el modelo dice 30 %. Transición: ¿es mucho 0,50?
+D⁺ es el mayor de la tercera columna y D⁻ el de la cuarta. Transición: verlo en la figura.
+
+## D es la mayor distancia vertical entre la muestra y el modelo {.plena fuente="Datos ilustrativos. Modelo: uniforme de 0 a 10"}
+
+![La escalera es la muestra; la recta punteada, el modelo](../recursos/cap11/fig-ks.json){alto=440}
+
+???
+La escalera es S, la del capítulo 5; F0 se fija antes de ver datos. Señalar el segmento en 3 minutos. Transición: la regla general.
+
+## D⁺ mira por encima del modelo y D⁻ por debajo {fuente="Nombres de R; Conover (1999), p. 431"}
+
+$$\begin{gathered}D^+=\max_i\left(\tfrac{i}{n}-F_0(x_{(i)})\right)\\D^-=\max_i\left(F_0(x_{(i)})-\tfrac{i-1}{n}\right)\end{gathered}$$
+
+\(D\) es la mayor de las dos; \(x_{(i)}\) es el dato del puesto \(i\).
+
+???
+Conover llama T⁺ a la distancia contraria, con el modelo por encima. Explicar por qué i menos 1 en la segunda: el escalón antes de saltar. Transición: ¿es mucho 0,50?
 
 ## Cincuenta puntos de diferencia y p = 0,112 {.dato cifra="p = 0,112" fuente="ks.test exacto, n = 5"}
 
@@ -218,28 +219,35 @@ Queda igual: D compara proporciones, no unidades.
 - Los parámetros no pueden salir de la muestra
 
 ???
-La cuarta viñeta es toda la sección siguiente. Transición: antes, qué hace cada programa con dos repetidos.
-
-## Con dos datos repetidos, R y SciPy no dan el mismo p {columnas=3:2}
-
-```r Cinco datos, dos repetidos
-e <- c(2, 2, 5, 5, 9)
-ks.test(e, "punif", 0, 10)
-#> D = 0.30, p = 0.759
-```
-
-|||
-
-- Mismo D
-- R pasa a la aproximación asintótica y avisa
-- SciPy 1.18.1: p = 0,664, sin aviso
-
-???
-En Python: kstest(e, uniform(0, 10).cdf). Ante empates, leer el nombre del método. Transición: ¿y si no sé cuál normal?
+La cuarta viñeta es toda la sección siguiente. Transición: ¿y si no sé cuál normal?
 
 # Parámetros estimados y Montecarlo {seccion=sec3}
 
 > Si el modelo se ajustó mirando los datos, ¿por qué habría de sorprender que les quede cerca?
+
+## Las mismas cinco bolsas: D = 0,62 contra el empaque y 0,17 contra su propia curva {.gancho etiqueta="Un caso de cinco datos"}
+
+Bolsas de café: 503, 506, 508, 511 y 517 g. El empaque anuncia normal (500; 10). La muestra da media 509 y desviación 5,34.
+
+???
+Datos ilustrativos. No se cambió ningún dato. Preguntar de dónde salió la segunda curva. Transición: mirarlo.
+
+## La curva ajustada persigue a la muestra {.plena fuente="Datos ilustrativos"}
+
+![La escalera es la misma; la curva ajustada se corrió y se estrechó](../recursos/cap11/fig-bolsas.json){alto=430}
+
+???
+Al ajustar ya no puede haber distancia por estar corrida ni por el ancho: solo queda la forma. Pasa siempre, también con datos normales. Transición: entonces, ¿es pequeño 0,17?
+
+## D ajustado se mide con una vara más corta {fuente="Simulación del capítulo, 100 000 muestras normales de 5 datos"}
+
+| Curva | D de las bolsas | 95 de cada 100 quedan bajo |
+|---|---:|---:|
+| Anunciada (dada de antemano) | 0,62 | 0,56 |
+| Ajustada en cada muestra | 0,17 | 0,34 |
+
+???
+0,62 frente al empaque sí es raro; 0,17 se compara con 0,34, no con 0,56. Transición: lo mismo con 200 pesos.
 
 ## ¿Son compatibles 200 pesos con alguna normal? {.gancho etiqueta="El caso"}
 
@@ -348,21 +356,33 @@ Comparar con la respuesta escrita al comienzo. Transición: otra persona, con lo
 
 # Otras pruebas y su potencia {seccion=sec4}
 
-> Misma nula, mismos 200 pesos: 0,64, 0,29 y 0,025. Nadie quitó datos.
+> D solo anota la mayor distancia. ¿Quién mira lo que pasa en las colas?
 
-## Cada prueba mide la distancia con una regla distinta {fuente="Ayuda de ad.test (nortest); Conover (1999), p. 450"}
+## La mayor distancia está en 2920 g; la cola que falla 15 veces no la ve {.dato cifra="4,7 y 0,9 puntos" fuente="NCHS 2024, 3 510 293 nacidos"}
 
-::: tarjetas
-### Lilliefors
-Solo el punto de mayor distancia.
-### Anderson-Darling
-Todo el recorrido, con más peso en las colas.
-### Shapiro-Wilk
-Datos ordenados frente a lo que daría una normal; W lejos de 1 habla en contra.
-:::
+En 1500 g la distancia es de 0,9 puntos, y hay 15 veces más niños de los que anuncia la campana.
 
 ???
-También existen Cramér-von Mises y Jarque-Bera, que solo mira asimetría y curtosis. Transición: las tres sobre la muestra.
+En las puntas la proporción está cerca de 0 o de 1 y las distancias, en puntos, son pequeñas. Transición: la primera pregunta.
+
+## ¿Y si se suman las distancias y las puntas cuentan más? {.idea}
+
+Anderson-Darling acumula las distancias en todo el recorrido y da más peso a las colas que Cramér-von Mises.
+
+???
+Ayuda de ad.test (nortest). Cramér-von Mises es la misma suma sin ese peso. Transición: otra pregunta, sin curvas acumuladas.
+
+## ¿Avanzan los datos al ritmo de una normal? {fuente="Datos ilustrativos; Conover (1999), p. 450"}
+
+| Puesto | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|
+| Pondría una normal | −1,28 | −0,52 | 0,00 | 0,52 | 1,28 |
+| Observado | −1,12 | −0,56 | −0,19 | 0,37 | 1,50 |
+
+> Shapiro-Wilk: como una correlación al cuadrado. Aquí W = 0,97, p = 0,87.
+
+???
+Las cinco bolsas, en desviaciones estándar. W muy por debajo de 1 habla contra la normalidad. La fórmula pondera los puestos con coeficientes de tabla. Transición: las tres sobre los pesos.
 
 ## Sin los pretérmino, ninguna de las tres rechaza
 
@@ -374,20 +394,7 @@ También existen Cramér-von Mises y Jarque-Bera, que solo mira asimetría y cur
 > Muestra de dónde viene la desviación; no autoriza a borrar esos casos.
 
 ???
-Son los casos que importan para planear incubadoras. Asimetría −0,21 y exceso de curtosis 1,30. Transición: un aviso si usan Python.
-
-## En SciPy 1.18.1, anderson pide un método {fuente="Documentación de scipy.stats.anderson 1.18.1"}
-
-```python Dos funciones de Python
-anderson(x, method="interpolate")   # p = 0.150
-normal_ad(x)                        # p = 0.293
-```
-
-- Con «interpolate» la tabla no pasa de 0,15: léase «0,15 o más»
-- normal_ad de statsmodels coincide con ad.test de R
-
-???
-El estadístico es el mismo, A = 0,4374. Transición: ¿cuál detecta más?
+Son los casos que importan para planear incubadoras. Con la misma nula, 0,64, 0,29 y 0,025: cada prueba usa una regla distinta. Transición: ¿cuál detecta más?
 
 ## Con 50 datos, ninguna prueba gana en todos los orígenes {.plena fuente="Simulación del capítulo, 10 000 muestras de 50 datos; error máximo 0,005"}
 
@@ -402,6 +409,17 @@ El costo de usar la tabla con parámetros estimados.
 
 ???
 Volver a la frase del colega sobre lo conservador. Transición: escojan herramienta.
+
+## Por defecto, Q-Q y Shapiro-Wilk; si importan las colas, Anderson-Darling {.arriba fuente="Simulaciones del capítulo"}
+
+- Primero el gráfico Q-Q y la cifra que importa para el uso, con su intervalo
+- Si hace falta una prueba, Shapiro-Wilk: en 12 de 15 combinaciones es la que más detecta (o empata)
+- Con la mezcla de dos modas gana Anderson-Darling
+- Anderson-Darling si antes de mirar le preocupan las colas; no siempre detecta más
+- KS con la tabla y parámetros estimados, nunca
+
+???
+Las 15 combinaciones: cinco alternativas con 20, 50 y 200 datos. La prueba se escoge antes de ver resultados. Transición: escojan.
 
 ## Normalidad con media y desviación desconocidas y miedo a las colas. ¿Cuál? {.pregunta etiqueta="R6 · Emparejar"}
 
@@ -421,11 +439,22 @@ Completar en vivo el R6 de la sección 4. Elegir el menor de varios p después d
 
 > «p = 0,025». ¿Falla en los bebés muy pequeños, en los muy grandes o en todo el recorrido?
 
+## ¿Cuánto se aparta la bolsa más pesada? {.pregunta etiqueta="A mano"}
+
+Puesto 5: la normal pondría 1,28 desviaciones y se observó 1,50. La desviación es de 5,34 g.
+
+::: respuesta
+0,22 desviaciones, es decir, 1,2 g más arriba de lo esperado.
+:::
+
+???
+Es la tabla de puestos de Shapiro-Wilk, restando. Los cinco apartamientos: 0,8, −0,2, −1,0, −0,8 y 1,2 g. Transición: dibujar esos pares es el Q-Q.
+
 ## Cada dato frente al lugar donde una normal lo habría puesto {columnas=1:1}
 
 1. Ordenar los datos
 2. Restar la media y dividir por la desviación
-3. Al dato del puesto \(i\), el cuantil normal de \((i-0{,}5)/n\)
+3. Al dato del puesto \(i\) (eje vertical), el cuantil normal de \((i-0{,}5)/n\) (horizontal)
 
 |||
 
@@ -462,7 +491,7 @@ Cada punto promedia diez casos. En el registro, el primer grupo está en −2,51
 - Con los 200 puestos sin agrupar, más de ocho de cada diez muestras normales sacan algún punto; con 20 grupos, cerca de 46 de cada 100
 
 ???
-Punto por punto, los 200 pesos tienen 13 o 14 fuera de la puntual y ninguno fuera de la simultánea. Shapiro suma muchas desviaciones pequeñas: no hay contradicción. Transición: en código.
+Punto por punto, los 200 pesos tienen 13 o 14 fuera de la puntual y ninguno fuera de la simultánea. La banda mira los puntos de uno en uno y W usa todos a la vez: no hay contradicción. Transición: en código.
 
 ## Se simulan dos tandas: una traza la banda y otra la examina
 

@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;

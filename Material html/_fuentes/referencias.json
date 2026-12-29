@@ -118,6 +118,50 @@
     "language": "en"
   },
   {
+    "id": "bastani2025",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Bastani",
+        "given": "Hamsa"
+      },
+      {
+        "family": "Bastani",
+        "given": "Osbert"
+      },
+      {
+        "family": "Sungu",
+        "given": "Alp"
+      },
+      {
+        "family": "Ge",
+        "given": "Haosen"
+      },
+      {
+        "family": "Kabakcı",
+        "given": "Özge"
+      },
+      {
+        "family": "Mariman",
+        "given": "Rei"
+      }
+    ],
+    "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics",
+    "container-title": "Proceedings of the National Academy of Sciences",
+    "volume": "122",
+    "issue": "26",
+    "number": "e2422633122",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "DOI": "10.1073/pnas.2422633122",
+    "language": "en"
+  },
+  {
     "id": "benjamini1995",
     "type": "article-journal",
     "author": [
@@ -1051,6 +1095,39 @@
       ]
     },
     "DOI": "10.1093/biomet/41.1-2.133",
+    "language": "en"
+  },
+  {
+    "id": "kalai2025",
+    "type": "article",
+    "author": [
+      {
+        "family": "Kalai",
+        "given": "Adam Tauman"
+      },
+      {
+        "family": "Nachum",
+        "given": "Ofir"
+      },
+      {
+        "family": "Vempala",
+        "given": "Santosh S."
+      },
+      {
+        "family": "Zhang",
+        "given": "Edwin"
+      }
+    ],
+    "title": "Why language models hallucinate",
+    "publisher": "arXiv",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "DOI": "10.48550/arXiv.2509.04664",
     "language": "en"
   },
   {

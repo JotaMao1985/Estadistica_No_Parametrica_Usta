@@ -18,7 +18,7 @@ stopifnot(file.exists("../datos/muestra_consultas_regimen.csv"),
 ::: {.callout-important}
 ## Uso de IA
 
-Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: es lo que usted entrega. Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7) y responde por cada cifra. La auditoría de la parte 6 la hace usted, sin asistencia.
 :::
 
 ::: {.callout-note}
@@ -214,7 +214,7 @@ e, delta
 ```
 :::
 
-**5.1** Calcule la eficiencia asintótica relativa de Mann-Whitney frente a la *t* para su `e`, integrando numéricamente. Antes de simular, escriba qué espera: cuál de las dos pruebas necesitará más datos y en qué proporción.
+**5.1** Calcule la eficiencia asintótica relativa de Mann-Whitney frente a la *t* para su `e`, integrando numéricamente. La fórmula está en la sección 7 del capítulo, en el plegable «la fórmula de la ARE y tres valores a mano». Antes de simular, escriba qué espera: cuál de las dos pruebas necesitará más datos y en qué proporción.
 
 **5.2** Estime por simulación la potencia de las dos pruebas al 5 % para varios tamaños por grupo, con al menos 4 000 muestras por tamaño. Grafique las dos curvas y obtenga, por interpolación, el tamaño con el que cada una llega a una potencia de 0,80.
 

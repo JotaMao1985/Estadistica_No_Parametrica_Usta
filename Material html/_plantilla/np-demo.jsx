@@ -804,7 +804,7 @@ for metodo in ["auto", "exact"]:
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

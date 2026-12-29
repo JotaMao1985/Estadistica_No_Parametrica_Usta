@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3616,7 +3775,16 @@ local <- function(x0, h = 3) {
 }
 for (x0 in c(1, 3)) cat(sprintf("x0 = %d: promedio local %.3f | recta local %.3f\\n", x0, local(x0)[1], local(x0)[2]))
 #> x0 = 1: promedio local 4.045 | recta local 2.863
-#> x0 = 3: promedio local 6.229 | recta local 6.229`,
+#> x0 = 3: promedio local 6.229 | recta local 6.229
+cat(sprintf("x0 = 1, promedio simple de los tres vecinos: %.3f\\n", mean(y[abs(x - 1) < 3])))
+#> x0 = 1, promedio simple de los tres vecinos: 4.333
+for (h in c(1, 3, 1000)) cat(sprintf("x0 = 1, h = %4d: promedio local %.3f\\n", as.integer(h), weighted.mean(y, epa((x - 1) / h))))
+#> x0 = 1, h =    1: promedio local 3.000
+#> x0 = 1, h =    3: promedio local 4.045
+#> x0 = 1, h = 1000: promedio local 6.200
+w <- epa((x - 1) / 3)
+cat(sprintf("sin el dato x = 1: %.3f | atajo: %.3f\\n", 3 - weighted.mean(y[-1], w[-1]), (3 - weighted.mean(y, w)) / (1 - w[1] / sum(w))))
+#> sin el dato x = 1: -1.769 | atajo: -1.769`,
             python: `import numpy as np
 
 x = np.array([1, 2, 3, 4, 5]); y = np.array([3, 4, 6, 9, 9])   # datos ilustrativos
@@ -3632,7 +3800,17 @@ for x0 in (1, 3):
     p, r = local(x0)
     print(f"x0 = {x0}: promedio local {p:.3f} | recta local {r:.3f}")
 #> x0 = 1: promedio local 4.045 | recta local 2.863
-#> x0 = 3: promedio local 6.229 | recta local 6.229`,
+#> x0 = 3: promedio local 6.229 | recta local 6.229
+print(f"x0 = 1, promedio simple de los tres vecinos: {y[np.abs(x - 1) < 3].mean():.3f}")
+#> x0 = 1, promedio simple de los tres vecinos: 4.333
+for h in (1, 3, 1000):
+    print(f"x0 = 1, h = {h:4d}: promedio local {np.average(y, weights=epa((x - 1) / h)):.3f}")
+#> x0 = 1, h =    1: promedio local 3.000
+#> x0 = 1, h =    3: promedio local 4.045
+#> x0 = 1, h = 1000: promedio local 6.200
+w = epa((x - 1) / 3)
+print(f"sin el dato x = 1: {3 - np.average(y[1:], weights=w[1:]):.3f} | atajo: {(3 - np.average(y, weights=w)) / (1 - w[0] / w.sum()):.3f}")
+#> sin el dato x = 1: -1.769 | atajo: -1.769`,
         };
 
         const COD_CV = {
@@ -3699,7 +3877,12 @@ cat("loess por omisión", round(predict(loess(peso ~ semanas, d), s)), "\\n")
 #> loess por omisión 663 1134 1828 2785 3410 3748 
 l <- lowess(d$semanas, d$peso)                        # grado 1, f = 2/3, 3 iteraciones robustas
 cat("lowess           ", round(l$y[match(s$semanas, l$x)]), "\\n")
-#> lowess            378 1122 1846 2742 3392 3718 `,
+#> lowess            378 1122 1846 2742 3392 3718 
+# Semana 24, cambiando una cosa por vez (con 2/3 R avisa de singularidad en la semana 39)
+l0 <- lowess(d$semanas, d$peso, iter = 0)
+p2 <- suppressWarnings(loess(peso ~ semanas, d, span = 2/3, surface = "direct"))
+cat(sprintf("recta sin robustez: %.0f g | parábola, mismos vecinos: %.0f g\\n", l0$y[l0$x == 24], predict(p2, s[1, , drop = FALSE])))
+#> recta sin robustez: 378 g | parábola, mismos vecinos: 663 g`,
             python: `import numpy as np, pandas as pd
 from statsmodels.nonparametric.smoothers_lowess import lowess
 
@@ -3718,7 +3901,11 @@ def loess_exacto(x0, span=0.75, grado=2):
 print("loess exacto     ", " ".join(f"{loess_exacto(v):.0f}" for v in s))
 #> loess exacto      663 1142 1835 2785 3410 3749
 print("lowess           ", " ".join(f"{v:.0f}" for v in lowess(y, x, xvals=s)))
-#> lowess            378 1122 1846 2742 3392 3718`,
+#> lowess            378 1122 1846 2742 3392 3718
+# Semana 24, cambiando una cosa por vez
+sin = lowess(y, x, it=0, xvals=s[:1])[0]
+print(f"recta sin robustez: {sin:.0f} g | parábola, mismos vecinos: {loess_exacto(24, span=2/3, grado=2):.0f} g")
+#> recta sin robustez: 378 g | parábola, mismos vecinos: 663 g`,
         };
 
         const COD_BANDA = {
@@ -3815,12 +4002,24 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
             <>
                 <Motivacion icon="fa-chart-line"
                     gancho="¿Cómo se mide cuánto van juntas dos variables, y cómo se dibuja esa relación, sin decidir de antemano que es una recta?">
-                    En una unidad de cuidado neonatal quieren saber cuánto suele pesar un recién nacido
-                    según sus semanas de gestación. Una residente traza una recta y reporta una
-                    correlación. La jefa de enfermería mira los extremos: para los muy prematuros la recta
-                    promete pesos que no ha visto nunca. Con 2000 registros en la mano, las dos se
-                    preguntan qué parte de la curva es dato y qué parte es supuesto.
+                    Son 2000 recién nacidos, con sus semanas de gestación y su peso. En la semana 24, dos
+                    funciones de nombre casi igual dibujan la curva y una da 663 g y la otra, 378 g. La
+                    tabla pública del registro de ese año marca 714 g. Los datos son los mismos: lo que
+                    cambia son decisiones del método. Este capítulo enseña cuáles son.
                 </Motivacion>
+
+                <RutaEsencial clase={4} autonomas={5}
+                    llevarse={[
+                        'Spearman y Kendall preguntan si dos variables suben juntas mirando solo el orden: uno compara puestos y el otro cuenta parejas. Por defecto se informa Spearman.',
+                        'Suavizar es promediar a los vecinos, con más voz para los cercanos. La recta local corrige las puntas y el ancho h decide a cuántos se escucha.',
+                        'La banda dice cuánto cambiaría la curva con otra muestra. No dice cuánto se equivoca el método ni cuánto pesará un bebé concreto.',
+                    ]}
+                    primera="secciones 1 a 7, en orden. Lo que está plegado puede esperar, igual que lo marcado «para la casa»."
+                    minutos="secciones 1 (25 minutos), 2 (40), 3 (20), 4 (20), 5 (45), 6 (55) y 7 (30). Quedan 5 para preguntas."
+                    despues="lo que lleva la marca «para la casa», los retos, el cuestionario y los plegables que le interesen."
+                />
+
+                <Cuadernos num="12" />
 
                 <h3>Qué va a poder hacer</h3>
                 <ul>
@@ -3833,17 +4032,12 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
 
                 <h3>El camino</h3>
                 <Pipeline steps={[
-                    { title: 'Rangos', desc: 'Spearman y Kendall' },
+                    { title: 'Orden', desc: 'Puestos y parejas' },
                     { title: 'Azar', desc: 'Nula exacta y empates' },
                     { title: 'Datos', desc: 'Semanas y peso' },
-                    { title: 'Curva', desc: 'Promedio y recta local' },
+                    { title: 'Curva', desc: 'Vecinos, recta local y LOESS' },
                     { title: 'Uso', desc: 'Ancho, banda y límites' },
                 ]} />
-
-                <Box type="info" label="Cómo repartir las 4 horas">
-                    En clase, 220 minutos: sección 1 (30), sección 2 (35), sección 3 (25), sección 4 (30), sección 5 (40), sección 6 (40) y sección 7 (20). Quedan 20 minutos para preguntas. Como
-                    trabajo independiente: lo marcado «Para la casa» y el cuestionario.
-                </Box>
 
                 <Box type="warn" label="Los datos son de Estados Unidos, no de Colombia">
                     El capítulo usa nacimientos de 2024 en Estados Unidos, de un solo bebé, de madres residentes, entre 24 y 42 semanas, entre 500 y 6000 g y con las demás variables del curso completas <Cita k="nchs2024" />. La razón es que los microdatos del DANE dan el peso
@@ -3852,13 +4046,10 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
                     al registro de 2024, no a otros países ni años.
                 </Box>
 
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. En el taller el nivel sube." />
-
                 <Box type="info" label="Qué se necesita de antes">
-                    Del capítulo 2, el p-valor por permutación. Del capítulo 3, el intervalo bootstrap.
-                    Del capítulo 10, el kernel y el ancho de banda <em>h</em>, que aquí no se vuelven a
-                    deducir.
+                    Del capítulo 2, el p-valor por permutación. Del capítulo 3, el intervalo bootstrap
+                    (remuestrear los datos con reemplazo). Del capítulo 10, el kernel, que reparte pesos según
+                    la distancia, y el ancho de banda <em>h</em>. Aquí no se vuelven a deducir.
                 </Box>
             </>
         );
@@ -3870,26 +4061,21 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
             <>
                 <Motivacion icon="fa-arrow-up-wide-short"
                     gancho="Si en lugar de los gramos se usa su logaritmo, ¿debe cambiar la medida de la relación?">
-                    Cinco recién nacidos, cinco pares de anotaciones: semanas y gramos. Un estudiante
-                    calcula la correlación con los gramos y otro, que prefiere el logaritmo, obtiene un
-                    número distinto. Ninguno se equivocó al teclear. Los dos usaron una medida que mira
-                    las distancias entre valores. Hay otra que solo pregunta quién va primero, segundo y
-                    tercero en cada lista.
+                    Cinco recién nacidos, con sus semanas y sus gramos. La correlación que usted ya conoce,
+                    la de Pearson, da 0,981 con los pesos en gramos y 0,975 con su logaritmo. Los bebés son
+                    los mismos y quién pesa más que quién no cambió. Cambió la distancia entre los pesos, y
+                    esa correlación la mira.
                 </Motivacion>
 
-                <h3>Pearson mide rectas; Spearman, el orden</h3>
+                <h3>Primero, poner en fila</h3>
                 <p>
-                    La correlación de Pearson, <em>r</em>, mide la asociación lineal: vale 1 o −1 cuando
-                    los puntos están sobre una recta <Cita k="kloke2014" loc="p. 109" />. El{' '}
-                    <Termino def="Correlación de Pearson calculada sobre los puestos (rangos) de cada variable en lugar de sus valores.">coeficiente de Spearman</Termino>,{' '}
-                    <em>ρ<sub>S</sub></em>, es esa misma cuenta hecha sobre los rangos de cada variable,
-                    con rangos promedio si hay repetidos <Cita k="conover1999" loc="pp. 314-315" />. Vale
-                    1 cuando al subir una variable la otra sube siempre, aunque no lo haga en línea recta.
-                    Eso se llama una relación <Termino def="Que sube siempre, o baja siempre, sin exigir que lo haga a ritmo constante.">monótona</Termino>.
+                    Haga dos filas con los cinco bebés: una del que tiene menos semanas al que tiene más, y
+                    otra del más liviano al más pesado. El puesto de cada uno en una fila se llama
+                    su <Termino def="Puesto de un dato cuando se ordenan de menor a mayor: el menor tiene rango 1.">rango</Termino>.
+                    Si las dos filas fueran iguales, el orden de las semanas sería el orden de los pesos. La
+                    medida pregunta cuánto se parecen los dos puestos de cada bebé. La diferencia entre ellos
+                    es <em>d</em>, y se eleva al cuadrado para que no se cancelen los signos.
                 </p>
-                <p>Sin repetidos hay un atajo, con <em>d</em> la diferencia entre los dos rangos de cada individuo <Cita k="conover1999" loc="p. 315" />:</p>
-                <Eq>{'$$\\rho_S=1-\\frac{6\\sum d_i^2}{n(n^2-1)}$$'}</Eq>
-
                 <TablaResultados
                     titulo="Cinco nacidos, a mano"
                     columnas={['Semanas', 'Peso (g)', 'Rango x', 'Rango y', 'd', 'd²']}
@@ -3900,9 +4086,34 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
                         { celdas: ['38', '2950', '4', '3', '1', '1'] },
                         { celdas: ['40', '3500', '5', '5', '0', '0'] },
                     ]}
-                    nota="Datos ilustrativos. La suma de d² es 4: ρS = 1 − 24/120 = 0,80."
+                    nota="Datos ilustrativos. x son las semanas e y, el peso. La suma de d² es 4."
                 />
-                <CodeTabs titulo="Spearman como Pearson de los rangos" bloques={COD_SPEARMAN} />
+                <p>
+                    Con filas iguales, la suma de <em>d²</em> sería 0. Con las filas al revés (puestos 1, 2,
+                    3, 4, 5 contra 5, 4, 3, 2, 1) sería 16 + 4 + 0 + 4 + 16 = 40, lo más que puede ser. Se
+                    quiere un número que valga 1 en el primer caso y −1 en el segundo: es
+                    1 − 2 × (suma)/40. Aquí, 1 − 2 × 4/40 = 0,80.
+                </p>
+
+                <h3>El coeficiente de Spearman</h3>
+                <p>
+                    Esa cuenta es el <Termino def="Correlación de Pearson calculada sobre los puestos (rangos) de cada variable en lugar de sus valores.">coeficiente de Spearman</Termino>,{' '}
+                    <em>ρ<sub>S</sub></em> (rho). En general es la correlación de Pearson hecha sobre los
+                    rangos de cada variable, con rangos promedio si hay repetidos <Cita k="conover1999" loc="pp. 314-315" />.
+                    Sin repetidos hay un atajo <Cita k="conover1999" loc="p. 315" />:
+                </p>
+                <Eq>{'$$\\rho_S=1-\\frac{6\\sum d_i^2}{n(n^2-1)}$$'}</Eq>
+                <p>
+                    Con <em>n</em> = 5 es lo mismo de arriba: 6/120 = 2/40, y queda 1 − 24/120 = 0,80.
+                </p>
+                <p>
+                    La correlación de Pearson, <em>r</em>, mide la asociación lineal: vale 1 o −1 cuando
+                    los puntos están sobre una recta <Cita k="kloke2014" loc="p. 109" />. Spearman vale
+                    1 cuando al subir una variable la otra sube siempre, aunque no lo haga en línea recta.
+                    Eso se llama una relación <Termino def="Que sube siempre, o baja siempre, sin exigir que lo haga a ritmo constante.">monótona</Termino>.
+                </p>
+                <CodeTabs titulo="Spearman como Pearson de los rangos" bloques={COD_SPEARMAN}
+                    nota="rank (R) y rankdata (Python) entregan los rangos; cor y pearsonr calculan una correlación." />
                 <p>
                     Pearson da 0,981: los dos grupos, hacia las 30 y hacia las 39 semanas, quedan muy
                     separados y la recta los une bien. Spearman da 0,80 porque hay dos parejas en
@@ -3949,6 +4160,16 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
            SECCIÓN 2 · KENDALL Y LA NULA EXACTA
         ============================================================ */
         const Seccion2 = () => {
+            usePlotly('fig-puestos',
+                () => [[1, 2], [2, 1], [3, 4], [4, 3], [5, 5]].map(([a, b]) => ({
+                    x: [0, 1], y: [a, b], type: 'scatter', mode: 'lines+markers', hoverinfo: 'skip',
+                    line: { color: a === 5 ? TEAL : (a < 3 ? ROSA : MORADO), width: 3 }, marker: { size: 11 },
+                })),
+                () => ({
+                    margin: { t: 15, r: 20, b: 35, l: 55 }, showlegend: false,
+                    xaxis: { tickvals: [0, 1], ticktext: ['Semanas', 'Peso'], range: [-0.15, 1.15] },
+                    yaxis: { title: 'Rango', dtick: 1, range: [0.5, 5.5] },
+                }), []);
             usePlotly('fig-nula',
                 () => [{
                     x: CALC.nulaX, y: CALC.nulaY, type: 'bar',
@@ -3962,30 +4183,70 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
             return (
                 <>
                     <Motivacion icon="fa-shuffle"
-                        gancho="Si el peso no tuviera nada que ver con las semanas, ¿con qué frecuencia saldrían cinco pares tan ordenados?">
-                        Con cinco nacidos, un 0,80 suena alto. Pero cinco cartas barajadas también salen a
-                        veces casi en orden. La pregunta no es si el número es grande, sino cuántas de las
-                        maneras de repartir esos cinco pesos entre esas cinco semanas dan un número igual o
-                        más extremo. Son tan pocas maneras que se pueden escribir todas en una hoja.
+                        gancho="Si toma dos bebés al azar, ¿el de más semanas es también el que más pesa?">
+                        Con los mismos cinco nacidos se puede hacer otra cosa, sin restar puestos. Tome al de
+                        30 semanas y al de 31: el de más semanas pesa menos. Tome al de 30 y al de 40: el de
+                        más semanas pesa más. Hay diez parejas en total. Contar cuántas van en cada sentido
+                        ya es una medida.
                     </Motivacion>
 
-                    <h3>Kendall: contar parejas</h3>
+                    <h3>Contar parejas, a mano</h3>
                     <p>
-                        Tome dos individuos. Son una pareja <Termino def="El que tiene la x mayor también tiene la y mayor.">concordante</Termino> si
-                        quien tiene más semanas también pesa más, y <Termino def="El que tiene la x mayor tiene la y menor.">discordante</Termino> si
-                        pesa menos. Sin repetidos, el coeficiente de Kendall es <Cita k="conover1999" loc="p. 319" />:
+                        Se compara cada bebé con cada uno de los otros. La pareja es <Termino def="El que tiene la x mayor también tiene la y mayor.">concordante</Termino> si
+                        quien tiene más semanas también pesa más (van en el mismo sentido),
+                        y <Termino def="El que tiene la x mayor tiene la y menor.">discordante</Termino> si pesa menos.
+                    </p>
+                    <TablaResultados
+                        titulo="Las diez parejas"
+                        columnas={['Semanas', 'Pesos (g)', '¿Mismo sentido?']}
+                        filas={[
+                            { celdas: ['30 y 31', '1600 y 1450', 'no'] },
+                            { celdas: ['30 y 37', '1600 y 3100', 'sí'] },
+                            { celdas: ['30 y 38', '1600 y 2950', 'sí'] },
+                            { celdas: ['30 y 40', '1600 y 3500', 'sí'] },
+                            { celdas: ['31 y 37', '1450 y 3100', 'sí'] },
+                            { celdas: ['31 y 38', '1450 y 2950', 'sí'] },
+                            { celdas: ['31 y 40', '1450 y 3500', 'sí'] },
+                            { celdas: ['37 y 38', '3100 y 2950', 'no'] },
+                            { celdas: ['37 y 40', '3100 y 3500', 'sí'] },
+                            { celdas: ['38 y 40', '2950 y 3500', 'sí'] },
+                        ]}
+                        nota="Datos ilustrativos. Concordantes: 8. Discordantes: 2."
+                    />
+                    <p>
+                        Se resta y se divide por el total de parejas: (8 − 2)/10 = 0,60. Se lee como una
+                        resta de proporciones: 80 % de las parejas concuerdan y 20 % no. En la figura, cada
+                        línea es un bebé y cada cruce entre dos líneas es una pareja discordante.
+                    </p>
+                    <ChartFrame id="fig-puestos" height="chart-h-320" fuente={{ ilustrativo: true }}
+                        caption="Puesto de cada bebé por semanas y por peso. Dos cruces, dos parejas discordantes." />
+
+                    <h3>El coeficiente de Kendall</h3>
+                    <p>
+                        Llame <em>N<sub>c</sub></em> al número de parejas concordantes y <em>N<sub>d</sub></em> al de discordantes.
+                        En total hay <em>n</em>(<em>n</em> − 1)/2 parejas (10 con cinco datos). Sin repetidos, el coeficiente de Kendall es <Cita k="conover1999" loc="p. 319" />:
                     </p>
                     <Eq>{'$$\\tau=\\frac{N_c-N_d}{n(n-1)/2}$$'}</Eq>
                     <p>
-                        Con cinco datos hay 10 parejas. En los primeros cinco nacidos solo dos van al
-                        revés: 30 con 31 semanas, y 37 con 38. Quedan <em>N<sub>c</sub></em> = 8
-                        y <em>N<sub>d</sub></em> = 2, así que <em>τ</em> = 0,60. Se lee como una resta de
-                        proporciones: 80 % de las parejas concuerdan y 20 % no. Esa lectura directa es una
+                        La letra es <em>τ</em> (tau). Esa lectura directa es una
                         ventaja de Kendall <Cita k="conover1999" loc="p. 319" />.
                     </p>
+
+                    <h3>Cuál usar</h3>
+                    <TablaResultados
+                        titulo="Spearman o Kendall"
+                        columnas={['', 'Spearman', 'Kendall']}
+                        filas={[
+                            { celdas: ['Qué hace', 'Compara los puestos de cada individuo', 'Cuenta parejas en un sentido y en el otro'] },
+                            { celdas: ['Cómo se lee', 'Como una correlación, de −1 a 1', 'Resta de proporciones de parejas'] },
+                            { celdas: ['Cuándo', 'Por defecto', 'Si quiere hablar de parejas, o el informe con el que compara usa tau'] },
+                        ]}
+                        nota="Es la elección de este curso. El coeficiente se escoge antes de mirar los resultados."
+                    />
                     <p>
                         <em>τ</em> y <em>ρ<sub>S</sub></em> miden cosas distintas. Sus valores no se
-                        comparan entre sí: que aquí <em>τ</em> sea menor no significa que vea menos relación.
+                        comparan entre sí: que aquí <em>τ</em> sea menor (0,60 contra 0,80) no significa que
+                        vea menos relación.
                     </p>
 
                     <h3>La nula exacta</h3>
@@ -4000,14 +4261,21 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
                     <ChartFrame id="fig-nula" height="chart-h-360" fuente={{ propia: true }}
                         caption="Los 120 órdenes de cinco pesos, según su coeficiente de Spearman. En rosa, los 16 con |ρ| de 0,80 o más." />
                     <CodeTabs titulo="Enumerar los 120 órdenes" bloques={COD_NULA}
-                        nota="Con n = 5 y sin repetidos, cor.test de R es exacto en los dos casos. En SciPy, spearmanr usa una aproximación." />
+                        nota="cor.test es la función de R que da el coeficiente y su p-valor. Python imprime 0,1041 para Spearman porque su función aproxima; el p exacto es el enumerado, 0,1333." />
                     <p>
-                        El p exacto es 16/120 = 0,1333 para Spearman y 28/120 = 0,2333 para Kendall. Ninguno permite rechazar al 5 %. Con los mismos datos las dos pruebas
+                        El p exacto es 16/120 = 0,1333 para Spearman y 28/120 = 0,2333 para Kendall. En ninguno de los dos se rechaza la independencia al 5 %. Con los mismos datos las dos pruebas
                         dan p distintos porque ordenan los 120 casos de manera distinta. La que se va a
-                        reportar se escoge antes de mirar. El 0,1041 que entrega spearmanr de SciPy (pestaña Python) no es exacto: su
-                        documentación advierte que ese p solo es preciso con muestras muy grandes, de más
-                        de 500, y recomienda permutar <Cita k="scipy2026" loc="spearmanr, sec. pvalue" />.
+                        reportar se escoge antes de mirar.
                     </p>
+                    <Plegable tipo="programa" titulo="qué método usa cada función para el p-valor">
+                        <p>
+                            Con <em>n</em> = 5 y sin repetidos, <span className="inline-code">cor.test</span> de R
+                            es exacto en los dos casos. El 0,1041 que entrega <span className="inline-code">spearmanr</span> de
+                            SciPy no es exacto: su documentación advierte que ese p solo es preciso con muestras muy grandes,
+                            de más de 500, y recomienda permutar <Cita k="scipy2026" loc="spearmanr, sec. pvalue" />.{' '}
+                            <span className="inline-code">kendalltau</span> sí coincide: 0,2333.
+                        </p>
+                    </Plegable>
                     <FichaPrueba
                         prueba="Spearman y Kendall"
                         responde="¿Hay una tendencia a que las dos variables suban juntas, o a que una baje cuando la otra sube?"
@@ -4072,26 +4340,51 @@ for k, (s, e) in enumerate(zip(sem, recta(x, y))):
                         ni discuerdan con nadie de su grupo. El atajo de Spearman, pensado para cinco puestos distintos, también da un número aquí, pero no coincide con el correcto.
                     </Motivacion>
 
-                    <h3>El atajo deja de valer</h3>
+                    <h3>Contar con empates, a mano</h3>
                     <p>
-                        La fórmula corta equivale a Pearson de los rangos solo si no hay
-                        repetidos <Cita k="conover1999" loc="p. 315" />. Con pocos repetidos la diferencia
-                        es pequeña; con muchos, se calcula Pearson sobre los rangos promedio.
+                        Los cinco nacidos tienen semanas 39, 39, 39, 39 y 40. El <em>y</em> anota el puesto de
+                        su peso: 5, 4, 3, 2 y 1, así que el de 40 semanas es el más liviano. De las 10
+                        parejas, 6 son entre dos bebés de 39 semanas: están empatadas en <em>x</em> y no van
+                        en ningún sentido. Las otras 4 comparan a un bebé de 39 con el de 40, y las 4 son
+                        discordantes. Entonces <em>N<sub>c</sub></em> = 0 y <em>N<sub>d</sub></em> = 4.
                     </p>
                     <p>
-                        Kendall también cambia. R y SciPy reportan <Termino def="Versión de Kendall que divide la resta por la media geométrica de las parejas sin empate en x y las parejas sin empate en y.">tau-b</Termino> cuando
+                        ¿Por cuánto se divide la resta, 0 − 4? Si se divide solo por las 4 parejas que no
+                        empatan, da −1: parece una relación perfecta. R y SciPy reportan otra versión,
+                        llamada <Termino def="Versión de Kendall que divide la resta por la media geométrica de las parejas sin empate en x y las parejas sin empate en y.">tau-b</Termino>,
+                        que usan cuando
                         hay empates <Cita k="rcore2026" loc="cor, sec. Details" />:
                     </p>
                     <Eq>{'$$\\tau_b=\\frac{N_c-N_d}{\\sqrt{(n_0-n_x)(n_0-n_y)}}$$'}</Eq>
                     <p>
                         <em>n</em><sub>0</sub> es el total de parejas; <em>n<sub>x</sub></em> y <em>n<sub>y</sub></em>,
-                        las empatadas en cada variable. Conover presenta otra versión, (<em>N<sub>c</sub></em> − <em>N<sub>d</sub></em>)
-                        / (<em>N<sub>c</sub></em> + <em>N<sub>d</sub></em>), que deja fuera las parejas empatadas
-                        en <em>x</em> y da media a cada lado a las empatadas en <em>y</em>; ese libro la llama coeficiente gamma, aunque la gamma usual excluye también las parejas empatadas en <em>y</em> <Cita k="conover1999" loc="p. 320" />. Antes de comparar dos
-                        informes hay que saber cuál usó cada uno.
+                        las empatadas en cada variable. Aquí −4/√((10 − 6)(10 − 0)) = −4/√40 = −0,632. Antes de
+                        comparar dos informes hay que saber qué división usó cada uno.
+                    </p>
+                    <Plegable titulo="la otra versión de Kendall y su nombre">
+                        <p>
+                            Conover presenta otra versión, (<em>N<sub>c</sub></em> − <em>N<sub>d</sub></em>)
+                            / (<em>N<sub>c</sub></em> + <em>N<sub>d</sub></em>), que deja fuera las parejas empatadas
+                            en <em>x</em> y da media a cada lado a las empatadas en <em>y</em>; ese libro la llama coeficiente gamma, aunque la gamma usual excluye también las parejas empatadas en <em>y</em> <Cita k="conover1999" loc="p. 320" />. Sin
+                            parejas empatadas en <em>y</em>, como aquí, es la resta dividida por las parejas que
+                            no empatan en <em>x</em>.
+                        </p>
+                    </Plegable>
+
+                    <h3>El atajo de Spearman tampoco vale</h3>
+                    <p>
+                        La fórmula corta equivale a Pearson de los rangos solo si no hay
+                        repetidos <Cita k="conover1999" loc="p. 315" />. Con pocos repetidos la diferencia
+                        es pequeña; con muchos, se calcula Pearson sobre los rangos promedio. Los cuatro
+                        bebés de 39 semanas comparten los puestos 1 a 4 y cada uno recibe 2,5.
+                    </p>
+                    <p>
+                        ¿Y el p-valor? Como cuatro <em>x</em> son iguales, lo único que cambia al repartir es qué
+                        valor de <em>y</em> le toca al bebé de 40 semanas. Hay 5 repartos igual de probables y
+                        solo 2 son tan extremos como el observado (que le toque el 1 o el 5): p = 2/5 = 0,4.
                     </p>
                     <CodeTabs titulo="Cuatro empates: tres coeficientes y dos p-valores" bloques={COD_EMPATES}
-                        nota="Sin parejas empatadas en y, como aquí, la versión de Conover es la resta dividida por las parejas que no empatan en x." />
+                        nota="sign da el signo de cada resta y outer forma todas las parejas. La última línea es el caso en forma de U que sigue." />
                     <p>
                         Los programas dan p cercano a 0,16 o 0,18; contando todos los repartos es 0,4. Con
                         cinco datos y tantos empates, la aproximación no sirve. Se enumera, o se sortean
@@ -4181,7 +4474,7 @@ semanas y peso."`,
                 <p>
                     Al quitar los 173 nacidos antes de la semana 37, Pearson cae de 0,62 a 0,35. Son menos
                     del 9 % de los casos y están lejos del resto en las dos variables, así que pesan mucho
-                    en una medida hecha con distancias. Spearman cambia menos, de 0,47 a 0,34. Kendall está en otra escala. De las parejas sin empate, 71 % concuerdan y 29 % no; la resta da 0,41. El tau-b es menor, 0,36, porque divide por una cantidad más grande: su denominador también cuenta parejas empatadas en semanas, que son el 23 % del total.
+                    en una medida hecha con distancias. Spearman cambia menos, de 0,47 a 0,34. Kendall está en otra escala. De las parejas sin empate, 71 % concuerdan y 29 % no (70,6 y 29,4 antes de redondear); la resta da 0,41. El tau-b es menor, 0,36, porque divide por una cantidad más grande. Las parejas empatadas en semanas, el 23 % del total, se quitan en uno de los dos factores de su división, pero se quedan en el otro, el de las parejas sin empate en peso.
                 </p>
                 <p>
                     Restringir las semanas también estrecha el rango de <em>x</em>, y eso suele bajar una
@@ -4230,7 +4523,19 @@ semanas y peso."`,
         /* ============================================================
            SECCIÓN 5 · PROMEDIO LOCAL Y RECTA LOCAL
         ============================================================ */
-        const Seccion5 = () => (
+        const Seccion5 = () => {
+            usePlotly('fig-vecinos',
+                () => [
+                    { x: [1, 2, 3, 4, 5], y: [3, 4, 6, 9, 9], type: 'scatter', mode: 'markers', name: 'Datos', marker: { color: '#0F172A', size: 11 } },
+                    { x: [1, 3], y: [89 / 22, 89 / 22], type: 'scatter', mode: 'lines', name: 'Promedio local 4,045', line: { color: ROSA, width: 3, dash: 'dash' } },
+                    { x: [1, 3], y: [836 / 292, 836 / 292 + 2 * 422 / 292], type: 'scatter', mode: 'lines', name: 'Recta local', line: { color: MORADO, width: 3 } },
+                    { x: [1, 1, 40 / 22], y: [89 / 22, 836 / 292, 89 / 22], type: 'scatter', mode: 'markers', showlegend: false, marker: { color: [ROSA, MORADO, TEAL], size: 13, symbol: 'diamond' }, hoverinfo: 'skip' },
+                ],
+                () => ({
+                    margin: { t: 40, r: 10, b: 45, l: 45 }, separators: ',.', legend: { orientation: 'h', y: 1.15 },
+                    xaxis: { title: 'x', dtick: 1 }, yaxis: { title: 'y' },
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-ruler-horizontal"
                     gancho="Para decir cuánto pesa en promedio un nacido de 34 semanas, ¿a quiénes más se debe escuchar?">
@@ -4240,21 +4545,17 @@ semanas y peso."`,
                     El precio aparece en los extremos, donde todos los vecinos quedan del mismo lado.
                 </Motivacion>
 
-                <h3>El promedio local</h3>
+                <h3>Preguntar a los vecinos, a mano</h3>
                 <p>
-                    Se quiere la media de <em>y</em> cuando <em>x</em> vale <em>x</em><sub>0</sub>,
-                    escrita <em>r</em>(<em>x</em><sub>0</sub>) (no es la <em>r</em> de Pearson), sin suponer que <em>r</em> es una recta.
-                    El <Termino def="Promedio de las y en el que cada dato pesa según la cercanía de su x al punto donde se estima.">estimador de Nadaraya-Watson</Termino> es
-                    un promedio ponderado. Los pesos salen de un kernel <em>K</em> con ancho <em>h</em>,
-                    los del capítulo 10 <Cita k="wasserman2006" loc="p. 71" />:
+                    Cinco datos ilustrativos, <em>x</em> = 1 a 5 y <em>y</em> = 3, 4, 6, 9, 9. ¿Cuánto vale
+                    en promedio <em>y</em> cuando <em>x</em> = 1? Ese punto se llama <em>x</em><sub>0</sub>.
+                    Lo más simple es escuchar a los vecinos a menos de 3 unidades, que son <em>x</em> = 1, 2
+                    y 3, y promediar sus <em>y</em>: (3 + 4 + 6)/3 = 4,333.
                 </p>
-                <Eq>{'$$\\hat r(x_0)=\\frac{\\sum_i K\\!\\left(\\frac{x_i-x_0}{h}\\right)y_i}{\\sum_i K\\!\\left(\\frac{x_i-x_0}{h}\\right)}$$'}</Eq>
-
-                <h3>A mano, en el borde</h3>
                 <p>
-                    Cinco datos ilustrativos, <em>x</em> = 1 a 5 y <em>y</em> = 3, 4, 6, 9, 9. Con el
-                    kernel de Epanechnikov y <em>h</em> = 3, el 0,75 se cancela arriba y abajo: cada peso
-                    es proporcional a 1 − u², con <em>u</em> = (<em>x<sub>i</sub></em> − <em>x</em><sub>0</sub>)/3,
+                    Ahí todos tienen la misma voz. Es más razonable que el más cercano pese más. Se usa el
+                    kernel de Epanechnikov del capítulo 10 con ancho <em>h</em> = 3: cada peso es
+                    proporcional a 1 − u², con <em>u</em> = (<em>x<sub>i</sub></em> − <em>x</em><sub>0</sub>)/3,
                     y cero si |<em>u</em>| ≥ 1. Multiplicado por 9 queda en números enteros. En el borde
                     izquierdo, <em>x</em><sub>0</sub> = 1:
                 </p>
@@ -4268,8 +4569,18 @@ semanas y peso."`,
                         { celdas: ['4', '9', '3', '0', '0'] },
                         { celdas: ['5', '9', '4', '0', '0'] },
                     ]}
-                    nota="Promedio local: 89 dividido entre 22, es decir 4,045."
+                    nota="Promedio con pesos: 89 dividido entre 22, la suma de los pesos; es decir 4,045."
                 />
+
+                <h3>El nombre: Nadaraya-Watson</h3>
+                <p>
+                    Lo que acaba de hacer estima la media de <em>y</em> cuando <em>x</em> vale <em>x</em><sub>0</sub>,
+                    escrita <em>r</em>(<em>x</em><sub>0</sub>) (no es la <em>r</em> de Pearson), sin suponer que <em>r</em> es una recta.
+                    El <Termino def="Promedio de las y en el que cada dato pesa según la cercanía de su x al punto donde se estima.">estimador de Nadaraya-Watson</Termino> es
+                    ese promedio ponderado, también llamado promedio local. Los pesos salen de un kernel <em>K</em> con ancho <em>h</em>,
+                    los del capítulo 10 <Cita k="wasserman2006" loc="p. 71" />:
+                </p>
+                <Eq>{'$$\\hat r(x_0)=\\frac{\\sum_i K\\!\\left(\\frac{x_i-x_0}{h}\\right)y_i}{\\sum_i K\\!\\left(\\frac{x_i-x_0}{h}\\right)}$$'}</Eq>
                 <p>
                     El dato en <em>x</em> = 1 vale 3 y el promedio dice 4,05: todos los vecinos están a la
                     derecha, donde <em>y</em> es mayor, y lo arrastran hacia arriba. Es el{' '}
@@ -4279,22 +4590,34 @@ semanas y peso."`,
 
                 <h3>La recta local</h3>
                 <p>
-                    En vez de ajustar una constante alrededor de <em>x</em><sub>0</sub>, se ajusta una recta
-                    por mínimos cuadrados con esos mismos pesos y se lee su altura
-                    en <em>x</em><sub>0</sub>. Wasserman la recomienda como punto de partida <Cita k="wasserman2006" loc="p. 76" />.
-                    Con <em>d</em> = <em>x</em> − <em>x</em><sub>0</sub> y pesos <em>w</em>:
+                    El promedio 4,045 no está mal calculado: está mal ubicado. Es la altura que corresponde a
+                    donde en promedio están los vecinos, con los mismos pesos: (9·1 + 8·2 + 5·3)/22 = 1,818,
+                    no en 1. Si por esos vecinos pasa una recta, se puede bajar por ella hasta
+                    <em> x</em><sub>0</sub>. La recta de mínimos cuadrados con los pesos tiene pendiente 1,445 (es 422/292 y sale de las
+                    sumas de abajo)
+                    y pasa por el punto (1,818; 4,045). En <em>x</em> = 1 su altura es
+                    4,045 − 1,445 × 0,818 = 2,863.
+                </p>
+                <ChartFrame id="fig-vecinos" height="chart-h-320" fuente={{ ilustrativo: true }}
+                    caption="En x0 = 1, el promedio local es la altura del rombo verde, en x = 1,818. La recta local baja por la pendiente hasta x = 1." />
+                <p>
+                    Eso es la <strong>recta local</strong>: ajustar una recta por mínimos cuadrados con los
+                    pesos de cercanía y leer su altura solo en <em>x</em><sub>0</sub>. En cada punto se ajusta
+                    otra. Wasserman la recomienda como punto de partida <Cita k="wasserman2006" loc="p. 76" />.
+                    La misma cuenta se puede hacer con cinco sumas, sin calcular la pendiente
+                    aparte. Con <em>d</em> = <em>x</em> − <em>x</em><sub>0</sub> y pesos <em>w</em>:
                 </p>
                 <Eq>{'$$\\begin{gathered}S_k=\\sum w_i d_i^{\\,k},\\qquad T_k=\\sum w_i d_i^{\\,k}y_i\\\\ \\hat r(x_0)=\\frac{S_2T_0-S_1T_1}{S_0S_2-S_1^2}\\end{gathered}$$'}</Eq>
                 <p>
                     De la tabla salen <em>S</em><sub>0</sub> = 22, <em>S</em><sub>1</sub> = 8 + 2·5 = 18,{' '}
                     <em>S</em><sub>2</sub> = 8 + 4·5 = 28, <em>T</em><sub>0</sub> = 89 y{' '}
                     <em>T</em><sub>1</sub> = 1·32 + 2·30 = 92. Entonces
-                    (28·89 − 18·92)/(22·28 − 18²) = 836/292 = 2,863. La recta sigue la pendiente y
-                    se acerca al dato. En el centro, <em>x</em><sub>0</sub> = 3, los pesos son simétricos,{' '}
+                    (28·89 − 18·92)/(22·28 − 18²) = 836/292 = 2,863, lo mismo que arriba. La recta sigue la
+                    pendiente y se acerca al dato. En el centro, <em>x</em><sub>0</sub> = 3, los pesos son simétricos,{' '}
                     <em>S</em><sub>1</sub> = 0 y las dos respuestas coinciden.
                 </p>
                 <CodeTabs titulo="Promedio local y recta local" bloques={COD_NW}
-                    nota="np.polyfit multiplica el residuo por w antes de elevar al cuadrado, por eso recibe la raíz del peso." />
+                    nota="weighted.mean y np.average promedian con pesos; lm y np.polyfit ajustan la recta. polyfit multiplica el residuo por w antes de elevar al cuadrado, por eso recibe la raíz del peso. Las últimas líneas sirven en la sección 6." />
 
                 <TablaTraza
                     titulo="R1 · El otro borde"
@@ -4350,7 +4673,8 @@ semanas y peso."`,
                     solucion={[2, 4, 1, 0]}
                 />
             </>
-        );
+            );
+        };
 
         /* ============================================================
            SECCIÓN 6 · CUÁNTO SUAVIZAR
@@ -4376,25 +4700,80 @@ semanas y peso."`,
             return (
                 <>
                     <Motivacion icon="fa-sliders"
-                        gancho="Si dos programas dibujan curvas distintas sobre los mismos datos, ¿cuál de las dos está mal?">
-                        Una analista pide una curva suave en R con una función y en Python con otra de
-                        nombre casi igual. A las 24 semanas una dice cerca de 660 gramos y la otra cerca
-                        de 380. Revisa los datos: son idénticos. Las dos funciones funcionan como dicen sus
-                        manuales. Lo que cambia son las decisiones que cada una trae puestas y que nadie
-                        escribió en el informe.
+                        gancho="¿A cuántos vecinos hay que escuchar, y quién lo decide?">
+                        En la semana 24 el registro marca 714 g. El promedio local con un ancho de 4 semanas
+                        responde 1687 g, más del doble. No hay ningún error de programa. Con un ancho tan
+                        grande, la semana 24 escucha sobre todo a bebés que nacieron mucho después.
                     </Motivacion>
 
-                    <h3>El ancho, por validación cruzada</h3>
+                    <h3>El ancho h: a cuántos vecinos se escucha</h3>
                     <p>
-                        Un <em>h</em> chico sigue cada dato; uno grande aplana. Para escoger se puede usar
-                        la <Termino def="Se predice cada dato con un ajuste que no lo incluye y se promedian los errores al cuadrado.">validación cruzada dejando uno fuera</Termino> <Cita k="wasserman2006" loc="p. 69" />.
+                        Vuelva a los cinco datos, en <em>x</em><sub>0</sub> = 1, y cambie solo <em>h</em>:
+                    </p>
+                    <TablaResultados
+                        titulo="El mismo punto con tres anchos"
+                        columnas={['h', 'Quién vota', 'Promedio local']}
+                        filas={[
+                            { celdas: ['1', 'solo x = 1', '3,000: copia el dato'] },
+                            { celdas: ['3', 'x = 1, 2 y 3', '4,045'] },
+                            { celdas: ['1000', 'todos, casi por igual', '6,200: la media general'] },
+                        ]}
+                        nota="Un h chico sigue cada dato; uno grande aplana."
+                    />
+                    <Fuente ilustrativo />
+                    <p>
+                        Ahora hágalo con los 2000 nacidos. El ancho se mide en semanas y el kernel es el
+                        normal del capítulo 10: todos los datos pesan algo, y muy poco los lejanos.
+                    </p>
+                    <Laboratorio
+                        titulo="R9 · Mueva el ancho y mire los extremos"
+                        id="lab-suave" modo="malla"
+                        enunciado="Escoja el estimador y el ancho h, con kernel normal. Los puntos son la media del registro. Abajo, la curva menos esa media."
+                        controles={[
+                            { id: 'g', etiqueta: 'Estimador', min: 0, max: 1, paso: 1, valor: 0, formato: v => v ? 'Recta local' : 'Promedio local' },
+                            { id: 'k', etiqueta: 'Ancho h (semanas)', min: 0, max: 7, paso: 1, valor: 4, formato: v => String(CALC.H[v]).replace('.', ',') },
+                        ]}
+                        altura="chart-h-520"
+                        calcular={(p) => ({
+                            traces: conResta([linea(CALC.lab[`${p.g}|${p.k}`].c, 'Curva', MORADO, 'solid'), curvaReg()]),
+                            layout: ejes(),
+                        })}
+                        lectura={(p) => {
+                            const v = CALC.lab[`${p.g}|${p.k}`];
+                            return `Mayor distancia al registro: ${v.lejos['24-31']} g en las semanas 24 a 31, ${v.lejos['32-36']} g en 32 a 36 y ${v.lejos['37-42']} g en 37 a 42.`;
+                        }}
+                        pregunta="Con el promedio local, suba h hasta 4: ¿hacia dónde se va el extremo izquierdo y por qué? Luego compare con la recta local."
+                        nota="Las curvas se ajustaron a los 2000 nacidos; el registro no se usó para ajustar."
+                    />
+
+                    <Reto titulo="Compare con su lectura"
+                        solucion={<p>
+                            El extremo izquierdo sube: hacia la semana 24 los vecinos están todos a la derecha y
+                            pesan más, así que arrastran el promedio, 973 g por encima del registro en esa semana con h = 4. La recta local sigue la pendiente y con ese mismo ancho nunca se aleja más de 260 g. El
+                            extremo derecho del promedio baja por la misma razón.
+                        </p>}>
+                        <p>Escriba sus respuestas antes de abrir la solución.</p>
+                    </Reto>
+
+                    <h3>Escoger h con los datos: validación cruzada</h3>
+                    <p>
+                        En la práctica no hay un registro con el cual comparar. Se puede preguntar cuánto se
+                        equivoca la curva al predecir un dato que no vio. Con los cinco datos, <em>h</em> = 3:
+                        quite el de <em>x</em> = 1 y prediga con los otros. Quedan los pesos 8 y 5, así que
+                        la predicción es (32 + 30)/13 = 4,769 y el error, 3 − 4,769 = −1,769. Se repite con cada
+                        dato y se promedian los errores al cuadrado. Para volver a gramos se saca la raíz cuadrada de ese
+                        promedio. Eso es la{' '}
+                        <Termino def="Se predice cada dato con un ajuste que no lo incluye y se promedian los errores al cuadrado.">validación cruzada dejando uno fuera</Termino> <Cita k="wasserman2006" loc="p. 69" />.
+                    </p>
+                    <p>
                         No hace falta reajustar <em>n</em> veces: en estos suavizadores basta dividir cada
                         residuo por 1 menos el peso que el dato tiene en su propio
-                        ajuste <Cita k="wasserman2006" loc="p. 70" />. Aquí el kernel es el normal
-                        y <em>h</em> se mide en semanas.
+                        ajuste <Cita k="wasserman2006" loc="p. 70" />. En el ejemplo, el residuo es
+                        3 − 4,045 = −1,045 y el dato puso 9 de los 22 de peso, 0,409. Entonces
+                        −1,045/(1 − 0,409) = −1,769, lo mismo.
                     </p>
                     <CodeTabs titulo="Error de validación cruzada según h" bloques={COD_CV}
-                        nota="Raíz del error cuadrático medio, en gramos." />
+                        nota="Raíz del error cuadrático medio, en gramos; kernel normal. A es la matriz de la recta ajustada y L, el peso de cada dato en su propio ajuste." />
 
                     <TablaResultados
                         titulo="Error de validación cruzada, en gramos"
@@ -4415,65 +4794,87 @@ semanas y peso."`,
                         semana. <strong>La validación cruzada no decide la forma de la curva en los extremos, donde hay pocos datos.</strong>
                     </p>
 
-                    <h3>LOESS y sus valores de fábrica</h3>
+                    <Box type="info" label="Qué usar">
+                        En este curso, por defecto, la recta local. El ancho se escoge con la validación
+                        cruzada y después se miran las puntas, donde ella no decide. En el informe se
+                        escriben el estimador, el ancho y el programa. El promedio local sirve para entender
+                        la idea, pero en los extremos se desvía.
+                    </Box>
+
+                    <h3>LOESS: fijar cuántos vecinos, no cuántas semanas</h3>
                     <p>
-                        <Termino def="Regresión local en la que el ancho se fija como una proporción de los datos: en cada punto se usan los vecinos más cercanos.">LOESS</Termino> fija
-                        el ancho como una fracción de vecinos, el <em>span</em>, con pesos que caen con la distancia. En cada punto ajusta un polinomio a esos vecinos: de grado 1, una recta; de grado 2, una parábola. En R, <span className="inline-code">loess</span> trae grado 2, span 0,75
-                        y mínimos cuadrados sin robustez, y por omisión interpola entre algunos puntos en
-                        vez de calcular en todos <Cita k="rcore2026" loc="loess, sec. Arguments; loess.control" />.
+                        Hay semanas con cientos de nacidos y semanas con uno. Otra manera de fijar el ancho es
+                        pedir siempre la misma proporción de vecinos. Con los cinco datos y una proporción de
+                        0,6, cada punto escucha a sus 3 más cercanos: en <em>x</em> = 1 son 1, 2 y 3; en{' '}
+                        <em>x</em> = 3 son 2, 3 y 4.{' '}
+                        <Termino def="Regresión local en la que el ancho se fija como una proporción de los datos: en cada punto se usan los vecinos más cercanos.">LOESS</Termino> hace
+                        eso: esa proporción es el <em>span</em>, los pesos caen con la distancia y a esos
+                        vecinos les ajusta un polinomio: de grado 1, una recta; de grado 2, una parábola.
+                    </p>
+                    <p>
+                        En R hay dos funciones con nombre parecido y decisiones distintas, que vienen puestas si
+                        nadie las cambia («de fábrica»). <span className="inline-code">loess</span> trae grado 2,
+                        span 0,75 y ninguna protección contra datos raros
+                        (robustez) <Cita k="rcore2026" loc="loess, sec. Arguments; loess.control" />.
                         En cambio, <span className="inline-code">lowess</span> usa rectas, una fracción
                         de 2/3 y 3 iteraciones que restan peso a los datos
-                        atípicos <Cita k="rcore2026" loc="lowess, sec. Arguments" />. La{' '}
-                        <span className="inline-code">lowess</span> de statsmodels trae esos mismos tres
-                        valores <Cita k="statsmodels2026" loc="lowess, sec. Parameters" />.
+                        atípicos <Cita k="rcore2026" loc="lowess, sec. Arguments" />.
                     </p>
                     <CodeTabs titulo="Tres curvas, seis semanas" bloques={COD_LOESS}
-                        nota="Python no trae en statsmodels una loess de grado 2: la función reproduce la de R con surface = direct." />
+                        nota="Python no trae en statsmodels una loess de grado 2: la función reproduce la de R calculando en todos los puntos (surface = direct)." />
                     <ChartFrame id="fig-curvas" height="chart-h-520" fuente={{ k: 'nchs2024' }}
-                        caption="Curvas ajustadas a los 2000 nacidos de «entrena» y media del registro por semana. Abajo, cada curva menos esa media. La media del registro usa las casillas con 100 casos o más de la tabla pública: antes de la semana 30 y en la 42 solo entran madres que no fumaron." />
+                        caption="Curvas ajustadas a los 2000 nacidos de «entrena» y media del registro por semana. Abajo, cada curva menos esa media. La media del registro sale de la tabla pública, con un renglón por cada combinación de semana, sexo y tabaco (una casilla), y solo las de 100 casos o más: antes de la semana 30 y en la 42 es la media de madres que no fumaron." />
                     <p>
                         A las 24 semanas <span className="inline-code">lowess</span> queda 336 g por debajo
-                        del registro. Una sola recta no puede seguir una relación que se va doblando. En la semana 24 su vecindario llega hasta la 39, con la mayor parte del peso en los prematuros, y la recta que resume todo ese tramo pasa muy por debajo en el extremo. Con los mismos vecinos y pesos, una parábola da 663 g. La robustez casi no influye: sin
-                        sus iteraciones, el valor en la semana 24 es el mismo. Las dos funciones hacen lo
+                        del registro. Para saber por qué, se cambia una cosa por vez:
+                    </p>
+                    <TablaResultados
+                        titulo="Semana 24: qué separa 378 de 663"
+                        columnas={['Curva', 'Grado', 'Fracción', 'Iteraciones robustas', 'Peso (g)']}
+                        filas={[
+                            { celdas: ['lowess de fábrica', 'recta', '2/3', '3', '378'] },
+                            { celdas: ['sin robustez', 'recta', '2/3', '0', '378'] },
+                            { celdas: ['con parábola', 'parábola', '2/3', '0', '663'] },
+                            { celdas: ['loess de fábrica', 'parábola', '0,75', '0', '663'] },
+                        ]}
+                        nota="Todo sale del grado. En la semana 24, con 2/3 o con 0,75 el vecino más lejano está en la semana 39."
+                    />
+                    <Fuente propia />
+                    <p>
+                        Una sola recta no puede seguir una relación que se va doblando. Su vecindario llega hasta la semana 39, con la mayor parte del peso en los prematuros, y la recta que resume todo ese tramo pasa muy por debajo en el extremo. Las dos funciones hacen lo
                         que anuncian; comparar sus curvas sin igualar grado, fracción y robustez no tiene
                         sentido.
                     </p>
-                    <Box type="warn" label="Con semanas enteras, el span va a saltos">
-                        Muchos nacidos empatan, así que distintas fracciones llegan a la misma distancia:
-                        con span de 0,4 o de 0,5, loess con <span className="inline-code">surface = "direct"</span> da la misma curva, y R avisa que el ajuste es singular. Con span 0,2, loess por omisión falla en estos datos.
-                        Y <span className="inline-code">ksmooth</span> no mide su ancho como aquí: para el
-                        kernel normal, <span className="inline-code">bandwidth</span> fija los cuartiles
-                        en ±0,25 veces su valor <Cita k="rcore2026" loc="ksmooth, sec. Arguments" />.
-                    </Box>
-
-                    <Laboratorio
-                        titulo="R9 · Mueva el ancho y mire los extremos"
-                        id="lab-suave" modo="malla"
-                        enunciado="Escoja el estimador y el ancho h, con kernel normal. Los puntos son la media del registro."
-                        controles={[
-                            { id: 'g', etiqueta: 'Estimador', min: 0, max: 1, paso: 1, valor: 0, formato: v => v ? 'Recta local' : 'Promedio local' },
-                            { id: 'k', etiqueta: 'Ancho h (semanas)', min: 0, max: 7, paso: 1, valor: 4, formato: v => String(CALC.H[v]).replace('.', ',') },
-                        ]}
-                        calcular={(p) => ({
-                            traces: [linea(CALC.lab[`${p.g}|${p.k}`].c, 'Curva', MORADO, 'solid'), curvaReg()],
-                            layout: ejes(),
-                        })}
-                        lectura={(p) => {
-                            const v = CALC.lab[`${p.g}|${p.k}`];
-                            return `Validación cruzada: ${dec(v.cv, 1)} g. Mayor distancia al registro: ${v.lejos['24-31']} g en las semanas 24 a 31, ${v.lejos['32-36']} g en 32 a 36 y ${v.lejos['37-42']} g en 37 a 42.`;
-                        }}
-                        pregunta="Con el promedio local, suba h hasta 4: ¿hacia dónde se va el extremo izquierdo y por qué? Luego compare con la recta local."
-                        nota="Las curvas se ajustaron a los 2000 nacidos; el registro no se usó para ajustar."
-                    />
-
-                    <Reto titulo="Compare con su lectura"
-                        solucion={<p>
-                            El extremo izquierdo sube: hacia la semana 24 los vecinos están todos a la derecha y
-                            pesan más, así que arrastran el promedio, 973 g por encima del registro en esa semana con h = 4. La recta local sigue la pendiente y con ese mismo ancho nunca se aleja más de 260 g. El
-                            extremo derecho del promedio baja por la misma razón.
-                        </p>}>
-                        <p>Escriba sus respuestas antes de abrir la solución.</p>
-                    </Reto>
+                    <p>
+                        ¿Contradice esto que la recta local sea la elección por defecto? No. La de la sección 5
+                        usa un ancho de pocas semanas; la de <span className="inline-code">lowess</span> tal
+                        como viene abarca dos tercios de la muestra, demasiado para una curva que se dobla.
+                    </p>
+                    <Plegable tipo="programa" titulo="interpolación, span a saltos y otras sorpresas">
+                        <p>
+                            <span className="inline-code">loess</span> por omisión interpola entre algunos puntos en
+                            vez de calcular en todos <Cita k="rcore2026" loc="loess, sec. Arguments; loess.control" />;
+                            por eso la pestaña de R muestra dos filas que difieren en unos gramos.
+                            La <span className="inline-code">lowess</span> de statsmodels trae esos mismos tres
+                            valores <Cita k="statsmodels2026" loc="lowess, sec. Parameters" />.
+                        </p>
+                        <p>
+                            Con semanas enteras muchos nacidos empatan, así que distintas fracciones llegan a la misma distancia:
+                            con span de 0,4 o de 0,5, loess con <span className="inline-code">surface = "direct"</span> da la misma curva, y R avisa que el ajuste es singular. Con span 0,2, loess por omisión falla en estos datos.
+                            Y <span className="inline-code">ksmooth</span> no mide su ancho como aquí: para el
+                            kernel normal, <span className="inline-code">bandwidth</span> fija los cuartiles
+                            en ±0,25 veces su valor <Cita k="rcore2026" loc="ksmooth, sec. Arguments" />.
+                        </p>
+                        <MCQ
+                            pregunta="¿Cuál es una diferencia de fábrica entre loess y lowess de R?"
+                            opciones={[
+                                { texto: 'loess usa grado 2 y lowess usa rectas', correcta: true, justificacion: 'loess usa grado 2 y span 0,75; lowess, rectas, fracción 2/3 e iteraciones robustas.' },
+                                { texto: 'loess hace 3 iteraciones robustas y lowess ninguna', correcta: false },
+                                { texto: 'loess usa fracción 2/3 y lowess usa 0,75', correcta: false },
+                                { texto: 'loess usa rectas y lowess usa parábolas', correcta: false },
+                            ]}
+                        />
+                    </Plegable>
 
                     <DetectaError
                         titulo="R3 · Audita a la IA: veinte semanas"
@@ -4533,17 +4934,38 @@ semanas y peso."`,
 
                     <h3>Banda por remuestreo de casos</h3>
                     <p>
-                        Se remuestrean nacidos completos, con sus semanas y su peso, se vuelve a ajustar la curva y en cada semana se
+                        La curva salió de una muestra de 2000. Con otra muestra sería un poco distinta. Para
+                        imitarlo se usa el bootstrap del capítulo 3: se sortean 2000 nacidos de la propia
+                        muestra, con reemplazo, y se vuelve a ajustar. La franja donde cae la mayoría de esas
+                        curvas, en cada semana, es la banda.
+                    </p>
+                    <TablaResultados
+                        titulo="Qué dice la banda y qué no"
+                        columnas={['Pregunta', '¿La responde?']}
+                        filas={[
+                            { celdas: ['¿Cuánto cambiaría la curva en la semana 39 con otra muestra igual?', 'Sí'] },
+                            { celdas: ['¿Cuánto se equivoca el método al suavizar (su sesgo)?', 'No'] },
+                            { celdas: ['¿Entre qué pesos caerá un bebé concreto de 39 semanas?', 'No: la banda es de la media'] },
+                            { celdas: ['¿Está toda la curva verdadera dentro de la franja a la vez?', 'No: es punto por punto'] },
+                            { celdas: ['¿Cuánto pesa un nacido de 20 semanas?', 'No: ahí no hay datos'] },
+                        ]}
+                    />
+                    <p>
+                        La tercera fila se ve en las cifras: en la semana 39 la banda mide unos 40 g de lado a
+                        lado, y el error al predecir a un nacido concreto es de unos 423 g (sección 6).
+                    </p>
+                    <p>
+                        En la cuenta, se remuestrean nacidos completos, con sus semanas y su peso, se vuelve a ajustar la curva y en cada semana se
                         toman los percentiles 2,5 y 97,5. El ancho <em>h</em> = 1,25, uno de los dos con menor error de validación cruzada en la lista (empata con 1,5), se deja fijo.
                     </p>
                     <CodeTabs titulo="La curva con su intervalo en seis semanas" bloques={COD_BANDA}
-                        nota="2000 remuestras con semilla 2027. Los extremos difieren entre lenguajes por el sorteo, sobre todo donde hay pocos datos." />
+                        nota="2000 remuestras con semilla 2027. En R puede tardar cerca de un minuto: no está detenido. Los extremos difieren entre lenguajes por el sorteo, sobre todo donde hay pocos datos." />
                     <ChartFrame id="fig-banda" height="chart-h-520" fuente={{ k: 'nchs2024' }}
                         caption="Banda de 10 000 remuestras con h = 1,25, semana por semana, y media del registro. Abajo, lo mismo menos esa media: donde la franja no toca el cero, el registro queda fuera. El programa de arriba usa 2000; por eso sus extremos difieren en algunos gramos." />
                     <p>
                         En la semana 24 el intervalo va de unos 250 a 880 g: hay un solo nacido, y cuando no
                         sale en una remuestra la recta se prolonga desde las semanas vecinas. En las
-                        semanas 34, 35 y 39 el registro queda <em>fuera</em>: 2321 g frente a una banda de 2160 a 2296, 2587 frente a 2430 a 2557, y 3415 frente a 3365 a 3406. Arriba casi no se nota; en el panel de abajo sí. Las razones no son la misma. En la 39 pesa el error sistemático: aplicada a todo el registro, esta recta local da 3392 g y la media es 3415. En la 34 y la 35 da casi la media; fue esta muestra la que salió baja (en la 34, 2161 g en promedio), y una banda del 95 % a veces falla. La banda describe cuánto
+                        semanas 34, 35 y 39 el registro queda <em>fuera</em>: 2321 g frente a una banda de 2160 a 2296, 2587 frente a 2430 a 2557, y 3415 frente a 3365 a 3406. Arriba casi no se nota; en el panel de abajo sí. La razón no es la misma en las tres. En la 39 pesa el error sistemático: aplicada a todo el registro (la tabla pública, con cada casilla pesada por sus casos), esta recta local da 3392 g y la media es 3415. En la 34 y la 35 da casi la media; fue esta muestra la que salió baja (en la 34, 2161 g en promedio), y una banda del 95 % a veces falla. La banda describe cuánto
                         cambiaría la curva con otra muestra. No incluye el error sistemático del
                         suavizado: rodea a la curva promedio que produce el método, no necesariamente a la
                         verdadera <Cita k="wasserman2006" loc="p. 89" />. Además, es punto por punto y no
@@ -4561,11 +4983,11 @@ semanas y peso."`,
 
                     <h3>Dos sentidos de «no paramétrico»</h3>
                     <p>
-                        En los capítulos anteriores quería decir contrastar sin suponer la forma de la
-                        distribución. En este capítulo aparece el segundo: estimar una función sin suponer
-                        su forma. Spearman y Kendall pertenecen al primero; la recta local y LOESS, al
+                        En casi todos los capítulos anteriores quería decir contrastar, o dar un intervalo, sin suponer
+                        la forma de la distribución. El segundo sentido es estimar una función sin suponer su forma:
+                        apareció en el capítulo 10, con la densidad, y vuelve aquí con la media de <em>y</em> según <em>x</em>. Spearman y Kendall pertenecen al primero; la recta local y LOESS, al
                         segundo. Ninguno de los dos está libre de supuestos: aquí se supuso que la media
-                        cambia suavemente con las semanas y que los casos son intercambiables. El capítulo
+                        cambia suavemente con las semanas y que cada nacido es un sorteo de la misma población (por eso se puede remuestrear). El capítulo
                         13 construye curvas suaves de otra manera, para varias variables a la vez.
                     </p>
 
@@ -4657,12 +5079,12 @@ semanas y peso."`,
                         opciones: [
                             { texto: 'Pesaban mucho por estar lejos del resto', correcta: true },
                             { texto: 'Tenían pesos en desorden respecto de las semanas', correcta: false },
-                            { texto: 'Eran pocos y por eso inflaban el azar', correcta: false },
+                            { texto: 'Eran pocos y por eso contaban de menos', correcta: false },
                             { texto: 'Sin ellos quedaron más semanas repetidas', correcta: false },
                         ],
                     },
                     {
-                        pregunta: '¿Qué le pasa al promedio local en el borde de una relación creciente?',
+                        pregunta: 'En una relación creciente, ¿hacia dónde se desvía el promedio local en los dos bordes?',
                         justificacion: 'En el borde izquierdo los vecinos tienen y mayor; en el derecho, menor.',
                         opciones: [
                             { texto: 'Sube a la izquierda y baja a la derecha', correcta: true },
@@ -4692,13 +5114,13 @@ semanas y peso."`,
                         ],
                     },
                     {
-                        pregunta: '¿Cuál es una diferencia de fábrica entre loess y lowess de R?',
-                        justificacion: 'loess usa grado 2 y span 0,75; lowess, rectas, fracción 2/3 e iteraciones robustas.',
+                        pregunta: 'En el promedio local, ¿qué ocurre cuando el ancho h se hace enorme?',
+                        justificacion: 'Todos los datos pesan casi igual y el promedio es la media de todas las y.',
                         opciones: [
-                            { texto: 'loess usa grado 2 y lowess usa rectas', correcta: true },
-                            { texto: 'loess hace 3 iteraciones robustas y lowess ninguna', correcta: false },
-                            { texto: 'loess usa fracción 2/3 y lowess usa 0,75', correcta: false },
-                            { texto: 'loess usa rectas y lowess usa parábolas', correcta: false },
+                            { texto: 'Da casi la media general en cada punto', correcta: true },
+                            { texto: 'Copia en cada punto el dato que está allí', correcta: false },
+                            { texto: 'Coincide con la recta que ajusta todos los datos', correcta: false },
+                            { texto: 'Se separa de la media solo en el centro', correcta: false },
                         ],
                     },
                     {
@@ -4708,15 +5130,36 @@ semanas y peso."`,
                             { texto: 'El error sistemático del suavizado', correcta: true },
                             { texto: 'La variación entre muestras', correcta: false },
                             { texto: 'El efecto de los pocos datos en las colas', correcta: false },
-                            { texto: 'La dispersión que aportan las semanas vecinas', correcta: false },
+                            { texto: 'La mayor incertidumbre de algunas semanas', correcta: false },
                         ],
                     },
                 ]} />
 
+                <EstudieConIA
+                    antes="resuelva la traza de Spearman (sección 1) y use el laboratorio del ancho (sección 6). Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio Spearman y Kendall por primera vez. Con estos cinco pares de semanas y gramos (32, 1700), (34, 2900), (36, 3000), (39, 2500) y (41, 3600), explíqueme los dos coeficientes: uno comparando puestos y el otro contando parejas una por una. Muestre cada cuenta y termine con una pregunta para ver si entendí.',
+                            compruebe: 'Spearman es 0,70 (suma de d² igual a 6) y tau es 0,60, con 8 parejas concordantes y 2 discordantes. Si le da otra cosa, mire los rangos del peso: 1, 3, 4, 2 y 5.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre qué pasa con un promedio local y una recta local cuando cambio el ancho h, sobre todo en los extremos, y qué decide la validación cruzada. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'use la tabla y el laboratorio de la sección 6: con los cinco datos, en x = 1, h = 1 da 3; h = 3 da 4,045; un h enorme da 6,2. Si le dice que el ancho con menor error de validación cruzada también es el mejor en las puntas, se equivoca.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta frase sobre la relación entre semanas de gestación y peso al nacer: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise el coeficiente, el intervalo, a quiénes se aplica y si dice algo de una causa.',
+                            compruebe: 'compare con la frase de la sección 4: «Spearman 0,47; IC 95 %: 0,43 a 0,51», entre nacidos de 2024 en Estados Unidos. Si su frase decía que las semanas explican el 47 % del peso, o que lo causan, y la crítica no lo señaló, es ella la que se equivoca.',
+                        },
+                    ]}
+                />
+
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
                     <li>Spearman y Kendall miden tendencia monótona; un cero no prueba independencia.</li>
-                    <li>Con muestras pequeñas se enumera; con empates, se declara qué versión se usó.</li>
+                    <li>Por defecto, Spearman. Con muestras pequeñas se enumera; con empates, se declara qué versión se usó.</li>
                     <li>La recta local reduce el sesgo de frontera del promedio local.</li>
                     <li>Los valores de fábrica cambian la curva: se escriben en el informe.</li>
                     <li>Una banda bootstrap no corrige el sesgo ni autoriza a extrapolar.</li>
@@ -4736,8 +5179,8 @@ semanas y peso."`,
         ============================================================ */
         const curriculum = [
             { id: 'portada', title: 'Portada y objetivos', icon: 'BookOpen', component: PortadaSection },
-            { id: 'sec1', title: '1. El coeficiente de Spearman', icon: 'BarChart', component: Seccion1 },
-            { id: 'sec2', title: '2. Kendall y la nula exacta', icon: 'Binary', component: Seccion2 },
+            { id: 'sec1', title: '1. Spearman: comparar puestos', icon: 'BarChart', component: Seccion1 },
+            { id: 'sec2', title: '2. Kendall: contar parejas', icon: 'Binary', component: Seccion2 },
             { id: 'sec3', title: '3. Empates y relaciones ocultas', icon: 'Table', component: Seccion3 },
             { id: 'sec4', title: '4. Semanas y peso al nacer', icon: 'Scale', component: Seccion4 },
             { id: 'sec5', title: '5. Promedio local y recta local', icon: 'Calculator', component: Seccion5 },
@@ -4845,7 +5288,7 @@ semanas y peso."`,
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

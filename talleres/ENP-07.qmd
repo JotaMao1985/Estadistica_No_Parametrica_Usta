@@ -18,7 +18,7 @@ stopifnot(file.exists("../datos/muestra_consultas_regimen3.csv"),
 ::: {.callout-important}
 ## Uso de IA
 
-Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: es lo que usted entrega. Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7) y responde por cada cifra. La auditoría de la parte 6 la hace usted, sin asistencia.
 :::
 
 ::: {.callout-note}

@@ -17,7 +17,7 @@ stopifnot(file.exists("../datos/muestra_nacimientos_eeuu.csv"),
 ::: {.callout-important}
 ## Uso de IA
 
-Puede usar un modelo de lenguaje en las partes 1 a 6, si registra cada intercambio en la bitácora (parte 8). La auditoría de la parte 7 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: lo que entrega debe poder explicarlo usted. Puede usar un modelo de lenguaje en las partes 1 a 6, si registra cada intercambio en la bitácora (parte 8). La auditoría de la parte 7 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
 :::
 
 ::: {.callout-warning}
@@ -212,11 +212,11 @@ Escriba media página para la jefatura de la unidad, sin fórmulas y sin código
 |---|---:|
 | Parte 1: cifras reproducidas y comparación con el registro | 5 % |
 | Parte 2: gráfica, coeficientes, intervalos y empates | 15 % |
-| Parte 3: cálculo a mano, enumeración y lectura de los p-valores | 20 % |
+| Parte 3: cálculo a mano, enumeración y lectura de los p-valores | 15 % |
 | Parte 4: cuenta por semanas y lectura de los extremos | 15 % |
 | Parte 5: validación cruzada y receta de cada programa | 15 % |
 | Parte 6: banda, separación de fuentes y límites | 15 % |
-| Parte 7: errores ubicados, clasificados y corregidos con código | 5 % |
+| Parte 7: errores ubicados, clasificados y corregidos con código | 10 % |
 | Parte 8: bitácora completa | 5 % |
 | Parte 9: nota correcta y comprensible | 5 % |
 

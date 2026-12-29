@@ -17,7 +17,7 @@ stopifnot(file.exists("../datos/cesareas_departamento_regimen_2024.csv"),
 ::: {.callout-important}
 ## Uso de IA
 
-Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: lo que entrega es suyo. En las partes 1 a 5 puede usar un modelo de lenguaje, si registra cada intercambio en la bitácora (parte 7) y comprueba lo que devuelva. La auditoría de la parte 6 la hace usted, sin asistencia.
 :::
 
 ::: {.callout-note}

@@ -3,13 +3,14 @@ modulo: ../../06_ENP_Estimacion_y_eficiencia.html
 salida: ../06_ENP_Estimacion_y_eficiencia.html
 agenda: si
 asignatura: Estadística No Paramétrica
-duracion: 165
+duracion: 175
 ---
 
 <!--
   Capítulo 6 · Estimación y eficiencia. Las 3 horas, con el reparto que marca la portada del capítulo:
-  secciones 1 (20 min), 2 (15), 3 (50), 5 (15), 6 (15), 7 (30) y 8 (20), y el resto para preguntas.
-  De la sección 4 entra una sola lámina (dentro de la 3). Lo «para la casa» no se proyecta.
+  secciones 1 (20 min), 2 (15), 3 (50), 5 (20), 6 (15), 7 (35) y 8 (20), y 5 para preguntas.
+  De la sección 4 entra una sola lámina (dentro de la 3). Lo «para la casa» y lo plegado (fórmula de la
+  ARE, búsqueda numérica de R, tabla del país) no se proyecta.
 
   El arco:
   · La pregunta: la prueba dio p = 0,039 y la coordinadora pregunta cuántos puntos subieron.
@@ -167,24 +168,42 @@ La prueba parte de un valor y dice si los datos lo admiten; el intervalo recorre
 ![La línea discontinua marca el 5 %; la franja, de 0,5 a 9](../recursos/cap06/fig-inversion.json){alto=420}
 
 ???
-Abrir el laboratorio R9 de la sección 3 y mover el centro. Preguntar entre qué valores deja de rechazar. En 0,5 y 9 exactos la prueba da p = 0,047: el intervalo se informa cerrado. Transición: ¿de dónde salen esos dos números?
+Abrir el laboratorio R9 de la sección 3 y mover el centro. Preguntar entre qué valores deja de rechazar. Apenas por dentro da p = 0,055; en 0,5 y 9 exactos, p = 0,047, porque allí aparecen empates. Por convención se incluyen los extremos. Transición: ¿de dónde salen esos dos números?
 
-## Los extremos son dos promedios, contados desde cada punta
+## Cada promedio que se deja por fuera le quita nivel al intervalo {columnas=1:1}
 
-Con \(n=8\) hay 256 asignaciones de signos.
+### Tres diferencias: −2, 2 y 8
 
-| Suma \(T^+\) | Asignaciones | Probabilidad |
-|---|---:|---:|
-| 3 o menos | 5 | 0,020 |
-| 4 o menos | 7 | 0,027 |
+- Promedios: −2, 0, 2, 3, 5 y 8
+- Ninguno por fuera: de −2 a 8
+- Falla a la izquierda si los tres datos quedan por encima del centro: 1 de 8
 
-- Se dejan 3 promedios fuera en cada punta: \(k=4\)
-- Nivel: \(1-2\cdot 5/256 = 96{,}1\,\%\)
+|||
+
+### Lo que cuesta recortar
+
+- Sin recortar: \(1-2/8=75\,\%\)
+- Uno por fuera en cada punta: de 0 a 5
+- Falla 2 de 8 por cada lado: 50 %
+
+???
+Hacer la cuenta en el tablero. Si la distribución es simétrica, cada signo es una moneda: 8 repartos. Que los tres queden por encima del centro es uno solo. El puente: los promedios por debajo del centro son la suma de rangos negativos; con m por fuera se falla cuando esa suma es m o menos. Preguntar: ¿qué se gana al recortar? Un intervalo más angosto. ¿Qué se pierde? Nivel. Transición: con ocho datos hay de dónde escoger.
+
+## Con ocho datos se dejan tres por fuera: con cuatro ya no llega al 95 %
+
+| Por fuera en cada punta | Intervalo | Falla cada lado | Nivel |
+|---:|---|---:|---:|
+| 0 | −2 a 11 | 1 de 256 | 99,2 % |
+| 2 | −1 a 9 | 3 de 256 | 97,7 % |
+| **3** | **0,5 a 9** | **5 de 256** | **96,1 %** |
+| 4 | 1 a 8,5 | 7 de 256 | 94,5 % |
+
+- Quedan tres por fuera: el límite es el cuarto, \(k=4\)
 
 <small>Fuente: Conover (1999), pp. 360-362. Cobertura exacta con distribución continua y simétrica: Kloke y McKean (2014), p. 19.</small>
 
 ???
-El mayor escalón que no pasa de 0,025 es el de 3. El R5 «ordene los pasos» queda para la casa. Transición: ahora con la función.
+Contar el 5 con el grupo: rangos del 1 al 8 que suman 3 o menos: ninguno, 1, 2, 3, y 1 con 2. Para 4 o menos se agregan el 4 solo y el 1 con el 3: siete. El R5 «ordene los pasos» queda para la casa. Transición: ahora con la función.
 
 ## La función y la cuenta a mano coinciden
 
@@ -384,18 +403,43 @@ Además, el Apgar es ordinal: restar puntajes supone que cada punto vale lo mism
 
 > Si se usan solo los rangos, ¿cuántos datos de más hay que pagar para detectar lo mismo que con la t?
 
-## La ARE compara tamaños de muestra en el límite
+## Para acertar lo mismo, Mann-Whitney usa 40 casos y la t, cerca de 55 {.plena fuente="Simulación del capítulo: 100 000 muestras por punto, semilla 2027"}
 
-::: definicion Eficiencia asintótica relativa
+![Laplace (pico en el centro, colas pesadas), dos grupos, desplazamiento de media desviación](../recursos/cap06/fig-tamanos.json){alto=420}
+
+???
+Potencia: en qué proporción de muestras rechaza cuando sí hay diferencia. Leer la figura en horizontal: se fija 74 % y se baja a cada curva. Preguntar cuánto vale 55/40 y qué quiere decir. Transición: ese cociente tiene nombre.
+
+## La eficiencia relativa es un cociente de tamaños
+
+| Datos | Mann-Whitney | La t la iguala con | Cociente |
+|---|---:|---:|---:|
+| Laplace | 20 | 26 | 1,31 |
+| Laplace | 40 | 55 | 1,38 |
+| Laplace | 80 | 112 | 1,40 |
+| Normal | 40 | 38 | 0,95 |
+
+- Más de 1: los rangos piden menos datos
+- Menos de 1: piden más
+
+<small>Simulación del capítulo: 100 000 muestras por casilla, semilla 2027.</small>
+
+???
+Con normales, el terreno de la t, los rangos pagan poco. Con Laplace el cociente sube con el tamaño. Preguntar hasta dónde llegará. Transición: el límite.
+
+## La eficiencia de Pitman es el límite de ese cociente
+
+::: definicion Eficiencia asintótica relativa (ARE)
 Límite del cociente \(n_2/n_1\) de tamaños que dan la misma potencia al mismo nivel, cuando las muestras crecen y la alternativa se acerca a la nula.
 :::
 
-$$\mathrm{ARE}(\text{rangos},t)=12\,\sigma^2\left(\int f(x)^2\,dx\right)^{2}$$
+- Laplace: 1,5. La t necesita 150 datos donde los rangos usan 100
+- Normal: 0,955
 
-<small>Fuente: Conover (1999), p. 112; Kloke y McKean (2014), p. 72.</small>
+<small>Fuente: Conover (1999), p. 112.</small>
 
 ???
-ARE 1,5 quiere decir que, a la larga, la prueba 2 necesita 150 datos donde la 1 usa 100. Si la diferencia quedara fija, con muchos datos ambas la detectarían siempre. La fórmula es para un desplazamiento con varianza finita. Transición: cuánto vale.
+Si la diferencia quedara fija, con muchos datos ambas la detectarían siempre y no habría qué comparar. La fórmula con la integral está plegada en la sección 7. Transición: otras distribuciones.
 
 ## Los rangos pierden poco y pueden ganar mucho
 
@@ -413,7 +457,7 @@ ARE 1,5 quiere decir que, a la larga, la prueba 2 necesita 150 datos donde la 1 
 <small>Fuente: Conover (1999), pp. 164, 284 y 363-364; logística y exponencial de los rangos y logística del signo, cálculo propio.</small>
 
 ???
-La cota no vale para el signo. Las tres cuentas a mano (normal, uniforme, Laplace) quedan para la casa. Transición: ¿qué pasa si la normal se ensucia un poco?
+La cota no vale para el signo. Las tres cuentas a mano (normal, uniforme, Laplace) están plegadas en la sección 7. Transición: ¿qué pasa si la normal se ensucia un poco?
 
 ## Un 5 % de datos con desviación 3 sube la ARE a 1,196 {.plena fuente="Cálculo propio; valor al 5 %: Kloke y McKean (2014), p. 72"}
 
@@ -440,9 +484,9 @@ Transición: la palabra clave es «en muestras grandes».
 
 - No asegura nada con diez datos
 - No arregla un nivel que la prueba no puede alcanzar
-- Con Laplace, el signo tiene ARE 4/3 frente a los rangos con signo, y en muestras pequeñas pierde
+- Con Laplace, el signo tiene ARE 4/3 frente a los rangos con signo; con 20 datos detecta 63 de cada 100 y los rangos, 66
 
-<small>Fuente: Conover (1999), p. 364.</small>
+<small>Fuente: Conover (1999), p. 364; detecciones, simulación del capítulo (desplazamiento 0,50).</small>
 
 ???
 Para una muestra concreta se simula. Transición: eso es lo que hace la sección 8.
@@ -492,7 +536,7 @@ Ejemplo: la aseguradora que proyecta el gasto total usa la media con intervalo p
 - Hodges-Lehmann: mediana de promedios o de restas
 - El intervalo invierte la prueba: 96,1 %, el alcanzado
 - Con muchos empates, informe A o los porcentajes
-- La ARE es un límite; para su muestra, simule
+- Eficiencia: cuántos datos pide cada prueba; la ARE es su límite
 - Para la próxima clase: Taller 6
 
 ???

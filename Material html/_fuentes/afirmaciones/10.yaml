@@ -8,7 +8,7 @@
   loc: ""
   tema: "Origen de los datos"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "manifiesto de datos y archivo descargado"
     por: "Claude"
   extracto_sha256: "bddf66712bd8b9b329e350058b226c41b4c0038226480887d61e7db29b607d39"
@@ -19,7 +19,7 @@
   loc: "p. 65"
   tema: "Estimación obstétrica"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto de la guía oficial (nchs_guia_2024.txt)"
     por: "Claude"
   extracto_sha256: "99170a5f834657d34ef16d53b297fde270f179319fca001514470924d39be75e"
@@ -30,7 +30,7 @@
   loc: "p. 132"
   tema: "Definición del estimador"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local de la 1.ª edición, página impresa"
     por: "Claude"
   extracto_sha256: "340bd229d9104c347d84e7688ce39c73a20448cb91d0557f77496fd2e500323f"
@@ -41,7 +41,7 @@
   loc: "p. 132"
   tema: "Kernel frente a ancho"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local de la 1.ª edición, página impresa"
     por: "Claude"
   extracto_sha256: "6ea0abe827e486c4217d33a553afccadb8d851b1703bf949e9db68d59d5f7752"
@@ -52,7 +52,7 @@
   loc: "density, sec. Arguments"
   tema: "bw en density"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "9ab22f186ab8cc44b4954217afbeb6c21a2343c4dd6dd82053f1441c5d936235"
@@ -63,7 +63,7 @@
   loc: "pp. 133-134"
   tema: "Sesgo y varianza"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local de la 1.ª edición, página impresa"
     por: "Claude"
   extracto_sha256: "2c41a99ddc2a2f446bb051c78f11d964b72b25457353d2b4493fef735de29c98"
@@ -74,7 +74,7 @@
   loc: "p. 135"
   tema: "Regla de referencia normal"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local de la 1.ª edición, página impresa"
     por: "Claude"
   extracto_sha256: "d9235cffbc55df8ac123308375d35119554b4ae7adf33aee4ea160f340677c9e"
@@ -85,7 +85,7 @@
   loc: "bw.nrd0, sec. Details"
   tema: "bw.nrd0 y bw.nrd"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "80f84895030b8f3a52ec97c147525949074d0de9edc7d5f02a462e63f8000764"
@@ -96,7 +96,7 @@
   loc: "density, sec. Arguments"
   tema: "nrd0 por historia"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "643feaa850f9bdac509722dd179248f5722872b8282dbe0182f71904add08659"
@@ -107,7 +107,7 @@
   loc: "gaussian_kde, descripción y sec. Notes"
   tema: "SciPy usa Scott"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "4a5cae6eac35cf45e6170307ec1600606f2d417bef9f9e380aae599c9b3f4ebf"
@@ -118,7 +118,7 @@
   loc: "KernelDensity, sec. Parameters"
   tema: "Ancho por defecto de scikit-learn"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "docstring de scikit-learn 1.10.0; el comportamiento de las cadenas se ejecutó y se leyó en KernelDensity.fit"
     por: "Claude"
   extracto_sha256: "7477b235930ad6557528f7fee7bdb1f7a6faf1bfad40b0a9ea69ee3595ece735"
@@ -129,7 +129,7 @@
   loc: "KDEUnivariate.fit, sec. Parameters"
   tema: "statsmodels usa referencia normal"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "docstring de statsmodels 0.15.0"
     por: "Claude"
   extracto_sha256: "c4856cb6b9a2ea4058e7c21f4e3d7fca90878fae4630797610396b668522eee9"
@@ -140,7 +140,7 @@
   loc: "p. 135"
   tema: "Validación cruzada"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local de la 1.ª edición, página impresa"
     por: "Claude"
   extracto_sha256: "a9ad757fc55bdb13fcf515e0e35bf7cdd69dc522c2d051dd11505dd227dfa963"
@@ -151,7 +151,7 @@
   loc: "bw.nrd0, sec. Details"
   tema: "Sheather y Jones usa derivadas piloto"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2 (misma página que bw.nrd0)"
     por: "Claude"
   extracto_sha256: "72b773fb271ded1cb04c8fee3e3fdc48a1b970858f8203e22708f7ecb7f671f9"
@@ -162,7 +162,7 @@
   loc: "p. 65"
   tema: "Libras y onzas"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto de la guía oficial (nchs_guia_2024.txt)"
     por: "Claude"
   extracto_sha256: "0667ed8d6782b4b652cb71c641d449d1c9b1844446a69ca08e8109b7f87e274b"
@@ -173,7 +173,7 @@
   loc: "p. 130"
   tema: "Confianza sobre la versión promediada"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local de la 1.ª edición, página impresa"
     por: "Claude"
   extracto_sha256: "b81c2bc6722c0eeb8d2dba634ee3857c8d604a8130cd639af6c2e037cbb3bdc5"
@@ -184,7 +184,7 @@
   loc: "p. 137"
   tema: "Sesgo de frontera"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local de la 1.ª edición, página impresa"
     por: "Claude"
   extracto_sha256: "c65d162ce9ab79d746168ec5c02ceec9606f64ce036ce32bac747f68a5226823"
@@ -195,7 +195,7 @@
   loc: "gaussian_kde, sec. Notes"
   tema: "Scott en dos dimensiones"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "07df7ba7c88b1b882001bcb27e831443dc7bfc4ce65e3cc3b47807480d30dd18"
@@ -206,7 +206,7 @@
   loc: "Hpi, sec. Description"
   tema: "Hpi de ks"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda del paquete ks instalado"
     por: "Claude"
   extracto_sha256: "9a3023dcc09a1b2e710705acbe9bf96cd60501d5ef5c3890d2574c6800c4b142"
@@ -217,7 +217,7 @@
   loc: "p. 58"
   tema: "Maldición de la dimensión"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local de la 1.ª edición, página impresa"
     por: "Claude"
   extracto_sha256: "26a5b5e8e598d0df1b273812d3dcb25e062e6e43fad007edabd68a3a66000a4e"

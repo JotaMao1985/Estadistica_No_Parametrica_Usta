@@ -34,7 +34,8 @@ Material html/
 secciones. El bloque entre `NP-CORE INICIO` y `NP-CORE FIN` **no se toca**.
 
 **Componente compartido:** editar su fuente en `_plantilla/`, ensamblar y estampar. `migrar.py`
-no estampa el `<head>`: un cambio en `np-head.html` se copia a mano a los capítulos ya escritos.
+no estampa el `<head>` y deja en el pie el enlace de ejemplo (`00_ENP_Anterior.html`): después de
+estampar, reconstruir los 16 con `construir_capitulo.py NN`, que corrige las dos cosas.
 
 ```bash
 python3 "Material html/_plantilla/ensamblar.py"
@@ -57,7 +58,7 @@ python3 "Material html/_plantilla/verificar.py" np-base.html --sin-cuota --con-s
 | # | Qué comprueba |
 |---|---|
 | 1 | **Deriva** — el bloque NP-CORE coincide byte a byte con `np-base.html` (SHA-256) |
-| 2 | **Cuota de ejercicios** — la taxonomía R1…R9; R1, R3, R7 y R9 son obligatorios. `--sin-cuota` mientras un capítulo está a medias |
+| 2 | **Cuota de ejercicios** — la taxonomía R1…R9; R1, R3, R7 y R9 son obligatorios. Lo que está dentro de un `Plegable` no cuenta: es optativo. `--sin-cuota` mientras un capítulo está a medias |
 | 3 | **Componentes sin definir** — todo `<Componente>` usado debe existir |
 | 4 | **CodeTabs completos** — cada bloque trae `r` y `python`, esté el objeto en una constante o escrito en el sitio |
 | 5 | **Motivación** — cada sección del `curriculum` abre con `<Motivacion>` |
@@ -187,6 +188,10 @@ La isla `NP-REFS` no se edita a mano. Después de tocar el circuito, correr
 | Componente | Uso |
 |---|---|
 | `Motivacion` | Apertura obligatoria de cada sección |
+| **`RutaEsencial`** | Portada: tres ideas, qué leer primero, minutos de clase y horas (`clase`, `autonomas`) |
+| **`Plegable`** | Lo que puede esperar: fórmulas largas, rarezas de versiones. `tipo="programa"` para software. **No se borra contenido: se pliega.** El cuestionario no pregunta por lo plegado |
+| **`EstudieConIA`** | Un bloque por capítulo, después del cuestionario: `antes` y 2 o 3 `peticiones` con `titulo`, `texto` y `compruebe`. La comprobación lleva una cifra o un lugar del capítulo; no se nombra ningún producto |
+| **`Cuadernos`** | Botones a los cuadernos del capítulo en Colab. Los genera `cuadernos.py NN --probar` desde los `CodeTabs` y `cuaderno.json`; se regeneran cada vez que cambia un programa. Los bloques que no son programas (un `.qmd`, órdenes de git) van en la lista `omitir` de `cuaderno.json` |
 | `CodeTabs` | R y Python, con preferencia recordada |
 | `Box` · `CalloutPro` · `Eq` · `Termino` | Avisos, fórmula, término con definición emergente |
 | `Pipeline` · `Timeline` · `Tabs` · `Accordion` | Estructuras. `Accordion` recibe `{ titulo, contenido }` |
@@ -222,7 +227,7 @@ por ejemplo) y ahí la lista es la de la librería completa.
 ## El portal y la guía del proyecto
 
 ```bash
-python3 "Material html/_plantilla/proyecto.py"   # proyecto/guia.md → guia.html; plantilla/ → plantilla.zip
+python3 "Material html/_plantilla/proyecto.py"   # proyecto/guia.md → guia.html; datos.md → datos.html; plantilla/ → plantilla.zip
 python3 "Material html/_plantilla/portal.py"     # index.html, desde el CONFIG de cada capítulo
 ```
 

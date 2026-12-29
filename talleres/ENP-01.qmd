@@ -13,14 +13,16 @@ stopifnot(file.exists("../datos/consultas_regimen_2024.csv"), file.exists("../da
 
 ## Antes de empezar {.unnumbered}
 
-### Instale o compruebe {.unnumbered}
+Para probar los programas del capítulo no hace falta instalar nada: allí hay cuadernos que corren en el navegador. El taller sí pide instalar, porque lee archivos del curso y se entrega compilado.
 
-Es el primer taller: revise esto antes de escribir nada.
+::: {.callout-note collapse="true"}
+## Instale o compruebe (es el primer taller: hágalo antes de escribir nada)
 
 1. Descargue el repositorio del curso **completo**. El taller lee archivos de `datos/`, así que no funciona si copia solo el `.qmd`.
 2. Instale R y RStudio (RStudio trae Quarto). En la consola de R: `install.packages(c("knitr", "rmarkdown"))`, solo si le faltan.
 3. Si va a usar Python, cree el entorno con `conda env create -f entorno/environment.yml` y actívelo con `conda activate no-parametrica`; compile desde esa misma terminal. Los paquetes de R del resto del curso se instalan con `Rscript entorno/instalar.R`.
 4. Abra `talleres/ENP-01.qmd` y pulse **Render** sin cambiar nada. Si se genera la página, está listo.
+:::
 
 ::: {.callout-note}
 ## Cómo se entrega
@@ -31,7 +33,7 @@ Guarde una copia como `ENP-01-Apellido.qmd` en la misma carpeta `talleres/`, res
 ::: {.callout-important}
 ## Uso de IA
 
-Las partes 1 a 4, 6 y 7 se hacen sin asistencia de IA (nivel 1 de la escala AIAS). En la parte 5 se consulta un modelo de lenguaje **solo** para obtener la respuesta que usted va a auditar; la auditoría es suya. Todo intercambio se anota en la bitácora.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: es lo que usted entrega. Las partes 1 a 4, 6 y 7 se hacen sin asistencia de IA (nivel 1 de la escala AIAS). En la parte 5 se consulta un modelo de lenguaje **solo** para obtener la respuesta que usted va a auditar; la auditoría es suya. Todo intercambio se anota en la bitácora.
 :::
 
 ::: {.callout-note collapse="true"}

@@ -46,6 +46,35 @@ Otro estudio, con datos nuevos, llega a una conclusión compatible.
 ???
 Advertir que otras tradiciones usan las dos palabras al revés; aquí se toma el sentido de Claerbout. Transición: lo primero que se puede exigir es que nadie teclee las cifras.
 
+## El programa se actualizó; la frase tecleada, no {fuente="DANE, Estadísticas Vitales 2024, agregados propios · www.dane.gov.co"}
+
+| Cesáreas en el régimen contributivo | Porcentaje |
+|---|---:|
+| Frase escrita a mano | 56,7 |
+| Calculado con todo el país | 56,7 |
+| Calculado con los 25 departamentos | 56,8 |
+
+> Una décima basta para que nadie sepa cuál frase describe el análisis.
+
+???
+El equipo decidió usar solo los departamentos con casos suficientes. Conectar cada afirmación con su resultado y evitar pasos manuales son reglas de Sandve y colaboradores. Transición: el remedio es no teclear cifras.
+
+## Su primer .qmd: cambie un dato y la frase cambia sola {columnas=3:2}
+
+```r prueba.qmd, recortado {resaltar=2}
+pesos <- c(2.9, 3.1, 3.4, 3.8)   # ilustrativos
+El peso medio fue de `r mean(pesos)` kg.
+```
+
+|||
+
+- Al compilar: 3.3 kg
+- Cambie 3,8 por 4,2: 3.4 kg
+- Una frase tecleada no habría cambiado
+
+???
+Recortado: el archivo completo, con encabezado y cercas, está en la sección 1. Que calculen la media a mano antes de pulsar Render. Transición: con datos de verdad es igual.
+
 ## La cifra la escribe el programa, no la persona {columnas=3:2 fuente="Quarto (2026), Inline Code"}
 
 ```r Un .qmd mínimo, recortado {resaltar=5,7}
@@ -62,10 +91,10 @@ El `r sprintf("%.1f", 100 * prop)` % ...
 
 - El código en línea se reemplaza por su resultado al compilar
 - El documento compilado dice 51,3 %
-- `embed-resources: true` deja un solo archivo HTML
+- La plantilla trae `embed-resources: true`: un solo HTML
 
 ???
-El bloque está recortado: falta la cerca del código y el formato. El completo, en R y en Python, está en la sección 1. Compilar en vivo con Render. Fuente de los datos: DANE, www.dane.gov.co. Transición: ¿y si alguien teclea la cifra?
+El bloque está recortado: falta la cerca del código y el formato. El completo, en R y en Python, está en la sección 1. Compilar en vivo con Render. Fuente de los datos: DANE, www.dane.gov.co. Transición: ¿cómo se compila?
 
 ## Compilar es ejecutar el documento de principio a fin {columnas=1:1}
 
@@ -75,25 +104,12 @@ El bloque está recortado: falta la cerca del código y el formato. El completo,
 
 |||
 
-::: info Si la terminal no lo encuentra
-«command not found» indica que Quarto no está en la ruta del sistema: use el botón o instálelo desde quarto.org.
+::: info Antes de entregar
+Reinicie y corra todo, o compile el `.qmd`.
 :::
 
 ???
-Compilar en vivo de las dos maneras. Los dos archivos mínimos de la sección 1, en R y en Python, dieron 51,3 %. Transición: la cifra que no sale del código envejece.
-
-## El programa se actualizó; la frase tecleada, no {fuente="DANE, Estadísticas Vitales 2024, agregados propios · www.dane.gov.co"}
-
-| Cesáreas en el régimen contributivo | Porcentaje |
-|---|---:|
-| Frase escrita a mano | 56,7 |
-| Calculado con todo el país | 56,7 |
-| Calculado con los 25 departamentos | 56,8 |
-
-> Una décima basta para que nadie sepa cuál frase describe el análisis.
-
-???
-El equipo decidió usar solo los departamentos con casos suficientes. Conectar cada afirmación con su resultado y evitar pasos manuales son reglas de Sandve y colaboradores. Transición: hay errores que no se ven en la cifra, sino en la memoria.
+Compilar en vivo de las dos maneras. Los dos archivos mínimos de la sección 1, en R y en Python, dieron 51,3 %. Transición: hay errores que no se ven en la cifra, sino en la memoria.
 
 ## El objeto fantasma vive en la sesión y no en el archivo {columnas=3:2}
 
@@ -137,52 +153,16 @@ El archivo no permite saber de dónde salió el 26.
 ???
 Regla práctica: reiniciar y correr todo antes de entregar. Transición: en Python hay un matiz que sorprende.
 
-## Con Python, el kernel puede quedar vivo entre dos compilaciones {fuente="Quarto (2026), Python, Kernel Daemon"}
+## Con Python, un ajuste borrado puede seguir actuando {fuente="Quarto (2026), Python, Kernel Daemon"}
 
-```shell Antes y después de borrar la línea {resaltar=4,8}
-quarto render k.qmd        # con set_printoptions(precision=2)
-#>     46166 [0.33 0.67]
-quarto render k.qmd        # la línea ya se borró
-#>     46166 [0.33 0.67]
-quarto render k.qmd --no-execute-daemon    # con la línea
-#>     46299 [0.33 0.67]
-quarto render k.qmd --no-execute-daemon    # ya borrada
-#>     46355 [0.33333333 0.66666667]
+```shell Desde una terminal
+quarto render k.qmd --no-execute-daemon
 ```
 
-???
-El primer número es el del proceso: cuando se repite, el ajuste borrado sigue actuando. Pasa al compilar desde una terminal; según la documentación, no sin terminal ni en la compilación por lotes. En un cuaderno .ipynb hay que compilar con --execute o se muestran las salidas guardadas. Transición: hay otra memoria, la caché.
-
-## Un bloque con caché lee un archivo. Usted cambia el archivo, no el código. ¿Qué sale? {.pregunta etiqueta="R2 · Predecir"}
-
-- La cifra calculada con el archivo anterior
-- La cifra nueva, ya que se vuelve a leer
-- Un error que avisa del cambio
-
-::: respuesta
-La anterior, sin aviso. La caché se invalida cuando cambia el código del bloque.
-:::
+> El proceso puede quedar vivo entre dos compilaciones. Esa opción abre uno nuevo.
 
 ???
-Pedir voto a mano alzada antes de revelar. Transición: veamos la salida.
-
-## La caché mira el código, no el archivo {columnas=1:1 fuente="Quarto (2026), Code Execution, cache"}
-
-```shell c.qmd lee x.csv (2, 4, 9)
-#> Media: 5
-# cambiar el 9 por 90 y compilar
-#> Media: 5
-quarto render c.qmd --cache-refresh
-#> Media: 32
-```
-
-|||
-
-- Antes de entregar, compile sin caché o con `--cache-refresh`
-- En R, un bloque en caché tampoco se entera de otro del que depende, salvo `dependson`
-
-???
-La media nueva es 32 porque (2+4+90)/3. Transición: el archivo ya produce sus cifras. Falta el azar.
+El experimento completo está plegado en la sección 1, igual que la caché de Quarto, que es opcional. Transición: el archivo ya produce sus cifras. Falta el azar.
 
 # Semilla y versiones {seccion=sec2}
 
@@ -210,29 +190,24 @@ Cada variable recibe los números que antes tenía la otra: el número pertenece
 ???
 Muchos dirán que nada. Transición: la salida de los dos lenguajes.
 
-## La misma semilla 2027 da números distintos en R y en NumPy {columnas=1:1 fuente="R Core Team (2026), ayuda de set.seed, sample.kind"}
+## Fije la semilla antes de sortear; R y Python no comparten lista {columnas=1:1}
 
 ```r En R
-set.seed(2027); sample(100, 5)
-#> 72 71 91 56 15
-set.seed(2027, sample.kind = "Rounding")
-sample(100, 5)
-#> 18 40 24 69 29
+set.seed(2027)
+runif(3)
+#> 0.1749 0.3995 0.2439
 ```
 
 |||
 
 ```python En Python
 g = np.random.default_rng(2027)
-g.choice(np.arange(1, 101), 5, replace=False)
-#> [29 15 39  1 61]
-v = np.random.RandomState(2027)
-v.choice(np.arange(1, 101), 5, replace=False)
-#> [61 26 35  6 72]
+g.random(3)
+#> [0.008  0.3859 0.0825]
 ```
 
 ???
-«Rounding» era el muestreo por defecto antes de R 3.6.0; R avisa al usarlo. NumPy conserva el flujo de RandomState y admite, con cautela, que el de Generator cambie entre versiones (NEP 19). Código recortado de la sección 2. Transición: ¿cuánto pesa la semilla en un p-valor?
+Correrlo dos veces y ver que se repite. El muestreo antiguo de R y las dos interfaces de NumPy quedan plegados en la sección 2. Código recortado. Transición: ¿cuánto pesa la semilla en un p-valor?
 
 ## Dos grupos de 10: aquí el p exacto se puede calcular
 
@@ -242,7 +217,18 @@ v.choice(np.arange(1, 101), 5, replace=False)
 - Se repite con mil semillas y M = 999
 
 ???
-Como en el capítulo 2. Pedir que apuesten en qué rango caerán los mil p. Transición: miren el resultado.
+Como en el capítulo 2. Pedir que apuesten en qué rango caerán los mil p. Transición: primero tres a mano.
+
+## Con b = 46 y con b = 51, y M = 999, ¿cuánto vale p? {.pregunta etiqueta="R1 · Traza"}
+
+$$p=\frac{b+1}{M+1}$$
+
+::: respuesta
+0,047 y 0,052. Con b = 485 y M = 9999, 0,0486.
+:::
+
+???
+Dos minutos. El observado cuenta como un reparto más, arriba y abajo. Transición: ahora con mil semillas.
 
 ## La mitad de las semillas queda a cada lado de 0,05 {.plena}
 
@@ -269,18 +255,7 @@ La salida honesta, en orden: el p exacto; si no, muchas más réplicas; y siempr
 > El ancho baja como 1 sobre la raíz de M.
 
 ???
-Abrir el laboratorio R9 y mover M en vivo. Cifras del modelo binomial. Transición: ahora calcúlenlo ustedes.
-
-## Con b = 46 y con b = 51, y M = 999, ¿cuánto vale p? {.pregunta etiqueta="R1 · Traza"}
-
-$$p=\frac{b+1}{M+1}$$
-
-::: respuesta
-0,047 y 0,052. Con b = 485 y M = 9999, 0,0486.
-:::
-
-???
-Dos minutos. El observado cuenta como un reparto más, arriba y abajo. Transición: ¿cómo se escribe esto en el informe?
+Abrir el laboratorio R9 y mover M en vivo. Cifras del modelo binomial. Transición: ¿qué se hace entonces?
 
 ## Ante un p junto al umbral, en este orden {fuente="Sección 2 del capítulo"}
 
@@ -300,7 +275,7 @@ Informe el efecto y su intervalo: B superó a A en 8 unidades (95 %: 0,2 a 15,8)
 ???
 Es el R7 de la sección 2. No se menciona la semilla que «dio», porque no hizo falta ninguna. No presentar 0,05 como frontera. Transición: la semilla no sirve si cambian las versiones.
 
-## renv anota las versiones; no instala R {columnas=3:2 fuente="Posit (2025), Infrastructure y Caveats"}
+## Sin las versiones, falta un paquete o cambia la cifra: renv las anota, no instala R {columnas=3:2 fuente="Posit (2025), Infrastructure y Caveats"}
 
 ```r En su proyecto
 renv::init()      # una vez, al empezar
@@ -310,12 +285,12 @@ renv::restore()   # quien descarga la carpeta
 
 |||
 
+- Sin ellas: `there is no package called 'coin'`
 - `renv.lock` guarda la versión de R, los repositorios y cada paquete
-- Un proyecto que solo pide `coin` anota 15
-- Mantener estable la máquina es un problema aparte
+- En Python: `environment.yml`
 
 ???
-Los otros 14 son dependencias de coin. Para la máquina, la documentación nombra Docker como opción. Python queda para la casa: entorno virtual y conda. Transición: ya se puede reproducir; ahora, la carpeta.
+Dependencias, Docker y las exportaciones de conda quedan plegados en la sección 2. Transición: ya se puede reproducir; ahora, la carpeta.
 
 # Carpetas y git {seccion=sec3}
 
@@ -553,6 +528,21 @@ En el modelo nada se decidió antes de ver los datos, porque ya se habían anali
 ???
 La primera versión del capítulo usaba 10 000. La prueba del signo, que no pide simetría, llega a la misma conclusión: es la sensibilidad. Transición: ¿qué no dicen estos números?
 
+## Una frase mala y una buena salen de la misma salida {columnas=1:1}
+
+::: warn Mala
+«El resultado fue significativo (p < 0,05): el régimen contributivo aumenta las cesáreas».
+:::
+
+|||
+
+::: info Buena
+«En los 25 departamentos analizados, el porcentaje fue mayor en el contributivo: mediana de las diferencias, 11,1 puntos (95 %: 8,8 a 16,6). Es un registro: no dice que el régimen lo cause».
+:::
+
+???
+Antes de mostrar la buena, pedir que anoten qué le falta a la mala: cuánto, incertidumbre, de quiénes, y sobra la causa. Transición: léanlo para alguien sin fórmulas.
+
 ## Explique «11,1 puntos (8,8 a 16,6)» y diga dos cosas que no permite concluir {.pregunta etiqueta="R7 · Interpretación"}
 
 ::: respuesta
@@ -579,7 +569,7 @@ Tres minutos por escrito, para alguien sin fórmulas. Límites: es un registro, 
 ???
 Si el nivel no está escrito, se pregunta antes. La defensa es sin IA. Transición: sea cual sea el nivel, queda registro.
 
-## Verificar es hacer algo que habría podido fallar {columnas=3:2}
+## Primero solo, después con IA; verificar es hacer algo que habría podido fallar {columnas=3:2}
 
 ```r Propuesta: «dos grupos, Mann-Whitney»
 wilcox.test(c_, s)$p.value
@@ -673,6 +663,7 @@ Cierra la sección. Transición: responder incluye poder explicarlo en voz alta.
 - Una pregunta que le importe a alguien, con datos reales y permiso de uso
 - No cuenta que el método sea vistoso ni que el resultado sea «significativo»
 - Los datos no repiten los de los capítulos, los talleres ni los casos
+- Para buscarlos: [Consiga sus datos](../../proyecto/datos.html)
 
 ???
 La guía del proyecto trae las condiciones completas y los criterios. Transición: cuándo se entrega cada cosa.
@@ -735,6 +726,7 @@ La lista completa de la sección 6 recorre los capítulos 1 a 15. Diez minutos: 
 - Semilla y versiones quedan registradas; git no lleva lo que no se publica
 - El plan se escribe antes de mirar y lo que cambió se declara
 - La IA se declara y se comprueba; usted responde y lo explica
+- IA: primero solo, después con tutor; en la defensa, solo
 - Para esta semana: Taller 16 y la prueba de compilación con otro equipo
 
 ???

@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3455,6 +3614,14 @@
 
         /* Potencias de sim_potencia.py (20 000 muestras por celda, semilla 2027). */
         const POT = {"B":20000,"semilla":2027,"n":[5,10,20,40,80],"delta":[0.0,0.25,0.5,0.75,1.0],"dos":{"normal":[[[0.0449,0.0326],[0.0461,0.0403],[0.049,0.0483],[0.0515,0.0517],[0.0517,0.0507]],[[0.0573,0.0411],[0.0798,0.0713],[0.1186,0.1143],[0.1998,0.1888],[0.3454,0.3306]],[[0.0955,0.0682],[0.1837,0.1648],[0.3321,0.3156],[0.6008,0.5801],[0.8812,0.8652]],[[0.1651,0.125],[0.3432,0.3082],[0.6322,0.6079],[0.9102,0.8961],[0.9972,0.9962]],[[0.2648,0.2064],[0.5535,0.5098],[0.8653,0.8476],[0.9932,0.9913],[1.0,1.0]]],"uniforme":[[[0.0478,0.0307],[0.0509,0.0436],[0.049,0.0478],[0.048,0.0474],[0.0498,0.0496]],[[0.0604,0.0408],[0.0774,0.0696],[0.114,0.111],[0.1932,0.1852],[0.3459,0.3287]],[[0.0907,0.0621],[0.1732,0.1528],[0.3302,0.3058],[0.602,0.5615],[0.8823,0.8478]],[[0.1582,0.1128],[0.3362,0.2928],[0.6281,0.5734],[0.9129,0.868],[0.9968,0.9926]],[[0.2391,0.1731],[0.544,0.4718],[0.8704,0.8081],[0.9945,0.9819],[1.0,0.9999]]],"logistica":[[[0.0428,0.0331],[0.0454,0.0416],[0.0478,0.0466],[0.0498,0.0515],[0.0502,0.0507]],[[0.0595,0.0447],[0.079,0.0737],[0.1231,0.1271],[0.1952,0.2063],[0.3495,0.3708]],[[0.0992,0.0766],[0.1876,0.1793],[0.3402,0.3494],[0.6006,0.6292],[0.8825,0.9047]],[[0.1746,0.1424],[0.3635,0.3502],[0.6409,0.6595],[0.9093,0.9271],[0.9964,0.9982]],[[0.2864,0.2379],[0.5636,0.5545],[0.8671,0.8844],[0.9926,0.9952],[1.0,1.0]]],"laplace":[[[0.0345,0.0331],[0.0459,0.0436],[0.0476,0.0482],[0.0477,0.048],[0.0493,0.0482]],[[0.0524,0.0483],[0.0842,0.0916],[0.126,0.152],[0.1991,0.2612],[0.3527,0.4742]],[[0.1099,0.1006],[0.1996,0.2239],[0.3539,0.4431],[0.6089,0.7455],[0.8814,0.9604]],[[0.1966,0.1799],[0.385,0.4232],[0.6421,0.7451],[0.9046,0.9658],[0.9963,0.9996]],[[0.3155,0.2781],[0.5849,0.6238],[0.8608,0.9242],[0.99,0.9982],[1.0,1.0]]],"contaminada":[[[0.0369,0.0312],[0.0437,0.0452],[0.0471,0.0508],[0.0493,0.0495],[0.0483,0.0476]],[[0.0549,0.0459],[0.0861,0.0876],[0.1266,0.1447],[0.2075,0.2465],[0.3575,0.4521]],[[0.1071,0.0901],[0.2112,0.2168],[0.3691,0.4333],[0.609,0.724],[0.8782,0.9556]],[[0.2037,0.1771],[0.4086,0.4268],[0.6597,0.7565],[0.9056,0.97],[0.9959,0.9999]],[[0.3262,0.2893],[0.6089,0.6454],[0.8612,0.9395],[0.9878,0.999],[1.0,1.0]]],"exponencial":[[[0.0267,0.0314],[0.0378,0.0427],[0.0454,0.0486],[0.051,0.0519],[0.0522,0.0491]],[[0.0475,0.0552],[0.0817,0.1177],[0.1301,0.2205],[0.2084,0.3997],[0.3629,0.6864]],[[0.11,0.1227],[0.2157,0.3026],[0.3724,0.5819],[0.6159,0.8745],[0.8815,0.9927]],[[0.2158,0.221],[0.4112,0.5247],[0.6672,0.8523],[0.9062,0.9895],[0.9949,1.0]],[[0.3525,0.3351],[0.6181,0.715],[0.8635,0.9601],[0.9872,0.9996],[1.0,1.0]]]},"una":{"normal":[[[0.0475,0.0,0.0],[0.0486,0.0484,0.0212],[0.0507,0.0505,0.043],[0.0515,0.0517,0.04],[0.0491,0.0508,0.0345]],[[0.0737,0.0,0.0],[0.107,0.1024,0.0447],[0.1878,0.1792,0.1278],[0.3387,0.324,0.1998],[0.6015,0.5838,0.3654]],[[0.142,0.0,0.0],[0.2908,0.2807,0.1362],[0.5623,0.5403,0.3844],[0.8729,0.8578,0.6646],[0.993,0.9908,0.9194]],[[0.2535,0.0,0.0],[0.5553,0.5389,0.2989],[0.892,0.8736,0.7072],[0.9966,0.995,0.9516],[1.0,1.0,0.999]],[[0.4009,0.0,0.0],[0.8048,0.7873,0.5162],[0.9896,0.9861,0.9157],[1.0,1.0,0.9978],[1.0,1.0,1.0]]],"uniforme":[[[0.0635,0.0,0.0],[0.0554,0.0483,0.0222],[0.0495,0.0477,0.0391],[0.054,0.052,0.041],[0.0479,0.0479,0.0318]],[[0.0791,0.0,0.0],[0.101,0.0934,0.0332],[0.1769,0.1641,0.0858],[0.3296,0.305,0.1225],[0.5937,0.5475,0.2023]],[[0.1224,0.0,0.0],[0.2625,0.2398,0.0825],[0.545,0.4859,0.2265],[0.8696,0.8058,0.4036],[0.9937,0.9817,0.6866]],[[0.2044,0.0,0.0],[0.5264,0.4702,0.1758],[0.892,0.8217,0.4796],[0.9975,0.9871,0.7786],[1.0,1.0,0.971]],[[0.3201,0.0,0.0],[0.8051,0.7308,0.3442],[0.9957,0.974,0.761],[1.0,1.0,0.9704],[1.0,1.0,0.9998]]],"logistica":[[[0.0442,0.0,0.0],[0.0476,0.0493,0.0201],[0.0481,0.0473,0.042],[0.0493,0.0494,0.0382],[0.051,0.0497,0.0314]],[[0.0696,0.0,0.0],[0.1127,0.1167,0.0554],[0.1947,0.197,0.1509],[0.3411,0.3588,0.2536],[0.6078,0.6386,0.4537]],[[0.1507,0.0,0.0],[0.316,0.3175,0.1709],[0.5758,0.5903,0.4696],[0.8677,0.8878,0.7623],[0.9901,0.9943,0.9614]],[[0.2768,0.0,0.0],[0.5881,0.5804,0.3649],[0.8881,0.8958,0.795],[0.9941,0.9969,0.9775],[1.0,1.0,0.9999]],[[0.4381,0.0,0.0],[0.8052,0.793,0.5732],[0.9857,0.9871,0.9514],[1.0,1.0,0.9994],[1.0,1.0,1.0]]],"laplace":[[[0.0338,0.0,0.0],[0.0405,0.0478,0.0211],[0.0444,0.0461,0.0418],[0.047,0.0502,0.0386],[0.0493,0.0502,0.0316]],[[0.0744,0.0,0.0],[0.1268,0.1449,0.0876],[0.2047,0.2483,0.2437],[0.3673,0.46,0.4401],[0.5974,0.7398,0.712]],[[0.185,0.0,0.0],[0.3572,0.3733,0.2541],[0.5933,0.6641,0.6279],[0.8667,0.9323,0.9043],[0.9903,0.9985,0.9967]],[[0.3397,0.0,0.0],[0.6192,0.6158,0.4672],[0.8809,0.9159,0.8826],[0.9926,0.9981,0.9949],[1.0,1.0,1.0]],[[0.4991,0.0,0.0],[0.8136,0.8013,0.6543],[0.9772,0.9873,0.9734],[0.9999,0.9999,0.9999],[1.0,1.0,1.0]]],"contaminada":[[[0.0459,0.0,0.0],[0.0428,0.0478,0.0203],[0.0466,0.051,0.0432],[0.0457,0.0485,0.0382],[0.0452,0.0486,0.0305]],[[0.0762,0.0,0.0],[0.1245,0.1351,0.0627],[0.2169,0.2346,0.1726],[0.37,0.4365,0.3026],[0.6117,0.7293,0.5319]],[[0.1746,0.0,0.0],[0.3631,0.3703,0.2078],[0.6182,0.6775,0.544],[0.8629,0.9401,0.8393],[0.9878,0.9992,0.9869]],[[0.3352,0.0,0.0],[0.6548,0.6579,0.4482],[0.8841,0.9389,0.8713],[0.9885,0.9992,0.9926],[1.0,1.0,1.0]],[[0.5073,0.0,0.0],[0.8248,0.8217,0.6797],[0.9697,0.9921,0.9784],[0.9996,1.0,0.9998],[1.0,1.0,1.0]]]},"nivel":{"dos":[0.0317,0.0433,0.0491,0.0498,0.0497],"rangos":[0.0,0.0488,0.0484,0.0498,0.0497],"signo":[0.0,0.0215,0.0414,0.0385,0.033]}};
+
+        /* sim_misma_potencia.py: dos grupos, Laplace, desplazamiento de 0,5 desviaciones,
+           100 000 muestras por casilla, semilla 2027. */
+        const CURVA = {
+            n: [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80],
+            t: [0.203, 0.283, 0.355, 0.423, 0.489, 0.552, 0.606, 0.654, 0.7, 0.739, 0.777, 0.808, 0.835, 0.859, 0.88],
+            rangos: [0.226, 0.334, 0.442, 0.53, 0.611, 0.682, 0.741, 0.788, 0.83, 0.864, 0.893, 0.916, 0.934, 0.948, 0.96],
+        };
 
         /* ============================================================
            PROGRAMAS
@@ -3968,6 +4135,19 @@ np.sort(walsh)`,
                     falta un estimador que salga de la misma prueba.
                 </Motivacion>
 
+                <RutaEsencial clase={3} autonomas={4}
+                    llevarse={[
+                        'Hodges-Lehmann responde «de cuánto es»: la mediana de los promedios por parejas en una muestra, o de las restas en dos.',
+                        'El intervalo reúne los valores que la prueba no rechaza. Su nivel va a saltos y se informa el alcanzado.',
+                        'La eficiencia dice cuántos datos pide cada prueba para acertar lo mismo. Con colas pesadas (valores lejanos más frecuentes que en la normal), los rangos piden menos.',
+                    ]}
+                    primera="secciones 1, 2, 3, 5, 6 y 7. De la 8, el laboratorio y la lista «Cuándo no usar una prueba de rangos». Lo que está plegado puede esperar."
+                    minutos="secciones 1 (20 minutos), 2 (15), 3 (50), 5 (20), 6 (15), 7 (35) y 8 (20). Quedan 5 para preguntas."
+                    despues="la sección 4, lo que lleva la marca «para la casa», los retos, el cuestionario y los plegables que le interesen."
+                />
+
+                <Cuadernos num="06" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Calcular el estimador de Hodges-Lehmann de una y de dos muestras, a mano y en código.</li>
@@ -3986,16 +4166,6 @@ np.sort(walsh)`,
                     { title: 'Comparar', desc: 'Eficiencia y potencia' },
                     { title: 'Decidir', desc: 'Cuándo no usar rangos' },
                 ]} />
-
-                <Box type="info" label="Cómo repartir las 3 horas">
-                    En clase: las secciones 1 (20 minutos), 2 (15), 3 (50), 5 (15), 6 (15), 7 (30) y 8 (20),
-                    con lo que queda para preguntas. De la sección 4 basta una idea: con empates, o con 50 datos o más, R
-                    cambia de método. Como trabajo independiente: esa sección, lo que lleva la marca «para
-                    la casa», los retos y el cuestionario.
-                </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. En el taller el nivel sube." />
 
                 <Box type="info" label="Qué se necesita de antes">
                     Los rangos con signo (capítulo 4) y Mann-Whitney con su medida <em>A</em> (capítulo
@@ -4023,19 +4193,15 @@ np.sort(walsh)`,
 
                     <h3>Promedios de Walsh</h3>
                     <p>
-                        Se toman todas las parejas de diferencias, incluida cada una consigo misma, y se
-                        promedia cada pareja. Son los <Termino def="Promedios (Di + Dj)/2 de todas las parejas de observaciones con i menor o igual que j.">promedios de Walsh</Termino>,
-                        y hay <em>n(n+1)/2</em>. El estimador de Hodges-Lehmann de una muestra es su
-                        mediana <Cita k="kloke2014" loc="p. 19" />:
+                        La prueba ordenó los tamaños y sumó los rangos de las diferencias positivas: 33. Hay otra
+                        manera de llegar a ese 33. Se toman todas las parejas de diferencias, incluida cada una consigo misma, y se
+                        promedia cada pareja. De los 36 promedios, 33 son positivos. Los rangos con signo, sin
+                        empates, cuentan eso. La cifra que buscaba la coordinadora es la que parte esos promedios por la mitad.
                     </p>
-                    <Eq>{'$$\\hat\\theta=\\operatorname{med}_{i\\le j}\\,\\frac{D_i+D_j}{2}$$'}</Eq>
                     <p>
-                        La letra θ (theta) es la <Termino def="Mediana del promedio (D + D')/2 de dos diferencias tomadas al azar y por separado.">pseudomediana</Termino> de
-                        las diferencias: la mediana del promedio de dos de ellas tomadas al azar. Si la
-                        distribución es simétrica, coincide con la mediana; si no lo es, pueden ser
-                        distintas y el intervalo que sigue no es para la mediana <Cita k="rcore2026" loc="wilcox.test, sec. Details" />. En
-                        lo que queda se la llama «el centro». Con
-                        pares, <em>D</em> es después menos antes, como en el capítulo 4. Con una sola muestra, <em>D</em> es cada observación.
+                        Esos promedios son los <Termino def="Promedios (Di + Dj)/2 de todas las parejas de observaciones con i menor o igual que j.">promedios de Walsh</Termino>,
+                        y hay <em>n(n+1)/2</em>. El estimador de Hodges-Lehmann de una muestra es su
+                        mediana <Cita k="kloke2014" loc="p. 19" />.
                     </p>
                     <TablaResultados
                         titulo="Los 36 promedios de las ocho diferencias"
@@ -4047,8 +4213,9 @@ np.sort(walsh)`,
                     <Fuente ilustrativo />
                     <p>
                         Ordenados los 36 valores, los puestos 18 y 19 son 4,5 y 5. El estimador es su
-                        promedio, 4,75 puntos.
+                        promedio, 4,75 puntos. En símbolos:
                     </p>
+                    <Eq>{'$$\\hat\\theta=\\operatorname{med}_{i\\le j}\\,\\frac{D_i+D_j}{2}$$'}</Eq>
                     <CodeTabs titulo="Hodges-Lehmann de una muestra" bloques={COD_WALSH}
                         nota="Las ocho personas del capítulo 4. La función de R que también lo calcula se explica en la sección 3." />
 
@@ -4074,6 +4241,15 @@ np.sort(walsh)`,
                         pista="El estimador es la mediana de los seis valores: el promedio de los puestos 3 y 4, aquí 2,5."
                     />
 
+                    <h3>Qué centro estima</h3>
+                    <p>
+                        La letra θ (theta) es la <Termino def="Mediana del promedio (D + D')/2 de dos diferencias tomadas al azar y por separado.">pseudomediana</Termino> de
+                        las diferencias: la mediana del promedio de dos de ellas tomadas al azar. Si la
+                        distribución es simétrica, coincide con la mediana; si no lo es, pueden ser
+                        distintas y el intervalo que sigue no es para la mediana <Cita k="rcore2026" loc="wilcox.test, sec. Details" />. En
+                        lo que queda se la llama «el centro». Con
+                        pares, <em>D</em> es después menos antes, como en el capítulo 4. Con una sola muestra, <em>D</em> es cada observación.
+                    </p>
                     <h3>Por qué esta cifra y no otra</h3>
                     <p>
                         La mediana de los promedios de Walsh queda entre la media y la mediana en su manera de reaccionar a
@@ -4202,7 +4378,13 @@ esas restas es 10,5 min."`,
                         valores y reúne los admitidos.
                     </p>
                     <p>
-                        No hace falta volver a ordenar. Si θ<sub>0</sub> no coincide con ningún promedio
+                        <strong>Con tres datos, a mano.</strong> Las diferencias son −2, 2 y 8. Se pregunta por el
+                        centro 1: al restarlo quedan −3, 1 y 7. Sus tamaños tienen rangos 2, 1 y 3, y los positivos
+                        suman 1 + 3 = 4. Ahora mire los seis promedios de Walsh, −2, 0, 2, 3, 5 y 8: por
+                        encima de 1 hay cuatro. Es la misma cuenta, sin volver a ordenar.
+                    </p>
+                    <p>
+                        Vale en general. Si θ<sub>0</sub> no coincide con ningún promedio
                         de Walsh y no hay empates, la suma de rangos positivos de las diferencias
                         corridas es el número de promedios de Walsh que están por encima
                         de θ<sub>0</sub> <Cita k="conover1999" loc="p. 362" />:
@@ -4210,8 +4392,8 @@ esas restas es 10,5 min."`,
                     <Eq>{'$$T^+(\\theta_0)=\\#\\{(i,j):\\ i\\le j,\\ (D_i+D_j)/2>\\theta_0\\}$$'}</Eq>
                     <p>
                         De ahí salen las dos cosas. El estimador es el θ<sub>0</sub> que deja la mitad
-                        de los promedios a cada lado, es decir, el que pone la suma en su centro. Los
-                        extremos del intervalo son dos promedios de Walsh, contados desde cada punta.
+                        de los promedios a cada lado. Los extremos del intervalo son dos promedios de Walsh,
+                        contados desde cada punta. Falta saber cuántos contar.
                     </p>
 
                     <Laboratorio
@@ -4245,19 +4427,59 @@ esas restas es 10,5 min."`,
                         nota="Datos ilustrativos: las ocho diferencias. La línea discontinua marca el 5 %."
                     />
 
-                    <h3>El nivel no es exactamente 95 %</h3>
+                    <h3>Cuántos promedios se dejan por fuera</h3>
                     <p>
-                        La suma de rangos toma valores enteros, así que los niveles disponibles van a
-                        saltos. Se busca el <em>k</em> que corresponde al cuantil 0,025 de la distribución
+                        Vuelva a los tres datos y a sus promedios: −2, 0, 2, 3, 5 y 8. El intervalo más
+                        amplio va del primero al último, de −2 a 8. ¿Qué tan seguro es? Se equivoca
+                        por la izquierda si el centro verdadero está debajo de −2, es decir, si las tres diferencias
+                        quedaron por encima de él. Con una distribución simétrica cada signo es una
+                        moneda, y eso pasa en 1 de 8 repartos. Por la derecha, en otro. El nivel es
+                        1 − 2/8 = 75 %.
+                    </p>
+                    <p>
+                        Si se deja un promedio por fuera en cada punta, el intervalo se angosta: de 0 a 5. También se
+                        equivoca más, en 2 de 8 repartos por cada lado, y el nivel baja a 50 %. Esa es la
+                        regla: <strong>cada promedio que se deja por fuera estrecha el intervalo y le quita
+                        nivel</strong>. Se dejan tantos como se pueda sin bajar del 95 %.
+                    </p>
+                    <p>
+                        ¿Por qué se cuentan repartos de signos? Los promedios que quedan por debajo del centro
+                        verdadero son tantos como la suma de rangos de las diferencias que, al restarlo, dan
+                        negativas: es la cuenta de antes, mirada desde el otro lado. Si se dejan <em>m</em> por fuera, el
+                        límite es el promedio que sigue, el <em>m</em> + 1, y se pasa del centro cuando por debajo de
+                        él hay <em>m</em> o menos. Es decir, se falla por ese lado cuando la suma de rangos negativos
+                        es <em>m</em> o menos. Con tres datos y uno por fuera, eso ocurre en dos repartos: ninguna
+                        negativa, o solo la de rango 1.
+                    </p>
+                    <p>
+                        Con las ocho diferencias hay 2<sup>8</sup> = 256 repartos de signos, y alcanza para escoger:
+                    </p>
+                    <TablaResultados
+                        titulo="Qué se gana y qué se pierde al recortar"
+                        subtitulo="Ocho diferencias, 36 promedios de Walsh"
+                        columnas={['Por fuera en cada punta', 'Intervalo', 'Repartos en que falla cada lado', 'Nivel']}
+                        filas={[
+                            { celdas: ['0', '−2 a 11', '1 de 256', '99,2 %'] },
+                            { celdas: ['1', '−1,5 a 10', '2 de 256', '98,4 %'] },
+                            { celdas: ['2', '−1 a 9', '3 de 256', '97,7 %'] },
+                            { celdas: ['3', '0,5 a 9', '5 de 256', '96,1 %'] },
+                            { celdas: ['4', '1 a 8,5', '7 de 256', '94,5 %'] },
+                        ]}
+                        nota="Cada lado falla cuando los rangos de un signo suman, a lo sumo, el número de la primera columna."
+                    />
+                    <Fuente ilustrativo />
+                    <p>
+                        El 5 se cuenta con los dedos. Con rangos del 1 al 8, suman 3 o menos estos repartos:
+                        ningún rango, solo el 1, solo el 2, solo el 3, y el 1 con el 2. Para sumar 4 o menos se agregan el
+                        4 solo y el 1 con el 3: siete.
+                    </p>
+                    <p>
+                        Con tres por fuera se cumple el 95 %; con cuatro, ya no. Si quedan tres por fuera, el
+                        límite es el cuarto promedio contado desde cada punta: <em>k</em> = 4. Los libros y los programas lo dicen
+                        así. Se busca el <em>k</em> que corresponde al cuantil 0,025 de la distribución
                         nula y se toman los promedios de Walsh en el puesto <em>k</em> desde abajo y desde
                         arriba <Cita k="conover1999" loc="pp. 360-362" />. Kloke y McKean advierten que la
                         cobertura es exacta si la distribución es continua y simétrica <Cita k="kloke2014" loc="p. 19" />.
-                    </p>
-                    <p>
-                        A mano, con <em>n</em> = 8 hay 256 asignaciones de signos. En 5 de ellas <em>T</em><sup>+</sup> es 3 o menos
-                        (5/256 = 0,020) y en 7 es 4 o menos (0,027). El mayor escalón que no pasa de 0,025 es el
-                        de 3, así que se dejan 3 promedios por fuera en cada punta: <em>k</em> = 4. El nivel es
-                        1 − 2 · 5/256 = 96,1 %.
                     </p>
                     <CodeTabs titulo="El intervalo, con la función y a mano" bloques={COD_INV}
                         nota="SciPy 1.18.1 y statsmodels 0.15.0 no traen una función para este estimador ni para su intervalo: en Python se arma con los promedios ordenados." />
@@ -4268,16 +4490,18 @@ esas restas es 10,5 min."`,
                         prueba. Es ancho: con ocho personas no da para más.
                     </p>
                     <p>
-                        En los extremos mismos, 0,5 y 9, la prueba da p = 0,047 y los rechazaría por poco. Como
-                        la suma de rangos va a saltos, el intervalo se informa cerrado, con sus dos
-                        extremos.
+                        ¿Y los extremos mismos? Apenas por dentro la prueba no rechaza (p = 0,055). Justo en 0,5 y en 9
+                        da p = 0,047, porque esos valores crean empates: al restar 0,5, el 3 y el −2 quedan en
+                        2,5 y −2,5; al restar 9, además, una diferencia queda en cero. Son dos puntos sueltos, y por
+                        convención el intervalo se informa con sus dos extremos.
                     </p>
                     <Box type="warn" label="Con cinco parejas no hay intervalo del 95 %">
                         Con cinco datos hay 32 asignaciones de signos, y la región más pequeña de dos colas
                         ya pesa 2/32 = 6,25 %. Ningún valor se puede rechazar al 5 %. R lo dice devolviendo
                         un intervalo de menos a más infinito con nivel 1, sin mensaje de error.
                     </Box>
-                    <CodeTabs titulo="Cinco subidas y ningún límite" bloques={{
+                    <Plegable titulo="cinco subidas y ningún límite" tipo="programa">
+                    <CodeTabs titulo="Lo que imprime R" bloques={{
                         r: `d <- c(3, 5, 6, 8, 9)                        # cinco parejas, todas suben
 res <- wilcox.test(d, conf.int = TRUE)
 cat("Intervalo:", res$conf.int, "\\n")
@@ -4291,6 +4515,7 @@ d = np.array([3, 5, 6, 8, 9])                              # cinco parejas, toda
 print(f"p mínimo posible: {wilcoxon(d).pvalue}")
 #> p mínimo posible: 0.0625`,
                     }} />
+                    </Plegable>
 
                     <h3>Dos muestras</h3>
                     <p>
@@ -4348,6 +4573,12 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                     el segundo, la tabla del libro. Uno de los intervalos toca el cero.
                 </Motivacion>
 
+                <p>
+                    La primera vez basta una idea. Con pocos datos, R calcula el intervalo
+                    exacto; con 50 o más, lo aproxima con la normal. Los empates cambian la distribución nula, y
+                    con ella los límites. El resto de la sección es para cuando una salida lo sorprenda.
+                </p>
+
                 <h3>Lo que hace <span className="inline-code">wilcox.test</span> con <span className="inline-code">conf.int = TRUE</span></h3>
                 <TablaResultados
                     titulo="R 4.6.2: lo que se comprobó al ejecutar y leer el código"
@@ -4361,11 +4592,7 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                     nota="En una muestra o en pares, el umbral de 50 se cuenta sobre las diferencias. «Su mediana» es la de las restas o la de los promedios de Walsh. Con muestras muy pequeñas, la aproximación normal puede bajar el nivel, con aviso, o anotar 95 % sin que se alcance."
                 />
                 <Fuente k="rcore2026" loc="wilcox.test, sec. Details" />
-                <p>
-                    El nivel alcanzado se lee en <span className="inline-code">attr(res$conf.int, "conf.level")</span>.
-                    El cálculo exacto vuelve a formar los rangos, con sus empates, en cada desplazamiento que prueba. El aproximado no calcula la mediana de las restas: busca por tanteo el desplazamiento que deja la suma de rangos en su centro, con una tolerancia que se fija
-                    en <span className="inline-code">tol.root</span>.
-                </p>
+                <Plegable titulo="una muestra con empates o ceros en R 4.6.2" tipo="programa">
                 <Box type="warn" label="Una muestra con empates o ceros: verifique">
                     Con las diferencias −3, −2, −1, 1, 1, 2, 3, 5, 6, 6, 7, R 4.6.2 da de 0 a 5. Con los signos
                     cambiados debería dar el mismo intervalo reflejado, de −5 a 0, y da de −4,5 a 0,5.
@@ -4374,6 +4601,7 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                     también <span className="inline-code">wilcox.test(-d, conf.int = TRUE)</span>: si los dos no se
                     reflejan, tome de cada lado el límite más lejano (aquí, de −0,5 a 5) y dígalo. Sin empates no ocurre.
                 </Box>
+                </Plegable>
 
                 <h3>Con empates, dos respuestas</h3>
                 <CodeTabs titulo="Nueve datos del capítulo 5" bloques={COD_EMP}
@@ -4385,12 +4613,30 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                     corto, con nivel 96,0 %. Ninguno de los dos está mal calculado: usan distribuciones
                     nulas distintas. Escriba cuál usó.
                 </p>
+                <Plegable titulo="el nivel que anota R y la búsqueda numérica" tipo="programa">
                 <p>
-                    La línea de <span className="inline-code">exact = FALSE</span> muestra además un efecto
-                    de la búsqueda numérica. Los límites impresos como 0 y 3 son en realidad números muy
+                    El nivel alcanzado se lee en <span className="inline-code">attr(res$conf.int, "conf.level")</span>.
+                    El cálculo exacto vuelve a formar los rangos, con sus empates, en cada desplazamiento que prueba. El aproximado no calcula la mediana de las restas: busca por tanteo el desplazamiento que deja la suma de rangos en su centro, con una tolerancia que se fija
+                    en <span className="inline-code">tol.root</span>.
+                </p>
+                <p>
+                    La línea de <span className="inline-code">exact = FALSE</span> muestra un efecto
+                    de esa búsqueda. Los límites impresos como 0 y 3 son en realidad números muy
                     cercanos, como 0,00005. Con datos discretos, redondee y diga que son
                     aproximados.
                 </p>
+                <Ejercicio tipo="R2">
+                    <MCQ
+                        pregunta="Con 60 datos por grupo y empates, ¿qué hace wilcox.test por defecto al pedir el intervalo?"
+                        opciones={[
+                            { texto: 'Usa la normal y busca por tanteo', correcta: true, justificacion: 'Desde 50 datos usa la aproximación normal y halla la estimación por búsqueda numérica.' },
+                            { texto: 'Enumera todos los repartos de rangos', correcta: false },
+                            { texto: 'Remuestrea cada grupo dos mil veces', correcta: false },
+                            { texto: 'Usa la t de Welch para los límites', correcta: false },
+                        ]}
+                    />
+                </Ejercicio>
+                </Plegable>
 
                 <DetectaError
                     titulo="R3 · Audita a la IA: Hodges-Lehmann de dos procesos"
@@ -4448,10 +4694,10 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                 <>
                     <Motivacion icon="fa-stethoscope"
                         gancho="¿Cuántas consultas prenatales de más reciben las madres de un régimen que las del otro?">
-                        Una secretaría de salud revisa dos grupos de madres, unas afiliadas al régimen
-                        contributivo y otras al subsidiado. Ya sabe que los conteos de consultas no tienen
-                        forma de campana: son enteros, con un piso en cero y unas pocas madres con muchas
-                        visitas. La directora no pide un p-valor. Pide una cifra en consultas y un margen.
+                        Entre 60 madres del régimen contributivo, una tuvo 15 consultas prenatales y dos no tuvieron
+                        ninguna. Entre 60 del subsidiado, una tuvo 15 y otra, ninguna. Los extremos se parecen; lo que
+                        cambia está en el medio. Son conteos enteros, con piso en cero y sin forma de
+                        campana. La directora de salud no pide un p-valor. Pide una cifra en consultas y un margen.
                     </Motivacion>
 
                     <h3>Sesenta madres por régimen</h3>
@@ -4463,6 +4709,11 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                     </p>
                     <ChartFrame id="fig-consultas" height="chart-h-320" fuente={{ k: 'dane2024' }}
                         caption="Las 3 600 restas entre las dos muestras. En morado oscuro, los valores 1 y 2, entre los que queda el intervalo para la mediana de las restas. El intervalo no es la franja donde cae la mayoría de las restas." />
+                    <p>
+                        Con 60 madres por grupo, R ya no cuenta los repartos uno por uno: los reemplaza por una curva
+                        normal que se les parece. Eso es la <strong>aproximación normal</strong>, y por eso la salida dice
+                        «normal». No supone que las consultas sean normales.
+                    </p>
                     <CodeTabs titulo="Desplazamiento, A e intervalo" bloques={COD_CONS}
                         nota="Pedir exact = TRUE con estos tamaños y empates da también 1 a 2, con nivel 97,7 %, pero tardó cerca de un minuto en el equipo del curso." />
                     <p>
@@ -4497,7 +4748,7 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                         modelo de desplazamiento.
                     </p>
 
-                    <h3>Para la casa: la tabla del país</h3>
+                    <Plegable titulo="la misma cifra con todas las madres del país">
                     <p>
                         Entre los registros de 2024 con este dato hay 174 894 madres del contributivo y
                         249 329 del subsidiado. No hace falta formar 43 000 millones de restas: basta
@@ -4510,6 +4761,7 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                         dice que el régimen cause la diferencia, porque los dos grupos de madres difieren
                         en muchas otras cosas.
                     </p>
+                    </Plegable>
 
                     <DetectaError
                         titulo="R3 · Audita a la IA: un intervalo para las consultas"
@@ -4562,6 +4814,12 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                 </p>
                 <CodeTabs titulo="Estimadores que valen cero" bloques={COD_APG}
                     nota="El cálculo exacto con 100 parejas tarda unos segundos. En Python no hay función para este intervalo y se usa la tabla sin empates." />
+                <p>
+                    Dos salidas se ven raras. La primera, 0,000051 con límites al revés, es un cero: con 150 casos R
+                    busca los límites por tanteo, y con tantos empates se detiene a unas cienmilésimas del valor. La segunda son
+                    las 100 parejas: R da de 0 a 0 porque tiene en cuenta los empates; Python, de 0 a 0,5 porque usa la
+                    tabla sin ellos. Si el límite depende tanto del método, no apoye en él la conclusión.
+                </p>
                 <h3>Por qué sale cero</h3>
                 <p>
                     El estimador es la mediana de las restas o de los promedios. Cuando ni los valores
@@ -4578,10 +4836,11 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                 <Box type="info" label="Qué informar">
                     Con datos discretos y muchos empates, el tamaño del efecto se informa con
                     <em> A</em> (capítulo 5) o con los porcentajes que suben, quedan igual y bajan
-                    (capítulo 4). El desplazamiento se puede informar, pero acompañado: un 0 no significa que no haya diferencia. Hay otra razón: el Apgar es ordinal (capítulo 1), y restar puntajes supone que cada punto vale lo mismo.
+                    (capítulo 4). El desplazamiento se puede informar, pero acompañado: un 0 no significa que no haya diferencia. Tampoco un intervalo de 0 a 0 es certeza. Hay otra razón: el Apgar es ordinal (capítulo 1), y restar puntajes supone que cada punto vale lo mismo.
                 </Box>
+                <Plegable titulo="0,000051 y el intervalo de 0 a 0" tipo="programa">
                 <p>
-                    <strong>Para la casa: dos detalles de las salidas.</strong> La aproximación normal de R imprime cifras como 0,000051
+                    La aproximación normal de R imprime cifras como 0,000051
                     con límites incluso en orden invertido: son restos de la búsqueda numérica sobre una
                     función escalonada, y se leen como cero. Y el intervalo exacto [0, 0] no significa
                     certeza. La prueba rechaza el cero, y también los centros apenas por encima o por
@@ -4589,6 +4848,7 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                     cero. Con tantos empates, no apoye la conclusión en este intervalo. La tabla sin empates, que usa Python,
                     da de 0 a 0,5.
                 </p>
+                </Plegable>
 
                 <Ejercicio tipo="R8">
                     <Reto titulo="R8 · «El estimador falló»"
@@ -4619,6 +4879,21 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
            SECCIÓN 7
         ============================================================ */
         const Seccion7 = () => {
+            usePlotly('fig-misma',
+                () => [['Mann-Whitney', 'rangos', ROSA, 'solid'], ['t de Welch', 't', MORADO, 'dash']].map(([name, clave, color, dash]) => ({
+                    x: CURVA.n, y: CURVA[clave].map(v => 100 * v), type: 'scatter', mode: 'lines', name,
+                    line: { color, width: 3, dash }, hovertemplate: 'n = %{x}: %{y:.1f} %<extra>' + name + '</extra>',
+                })),
+                () => ({
+                    margin: { t: 30, r: 15, b: 45, l: 50 }, separators: ',.',
+                    xaxis: { title: 'Casos por grupo', range: [10, 80] }, yaxis: { title: 'Muestras en que rechaza (%)', range: [0, 100] },
+                    legend: { orientation: 'h', y: 1.15 },
+                    shapes: [
+                        { type: 'line', x0: 10, x1: 55.2, y0: 74.1, y1: 74.1, line: { color: '#475569', width: 2, dash: 'dot' } },
+                        ...[40, 55.2].map(x => ({ type: 'line', x0: x, x1: x, y0: 0, y1: 74.1, line: { color: '#475569', width: 2, dash: 'dot' } })),
+                    ],
+                    annotations: [[40, '40'], [55.2, '55']].map(([x, text]) => ({ x, y: 5, text, showarrow: false, xshift: 12, font: { size: 13 } })),
+                }), []);
             usePlotly('fig-are',
                 () => {
                     const es = Array.from({ length: 51 }, (_, i) => i * 0.005);
@@ -4636,31 +4911,62 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
             return (
                 <>
                     <Motivacion icon="fa-scale-balanced"
-                        gancho="Si se usan solo los rangos, ¿cuántos datos de más hay que pagar para detectar lo mismo que con la t?">
-                        Alguien objeta en el comité: «Con rangos se bota información. Para detectar lo mismo
-                        vamos a necesitar mucha más muestra, y cada paciente cuesta». La intuición suena
-                        razonable. Se puede medir, y la respuesta depende de qué tan pesadas sean las colas
-                        de los datos, a veces a favor de los rangos.
+                        gancho="¿Cuántos datos necesita cada prueba para acertar lo mismo?">
+                        En unos datos de colas pesadas los valores lejanos salen más seguido que en la normal. Con 40 casos por grupo, Mann-Whitney vio una diferencia de media
+                        desviación en 74 de cada 100 muestras simuladas. La <em>t</em>, con los mismos 40, la vio en 61.
+                        Para llegar a 74 necesitó unos 55 casos. Se suele objetar que «con rangos se bota
+                        información». Aquí fue más caro no usarlos.
                     </Motivacion>
 
-                    <h3>Eficiencia relativa de Pitman</h3>
+                    <h3>La misma potencia, con distintos tamaños</h3>
+                    <p>
+                        La <strong>potencia</strong> es la proporción de muestras en que la prueba rechaza cuando sí hay
+                        diferencia. Para comparar dos pruebas se puede mirar cuál tiene más potencia con el mismo
+                        <em> n</em>. O al revés, que es lo que importa a quien paga la muestra: fijar la potencia y ver
+                        qué <em>n</em> pide cada una. En la figura se lee en horizontal.
+                    </p>
+                    <p>
+                        Los datos salen de una distribución de <Termino def="Distribución simétrica con un pico en el centro y colas más pesadas que las de la normal. También se llama doble exponencial.">Laplace</Termino>:
+                        tiene un pico en el centro y colas pesadas. A más de 3 desviaciones de la media deja el 1,4 % de los
+                        datos; la normal, el 0,3 %.
+                    </p>
+                    <ChartFrame id="fig-misma" height="chart-h-320" fuente={{ propia: true }}
+                        caption="Dos grupos, distribución de Laplace, desplazamiento de media desviación, nivel del 5 %. Para la misma potencia, 74 %, Mann-Whitney usa 40 casos por grupo y la t, cerca de 55." />
+                    <p>
+                        La <strong>eficiencia relativa</strong> es ese cociente de tamaños: 55/40 = 1,38. Si pasa de 1,
+                        los rangos necesitan menos datos. Si no llega a 1, necesitan más. Se repitió la cuenta con otros tamaños y con
+                        datos normales:
+                    </p>
+                    <TablaResultados
+                        titulo="Cuántos casos por grupo pide cada prueba"
+                        columnas={['Datos', 'Mann-Whitney', 'Potencia', 'La t la iguala con', 'Cociente']}
+                        filas={[
+                            { celdas: ['Laplace', '20', '44 %', '26', '1,31'] },
+                            { celdas: ['Laplace', '40', '74 %', '55', '1,38'] },
+                            { celdas: ['Laplace', '80', '96 %', '112', '1,40'] },
+                            { celdas: ['Normal', '20', '32 %', '19', '0,94'] },
+                            { celdas: ['Normal', '40', '58 %', '38', '0,95'] },
+                            { celdas: ['Normal', '80', '87 %', '77', '0,96'] },
+                        ]}
+                        nota="Simulación propia (sim_misma_potencia.py, semilla 2027): 100 000 muestras por casilla. El tamaño de la t sale por interpolación y se muestra redondeado; el cociente se calculó antes de redondear y trae un error de simulación cercano a 0,01."
+                    />
+                    <p>
+                        Con datos normales, que es el terreno de la <em>t</em>, los rangos pagan poco: 40
+                        casos donde ella usa 38. Con Laplace ahorran, y el cociente va subiendo con el tamaño. ¿Hasta dónde llega?
+                    </p>
+
+                    <h3>Eficiencia asintótica relativa de Pitman</h3>
                     <p>
                         Se fijan el nivel y la potencia. La eficiencia relativa de la prueba 1 frente a la
-                        prueba 2 es <em>n</em><sub>2</sub>/<em>n</em><sub>1</sub>, el cociente de los tamaños
-                        que cada una necesita. La <Termino def="Límite del cociente n2/n1 de tamaños que dan la misma potencia al mismo nivel, cuando las alternativas se acercan a la nula.">eficiencia asintótica relativa</Termino> (ARE)
+                        prueba 2 es <em>n</em><sub>2</sub>/<em>n</em><sub>1</sub>. La <Termino def="Límite del cociente n2/n1 de tamaños que dan la misma potencia al mismo nivel, cuando las alternativas se acercan a la nula.">eficiencia asintótica relativa</Termino> (ARE)
                         es el límite de ese cociente cuando las muestras crecen y la alternativa se acerca
                         a la nula <Cita k="conover1999" loc="p. 112" />. Las dos cosas van juntas: si la diferencia que
                         se busca se dejara fija, con muchos datos ambas pruebas la detectarían siempre y no
-                        habría nada que comparar. Una ARE de 1,5 dice que, a la larga,
-                        la prueba 2 necesita 150 datos donde la 1 usa 100.
+                        habría nada que comparar.
                     </p>
                     <p>
-                        Para los rangos frente a la <em>t</em>, con un desplazamiento y varianza finita, se
-                        calcula a partir de la densidad <em>f</em> y su varianza σ² <Cita k="kloke2014" loc="p. 72" />:
-                    </p>
-                    <Eq>{'$$\\mathrm{ARE}=12\\,\\sigma^2\\left(\\int f(x)^2\\,dx\\right)^{2}$$'}</Eq>
-                    <p>
-                        La misma cifra compara los estimadores: es la varianza de la media dividida por la de Hodges-Lehmann, en muestras grandes <Cita k="kloke2014" loc="p. 72" />.
+                        Para Laplace el límite es 1,5: a la larga, la <em>t</em> necesita 150 datos donde los rangos usan 100.
+                        Para la normal es 0,955, muy cerca de lo que ya se veía con 20 casos.
                     </p>
                     <TablaResultados
                         titulo="Eficiencia asintótica relativa según la distribución"
@@ -4680,12 +4986,21 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                         Los valores de la normal, la uniforme y la Laplace para la prueba de Mann-Whitney vienen de Conover, con la cota de 0,864 <Cita k="conover1999" loc="p. 284" />: si las dos poblaciones difieren solo en su localización, ninguna distribución continua con varianza finita hace que los rangos pierdan más del 13,6 % frente a
                         la <em>t</em>, y no hay techo a lo que pueden ganar. Para el signo esa cota no vale:
                         con datos uniformes necesita el triple de muestra que la <em>t</em>. La logística
-                        y la exponencial de los rangos salen de la fórmula de arriba. La logística del
-                        signo sale de 4σ² <em>f</em>(0)², con la mediana en cero.
+                        y la exponencial de los rangos salen de la fórmula plegada abajo.
                     </p>
 
+                    <Plegable titulo="la fórmula de la ARE y tres valores a mano">
+                    <p>
+                        Para los rangos frente a la <em>t</em>, con un desplazamiento y varianza finita, se
+                        calcula a partir de la densidad <em>f</em> y su varianza σ² <Cita k="kloke2014" loc="p. 72" />:
+                    </p>
+                    <Eq>{'$$\\mathrm{ARE}=12\\,\\sigma^2\\left(\\int f(x)^2\\,dx\\right)^{2}$$'}</Eq>
+                    <p>
+                        La misma cifra compara los estimadores: es la varianza de la media dividida por la de Hodges-Lehmann, en muestras grandes <Cita k="kloke2014" loc="p. 72" />.
+                        La logística del signo sale de 4σ² <em>f</em>(0)², con la mediana en cero.
+                    </p>
                     <Derivacion
-                        titulo="Para la casa: tres valores, a mano"
+                        titulo="Tres valores, a mano"
                         pasos={[
                             {
                                 eq: <Eq>{'$$\\int \\varphi_\\sigma(x)^2\\,dx=\\frac{1}{2\\sigma\\sqrt{\\pi}}\\ \\Rightarrow\\ \\mathrm{ARE}=\\frac{3}{\\pi}$$'}</Eq>,
@@ -4702,7 +5017,8 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                         ]}
                         cierre="La escala de la distribución no cambia la ARE: solo su forma."
                     />
-                    <CodeTabs titulo="Para la casa: las integrales, numéricamente" bloques={COD_ARE} />
+                    <CodeTabs titulo="Las integrales, numéricamente" bloques={COD_ARE} />
+                    </Plegable>
 
                     <h3>Colas pesadas</h3>
                     <p>
@@ -4716,12 +5032,21 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                     <h3>Lo que una ARE no dice</h3>
                     <p>
                         Es un límite. No es la potencia de su muestra, no asegura nada con diez datos y no
-                        arregla un nivel que la prueba no puede alcanzar. Con datos Laplace, el signo tiene
-                        ARE 4/3 frente a los rangos con signo, y aun así en muestras pequeñas los rangos con
+                        arregla un nivel que la prueba no puede alcanzar.
+                    </p>
+                    <p>
+                        Un ejemplo es la prueba del signo, la que solo cuenta cuántas diferencias son
+                        positivas (capítulo 4). Con datos Laplace tiene
+                        ARE 4/3 frente a los rangos con signo: a la larga pide menos datos. Y aun así, en muestras pequeñas los rangos con
                         signo tienen más potencia que el signo y que la <em>t</em> <Cita k="conover1999" loc="p. 364" />.
-                        En la simulación de la sección 8, con 20 casos se ve en los cuatro desplazamientos.
-                        Con 10, los rangos superan al signo, pero a la <em>t</em> solo con desplazamientos de 0,25 y
-                        0,50: en 0,75 empatan y en 1 gana la <em>t</em>. Con 5 no pueden rechazar al 5 %.
+                        En la simulación de la sección 8, con 20 diferencias y un desplazamiento de media desviación,
+                        los rangos rechazan en 66 de cada 100 muestras, el signo en 63 y la <em>t</em> en 59. Con
+                        20, los rangos van adelante en los cuatro desplazamientos que se probaron.
+                    </p>
+                    <p>
+                        Con 10 diferencias siguen por encima del signo, pero a la <em>t</em> solo le ganan cuando el
+                        desplazamiento es de 0,25 o 0,50 desviaciones. Con 0,75 las dos rechazan en 62 de cada 100, y con 1 la
+                        <em> t</em> pasa adelante, 81 contra 80. Con 5, ni los rangos ni el signo pueden rechazar al 5 %.
                     </p>
 
                     <Ejercicio tipo="R2">
@@ -4926,10 +5251,10 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                         pregunta: 'Se suman 3 unidades a todos los datos del segundo grupo. ¿Qué le pasa al estimador del desplazamiento?',
                         justificacion: 'Cada resta aumenta 3, y con ellas su mediana.',
                         opciones: [
-                            { texto: 'Aumenta justamente en las tres', correcta: true },
-                            { texto: 'Aumenta menos que tres unidades', correcta: false },
-                            { texto: 'Queda igual porque usa rangos', correcta: false },
-                            { texto: 'Se multiplica por tres veces', correcta: false },
+                            { texto: 'Aumenta en 3 unidades', correcta: true },
+                            { texto: 'Aumenta en 1,5 unidades', correcta: false },
+                            { texto: 'Queda en el mismo valor', correcta: false },
+                            { texto: 'Se multiplica por 3', correcta: false },
                         ],
                     },
                     {
@@ -4953,13 +5278,13 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                         ],
                     },
                     {
-                        pregunta: 'Con 60 datos por grupo y empates, ¿qué hace wilcox.test por defecto al pedir el intervalo?',
-                        justificacion: 'Desde 50 datos usa la aproximación normal y halla la estimación por búsqueda numérica.',
+                        pregunta: 'Con ocho diferencias se dejan 3 promedios de Walsh por fuera en cada punta. ¿Qué pasa si se deja uno más?',
+                        justificacion: 'El intervalo se angosta y falla más: el nivel pasa de 96,1 % a 94,5 %. Por eso se paró en tres.',
                         opciones: [
-                            { texto: 'Usa la normal y busca por tanteo', correcta: true },
-                            { texto: 'Enumera todos los repartos de rangos', correcta: false },
-                            { texto: 'Remuestrea cada grupo dos mil veces', correcta: false },
-                            { texto: 'Usa la t de Welch para los límites', correcta: false },
+                            { texto: 'El intervalo se angosta y el nivel baja', correcta: true },
+                            { texto: 'El intervalo se ensancha y el nivel sube', correcta: false },
+                            { texto: 'El intervalo se angosta y el nivel sube', correcta: false },
+                            { texto: 'El intervalo cambia y el nivel se conserva', correcta: false },
                         ],
                     },
                     {
@@ -4973,23 +5298,23 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                         ],
                     },
                     {
-                        pregunta: '¿Cuál es la menor ARE de los rangos frente a la t con un desplazamiento y varianza finita?',
-                        justificacion: 'La cota es 108/125. El valor 3/π corresponde a la normal.',
+                        pregunta: 'Dos grupos difieren solo en su posición. En el peor caso, la ARE de los rangos frente a la t es 0,86. ¿Qué quiere decir, en muestras grandes?',
+                        justificacion: 'La ARE es el tamaño de la t dividido por el de los rangos: 86/100. Es lo más que se puede perder, siempre que los datos tengan varianza finita.',
                         opciones: [
-                            { texto: 'Cerca de 0,86', correcta: true },
-                            { texto: 'Cerca de 0,95', correcta: false },
-                            { texto: 'Cerca de 0,64', correcta: false },
-                            { texto: 'Cerca de 0,33', correcta: false },
+                            { texto: 'Cien datos con rangos rinden como 86 con la t', correcta: true },
+                            { texto: 'Con rangos, 86 datos rinden como 100 con la t', correcta: false },
+                            { texto: 'Los rangos detectan 86 de cada 100 diferencias', correcta: false },
+                            { texto: 'Los rangos fallan en 86 de cada 100 muestras', correcta: false },
                         ],
                     },
                     {
-                        pregunta: 'Con datos uniformes, ¿cuál es la ARE del signo frente a la t?',
-                        justificacion: 'Vale 1/3: el signo necesita a la larga el triple de datos. La de los rangos es 1.',
+                        pregunta: 'Con datos Laplace, la ARE de los rangos frente a la t es 1,5. Si los rangos usan 200 datos, ¿cuántos necesita la t, a la larga?',
+                        justificacion: 'La ARE es el tamaño de la t dividido por el de los rangos: 1,5 · 200 = 300.',
                         opciones: [
-                            { texto: 'Un tercio', correcta: true },
-                            { texto: 'Uno exacto', correcta: false },
-                            { texto: 'Dos sobre pi', correcta: false },
-                            { texto: 'Tres medios', correcta: false },
+                            { texto: 'Cerca de 300', correcta: true },
+                            { texto: 'Cerca de 133', correcta: false },
+                            { texto: 'Cerca de 200', correcta: false },
+                            { texto: 'Cerca de 350', correcta: false },
                         ],
                     },
                     {
@@ -5004,13 +5329,34 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
                     },
                 ]} />
 
+                <EstudieConIA
+                    antes="resuelva la traza de los promedios de Walsh (sección 1) y use el laboratorio de la sección 3. Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Tengo tres diferencias: −2, 2 y 8. Explíqueme cómo se calcula el estimador de Hodges-Lehmann, con los promedios de todas las parejas, incluida cada una consigo misma, y por qué el intervalo de −2 a 8 tiene nivel de 75 %. Muestre la cuenta y termine con una pregunta para ver si entendí.',
+                            compruebe: 'el estimador es 2,5, y el 75 % sale de 1 − 2/8. Si le da 3, dejó por fuera las parejas de cada dato consigo mismo; si le da 2, informó la mediana de los datos.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas sobre la diferencia entre la potencia de una prueba con una muestra concreta y la eficiencia asintótica relativa, de una en una. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'use las dos tablas de la sección 7. Con Laplace y 20 casos el cociente es 1,31, no 1,5: el 1,5 es el límite. Si el asistente trata la ARE como la potencia de su muestra, se equivoca.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta frase sobre una diferencia entre dos grupos: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise la cifra y sus unidades, qué estimador es, el intervalo con el nivel que alcanzó y si digo algo que los datos no permiten.',
+                            compruebe: 'compare con la redacción de la sección 3: «4,75 puntos (IC 96,1 %: 0,5 a 9; p = 0,039)». Si le propone llamarla diferencia de medianas, o la deja pasar cuando usted lo escribió, se equivoca: vea la sección 2.',
+                        },
+                    ]}
+                />
+
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
                     <li>Hodges-Lehmann es la mediana de los promedios de Walsh en una muestra y de las restas en dos. No es la resta de medianas.</li>
-                    <li>El intervalo invierte la prueba. Su nivel va a saltos y se informa el alcanzado.</li>
+                    <li>El intervalo invierte la prueba. Recortar promedios lo angosta y le quita nivel; se informa el nivel alcanzado.</li>
                     <li>R calcula exacto o aproxima según el tamaño. Con empates, distintas nulas dan distintos límites.</li>
                     <li>Con muchos empates el estimador puede valer cero; <em>A</em> y los porcentajes dicen lo que él no.</li>
-                    <li>La ARE compara tamaños en el límite. Para una muestra concreta se simula.</li>
+                    <li>La eficiencia compara cuántos datos pide cada prueba para la misma potencia. La ARE es su límite; para una muestra concreta se simula.</li>
                 </ul>
                 <p>
                     Todo hasta aquí compara una o dos muestras. El capítulo 7 pregunta qué hacer con tres
@@ -5137,7 +5483,7 @@ print(f"p mínimo posible: {wilcoxon(d).pvalue}")
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

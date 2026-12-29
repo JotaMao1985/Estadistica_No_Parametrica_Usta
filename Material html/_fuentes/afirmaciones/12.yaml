@@ -8,7 +8,7 @@
   loc: ""
   tema: "Nacimientos de EE. UU. 2024"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "datos/MANIFIESTO.md y archivo público"
     por: "Claude"
   extracto_sha256: "f8b722b16150f0e92101482f605734eebf8d2c83bc8f9c200dc222c61f4f5909"
@@ -19,7 +19,7 @@
   loc: "diccionario, variables PESO_NAC y T_GES"
   tema: "Peso y semanas por intervalos en el DANE"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "diccionario DDI del catálogo 878"
     por: "Claude"
   extracto_sha256: "7cb78fb3060d75b3f1648eff61c1149311a8a9bf16cbf36bbbff8125088c74fb"
@@ -30,7 +30,7 @@
   loc: "p. 109"
   tema: "Pearson mide asociación lineal"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local (Kloke 4.8.1)"
     por: "Claude"
   extracto_sha256: "3075a32102c92c3abcf143a10b522dc9d3a38bbb74e26fb9c3289e78ff6cc817"
@@ -41,7 +41,7 @@
   loc: "pp. 314-315"
   tema: "Spearman como Pearson de rangos"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "824b91cf381cefc4d1151d0e024f6611bb58acfac5345cedc1c7fd6cd7e2d9d8"
@@ -52,7 +52,7 @@
   loc: "p. 315"
   tema: "Atajo sin empates"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "739e61aa7a4d98332ceac9d8cf9f8d0852de608c5e7e0a087333f4029a711a8f"
@@ -63,7 +63,7 @@
   loc: "p. 319"
   tema: "Tau de Kendall"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "8ebc129a03c2dff85bbc43df2413721a252b7a8d1e9dc4a53ab50560aece6fc5"
@@ -74,7 +74,7 @@
   loc: "p. 319"
   tema: "Ventaja de interpretación"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "9c206ced2b256838af826339946df3a883346169ba9399e2a65eb7de9187639b"
@@ -85,7 +85,7 @@
   loc: "p. 314"
   tema: "Nula que no depende de la distribución"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "6d5bd1cfaad83538af1660de819c787c43d7859bbe32c730fea5191df97b6fb3"
@@ -96,7 +96,7 @@
   loc: "spearmanr, sec. pvalue"
   tema: "Precisión del p de spearmanr"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "50f3eee0834b35013cb3eae74b78340aff55f0b5353fef0441a5a7c3734dc42f"
@@ -107,7 +107,7 @@
   loc: "pp. 314-321"
   tema: "Ficha Spearman y Kendall"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "372760467e6742581136131af9d83252fa1cc288be81762267308d354fc7968e"
@@ -118,7 +118,7 @@
   loc: "p. 315"
   tema: "El atajo exige no repetidos"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "b53272921bdced4473978c9fe2ea8b4243b0a5c44b743fe90f3fbe5580585669"
@@ -129,7 +129,7 @@
   loc: "cor, sec. Details"
   tema: "cor calcula tau-b"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "498d47eb559d8b0c7f32c63f9777ec18d9d25df64190dd99ed8dede9c672317c"
@@ -140,7 +140,7 @@
   loc: "p. 320"
   tema: "Versión de Conover para empates"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "7dd0b7fda823dd45f0437e7d5c6b5d343c77786b7ada57e1f66cd6aae236646b"
@@ -151,7 +151,7 @@
   loc: "p. 317"
   tema: "Spearman insensible a algunas dependencias"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "e120c22c2fb5daa057d6038724abbc9f1b68d82e0a21b38328fb8ed32bc11002"
@@ -162,7 +162,7 @@
   loc: "p. 115"
   tema: "Bootstrap para los coeficientes"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local (Kloke 4.8.3)"
     por: "Claude"
   extracto_sha256: "94fdf542cc686488c84aedb460ac44c89478a3598172698808d5ab18560cdb13"
@@ -173,7 +173,7 @@
   loc: "p. 71"
   tema: "Nadaraya-Watson"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local"
     por: "Claude"
   extracto_sha256: "4ca4c7589862613a6a19ef5a07d6537a2ed2b157cf8039cc02de0a694d0bd812"
@@ -184,7 +184,7 @@
   loc: "p. 73"
   tema: "Sesgo de frontera"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local"
     por: "Claude"
   extracto_sha256: "d1f0026885fb8ebef12086f3f4f18e40dc3a1aaeac44f7c02b8801747e1e91dc"
@@ -195,7 +195,7 @@
   loc: "p. 76"
   tema: "Recta local recomendada"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local"
     por: "Claude"
   extracto_sha256: "5585c490a8fc0fa33cb6f4eb847c43bea4c6eff5e80498f0baf4fcf34a095036"
@@ -206,7 +206,7 @@
   loc: "p. 69"
   tema: "Validación cruzada dejando uno fuera"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local"
     por: "Claude"
   extracto_sha256: "9170602a45a4712f4f5cde3887fde3b2ae9322a87e0d0b56c7dacd1bd48cef0c"
@@ -217,7 +217,7 @@
   loc: "p. 70"
   tema: "Atajo para suavizadores lineales"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local"
     por: "Claude"
   extracto_sha256: "8e9a465453a29ba29593604ed4a78eccfc7cb95bba565f38740c1a1bff39d288"
@@ -228,7 +228,7 @@
   loc: "loess, sec. Arguments; loess.control"
   tema: "Valores por omisión de loess"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "990b096385025037a0ce12091d4ff6dc1c30770504e5028c39a2d44eaa02f059"
@@ -239,7 +239,7 @@
   loc: "lowess, sec. Arguments"
   tema: "Valores por omisión de lowess"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "776f63914f9350de557d9d205dcead0d4365a1458b7e2371e7322d6b98313ba3"
@@ -250,7 +250,7 @@
   loc: "lowess, sec. Parameters"
   tema: "lowess de statsmodels"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "docstring de statsmodels 0.15.0"
     por: "Claude"
   extracto_sha256: "e8c0907eeb717c15ebfa0b3d548c93954d1a1eb643a429e4a6df50fe86d84d79"
@@ -261,7 +261,7 @@
   loc: "ksmooth, sec. Arguments"
   tema: "Ancho de ksmooth"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "6a638eca6152fd8305a487162dd3baf52d59c17a8986c641e4140ef96813e5e6"
@@ -272,7 +272,7 @@
   loc: "p. 89"
   tema: "La banda es de la curva suavizada"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local"
     por: "Claude"
   extracto_sha256: "0baaef2b9a699fd2bc56950095fee4c5496b5a285939732bc81daf665d8c9fee"
@@ -283,7 +283,7 @@
   loc: "p. 65"
   tema: "Semanas por estimación obstétrica"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local de la guía"
     por: "Claude"
   extracto_sha256: "e92dee3ef9d3bc2a44681898377eab92f1c496e248c04272d6c6dc535fb8a4b7"
@@ -294,7 +294,7 @@
   loc: "predict.loess, sec. Details"
   tema: "predict.loess no extrapola"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "6386460e08c8de01438f843d2bde78f4e13592f791b428be3d54a1f8dbb95551"

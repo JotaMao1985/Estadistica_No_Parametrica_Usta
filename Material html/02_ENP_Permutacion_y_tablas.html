@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3701,7 +3860,7 @@ print(f"Diferencia: {100 * (p1 - p2):.0f} puntos, IC 95 %: {100 * (p1 - p2 - z *
         const COD_TRES = {
             r: `tabla <- matrix(c(7, 1,
                   3, 6), nrow = 2, byrow = TRUE)
-prob <- dhyper(0:8, 10, 7, 8)               # casilla superior izquierda: de 0 a 8
+prob <- dhyper(0:8, 10, 7, 8)     # prob[1] es el valor 0 (imposible); prob[8], el 7
 cat(sprintf("Por probabilidad: %.4f\\n", fisher.test(tabla)$p.value))
 #> Por probabilidad: 0.0498
 cat(sprintf("Doble de la cola: %.4f\\n", min(1, 2 * min(sum(prob[1:8]), sum(prob[8:9])))))
@@ -3710,7 +3869,7 @@ cat(sprintf("Doble de la cola: %.4f\\n", min(1, 2 * min(sum(prob[1:8]), sum(prob
 
 tabla = [[7, 1],
          [3, 6]]
-reparto = hypergeom(M=17, n=10, N=8)        # casilla superior izquierda: de 0 a 8
+reparto = hypergeom(M=17, n=10, N=8)        # casilla superior izquierda: de 1 a 8
 print(f"Por probabilidad: {fisher_exact(tabla).pvalue:.4f}")
 #> Por probabilidad: 0.0498
 print(f"Doble de la cola: {min(1, 2 * min(reparto.cdf(7), reparto.sf(6))):.4f}")
@@ -3770,6 +3929,30 @@ cond = odds_ratio(tabla)                    # por defecto, kind="conditional"
 ic = cond.confidence_interval(0.95)
 print(f"odds_ratio:     {cond.statistic:.3f}, IC 95 %: {ic.low:.2f} a {ic.high:.2f}")
 #> odds_ratio:     1.387, IC 95 %: 0.39 a 5.07`,
+        };
+
+        const COD_IC_OR = {
+            r: `momios <- (16 * 11) / (9 * 14)
+ee_log <- sqrt(1/16 + 1/9 + 1/14 + 1/11)
+ic_log <- log(momios) + c(-1, 1) * qnorm(0.975) * ee_log
+cat(sprintf("log %.3f, error estándar %.3f\\n", log(momios), ee_log))
+#> log 0.334, error estándar 0.580
+cat(sprintf("En logaritmos: %.2f a %.2f\\n", ic_log[1], ic_log[2]))
+#> En logaritmos: -0.80 a 1.47
+cat(sprintf("Razón de momios: %.2f a %.2f\\n", exp(ic_log[1]), exp(ic_log[2])))
+#> Razón de momios: 0.45 a 4.35`,
+            python: `import numpy as np
+from scipy.stats import norm
+
+momios = (16 * 11) / (9 * 14)
+ee_log = np.sqrt(1/16 + 1/9 + 1/14 + 1/11)
+ic_log = np.log(momios) + np.array([-1, 1]) * norm.ppf(0.975) * ee_log
+print(f"log {np.log(momios):.3f}, error estándar {ee_log:.3f}")
+#> log 0.334, error estándar 0.580
+print(f"En logaritmos: {ic_log[0]:.2f} a {ic_log[1]:.2f}")
+#> En logaritmos: -0.80 a 1.47
+print(f"Razón de momios: {np.exp(ic_log[0]):.2f} a {np.exp(ic_log[1]):.2f}")
+#> Razón de momios: 0.45 a 4.35`,
         };
 
         const COD_PAIS = {
@@ -3943,6 +4126,19 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     ver qué pasa.
                 </Motivacion>
 
+                <RutaEsencial clase={2} autonomas={2}
+                    llevarse={[
+                        'Si el grupo no influye en el dato, las etiquetas se pueden barajar. El p-valor es la fracción de repartos tan lejos de cero como el observado.',
+                        'Se baraja lo que se pudo haber sorteado. Para comparar medias de grupos con dispersiones distintas, barajar sin más puede fallar.',
+                        'En una tabla 2×2, Fisher cuenta repartos y ji-cuadrado los aproxima. De qué tamaño es la diferencia lo dice el efecto con su intervalo, no el p-valor.',
+                    ]}
+                    primera="secciones 1 a 6, en orden, con sus laboratorios. Lo que está plegado puede esperar."
+                    minutos="secciones 1 (30 minutos), 2 (15), 3 (15), 4 (25), 5 (25) y 6 (10)."
+                    despues="las trazas R1, los retos R7 y R8, lo que no se alcance de la sección 6, el cuestionario y los plegables que le interesen."
+                />
+
+                <Cuadernos num="02" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Construir a mano la distribución nula de una prueba de permutación.</li>
@@ -3962,16 +4158,6 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     { title: 'A/B', desc: 'Auditar un análisis de IA' },
                 ]} />
 
-                <Box type="info" label="Cómo repartir las 2 horas">
-                    En clase: la sección 1 (30 minutos), la 2 (20), la idea de la 3 con su laboratorio (15), la 4
-                    (20), ji-cuadrado, momios y la tabla del país en la 5 (25) y una auditoría de la 6 (10).
-                    Como trabajo independiente: las trazas R1, los retos R7 y R8, «De dónde sale el uno», las dos
-                    reglas del bilateral, el programa de la sección 3, el resto de la 6 y el cuestionario.
-                </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. En el taller el nivel sube." />
-
                 <Box type="info" label="Qué se necesita de antes">
                     Del capítulo 1: escalas, supuestos, p-valor exacto, prueba binomial y prueba del signo.
                     De sus cursos anteriores: la distribución hipergeométrica y el intervalo de confianza de
@@ -3983,31 +4169,80 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
         /* ============================================================
            SECCIÓN 1
         ============================================================ */
-        const Seccion1 = () => (
+        const Seccion1 = () => {
+            usePlotly('fig-seis',
+                () => [{
+                    x: [-8, -5, -3, 3, 5, 8], y: [1, 1, 1, 1, 1, 1], type: 'scatter', mode: 'markers+text',
+                    marker: { size: 18, color: [ROSA, MORADO, MORADO, MORADO, MORADO, ROSA] },
+                    text: ['observado', '', '', '', '', 'su espejo'], textposition: 'top center',
+                    hovertemplate: 'A − B = %{x}<extra></extra>',
+                }],
+                () => ({
+                    margin: { t: 15, r: 35, b: 45, l: 35 }, separators: ',.', showlegend: false,
+                    xaxis: { title: 'Media de A menos media de B (minutos)', range: [-12, 12], dtick: 4, zeroline: true, zerolinewidth: 2, zerolinecolor: '#0F172A' },
+                    yaxis: { visible: false, range: [0.5, 1.7] },
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-tags"
-                    gancho="¿Qué autoriza a cambiar de grupo a una persona después de haberla medido?">
-                    En la oficina de admisiones alguien propone una prueba rápida: «Pongamos los ocho
-                    tiempos en papelitos, saquemos cuatro al azar y llamémoslos formulario nuevo». Un
-                    compañero protesta: eso inventa datos que nunca ocurrieron. Quien lo propuso responde que no inventa ningún tiempo: solo cambia quién lleva cuál etiqueta. La discusión se resuelve
-                    diciendo en qué mundo esa mezcla es legítima.
+                    gancho="Si el formulario no influyera en el tiempo, ¿qué otras diferencias habrían podido salir con estas mismas personas?">
+                    Ocho personas llenan una matrícula. Las cuatro del formulario nuevo tardan 12, 14, 15 y
+                    18 minutos; las cuatro del actual, 17, 19, 22 y 25. En promedio, el nuevo tarda 6 minutos
+                    menos. Con solo ocho datos no hay manera de revisar si los minutos se comportan como una
+                    normal.
                 </Motivacion>
 
-                <h3>La idea</h3>
+                <h3>Empiece con cuatro personas</h3>
+                <p>
+                    Tome solo dos de cada lado. Con el formulario nuevo (grupo A) tardaron 12 y 14 minutos;
+                    con el actual (grupo B), 17 y 25. La diferencia de medias es 13 − 21 = −8 minutos.
+                </p>
+                <p>
+                    A − B es la media del grupo A menos la del grupo B. Ahora suponga que el formulario no cambia nada. Entonces cada persona habría tardado lo
+                    mismo con cualquiera de los dos, y un sorteo distinto solo habría cambiado quién lleva la
+                    etiqueta A. Escoger 2 de 4 personas se puede hacer de 6 maneras:
+                </p>
+                <TablaResultados
+                    titulo="Los 6 repartos de cuatro tiempos"
+                    columnas={['A', 'B', 'A − B']}
+                    filas={[
+                        { celdas: ['12, 14', '17, 25', '−8 (observado)'] },
+                        { celdas: ['12, 17', '14, 25', '−5'] },
+                        { celdas: ['12, 25', '14, 17', '3'] },
+                        { celdas: ['14, 17', '12, 25', '−3'] },
+                        { celdas: ['14, 25', '12, 17', '5'] },
+                        { celdas: ['17, 25', '12, 14', '8'] },
+                    ]}
+                />
+                <ChartFrame id="fig-seis" height="chart-h-320" fuente={{ ilustrativo: true }}
+                    caption="Cada punto es un reparto. En rosa, los que quedan tan lejos de cero como el observado." />
+                <p>
+                    Dos de los seis repartos quedan a 8 minutos o más de cero: el observado y el que cambia
+                    las etiquetas de lado. El p-valor es 2/6 = 0,33. Una diferencia así de grande sale en uno
+                    de cada tres sorteos aunque el formulario no haga nada. Con cuatro personas no se puede
+                    decir nada.
+                </p>
+
+                <h3>La idea, con su nombre</h3>
                 <p>
                     La hipótesis nula es que los dos grupos vienen de la misma distribución. Si es cierta,
                     la etiqueta no informa nada del tiempo: el conjunto de datos tiene la misma
                     distribución en cualquier orden <Cita k="chung2013" loc="sec. 1" />. A eso se le llama
                     que las observaciones son <Termino def="Su distribución conjunta no cambia al permutarlas. Lo cumplen, por ejemplo, las observaciones independientes con la misma distribución.">intercambiables</Termino>.
-                    Entonces cada manera de elegir cuáles cuatro tiempos son del formulario nuevo es igual
+                    Con las ocho personas, entonces, cada manera de elegir cuáles cuatro tiempos son del formulario nuevo es igual
                     de probable <Cita k="conover1999" loc="p. 409" />. En un experimento, el sorteo de quién
                     usa qué es lo que respalda esta idea.
                 </p>
+                <p>
+                    El p-valor es el mismo de antes, contado en general: la fracción de repartos que quedan
+                    tan lejos de cero como el observado, o más.
+                </p>
                 <Eq>{'$$p=\\frac{\\#\\{\\text{repartos con }|T^*|\\ge|t_{obs}|\\}}{\\dbinom{N}{m}}$$'}</Eq>
                 <p>
-                    <em>T</em> es el estadístico que interese, aquí la diferencia de medias; <em>m</em> es el
-                    tamaño del primer grupo y <em>N</em>, el total. El asterisco marca un reparto mezclado.
-                    Con dos grupos de cuatro hay 70 repartos.
+                    <em>T</em> es el estadístico que interese, aquí la diferencia de medias, y <em>t</em> su
+                    valor observado. El asterisco marca un reparto mezclado. <em>m</em> es el tamaño del
+                    primer grupo y <em>N</em>, el total. El número de abajo cuenta las maneras de escoger{' '}
+                    <em>m</em> de <em>N</em>: con 2 de 4 son 6, y con 4 de 8 son 70.
                 </p>
                 <Box type="warn" label="La escala importa">
                     La diferencia de medias usa distancias. Conover pide para esta prueba una escala al
@@ -4015,6 +4250,7 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     escala que solo ordena se permutan rangos, que se estudian en el capítulo 5.
                 </Box>
 
+                <p>Antes de ver los 70 de una vez, repártalos en el laboratorio.</p>
                 <DistribucionNula
                     id="lab-nula"
                     titulo="R9 · Construya la distribución nula"
@@ -4033,6 +4269,12 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     por qué coincidir: son dos procedimientos distintos, y el intervalo supone normalidad, que
                     con ocho datos no se puede revisar. Se redacta así: «en esta prueba, el formulario nuevo tardó 6 minutos menos; la evidencia es
                     débil y la magnitud, muy incierta».
+                </p>
+                <p>
+                    En el programa, <span className="inline-code">1e-9</span> es una tolerancia: dos decimales que
+                    deberían ser iguales pueden diferir en la última cifra por el redondeo del computador, y sin
+                    ese margen un empate se perdería. El <span className="inline-code">1e-7</span> de la sección 4
+                    hace lo mismo.
                 </p>
 
                 <TablaTraza
@@ -4059,13 +4301,35 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
 
                 <h3>Qué quiere decir «bilateral»</h3>
                 <p>
-                    Arriba se contaron los repartos que se alejan de cero tanto como el observado. Hay otra
-                    regla: duplicar la cola más pequeña. Es la que usa <span className="inline-code">permutation_test</span> de
-                    SciPy <Cita k="scipy2026" loc="permutation_test, sec. Parameters" />. Para la diferencia de medias, si se recorren
-                    todos los repartos y los grupos tienen el mismo tamaño, las dos coinciden, porque la
-                    distribución es simétrica. Con grupos desiguales pueden separarse. En este capítulo se cuenta con
-                    |<em>T*</em>| ≥ |<em>t</em>|, salvo que se diga otra cosa; los capítulos 1 y 5 usan el
-                    doble de la cola menor.
+                    Arriba se contó «tan lejos de cero, hacia cualquier lado». Hay otra costumbre: mirar el
+                    lado donde cayó el dato y duplicar esa cola. A veces dan lo mismo y a veces no. Véalo con
+                    cuatro datos en los que A tiene uno solo, el 11, y B tiene 2, 3 y 4. Solo hay 4
+                    repartos, según cuál dato le toque a A:
+                </p>
+                <TablaResultados
+                    titulo="Los 4 repartos con grupos de tamaños 1 y 3"
+                    columnas={['Dato en A', 'A − media de B']}
+                    filas={[
+                        { celdas: ['11 (observado)', '8'] },
+                        { celdas: ['2', '−4'] },
+                        { celdas: ['3', '−2,7'] },
+                        { celdas: ['4', '−1,3'] },
+                    ]}
+                />
+                <Fuente ilustrativo />
+                <ul>
+                    <li><strong>Distancia a cero:</strong> solo un reparto llega a 8 o −8. p = 1/4 = 0,25.</li>
+                    <li><strong>Doble de la cola:</strong> un reparto de cuatro llega a 8 o más, y eso se multiplica por 2. p = 0,50.</li>
+                </ul>
+                <p>
+                    Duplicar supone que al otro lado hay una cola igual. Aquí no la hay: ningún reparto baja
+                    hasta −8. Cuando los dos grupos tienen el mismo tamaño y se recorren todos los repartos,
+                    cada valor tiene su espejo, la distribución es simétrica y las dos reglas coinciden. En
+                    este capítulo se cuenta con |<em>T*</em>| ≥ |<em>t</em>|, salvo que se diga otra cosa; el
+                    capítulo 1 usa el doble de la cola menor, y en el 5, sin empates, las dos reglas coinciden. En la comparación que sigue, el
+                    programa «Doble de la cola menor» en Python no escribe la regla: la
+                    aplica <span className="inline-code">permutation_test</span> de SciPy. Es la que usa esa función si
+                    no se le pide otra cosa <Cita k="scipy2026" loc="permutation_test, sec. Parameters" />.
                 </p>
                 <Comparador
                     titulo="R4 · Dos p-valores para los mismos datos"
@@ -4093,7 +4357,8 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     />
                 </Ejercicio>
             </>
-        );
+            );
+        };
 
         /* ============================================================
            SECCIÓN 2
@@ -4108,28 +4373,33 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     resultado se deba al azar. Los otros repartos, los que no miró, siguen ahí.
                 </Motivacion>
 
-                <h3>Permutación por Montecarlo</h3>
+                <h3>Sortear en vez de recorrer todo</h3>
                 <p>
-                    Se sortean <em>M</em> repartos y se cuentan los <em>b</em> que son al menos tan extremos
-                    como el observado. El p-valor que se informa es:
+                    Hágalo en pequeño. De los 70 repartos de las ocho personas, sortee solo 9 y suponga que
+                    ninguno queda tan lejos de cero como el observado. Escribir 0/9 sería decir «nunca pasa».
+                    Pero hay un reparto así que usted ya vio: el que de verdad ocurrió. Si el formulario no
+                    influye, ese es un reparto más. Al contarlo quedan 1 de 10, es decir, p = 0,1.
+                </p>
+                <p>
+                    Eso es la permutación por Montecarlo: se sortean <em>M</em> repartos, se cuentan
+                    los <em>b</em> que son al menos tan extremos como el observado y se suma el observado
+                    arriba y abajo.
                 </p>
                 <Eq>{'$$p=\\frac{b+1}{M+1}$$'}</Eq>
                 <p>
                     Si se recorren todos los repartos, el p-valor nunca es cero, porque el observado es uno de
                     ellos <Cita k="phipson2010" loc="sec. 1" />. Con repartos sorteados, <em>b/M</em> sí puede dar
-                    cero, y por eso se suma uno arriba y abajo. Un p-valor es <strong>válido</strong> si, cuando
-                    la hipótesis nula es cierta, rechazar con él no se equivoca más de lo que declara el nivel. Este lo
-                    es cuando los repartos sorteados son distintos entre sí y del
-                    observado <Cita k="phipson2010" loc="sec. 5" />. Si el sorteo permite repetirlos, como suele
-                    hacerse, también lo es, y un poco conservador <Cita k="phipson2010" loc="sec. 6.1" />.
+                    cero, y sumar uno lo evita. El resultado es un p-valor <strong>válido</strong>: cuando
+                    la hipótesis nula es cierta, rechazar con él no se equivoca más de lo que declara el nivel.
                 </p>
-                <p>
-                    Válido no quiere decir igual al p-valor de recorrerlos todos: por el azar de la simulación
-                    puede quedar por encima o por debajo. SciPy suma ese uno al numerador y al denominador
-                    cuando simula <Cita k="scipy2026" loc="permutation_test, sec. Parameters" />. En el
-                    bilateral lo hace en cada cola y duplica la menor, así que con 999 repartos su p-valor
-                    más pequeño es 0,002.
-                </p>
+                <Plegable titulo="de dónde sale el uno, y en qué casos la cuenta es exacta">
+                    <p>
+                        El p-valor de la fórmula es válido. Este lo es cuando los repartos sorteados son distintos entre sí y del
+                        observado <Cita k="phipson2010" loc="sec. 5" />. Si el sorteo permite repetirlos, como suele
+                        hacerse, también lo es, y un poco conservador <Cita k="phipson2010" loc="sec. 6.1" />.
+                        Válido no quiere decir igual al p-valor de recorrerlos todos: por el azar de la simulación
+                        puede quedar por encima o por debajo.
+                    </p>
                 <Derivacion
                     titulo="De dónde sale el uno"
                     pasos={[
@@ -4148,6 +4418,21 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     ]}
                     cierre="Con M = 999 y α = 0,05 la cuenta es exacta: se rechaza en los primeros 50 puestos de 1000."
                 />
+                </Plegable>
+                <Plegable tipo="programa" titulo="qué hace SciPy cuando sortea">
+                    <p>
+                        SciPy suma ese uno al numerador y al denominador
+                        cuando simula <Cita k="scipy2026" loc="permutation_test, sec. Parameters" />. En el
+                        bilateral lo hace en cada cola y duplica la menor, así que con 999 repartos su p-valor
+                        más pequeño es 0,002.
+                    </p>
+                </Plegable>
+                <p>
+                    Como los repartos se sortean, otra semilla da un p-valor un poco distinto. Cuánto se puede
+                    mover lo dice el <strong>error de simulación</strong>: el p-valor es una proporción
+                    estimada con <em>M</em> sorteos, así que su error estándar es la raíz
+                    de <em>p</em>(1 − <em>p</em>)/<em>M</em>.
+                </p>
 
                 <h3>Edad del padre según el régimen de la madre</h3>
                 <p>
@@ -4157,8 +4442,7 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                 <CodeTabs titulo="Diferencia de medias, con 9999 repartos sorteados" bloques={COD_PADRE}
                     nota="R y Python usan la misma semilla y generadores distintos: los repartos sorteados no son los mismos. La diferencia entre 0,223 y 0,225 cabe en el error de simulación." />
                 <p>
-                    El error de simulación es el de una proporción estimada con <em>M</em> ensayos. Con
-                    9999 repartos es cercano a 0,004: el p-valor se informa como 0,22. Aumentar <em>M</em> reduce
+                    Con p cercano a 0,22 y 9999 repartos, el error de simulación es cercano a 0,004: el p-valor se informa como 0,22. Aumentar <em>M</em> reduce
                     ese error, pero no el error de tener 60 casos por grupo.
                 </p>
                 <Box type="tip" label="Cómo se informa">
@@ -4208,35 +4492,37 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
             <>
                 <Motivacion icon="fa-scale-unbalanced"
                     gancho="¿Sirve la permutación para comparar medias cuando un grupo es mucho más disperso que el otro?">
-                    Un piloto con 10 usuarios se compara con 40 del servicio habitual. Los tiempos del
-                    piloto son muy irregulares; los otros, parejos. La prueba de permutación rechaza y el
-                    equipo anuncia que la media cambió. Meses después, con más datos, las medias resultan
-                    iguales. Los programas corrieron bien. Lo que falló fue la razón para mezclar las
-                    etiquetas.
+                    Un programa correcto, sin un solo error de código, declara un nivel del 5 %. Las medias
+                    de las dos poblaciones son iguales, así que debería equivocarse 5 de cada 100 veces. En
+                    una de las simulaciones de esta sección se equivoca cerca de 29. Lo que falla es la razón
+                    para mezclar las etiquetas.
                 </Motivacion>
 
                 <h3>Qué se supone</h3>
                 <p>
-                    La permutación es exacta cuando las dos distribuciones son la misma. «Las medias son
+                    La permutación es exacta, es decir, respeta el nivel con cualquier tamaño de muestra,
+                    cuando las dos distribuciones son la misma. «Las medias son
                     iguales» es una hipótesis más amplia, y bajo ella la prueba puede rechazar una hipótesis cierta más veces que el 5 % fijado.
                     Con varianzas y tamaños distintos, la probabilidad de rechazar puede quedar muy por
                     encima del nivel fijado <Cita k="chung2013" loc="sec. 1" />.
                 </p>
+
+                <h3>Por qué, con dos cuentas</h3>
                 <p>
-                    Una salida es permutar la diferencia <strong>estandarizada</strong>, es decir, dividida
-                    por su error estándar de Welch:
+                    Suponga un grupo A de 10 casos con desviación estándar 4 y un grupo B de 40 casos con
+                    desviación 1, los dos con la misma media. Compare cuánto se mueve la diferencia de medias
+                    en la realidad con cuánto se mueve al barajar.
                 </p>
-                <Eq>{'$$T=\\frac{\\bar x-\\bar y}{\\sqrt{s_x^2/m+s_y^2/n}}$$'}</Eq>
+                <ul>
+                    <li><strong>En la realidad</strong>, su desviación estándar es la raíz de 16/10 + 1/40, es decir, <strong>1,27</strong>.</li>
+                    <li><strong>Al barajar</strong>, los dos grupos sacan de la misma bolsa. Su varianza es la mezcla (10 · 16 + 40 · 1)/50 = 4, y la desviación de la diferencia queda cerca de la raíz de 4/10 + 4/40, es decir, <strong>0,71</strong>.</li>
+                </ul>
                 <p>
-                    Con esa forma, la prueba sigue siendo exacta si las distribuciones son iguales, y el error se acerca al 5 % fijado en muestras grandes cuando solo las medias lo son <Cita k="chung2013" loc="sec. 1" />.
-                    En muestras pequeñas no hay garantía de exactitud.
+                    La prueba cree que las diferencias se mueven casi la mitad de lo que se mueven. Por eso una
+                    diferencia corriente le parece rara y rechaza de más. Ahora cambie los tamaños: haga las
+                    dos cuentas para 40 casos en A y 10 en B, prediga qué pasará y compruébelo abajo.
                 </p>
-                <CodeTabs titulo="Rechazos al 5 % cuando las medias son iguales" bloques={COD_VARIANZAS}
-                    nota="4000 experimentos simulados con datos normales y 999 permutaciones. Cada lenguaje sortea otros números; el error de simulación es cercano a 0,007 en la primera cifra y 0,004 en la segunda." />
-                <p>
-                    Se esperaba 0,05. La diferencia de medias rechaza cerca de 0,30: seis veces más. La
-                    versión estandarizada queda cerca de 0,06.
-                </p>
+                <Fuente ilustrativo />
 
                 <Laboratorio
                     titulo="R9 · Cuándo se rompe la permutación"
@@ -4265,7 +4551,33 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     pregunta="Deje la razón en 4 y cambie solo los tamaños. ¿Cuándo rechaza de más, cuándo de menos y cuándo casi lo justo?"
                     nota="Cifras calculadas antes en Python: 20 000 experimentos normales por punto, 999 permutaciones, semilla 2027. Error de simulación cercano a 0,002 junto a 0,05 y de 0,003 como máximo. La línea punteada es el nivel."
                 />
-                <Accordion items={[{ titulo: 'Compruebe su respuesta al laboratorio', contenido: 'Rechaza de más cuando el grupo pequeño es el más disperso. Si el más disperso es el grande, la diferencia de medias casi nunca rechaza y tiene poca potencia: le cuesta detectar diferencias que sí existen. Con 25 y 25 las dos versiones rechazan lo mismo, porque con tamaños iguales ambas ordenan los repartos de la misma manera.' }]} />
+                <Accordion items={[{ titulo: 'Compruebe su respuesta al laboratorio', contenido: 'Rechaza de más cuando el grupo pequeño es el más disperso. Si el más disperso es el grande, la diferencia de medias casi nunca rechaza y tiene poca potencia: le cuesta detectar diferencias que sí existen. Con 40 y 10 las dos cuentas se invierten: en la realidad la diferencia se mueve 0,71 y al barajar, 1,27. Con 25 y 25 las dos versiones rechazan lo mismo, porque con tamaños iguales ambas ordenan los repartos de la misma manera.' }]} />
+
+                <h3>Una salida: estandarizar</h3>
+                <p>
+                    Si el problema es que la mezcla mide mal la dispersión, se puede pedir a cada reparto que
+                    mida la suya. Se permuta la diferencia <strong>estandarizada</strong>, es decir, dividida
+                    por su error estándar de Welch, el que no supone varianzas iguales:
+                </p>
+                <Eq>{'$$T=\\frac{\\bar x-\\bar y}{\\sqrt{s_x^2/m+s_y^2/n}}$$'}</Eq>
+                <p>
+                    Con esa forma, la prueba sigue siendo exacta si las distribuciones son iguales, y la proporción de rechazos falsos se acerca al 5 % fijado en muestras grandes cuando solo las medias lo son <Cita k="chung2013" loc="sec. 1" />.
+                    En muestras pequeñas no hay garantía de exactitud.
+                </p>
+                <p>
+                    El programa baraja como en la sección 2, pero en 4000 experimentos a la vez.{' '}
+                    <span className="inline-code">M</span> es una tabla con un reparto por fila, con 1 para quien va al
+                    grupo A; la primera fila es el reparto observado. Al multiplicar los datos por esa tabla salen de
+                    una vez las sumas del grupo A de todos los repartos. La función
+                    <span className="inline-code"> rechazo</span> cuenta, en cada experimento, cuántos repartos llegan al
+                    valor de la primera columna, y anota si p no pasa de 0,05.
+                </p>
+                <CodeTabs titulo="Rechazos al 5 % cuando las medias son iguales" bloques={COD_VARIANZAS}
+                    nota="4000 experimentos simulados con datos normales y 999 permutaciones. Cada lenguaje sortea otros números; el error de simulación es cercano a 0,007 en la primera cifra y 0,004 en la segunda." />
+                <p>
+                    Se esperaba 0,05. La diferencia de medias rechaza cerca de 0,30: seis veces más. La
+                    versión estandarizada queda cerca de 0,06.
+                </p>
 
                 <FichaPrueba
                     prueba="Prueba de permutación de dos grupos"
@@ -4287,17 +4599,66 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
         /* ============================================================
            SECCIÓN 4
         ============================================================ */
-        const Seccion4 = () => (
+        const Seccion4 = () => {
+            usePlotly('fig-ocho',
+                () => [{
+                    x: [0, 1, 2, 3, 4], y: [1, 16, 36, 16, 1], type: 'bar', text: ['1', '16', '36', '16 (observada)', '1'], textposition: 'outside',
+                    marker: { color: [ROSA, ROSA, MORADO, ROSA, ROSA] }, hovertemplate: '%{x} cesáreas: %{y} de 70<extra></extra>',
+                }],
+                () => ({
+                    margin: { t: 20, r: 15, b: 45, l: 50 }, separators: ',.', showlegend: false,
+                    xaxis: { title: 'Cesáreas en el contributivo', dtick: 1 }, yaxis: { title: 'Repartos de 70', range: [0, 43] },
+                }), []);
+            usePlotly('fig-reglas',
+                () => [{
+                    x: [1, 2, 3, 4, 5, 6, 7, 8], y: [0.0004, 0.013, 0.1037, 0.3023, 0.3628, 0.1814, 0.0346, 0.0019], type: 'bar',
+                    text: ['0,0004', '0,013', '0,104', '0,302', '0,363', '0,181', '0,035', '0,002'], textposition: 'outside',
+                    marker: { color: [ROSA, ROSA, MORADO, MORADO, MORADO, MORADO, ROSA, ROSA] }, hovertemplate: 'X = %{x}: %{y:.4f}<extra></extra>',
+                }],
+                () => ({
+                    margin: { t: 20, r: 15, b: 45, l: 50 }, separators: ',.', showlegend: false,
+                    xaxis: { title: 'Valor de la casilla (observado: 7)', dtick: 1 }, yaxis: { title: 'Probabilidad', range: [0, 0.43] },
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-table-cells-large"
                     gancho="Con 50 nacimientos en una tabla de cuatro casillas, ¿qué repartos pudieron haber ocurrido?">
-                    Una auditora revisa 25 nacimientos del régimen contributivo y 25 del subsidiado. Cuenta 16
-                    cesáreas en el primero y 14 en el segundo. El titular que le piden es «hay más cesáreas
-                    en el contributivo». En la muestra es cierto. La pregunta es si dos cesáreas de
-                    diferencia dicen algo sobre los demás nacimientos.
+                    En una muestra de 50 nacimientos de 2024 hubo 16 cesáreas entre 25 del régimen
+                    contributivo y 14 entre 25 del subsidiado. En la muestra hay más cesáreas en el primero,
+                    por dos. La pregunta es si esas dos dicen algo sobre los demás nacimientos.
                 </Motivacion>
 
-                <h3>Fisher es una permutación</h3>
+                <h3>Primero con ocho nacimientos</h3>
+                <p>
+                    Los datos ahora no son números sino categorías. Suponga 4 nacimientos de cada régimen, con
+                    4 cesáreas en total. Se observan 3 cesáreas en el contributivo y 1 en el subsidiado:
+                </p>
+                <TablaResultados
+                    titulo="La tabla observada"
+                    columnas={['Régimen', 'Cesárea', 'Espontáneo', 'Total']}
+                    filas={[
+                        { celdas: ['Contributivo', '3', '1', '4'] },
+                        { celdas: ['Subsidiado', '1', '3', '4'] },
+                        { celdas: ['Total', '4', '4', '8'] },
+                    ]}
+                />
+                <p>
+                    Si el tipo de parto no depende del régimen, la etiqueta de régimen se puede barajar, como
+                    los formularios. Hay que escoger cuáles 4 de los 8 nacimientos se llaman «contributivo»:
+                    son 70 maneras, las mismas de la sección 1. Para que queden <em>x</em> cesáreas en ese
+                    grupo hay que tomar <em>x</em> de las 4 cesáreas y 4 − <em>x</em> de los 4 espontáneos.
+                    Para <em>x</em> = 3 son 4 · 4 = 16 maneras.
+                </p>
+                <ChartFrame id="fig-ocho" height="chart-h-320" fuente={{ ilustrativo: true }}
+                    caption="Cuántos de los 70 repartos dan cada número de cesáreas en el contributivo. En rosa, las tablas tan poco probables como la observada o menos." />
+                <p>
+                    Las tablas tan raras como la observada, o más, son las de 0, 1, 3 y 4 cesáreas:
+                    1 + 16 + 16 + 1 = 34 de 70. El p-valor es 0,49. Esa es la prueba exacta de Fisher. Aquí «raro»
+                    se mide por lo poco probable de cada tabla y no por su distancia a cero. Las dos medidas
+                    coinciden cuando la distribución es simétrica, como esta; si no lo es, pueden diferir.
+                </p>
+
+                <h3>Fisher es una permutación: los 50 nacimientos</h3>
                 <p>
                     Los datos son los tipos de parto espontáneo y cesárea de una muestra sorteada de los
                     registros de 2024 <Cita k="dane2024" />. Cada parto tiene dos etiquetas: régimen y tipo.
@@ -4309,10 +4670,11 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     una distribución hipergeométrica <Cita k="conover1999" loc="p. 188" />. Si <em>X</em> es el
                     número de cesáreas del contributivo:
                 </p>
+                <p>Es la misma cuenta de antes: maneras de armar esa tabla entre todas las maneras.</p>
                 <Eq>{'$$P(X=x)=\\frac{\\dbinom{30}{x}\\dbinom{20}{25-x}}{\\dbinom{50}{25}}$$'}</Eq>
                 <p>
-                    El p-valor bilateral del programa suma las probabilidades de todas las tablas tan poco
-                    probables como la observada o menos.
+                    Como en los ocho, el p-valor bilateral del programa suma las probabilidades de todas las
+                    tablas tan poco probables como la observada o menos.
                 </p>
                 <CodeTabs titulo="A mano y con la función" bloques={COD_FISHER} />
                 <p>
@@ -4321,7 +4683,7 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     nacimientos no se sabe; no es que los dos regímenes sean iguales.
                 </p>
                 <Box type="info" label="¿Y si los totales no se fijaron?">
-                    En el muestreo se fijaron los 25 nacimientos por régimen, pero las 30 cesáreas salieron así por azar. La prueba toma ese total como dado y sigue siendo válida, aunque suele tener menos potencia que una aproximación apropiada <Cita k="conover1999" loc="p. 189" />. Kloke y McKean la mencionan como opción exacta cuando los totales de filas y de columnas son fijos <Cita k="kloke2014" loc="p. 43" />.
+                    En el muestreo se fijaron los 25 nacimientos por régimen, pero las 30 cesáreas salieron así por azar. La prueba toma ese total como dado y sigue siendo válida, aunque suele tener menos potencia que una prueba aproximada adecuada a ese caso <Cita k="conover1999" loc="p. 189" />. Kloke y McKean la mencionan como opción exacta cuando los totales de filas y de columnas son fijos <Cita k="kloke2014" loc="p. 43" />.
                 </Box>
 
                 <h3>Otra vez el bilateral</h3>
@@ -4331,8 +4693,17 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     las probabilidades de todas las tablas tan poco probables como la observada o
                     menos <Cita k="rcore2026" loc="fisher.test, sec. Details" />, y SciPy hace lo
                     mismo <Cita k="scipy2026" loc="fisher_exact, sec. Notes" />. Con la tabla de los nacimientos las
-                    dos dan igual: cada fila tiene 25 nacimientos y la distribución es simétrica. Con esta tabla ilustrativa, 7 de 8 contra 3 de 9, no:
+                    dos dan igual: cada fila tiene 25 nacimientos y la distribución es simétrica. Con esta
+                    tabla ilustrativa, 7 éxitos de 8 en una fila contra 3 de 9 en la otra, no. Mire la figura:
+                    la casilla del 7 tiene probabilidad 0,035, y las barras de ese alto o menores están en los
+                    dos extremos (1, 2, 7 y 8), pero no en parejas iguales.
                 </p>
+                <ChartFrame id="fig-reglas" height="chart-h-320" fuente={{ ilustrativo: true }}
+                    caption="Probabilidad de cada valor de la casilla con esos totales. En rosa, las barras que no superan la del valor observado." />
+                <ul>
+                    <li><strong>Sumar las tablas poco probables:</strong> las cuatro barras rosa suman 0,0498.</li>
+                    <li><strong>Doble de la cola:</strong> las barras 7 y 8, multiplicadas por 2, dan 0,0728.</li>
+                </ul>
                 <CodeTabs titulo="Dos reglas, dos conclusiones" bloques={COD_TRES} />
                 <p>
                     0,0498 y 0,0728, a lados distintos de 0,05. La diferencia de proporciones es la misma, 54
@@ -4348,7 +4719,7 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     estadistico={'$$X=\\text{conteo de la casilla }(1,1)$$'}
                     r="fisher.test(tabla)"
                     python="scipy.stats.fisher_exact(tabla)"
-                    defectos="El bilateral suma probabilidades. Las dos funciones dan estimaciones distintas de la razón de momios."
+                    defectos="El bilateral suma probabilidades. Las dos funciones dan estimaciones distintas de la razón de momios, que se define en la sección 5."
                     efecto="Diferencia de proporciones o razón de momios, con intervalo."
                     k="conover1999" loc="pp. 188-189"
                 />
@@ -4357,7 +4728,7 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     <MCQ
                         pregunta="En una tabla 2×2 con todos los totales fijos, la casilla superior izquierda sube en uno. ¿Qué pasa con las otras tres?"
                         opciones={[
-                            { texto: 'Dos bajan en uno y la diagonal sube en uno', correcta: true, justificacion: 'Cada fila y cada columna conserva su total: las vecinas bajan uno y la opuesta sube uno. Por eso basta una casilla.' },
+                            { texto: 'Dos bajan en uno y la opuesta sube en uno', correcta: true, justificacion: 'Cada fila y cada columna conserva su total: las vecinas bajan uno y la opuesta sube uno. Por eso basta una casilla.' },
                             { texto: 'Las tres se pueden mover libremente entre sí', correcta: false },
                             { texto: 'Las tres bajan lo necesario para sumar N', correcta: false },
                             { texto: 'Una baja en uno y las otras dos quedan igual', correcta: false },
@@ -4365,7 +4736,8 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     />
                 </Ejercicio>
             </>
-        );
+            );
+        };
         /* ============================================================
            SECCIÓN 5
         ============================================================ */
@@ -4394,33 +4766,55 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
             <>
                 <Motivacion icon="fa-earth-americas"
                     gancho="Con cientos de miles de nacimientos y un p-valor que la máquina imprime como cero, ¿qué queda por averiguar?">
-                    La auditora consigue la tabla del país. Ahora no son 50 nacimientos, son más de 400 000. El
-                    programa devuelve un p-valor tan pequeño que lo escribe como cero. Su director lee la
-                    cifra y concluye que la diferencia entre regímenes es enorme. Ella sospecha que el
-                    p-valor no está diciendo eso, y que falta la cifra que sí lo dice.
+                    Con la tabla de todo el país, más de 400 000 nacimientos, el estadístico de esta sección
+                    vale 1807 y el programa escribe el p-valor como cero. Es fácil leer ahí que la diferencia
+                    entre regímenes es enorme. El p-valor no dice eso, y la cifra que sí lo dice es otra.
                 </Motivacion>
+
+                <h3>Qué se esperaría si el régimen no importara</h3>
+                <p>
+                    Volvamos a los 50 nacimientos. En total hubo 30 cesáreas, el 60 %. Si el tipo de parto no
+                    dependiera del régimen, cada fila de 25 tendría cerca del 60 % de cesáreas: se
+                    <strong> esperan</strong> 15 cesáreas y 10 espontáneos en cada una. Se observaron 16 y 9 en
+                    el contributivo, 14 y 11 en el subsidiado. Cada casilla se aparta en 1 de lo esperado.
+                </p>
+                <p>
+                    Para resumir las cuatro distancias se elevan al cuadrado, se divide cada una por su
+                    esperado y se suman: 1/15 + 1/10 + 1/15 + 1/10 = 0,33. Dividir por el esperado hace que
+                    apartarse en 1 pese más cuando se esperaban 10 que cuando se esperaban 15.
+                </p>
 
                 <h3>Ji-cuadrado de independencia</h3>
                 <p>
-                    Se comparan los conteos observados con los esperados si las dos clasificaciones fueran
-                    independientes: total de la fila por total de la columna, dividido entre <em>N</em>.
+                    Esa suma es el estadístico ji-cuadrado. El esperado de cada casilla es el total de su fila
+                    por el total de su columna, dividido entre <em>N</em>: 25 · 30/50 = 15.
                 </p>
                 <Eq>{'$$X^2=\\sum_{i,j}\\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$$'}</Eq>
                 <p>
-                    En una tabla 2×2, <em>X²</em> se compara con una ji-cuadrado de un grado de libertad. Es
-                    una aproximación. R aplica por defecto la corrección de continuidad de Yates, que resta
-                    medio conteo a cada desviación <Cita k="rcore2026" loc="chisq.test, sec. Arguments" />.
+                    Falta saber si 0,33 es mucho. Fisher lo respondería contando tablas. Con muchos casos no
+                    hace falta contar: cuando no hay asociación, <em>X²</em> se reparte aproximadamente como
+                    una curva conocida, la ji-cuadrado. En una tabla 2×2 tiene un grado de libertad, porque con
+                    los totales fijos basta una casilla para saber las demás. Es una aproximación.
+                </p>
+                <p>
+                    Antes de leer el programa: la suma de 0,33 corresponde a p = 0,56. Pero en las tablas 2×2, <span className="inline-code">chisq.test</span> de
+                    R y <span className="inline-code">chi2_contingency</span> de SciPy aplican sin avisar un
+                    ajuste, la corrección de continuidad de Yates <Cita k="rcore2026" loc="chisq.test, sec. Arguments" />.
+                    Antes de elevar al cuadrado, resta medio conteo a cada distancia: aquí cada una baja de 1 a 0,5.
+                    El estadístico queda en la cuarta parte y por eso el programa da 0,77.
                 </p>
                 <CodeTabs titulo="Los 50 nacimientos, con y sin corrección" bloques={COD_CHI} />
                 <p>
                     Sin corrección, p = 0,56; con la de Yates, p = 0,77, como Fisher. La conclusión no
-                    cambia: con 50 nacimientos no se detecta asociación. Declare si usó la corrección, porque R y
-                    SciPy la aplican sin avisar en las tablas 2×2.
+                    cambia: con 50 nacimientos no se detecta asociación. En este curso deje el ajuste
+                    que traen los programas y dígalo. Con miles de casos, medio conteo no se nota.
                 </p>
 
                 <h3>Cuándo confiar en la aproximación</h3>
                 <p>
-                    Depende de los conteos <strong>esperados</strong>, no de los observados. En este curso, si algún
+                    La curva es continua y los conteos van de uno en uno. Con conteos pequeños, <em>X²</em> solo
+                    puede tomar pocos valores y muy separados, y la curva los sigue mal. Lo que se mira son los
+                    conteos <strong>esperados</strong>, no los observados. En este curso, si algún
                     esperado de una tabla 2×2 baja de 5, se usa Fisher. Para tablas más grandes hay reglas
                     menos estrictas, y no todos los autores coinciden <Cita k="conover1999" loc="pp. 201-202" />.
                 </p>
@@ -4452,10 +4846,13 @@ np.cumsum((tabla - E)**2 / E)`,
                     pista="Cada fila suma 10, y las columnas suman 15 y 5. Hay dos esperados menores que 5."
                 />
 
-                <h3>La razón de momios, y sus dos versiones</h3>
+                <h3>La razón de momios: de qué tamaño es</h3>
                 <p>
-                    Los <Termino def="Cociente entre el número de casos con la característica y el número sin ella. En inglés, odds.">momios</Termino> de
-                    cesárea en una fila son cesáreas divididas entre espontáneos. La razón de momios divide
+                    <em>X²</em> no dice cuánto difieren las filas. Una medida es la diferencia de
+                    proporciones: 64 % menos 56 %, 8 puntos. Otra usa
+                    los <Termino def="Cociente entre el número de casos con la característica y el número sin ella. En inglés, odds.">momios</Termino>.
+                    Los momios de cesárea en una fila son cesáreas divididas entre espontáneos: 16/9 = 1,78
+                    significa 1,78 cesáreas por cada parto espontáneo. La razón de momios divide
                     los de una fila entre los de la otra. Vale 1 cuando no hay asociación.
                 </p>
                 <Anatomia
@@ -4468,14 +4865,50 @@ np.cumsum((tabla - E)**2 / E)`,
                     ]}
                 />
                 <p>
-                    <span className="inline-code">fisher.test</span> no informa ese cociente: da la estimación
-                    de máxima verosimilitud condicionada a los totales <Cita k="rcore2026" loc="fisher.test, sec. Value" />.
-                    <span className="inline-code">fisher_exact</span> de SciPy devuelve el cociente
-                    muestral <Cita k="scipy2026" loc="fisher_exact, sec. Description" />. Ninguno se equivoca:
-                    estiman el mismo parámetro de dos maneras. La versión de R se obtiene en Python
-                    con <span className="inline-code">odds_ratio</span>.
+                    Si usa <span className="inline-code">fisher.test</span> de R verá 1,39 y no 1,40. No es un
+                    error: estima la misma razón de momios con otra regla.
                 </p>
-                <CodeTabs titulo="Dos estimaciones para la misma tabla" bloques={COD_MOMIOS} />
+                <Plegable tipo="programa" titulo="dos estimaciones de la razón de momios">
+                    <p>
+                        <span className="inline-code">fisher.test</span> no informa el cociente <em>ad/bc</em>: da la estimación
+                        de máxima verosimilitud condicionada a los totales <Cita k="rcore2026" loc="fisher.test, sec. Value" />,
+                        con su intervalo de confianza (IC).{' '}
+                        <span className="inline-code">fisher_exact</span> de SciPy devuelve el cociente
+                        muestral <Cita k="scipy2026" loc="fisher_exact, sec. Description" />. Ninguno se equivoca:
+                        estiman el mismo parámetro de dos maneras. La versión de R se obtiene en Python
+                        con <span className="inline-code">odds_ratio</span>.
+                    </p>
+                    <CodeTabs titulo="Dos estimaciones para la misma tabla" bloques={COD_MOMIOS} />
+                    <MCQ
+                        pregunta="fisher.test y fisher_exact dan razones de momios distintas para la misma tabla. ¿A qué se debe?"
+                        opciones={[
+                            { texto: 'Usan estimadores distintos del mismo parámetro', correcta: true, justificacion: 'R usa la estimación condicional y SciPy el cociente muestral ad/bc.' },
+                            { texto: 'Condicionan a totales de filas que son distintos', correcta: false },
+                            { texto: 'Cambian el orden de las filas antes de dividir', correcta: false },
+                            { texto: 'Aplican la corrección de Yates en un solo lenguaje', correcta: false },
+                        ]}
+                    />
+                </Plegable>
+
+                <h3>Su intervalo, a mano</h3>
+                <p>
+                    La razón de momios va de 0 a infinito y el «no hay asociación» está en 1: por debajo queda
+                    muy apretada y por encima muy estirada. Su logaritmo es más parejo: vale 0 sin asociación y
+                    puede alejarse igual hacia los dos lados. Por eso el intervalo se arma en logaritmos y al
+                    final se devuelve con la exponencial. Con los 50 nacimientos:
+                </p>
+                <ul>
+                    <li>El logaritmo de 1,40 es 0,334.</li>
+                    <li>Su error estándar aproximado es la raíz de 1/16 + 1/9 + 1/14 + 1/11, es decir, 0,580.</li>
+                    <li>0,334 ± 1,96 · 0,580 va de −0,80 a 1,47.</li>
+                    <li>Con la exponencial de cada extremo, la razón de momios va de 0,45 a 4,35.</li>
+                </ul>
+                <CodeTabs titulo="El intervalo de la razón de momios" bloques={COD_IC_OR} />
+                <p>
+                    El intervalo contiene el 1: con 50 nacimientos, los datos son compatibles con que no haya
+                    asociación y también con momios cuatro veces mayores en el contributivo. Es una
+                    aproximación; otros métodos dan límites algo distintos.
+                </p>
 
                 <h3>La tabla del país</h3>
                 <p>
@@ -4487,7 +4920,7 @@ np.cumsum((tabla - E)**2 / E)`,
                 <p>
                     Con un grado de libertad, una ji-cuadrado de 1807 tiene una cola tan pequeña que no
                     aporta nada escribirla. Lo que se informa es el tamaño: 56,7 % de cesáreas frente a 50,0 %,
-                    6,7 puntos, razón de momios de 1,31. El coeficiente <em>φ</em>, la raíz
+                    6,7 puntos, razón de momios de 1,31. El coeficiente <em>φ</em> (se lee «fi»), la raíz
                     de <em>X²/N</em>, vale 0,066. En una tabla 2×2 va de 0, sin asociación, a 1, asociación perfecta: esta es débil. Como en el capítulo 1, la tabla
                     es casi un censo: los intervalos solo tienen sentido si se declara una población más
                     amplia que el año observado.
@@ -4565,6 +4998,16 @@ np.cumsum((tabla - E)**2 / E)`,
                 <p>
                     Para ver qué cuesta detenerse al primer resultado favorable, se simulan experimentos A/A:
                     las dos versiones son la misma, así que todo rechazo es un error.
+                </p>
+                <p>
+                    La cuenta de entrada es esta. Con una sola mirada se anuncia una mejora falsa 5 de cada 100
+                    veces. Diez miradas son diez oportunidades. Como cada noche incluye los datos de las
+                    anteriores, no se puede multiplicar 5 por 10: hay que simular.
+                </p>
+                <p>
+                    En el programa, cada noche no se usa Fisher sino la aproximación normal: <em>z</em> es la
+                    diferencia de proporciones dividida por su error estándar, y se anuncia un cambio cuando
+                    |<em>z</em>| pasa de 1,96.
                 </p>
                 <CodeTabs titulo="Diez miradas en vez de una" bloques={COD_MIRAR}
                     nota="Aproximación normal para la diferencia de proporciones. El error de simulación es cercano a 0,002 en la primera cifra y 0,003 en la segunda." />
@@ -4695,7 +5138,7 @@ np.cumsum((tabla - E)**2 / E)`,
                     },
                     {
                         pregunta: 'Grupo A: 10 casos muy dispersos. Grupo B: 40 casos parejos. Medias iguales. ¿Qué hace la permutación de la diferencia de medias?',
-                        justificacion: 'En la simulación rechaza cerca de 0,29 con nivel 0,05.',
+                        justificacion: 'En la simulación de la sección 3 rechaza cerca de 0,30 con nivel 0,05.',
                         opciones: [
                             { texto: 'Rechaza bastante más del nivel fijado', correcta: true },
                             { texto: 'Rechaza casi exactamente el nivel fijado', correcta: false },
@@ -4714,13 +5157,13 @@ np.cumsum((tabla - E)**2 / E)`,
                         ],
                     },
                     {
-                        pregunta: 'fisher.test y fisher_exact dan razones de momios distintas para la misma tabla. ¿A qué se debe?',
-                        justificacion: 'R usa la estimación condicional y SciPy el cociente muestral ad/bc.',
+                        pregunta: 'Una fila tiene 10 casos y la otra 30. En total hay 8 éxitos. Sin asociación, ¿cuántos se esperan en la fila de 10?',
+                        justificacion: 'Total de la fila por total de la columna entre N: 10 · 8/40 = 2.',
                         opciones: [
-                            { texto: 'Usan estimadores distintos del mismo parámetro', correcta: true },
-                            { texto: 'Condicionan a totales de filas que son distintos', correcta: false },
-                            { texto: 'Cambian el orden de las filas antes de dividir', correcta: false },
-                            { texto: 'Aplican la corrección de Yates en un solo lenguaje', correcta: false },
+                            { texto: 'Se esperan 2 éxitos', correcta: true },
+                            { texto: 'Se esperan 4 éxitos', correcta: false },
+                            { texto: 'Se esperan 5 éxitos', correcta: false },
+                            { texto: 'Se esperan 8 éxitos', correcta: false },
                         ],
                     },
                     {
@@ -4764,6 +5207,27 @@ np.cumsum((tabla - E)**2 / E)`,
                         ],
                     },
                 ]} />
+
+                <EstudieConIA
+                    antes="resuelva la traza de los seis repartos (sección 1) y use el laboratorio de la sección 3. Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio pruebas de permutación por primera vez. El grupo A tiene los tiempos 12 y 14, y el grupo B, 17 y 25. Explíqueme, escribiendo todos los repartos, por qué el p-valor bilateral de la diferencia de medias es el que es, y por qué se puede cambiar de grupo a una persona. Termine con una pregunta para ver si entendí.',
+                            compruebe: 'son 6 repartos y 2 quedan a 8 o más de cero: p = 2/6 = 0,33. Si le da 1/6, contó un solo lado: compare con la tabla de la sección 1.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre qué se debe barajar en una prueba de permutación y cuándo no se puede: sorteo por personas, por grupos enteros, medidas repetidas y grupos con dispersiones distintas. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'use las condiciones de la ficha de la sección 3. Si acepta barajar visitas cuando lo sorteado fueron usuarios, se equivoca: vea la auditoría de la sección 6.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta conclusión de una prueba de permutación: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise la cifra, el intervalo, el número de repartos, la semilla y si digo algo que los datos no permiten.',
+                            compruebe: 'compare con «Cómo se informa» de la sección 2. Si usted escribió «p = 0,22, por tanto el régimen no influye» y la crítica lo deja pasar, se equivoca: no rechazar no demuestra igualdad y nadie sorteó el régimen.',
+                        },
+                    ]}
+                />
 
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
@@ -4897,7 +5361,7 @@ np.cumsum((tabla - E)**2 / E)`,
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

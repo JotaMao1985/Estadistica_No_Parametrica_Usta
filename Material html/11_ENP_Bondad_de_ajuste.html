@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3497,6 +3656,75 @@ e = [2, 2, 5, 5, 9]                        # cinco datos con dos repetidos
 k = kstest(e, uniform(0, 10).cdf)          # no avisa
 print(f"D = {k.statistic:.2f}, p = {k.pvalue:.3f}")
 #> D = 0.30, p = 0.664`,
+};
+
+        const BOLSAS = [503, 506, 508, 511, 517];
+
+        const COD_CHICO = {
+            r: `x <- c(503, 506, 508, 511, 517)          # gramos de cinco bolsas
+D <- function(v, m, s) {                 # mayor distancia a la normal (m, s)
+  F <- pnorm(sort(v), m, s); n <- length(v)
+  max((1:n) / n - F, F - (0:(n - 1)) / n)
+}
+cat(sprintf("Curva anunciada:                  D = %.3f\\n", D(x, 500, 10)))
+#> Curva anunciada:                  D = 0.618
+cat(sprintf("Curva ajustada (%.0f g, %.2f g):   D = %.3f\\n", mean(x), sd(x), D(x, mean(x), sd(x))))
+#> Curva ajustada (509 g, 5.34 g):   D = 0.174
+set.seed(2027)                           # 100 000 muestras normales de 5 datos
+S <- replicate(100000, { z <- rnorm(5); c(D(z, 0, 1), D(z, mean(z), sd(z))) })
+cat(sprintf("Corte del 5 %%: curva dada %.2f, curva ajustada %.2f\\n",
+            quantile(S[1, ], 0.95), quantile(S[2, ], 0.95)))
+#> Corte del 5 %: curva dada 0.56, curva ajustada 0.34`,
+            python: `import numpy as np
+from scipy.special import ndtr            # la curva acumulada de la normal estándar
+
+x = np.array([503, 506, 508, 511, 517])  # gramos de cinco bolsas
+
+def D(v, m, s):                          # mayor distancia a la normal (m, s), por filas
+    F = ndtr((np.sort(v) - m) / s)
+    i, n = np.arange(1, v.shape[-1] + 1), v.shape[-1]
+    return np.maximum((i / n - F).max(-1), (F - (i - 1) / n).max(-1))
+
+print(f"Curva anunciada:                  D = {D(x, 500, 10):.3f}")
+#> Curva anunciada:                  D = 0.618
+m, s = x.mean(), x.std(ddof=1)
+print(f"Curva ajustada ({m:.0f} g, {s:.2f} g):   D = {D(x, m, s):.3f}")
+#> Curva ajustada (509 g, 5.34 g):   D = 0.174
+z = np.random.default_rng(2027).standard_normal((100000, 5))   # muestras normales
+dada = D(z, 0, 1)
+ajustada = D(z, z.mean(1, keepdims=True), z.std(1, ddof=1, keepdims=True))
+print(f"Corte del 5 %: curva dada {np.quantile(dada, 0.95):.2f}, curva ajustada {np.quantile(ajustada, 0.95):.2f}")
+#> Corte del 5 %: curva dada 0.56, curva ajustada 0.34`,
+};
+
+        const COD_CINCO = {
+            r: `x <- c(503, 506, 508, 511, 517)
+q <- qnorm((1:5 - 0.5) / 5)              # dónde pondría una normal a cada puesto
+z <- (sort(x) - mean(x)) / sd(x)         # los datos, en desviaciones estándar
+cat("Esperados: ", sprintf("%.2f", q), "\\n")
+#> Esperados:  -1.28 -0.52 0.00 0.52 1.28
+cat("Observados:", sprintf("%.2f", z), "\\n")
+#> Observados: -1.12 -0.56 -0.19 0.37 1.50
+cat("En gramos: ", sprintf("%.1f", (z - q) * sd(x)), "\\n")
+#> En gramos:  0.8 -0.2 -1.0 -0.8 1.2
+w <- shapiro.test(x)
+cat(sprintf("Shapiro-Wilk: W = %.3f, p = %.2f\\n", w$statistic, w$p.value))
+#> Shapiro-Wilk: W = 0.969, p = 0.87`,
+            python: `import numpy as np
+from scipy.stats import norm, shapiro
+
+x = np.array([503, 506, 508, 511, 517])
+q = norm.ppf((np.arange(1, 6) - 0.5) / 5)        # dónde pondría una normal a cada puesto
+z = (np.sort(x) - x.mean()) / x.std(ddof=1)      # los datos, en desviaciones estándar
+print("Esperados: ", " ".join(f"{v:.2f}" for v in q))
+#> Esperados:  -1.28 -0.52 0.00 0.52 1.28
+print("Observados:", " ".join(f"{v:.2f}" for v in z))
+#> Observados: -1.12 -0.56 -0.19 0.37 1.50
+print("En gramos: ", " ".join(f"{v:.1f}" for v in (z - q) * x.std(ddof=1)))
+#> En gramos:  0.8 -0.2 -1.0 -0.8 1.2
+w = shapiro(x)
+print(f"Shapiro-Wilk: W = {w.statistic:.3f}, p = {w.pvalue:.2f}")
+#> Shapiro-Wilk: W = 0.969, p = 0.87`,
 };
 
         const COD_PESOS = {
@@ -3762,6 +3990,19 @@ print("sintéticos:", A(falsos))
                     quince veces más de lo que anuncia la normal con la media y la desviación de ese año.
                 </Motivacion>
 
+                <RutaEsencial clase={5} autonomas={6}
+                    llevarse={[
+                        'Una prueba de ajuste mide cuánto se apartan los datos de un modelo. Puede dar evidencia en contra; si no rechaza, el modelo no queda probado.',
+                        'Si la media y la desviación salen de los mismos datos, la curva persigue a la muestra y la distancia encoge: la tabla de Kolmogorov-Smirnov ya no sirve. Lilliefors rehace el ajuste en cada muestra simulada.',
+                        'El p-valor no dice cuánto se aparta. El gráfico Q-Q y la proporción que importa para el uso, sí. Con muchos datos casi cualquier desviación se rechaza.',
+                    ]}
+                    primera="las siete secciones, en orden. Lo plegado y lo marcado «Para la casa» pueden esperar."
+                    minutos="secciones 1 (40 minutos), 2 (45), 3 (65), 4 (45), 5 (40), 6 (20) y 7 (15). Quedan 30 para preguntas."
+                    despues="los retos, el cuestionario y los plegables que le interesen. Los programas que leen la muestra se ejecutan en su computador."
+                />
+
+                <Cuadernos num="11" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Calcular a mano el ji-cuadrado de ajuste y el estadístico de Kolmogorov-Smirnov de una muestra.</li>
@@ -3780,21 +4021,12 @@ print("sintéticos:", A(falsos))
                     { title: 'Uso', desc: 'Mucho n y datos sintéticos' },
                 ]} />
 
-                <Box type="info" label="Cómo repartir las 5 horas">
-                    En clase, 270 minutos: sección 1 (50), sección 2 (40), sección 3 (60), sección 4 (35),
-                    sección 5 (35), sección 6 (20) y sección 7 (30). Quedan 30 minutos para preguntas. Como
-                    trabajo independiente: lo marcado «Para la casa» y el cuestionario.
-                </Box>
-
                 <Box type="warn" label="Los pesos son de Estados Unidos, no de Colombia">
                     El capítulo usa nacimientos de 2024 en Estados Unidos, de un solo bebé y de madres
                     residentes <Cita k="nchs2024" />. La razón es la escala: en los microdatos del DANE el
                     peso viene en ocho intervalos, no en gramos <Cita k="dane2024" loc="diccionario, variable PESO_NAC" />.
                     Los programas leen la carpeta <span className="inline-code">datos/</span>. La muestra de 200 nacimientos la entrega el docente y no se publica.
                 </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. En el taller el nivel sube." />
 
                 <Box type="info" label="Qué se necesita de antes">
                     Del capítulo 2, el p-valor por Montecarlo. Del capítulo 5, la función de distribución
@@ -3825,9 +4057,29 @@ print("sintéticos:", A(falsos))
                     confirmado: otros modelos también pasarían la misma prueba con los mismos datos.
                 </p>
 
-                <h3>Ji-cuadrado de ajuste</h3>
+                <h3>Ji-cuadrado de ajuste: primero la cuenta</h3>
                 <p>
-                    Se aplica a una muestra aleatoria cuyas observaciones caen en categorías; basta una
+                    Si el dado es justo, de 60 lanzamientos se esperan 10 en cada cara. Para cada cara se
+                    resta lo esperado de lo observado, se eleva al cuadrado y se divide por lo esperado.
+                    Se divide porque diez de más pesan mucho cuando se esperaban 10 y casi nada cuando se
+                    esperaban 1000.
+                </p>
+                <TablaResultados
+                    titulo="El dado del torneo, a mano"
+                    columnas={['Cara', 'Observado', 'Esperado', '(O − E)² / E']}
+                    filas={[
+                        { celdas: ['1', '5', '10', '2,5'] },
+                        { celdas: ['2', '8', '10', '0,4'] },
+                        { celdas: ['3', '9', '10', '0,1'] },
+                        { celdas: ['4', '8', '10', '0,4'] },
+                        { celdas: ['5', '10', '10', '0'] },
+                        { celdas: ['6', '20', '10', { v: '10', lee: 'El seis pone 10 de los 13,4 puntos.' }] },
+                    ]}
+                    nota="La suma de la última columna es 13,4. Datos ilustrativos."
+                />
+                <p>
+                    Esa suma es el estadístico <em>X²</em>. La prueba se aplica a una muestra aleatoria
+                    cuyas observaciones caen en categorías; basta una
                     escala nominal <Cita k="conover1999" loc="p. 240" />. Con <em>n</em> datos y
                     probabilidades <em>p</em> fijadas por el modelo, lo esperado en cada categoría
                     es <em>np</em>.
@@ -3835,10 +4087,12 @@ print("sintéticos:", A(falsos))
                 <Eq>{'$$X^2=\\sum_{j=1}^{c}\\frac{(O_j-E_j)^2}{E_j},\\qquad E_j=np_j$$'}</Eq>
                 <p>
                     Si el modelo está completamente dado, <em>X²</em> se compara con una ji-cuadrado
-                    de <em>c</em> − 1 grados de libertad. Es una aproximación, que puede fallar cuando hay esperados muy pequeños <Cita k="conover1999" loc="p. 241" />. Cada sumando, (<em>O</em> − <em>E</em>)²/<em>E</em>, es el aporte de su categoría y dice dónde está la discrepancia <Cita k="kloke2014" loc="p. 35" />.
+                    de <em>c</em> − 1 grados de libertad, donde <em>c</em> es el número de categorías. Se
+                    resta 1 porque los conteos suman <em>n</em>: conocidos cinco, el sexto queda fijado.
+                    Es una aproximación, que puede fallar cuando hay esperados muy pequeños <Cita k="conover1999" loc="p. 241" />. Cada sumando es el aporte de su categoría y dice dónde está la discrepancia <Cita k="kloke2014" loc="p. 35" />.
                 </p>
                 <CodeTabs titulo="El dado, paso a paso" bloques={COD_CHI}
-                    nota="Conteos ilustrativos: 5, 8, 9, 8, 10 y 20 en las caras 1 a 6." />
+                    nota="Conteos ilustrativos. chisq.test (R) y chisquare (Python) hacen toda la cuenta; pchisq y chi2.sf dan el área a la derecha, que es el p-valor; binom.test y binomtest dan el intervalo de la proporción de seises." />
                 <p>
                     Con la regla escrita de antemano de rechazar si p &lt; 0,05, p = 0,02 es evidencia contra el dado justo. De los 13,4 puntos, 10 los pone el seis. El tamaño de la desviación se resume
                     con <em>w</em>, la raíz de <em>X²/n</em>: aquí 0,47.
@@ -3872,7 +4126,13 @@ print("sintéticos:", A(falsos))
                 <h3>Cuando el modelo tiene parámetros por estimar</h3>
                 <p>
                     Si hay que estimar <em>k</em> parámetros, los grados de libertad pasan
-                    a <em>c</em> − 1 − <em>k</em> <Cita k="kloke2014" loc="pp. 34-35" />. La resta vale cuando los parámetros se estiman a partir de los conteos por clase. Abajo se hizo por máxima verosimilitud; Conover describe otra vía, con los momentos de los datos agrupados <Cita k="conover1999" loc="p. 243" />. Con la media
+                    a <em>c</em> − 1 − <em>k</em> <Cita k="kloke2014" loc="pp. 34-35" />. La resta vale cuando los parámetros se estiman a partir de los conteos por clase.
+                    Con un parámetro estimado y cuatro clases quedan 4 − 1 − 1 = 2.
+                </p>
+
+                <Plegable titulo="por qué importa con qué datos se estiman los parámetros">
+                <p>
+                    En la simulación de abajo se estimó por máxima verosimilitud; Conover describe otra vía, con los momentos de los datos agrupados <Cita k="conover1999" loc="p. 243" />. Con la media
                     y la desviación de los datos sin agrupar no es lo mismo. Se simularon 4000 muestras
                     normales de 200 datos, con 8 clases fijadas de antemano:
                 </p>
@@ -3893,6 +4153,7 @@ print("sintéticos:", A(falsos))
                     el error cerca del 5 %. Si se estima con los datos sin agrupar, ninguna de las dos
                     cuentas lo consigue: con 5 grados se rechaza de más y con 7, que es no restar, de menos.
                 </p>
+                </Plegable>
 
                 <h3>Los cortes se fijan antes de mirar</h3>
                 <p>
@@ -3900,7 +4161,7 @@ print("sintéticos:", A(falsos))
                     pares contra impares, bajas contra altas o el seis contra el resto. Quien fija una
                     agrupación antes rechaza un dado justo cerca del 5 % de las veces (4,8 % en 100 000
                     repeticiones con las seis caras). Quien prueba las cuatro y reporta la menor rechaza
-                    el 15,5 %. Es la multiplicidad del capítulo 9, escondida en la elección de las clases.
+                    el 15,5 %. Es el problema de las muchas pruebas del capítulo 9, escondido en la elección de las clases.
                 </p>
 
                 <Ejercicio tipo="R2">
@@ -3948,16 +4209,17 @@ print("sintéticos:", A(falsos))
 
                     <h3>La mayor distancia vertical</h3>
                     <p>
-                        La <Termino def="Para cada x, la proporción de datos de la muestra menores o iguales que x.">función de distribución empírica</Termino> <em>S</em> es
-                        la del capítulo 5. Ahora se compara con una distribución <em>F₀</em> fijada antes
-                        de ver los datos. <em>D</em><sup>+</sup> mide cuánto sube <em>S</em> por encima del
-                        modelo y <em>D</em><sup>−</sup>, cuánto queda por debajo.
+                        Tome las cinco esperas: 0,8 · 1,5 · 2,1 · 3,0 · 6,4. A los 3 minutos ya habían
+                        pasado 4 de las 5, una proporción de 0,8. El horario promete que a los 3 minutos
+                        haya pasado 0,30. Entre lo visto y lo prometido hay 0,50.
                     </p>
-                    <Eq>{'$$\\begin{gathered}D^+=\\max_i\\left(\\tfrac{i}{n}-F_0(x_{(i)})\\right)\\\\D^-=\\max_i\\left(F_0(x_{(i)})-\\tfrac{i-1}{n}\\right)\\end{gathered}$$'}</Eq>
                     <p>
-                        <em>D</em> es la mayor de las dos; <em>x</em><sub>(i)</sub> es el dato que ocupa el
-                        puesto <em>i</em>. Se usan los nombres de R: Conover llama <em>T</em><sup>+</sup> a
-                        la distancia contraria, con el modelo por encima <Cita k="conover1999" loc="p. 431" />.
+                        La proporción de datos menores o iguales que <em>x</em> es la <Termino def="Para cada x, la proporción de datos de la muestra menores o iguales que x.">función de distribución empírica</Termino>, <em>S</em>,
+                        la del capítulo 5. Es una escalera que sube 1/5 en cada dato. El modelo, <em>F₀</em>,
+                        es una línea fijada antes de ver los datos. Como la escalera salta, en cada dato se
+                        mide dos veces: justo después del salto, cuando vale <em>i</em>/<em>n</em>, y justo
+                        antes, cuando vale (<em>i</em> − 1)/<em>n</em>. Aquí <em>i</em> es el puesto del dato
+                        y <em>n</em>, cuántos hay.
                     </p>
                     <TablaResultados
                         titulo="Las cinco esperas, a mano"
@@ -3974,7 +4236,19 @@ print("sintéticos:", A(falsos))
                     />
                     <ChartFrame id="fig-ks" height="chart-h-360" fuente={{ ilustrativo: true }}
                         caption="La escalera es la muestra; la recta punteada, el modelo." />
-                    <CodeTabs titulo="D y su p-valor exacto" bloques={COD_KS1} />
+                    <p>
+                        <em>D</em><sup>+</sup> es la mayor distancia de la tercera columna: cuánto sube la
+                        escalera por encima del modelo. <em>D</em><sup>−</sup> es la mayor de la cuarta:
+                        cuánto queda por debajo. <em>D</em> es la mayor de las dos. Escrito en general,
+                        con <em>x</em><sub>(i)</sub> el dato del puesto <em>i</em>:
+                    </p>
+                    <Eq>{'$$\\begin{gathered}D^+=\\max_i\\left(\\tfrac{i}{n}-F_0(x_{(i)})\\right)\\\\D^-=\\max_i\\left(F_0(x_{(i)})-\\tfrac{i-1}{n}\\right)\\end{gathered}$$'}</Eq>
+                    <p>
+                        Se usan los nombres de R: Conover llama <em>T</em><sup>+</sup> a
+                        la distancia contraria, con el modelo por encima <Cita k="conover1999" loc="p. 431" />.
+                    </p>
+                    <CodeTabs titulo="D y su p-valor exacto" bloques={COD_KS1}
+                        nota="Dmas y Dmenos son D⁺ y D⁻. punif y uniform(0, 10).cdf dan F0; ks.test y kstest hacen la prueba." />
                     <p>
                         Una distancia de 0,50 son cincuenta puntos de proporción. Aun así p = 0,112: con
                         cinco datos, el azar produce distancias de ese tamaño una de cada nueve veces. La
@@ -3986,12 +4260,14 @@ print("sintéticos:", A(falsos))
                         Aquí «la tabla» es la distribución de <em>D</em> cuando <em>F₀</em> está completa, la calcule el programa exacta o aproximada. Si <em>F₀</em> es continua y está completa, la distribución de <em>D</em> bajo la
                         nula depende solo de <em>n</em>, no de cuál sea <em>F₀</em>. Con una distribución
                         discreta la prueba sigue siendo válida, pero se vuelve
-                        conservadora <Cita k="conover1999" loc="p. 432" />. R calcula el p exacto en una
+                        conservadora <Cita k="conover1999" loc="p. 432" />: rechaza menos veces de lo que anuncia su nivel. R calcula el p exacto en una
                         muestra cuando hay menos de 100 datos y ninguno se repite; los parámetros deben
                         estar fijados de antemano <Cita k="rcore2026" loc="ks.test, sec. Details" />.
                     </p>
+                    <Plegable titulo="qué hace cada programa con datos repetidos" tipo="programa">
                     <CodeTabs titulo="Con dos datos repetidos, los programas no coinciden" bloques={COD_EMPATES}
                         nota="Mismo D. R pasa a la aproximación asintótica y avisa; SciPy 1.18.1 no avisa." />
+                    </Plegable>
                     <FichaPrueba
                         prueba="Kolmogorov-Smirnov de una muestra"
                         responde="¿La muestra es compatible con esta distribución, dada por completo?"
@@ -4061,6 +4337,21 @@ print("sintéticos:", A(falsos))
            SECCIÓN 3 · PARÁMETROS ESTIMADOS
         ============================================================ */
         const Seccion3 = () => {
+            usePlotly('fig-bolsas',
+                () => {
+                    const Phi = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const q = 0.3989423 * Math.exp(-z * z / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - q : q; };
+                    const xs = Array.from({ length: 101 }, (_, i) => 480 + 0.45 * i);
+                    return [
+                        { x: [480, ...BOLSAS, 525], y: [0, 0.2, 0.4, 0.6, 0.8, 1, 1], type: 'scatter', mode: 'lines', name: 'Cinco bolsas', line: { shape: 'hv', color: '#0F172A', width: 3 } },
+                        { x: xs, y: xs.map(v => Phi((v - 500) / 10)), type: 'scatter', mode: 'lines', name: 'Anunciada', line: { color: ROSA, width: 3, dash: 'dash' } },
+                        { x: xs, y: xs.map(v => Phi((v - 509) / 5.3385)), type: 'scatter', mode: 'lines', name: 'Ajustada', line: { color: MORADO, width: 3 } },
+                    ];
+                },
+                () => ({
+                    margin: { t: 40, r: 10, b: 45, l: 45 }, separators: ',.',
+                    xaxis: { title: 'Gramos', range: [480, 525] }, yaxis: { title: 'Proporción ≤ x', range: [0, 1.05] },
+                    legend: { orientation: 'h', y: 1.2 },
+                }), []);
             usePlotly('fig-nula',
                 () => {
                     const x = HIST_DADOS.map((_, i) => 0.002 + 0.004 * i);
@@ -4077,19 +4368,50 @@ print("sintéticos:", A(falsos))
             return (
                 <>
                     <Motivacion icon="fa-weight-scale"
-                        gancho="Si el modelo se ajustó mirando los datos, ¿por qué habría de sorprender que les quede cerca?">
-                        Un sastre toma las medidas de un cliente, corta el traje y después pregunta si le
-                        queda mejor que a un desconocido. La respuesta se sabe antes de probarlo. Algo
-                        parecido ocurre cuando se calculan la media y la desviación de una muestra y luego
-                        se pregunta a una tabla, pensada para un modelo fijado de antemano, qué tan lejos
-                        está la muestra de esa campana.
+                        gancho="Si no se cambió ningún dato, ¿por qué la distancia bajó, y contra qué se compara ahora?">
+                        Cinco bolsas de café pesan 503, 506, 508, 511 y 517 gramos. Contra la campana que
+                        anuncia el empaque, normal con media 500 y desviación 10, la mayor distancia es
+                        0,62. Contra la campana calculada con esas mismas cinco bolsas, media 509 y
+                        desviación 5,34, es 0,17.
                     </Motivacion>
 
-                    <h3>El cálculo que parece correcto</h3>
+                    <h3>Un caso de cinco datos</h3>
+                    <TablaResultados
+                        titulo="Las cinco bolsas frente a dos campanas"
+                        subtitulo="F es la proporción que cada campana espera por debajo del dato"
+                        columnas={['x', 'Escalera (antes y después)', 'F anunciada', 'F ajustada']}
+                        filas={[
+                            { celdas: ['503', '0 y 0,2', { v: '0,62', lee: 'Lejos de 0 y de 0,2: aquí está la distancia 0,62.' }, '0,13'] },
+                            { celdas: ['506', '0,2 y 0,4', '0,73', '0,29'] },
+                            { celdas: ['508', '0,4 y 0,6', '0,79', { v: '0,43', lee: 'Después del salto la escalera va en 0,6: la distancia es 0,17, la mayor de esta columna.' }] },
+                            { celdas: ['511', '0,6 y 0,8', '0,86', '0,65'] },
+                            { celdas: ['517', '0,8 y 1', '0,96', '0,93'] },
+                        ]}
+                        nota="Datos ilustrativos."
+                    />
+                    <ChartFrame id="fig-bolsas" height="chart-h-360" fuente={{ ilustrativo: true }}
+                        caption="La escalera es la misma. La curva ajustada se corrió y se estrechó hasta quedar encima de ella." />
+                    <p>
+                        La campana ajustada se pone donde cayó la muestra (su media) y toma su ancho (su
+                        desviación). Ya no puede haber distancia por estar corrida ni por ser demasiado
+                        ancha o angosta: solo queda la diferencia de forma. Eso pasa siempre, también cuando
+                        los datos sí son normales. Por eso un <em>D</em> ajustado sale, por lo general, más
+                        pequeño, y la vara para medirlo tiene que ser más corta.
+                    </p>
+                    <p>
+                        La vara se consigue simulando. Se sacan muchas muestras de 5 datos de una normal y
+                        en cada una se calcula <em>D</em> de las dos maneras. Con la curva verdadera, 95 de
+                        cada 100 quedan por debajo de 0,56. Con la curva ajustada en cada muestra, 95 de cada
+                        100 quedan por debajo de 0,34. Así, el 0,62 frente al empaque sí es raro. El 0,17 se
+                        compara con 0,34, no con 0,56.
+                    </p>
+                    <CodeTabs titulo="Dos distancias y dos varas" bloques={COD_CHICO} />
+
+                    <h3>Con 200 pesos: el cálculo que parece correcto</h3>
                     <p>
                         La muestra tiene 200 pesos al nacer, sorteados del <strong>registro</strong>: los 3,5 millones de nacimientos de 2024 que resume la tabla pública <Cita k="nchs2024" />. Se quiere saber si es
                         compatible con una distribución normal, sin decir de antemano cuál. Esa es una
-                        nula <Termino def="Hipótesis que no fija una sola distribución, sino una familia: por ejemplo, todas las normales.">compuesta</Termino>.
+                        hipótesis nula <Termino def="Hipótesis que no fija una sola distribución, sino una familia: por ejemplo, todas las normales.">compuesta</Termino>.
                     </p>
                     <CodeTabs titulo="El mismo D, dos p-valores" bloques={COD_PESOS}
                         nota="D coincide. Los p cambian según la referencia: R usa la aproximación asintótica (hay empates), SciPy el cálculo exacto y statsmodels su tabla simulada." />
@@ -4106,7 +4428,7 @@ print("sintéticos:", A(falsos))
                     <ChartFrame id="fig-nula" height="chart-h-360" fuente={{ propia: true }}
                         caption="Distribución de D en 100 000 muestras normales de 200 datos. Punteadas, los cuantiles 0,95 de cada caso; línea negra, el D de los pesos." />
                     <p>
-                        Al estimar, el modelo se acomoda a la muestra y <em>D</em> sale más pequeño. El
+                        Es lo mismo que con las bolsas, ahora con 200 datos. El
                         5 % de las muestras supera 0,063, pero la tabla exige pasar de 0,095. Con una
                         normal verdadera y 200 datos, usar la tabla rechaza menos de 3 veces de cada 10 000
                         en lugar de 500. Parece prudente, pero no lo es: la prueba pierde mucha capacidad
@@ -4115,7 +4437,7 @@ print("sintéticos:", A(falsos))
 
                     <h3>Lilliefors y el p por Montecarlo</h3>
                     <p>
-                        La prueba de Lilliefors usa <em>D</em> con la media y la desviación estimadas, y
+                        La prueba de Lilliefors (lillie.test en R, lilliefors en Python) usa <em>D</em> con la media y la desviación estimadas, y
                         una distribución nula obtenida por simulación <Cita k="conover1999" loc="p. 444" />.
                         Se puede rehacer: se simulan <em>M</em> muestras normales, en cada una se vuelven a
                         estimar los dos parámetros y se calcula <em>D</em>. Como en el capítulo 2,
@@ -4124,6 +4446,12 @@ print("sintéticos:", A(falsos))
                     <Eq>{'$$p=\\frac{b+1}{M+1}$$'}</Eq>
                     <CodeTabs titulo="Lilliefors rehecha a mano" bloques={COD_MC}
                         nota="Cada lenguaje sortea sus propias muestras: las cifras difieren en lo que permite el error de simulación." />
+                    <p>
+                        Hay cuatro cifras de Lilliefors para los pesos: 0,641 (R), 0,649 (statsmodels) y
+                        0,6539 y 0,6505 (simulación en cada lenguaje). Dicen lo mismo. Las dos primeras usan
+                        aproximaciones distintas y las otras dos, sorteos distintos. Se informa una y se
+                        dice con qué programa salió.
+                    </p>
                     <Box type="info" label="Por qué basta simular la normal estándar">
                         Al restar la media y dividir por la desviación de cada muestra, <em>D</em> deja de
                         depender de la media y la desviación verdaderas. Vale para familias de localización
@@ -4164,39 +4492,78 @@ print("sintéticos:", A(falsos))
         const Seccion4 = () => (
             <>
                 <Motivacion icon="fa-code-compare"
-                    gancho="Si la hipótesis nula es la misma, ¿por qué una prueba rechaza y otra ni se acerca?">
-                    Tres personas reciben los mismos 200 pesos y la misma pregunta. Una informa p = 0,64,
-                    otra 0,29 y la tercera 0,025. Se acusan de haber quitado datos. No lo hicieron. Cada
-                    una midió la distancia a la campana con una regla distinta, y unas reglas ven mejor
-                    las colas, otras la asimetría y otras el centro. La discusión útil es cuál regla se
-                    escogió antes de mirar.
+                    gancho="Si D solo anota la mayor distancia, ¿quién mira lo que pasa en las colas?">
+                    En los 3,5 millones de nacimientos, la mayor distancia entre los pesos y su campana está
+                    en 2920 g y vale 4,7 puntos de proporción. En 1500 g la distancia es de apenas 0,9
+                    puntos. Sin embargo, ahí hay unas 15 veces más niños de los que la campana anuncia.
+                    Para <em>D</em>, esa cola no existe <Cita k="nchs2024" />.
                 </Motivacion>
 
-                <h3>Tres maneras de medir</h3>
-                <ul>
-                    <li><strong>Lilliefors</strong> mira solo el punto de mayor distancia.</li>
-                    <li>
-                        <strong>Anderson-Darling</strong> acumula las distancias en todo el recorrido y da más
-                        peso a las colas que Cramér-von Mises, su pariente sin ese peso <Cita k="nortest2015" loc="ad.test, sec. Note" />.
-                    </li>
-                    <li>
-                        <strong>Shapiro-Wilk</strong> compara los datos ordenados con lo que se esperaría
-                        de una normal, como una correlación al cuadrado: valores de <em>W</em> muy por
-                        debajo de 1 hablan contra la normalidad <Cita k="conover1999" loc="p. 450" />.
-                    </li>
-                </ul>
+                <h3>La pregunta que pide Anderson-Darling</h3>
                 <p>
-                    Para la normal con dos parámetros desconocidos, las tres son válidas si la muestra es
-                    aleatoria y el redondeo es pequeño frente a la dispersión (sección 5). También existe Jarque-Bera, que solo mira la asimetría y la curtosis.
+                    ¿Y si en vez de quedarse con el peor punto se suman las distancias de todo el
+                    recorrido? En las puntas la proporción está cerca de 0 o de 1 y las distancias, en
+                    puntos, son pequeñas; por eso conviene contarlas más. Eso hace
+                    <strong> Anderson-Darling</strong>: acumula las distancias en todo el recorrido y da más
+                    peso a las colas que Cramér-von Mises, otra prueba que también usa todo el recorrido, pero sin ese peso <Cita k="nortest2015" loc="ad.test, sec. Note" />.
                 </p>
-                <CodeTabs titulo="Las tres pruebas, con y sin los pretérmino" bloques={COD_OTRAS} />
+
+                <h3>La pregunta que pide Shapiro-Wilk</h3>
                 <p>
-                    En la misma muestra, Cramér-von Mises da 0,68 (cvm.test de R) y Jarque-Bera 0,0004
-                    (jarque_bera de SciPy, asintótica; por Montecarlo, cerca de 0,005). La asimetría es −0,21 y el exceso de curtosis 1,30:
-                    hay más datos lejos del centro que en una normal. Sin los 10 nacidos antes de la semana
-                    37, ninguna de las tres rechaza. Eso muestra de dónde viene la desviación; no autoriza a borrar esos casos, que son justo los que importan para planear incubadoras. Escoger el menor de varios p-valores después de verlos
+                    Otra pregunta, sin curvas acumuladas: si los datos son normales, ¿avanzan al mismo
+                    ritmo que los puestos donde una normal los pondría? Con las cinco bolsas de la sección
+                    3, ya en desviaciones estándar:
+                </p>
+                <TablaResultados
+                    titulo="Cada bolsa frente a su puesto"
+                    subtitulo="Al dato del puesto i le toca el cuantil normal de (i − 0,5)/5"
+                    columnas={['Puesto', 'Lo que pondría una normal', 'Lo observado']}
+                    filas={[
+                        { celdas: ['1', '−1,28', '−1,12'] },
+                        { celdas: ['2', '−0,52', '−0,56'] },
+                        { celdas: ['3', '0,00', '−0,19'] },
+                        { celdas: ['4', '0,52', '0,37'] },
+                        { celdas: ['5', '1,28', '1,50'] },
+                    ]}
+                    nota="Datos ilustrativos."
+                />
+                <p>
+                    Si las dos columnas avanzan a la par, los pares caen casi en una recta.
+                    <strong> Shapiro-Wilk</strong> compara los datos ordenados con lo que se esperaría
+                    de una normal, como una correlación al cuadrado: valores de <em>W</em> muy por
+                    debajo de 1 hablan contra la normalidad <Cita k="conover1999" loc="p. 450" />. Cuánto es «muy» depende
+                    de cuántos datos haya y lo dice el p-valor. Con las
+                    bolsas, <em>W</em> = 0,97 (p = 0,87): no hay evidencia contra la normal. La fórmula de
+                    <em> W</em> pondera los puestos con coeficientes de tabla; la calcula el programa.
+                </p>
+                <CodeTabs titulo="Los cinco puestos y W" bloques={COD_CINCO}
+                    nota="shapiro.test en R y shapiro en Python. La fila «En gramos» se usa en la sección 5." />
+
+                <h3>Tres reglas, los mismos 200 pesos</h3>
+                <p>
+                    Con la misma hipótesis nula y los mismos datos, una prueba da p = 0,64, otra 0,29 y la
+                    tercera 0,025. Nadie quitó datos: cada una mide con una regla distinta.
+                    <strong> Lilliefors</strong> mira solo el punto de mayor distancia;
+                    <strong> Anderson-Darling</strong>, todo el recorrido; <strong>Shapiro-Wilk</strong>,
+                    los puestos. Para la normal con dos parámetros desconocidos, las tres son válidas si la
+                    muestra es aleatoria y el redondeo es pequeño frente a la dispersión.
+                </p>
+                <CodeTabs titulo="Las tres pruebas, con y sin los pretérmino" bloques={COD_OTRAS}
+                    nota="Pretérmino: nacido antes de la semana 37. El p de Lilliefors difiere entre R y Python porque cada programa lo aproxima a su manera." />
+                <p>
+                    Sin los 10 nacidos antes de la semana
+                    37, Shapiro-Wilk, la única que rechazaba, deja de hacerlo (p = 0,102). Eso muestra de dónde viene la desviación; no autoriza a borrar esos casos, que son justo los que importan para planear incubadoras. Escoger el menor de varios p-valores después de verlos
                     infla el error de tipo I, como en el capítulo 9.
                 </p>
+                <Plegable titulo="dos pruebas más: Cramér-von Mises y Jarque-Bera">
+                <p>
+                    En la misma muestra, Cramér-von Mises da 0,68 (cvm.test de R) y Jarque-Bera 0,0004
+                    (jarque_bera de SciPy, asintótica; por Montecarlo, cerca de 0,005). Jarque-Bera solo
+                    mira la asimetría y la curtosis. La asimetría es −0,21 y el exceso de curtosis 1,30:
+                    hay más datos lejos del centro que en una normal.
+                </p>
+                </Plegable>
+                <Plegable titulo="Anderson-Darling en Python: anderson y normal_ad" tipo="programa">
                 <Box type="warn" label="SciPy 1.18.1: anderson pide un método">
                     Ahora se pide un <span className="inline-code">method</span>. Con «interpolate» el
                     p-valor sale de una tabla que no pasa de 0,15; sin él, la función emite un aviso de
@@ -4205,6 +4572,7 @@ print("sintéticos:", A(falsos))
                 </Box>
                 <CodeTabs titulo="Anderson-Darling: una función de R y dos de Python" bloques={COD_AD}
                     nota="En R solo hay una cifra. En Python, 0,150 significa «0,15 o más»." />
+                </Plegable>
 
                 <h3>Potencia: cuál detecta más</h3>
                 <Laboratorio
@@ -4242,6 +4610,18 @@ print("sintéticos:", A(falsos))
                     En estas simulaciones, usar la tabla de KS con parámetros estimados pierde mucha
                     potencia: con 50 datos lognormales rechaza el 4 % frente al 53 % de Lilliefors.
                 </p>
+
+                <Box type="info" label="Qué usar para revisar normalidad">
+                    Primero, el gráfico Q-Q y la cifra que importa para el uso, con su intervalo. Si además
+                    necesita una prueba, use <strong>Shapiro-Wilk</strong>, escogida antes de mirar. El
+                    laboratorio tiene cinco poblaciones que no son normales: el registro, colas pesadas,
+                    uniforme, lognormal y una mezcla de dos modas. Con 20, 50 y 200 datos son 15 casos, y
+                    en 12 Shapiro-Wilk es la que más detecta (o empata). En los 3 de la mezcla gana
+                    Anderson-Darling. Cambie a <strong>Anderson-Darling</strong> si declaró antes que le
+                    preocupan las colas: les da más peso, aunque no siempre detecta más.
+                    <strong> Lilliefors</strong> sirve para leer <em>D</em> en puntos de proporción, pero
+                    detecta menos. La tabla de Kolmogorov-Smirnov con parámetros estimados, nunca.
+                </Box>
 
                 <Emparejamiento
                     titulo="R6 · Cada situación con su herramienta"
@@ -4305,37 +4685,47 @@ print("sintéticos:", A(falsos))
                         muestras normales de verdad.
                     </Motivacion>
 
+                    <h3>Primero con cinco datos</h3>
+                    <p>
+                        Vuelva a la tabla de puestos de la sección 4 y reste: lo observado menos lo que
+                        pondría una normal. En el puesto 5, 1,50 − 1,28 = 0,22 desviaciones estándar. Como
+                        la desviación es de 5,34 g, la bolsa más pesada está 1,2 g más arriba de lo que
+                        la normal ajustada esperaba. Con las cinco: 0,8 · −0,2 · −1,0 · −0,8 · 1,2 gramos.
+                        Eso es «cuánto se aparta»: una distancia en las unidades del problema. Un gráfico
+                        Q-Q dibuja esos pares; si no hubiera diferencias, todos caerían en la diagonal.
+                    </p>
+
                     <h3>Cómo se construye y se lee</h3>
                     <p>
                         En el <Termino def="Gráfico cuantil-cuantil: los datos ordenados frente a los cuantiles que les corresponderían en la distribución de referencia.">gráfico Q-Q</Termino> se
-                        ordenan los datos, se resta la media, se divide por la desviación y cada uno se dibuja frente al cuantil normal de su puesto: al dato del puesto <em>i</em> le toca el de (<em>i</em> − 0,5)/<em>n</em>. Si el modelo sirve, los puntos siguen
+                        ordenan los datos, se resta la media, se divide por la desviación y cada uno se dibuja en el eje vertical, frente al cuantil normal de su puesto en el horizontal: al dato del puesto <em>i</em> le toca el de (<em>i</em> − 0,5)/<em>n</em>. Si el modelo sirve, los puntos siguen
                         la diagonal. Puntos por debajo a la izquierda indican una cola izquierda más larga;
                         por encima a la derecha, una cola derecha más larga; una curva, asimetría; escalones,
                         valores repetidos.
                     </p>
                     <ChartFrame id="fig-qq" height="chart-h-520" fuente={{ k: 'nchs2024' }}
                         caption="Los 200 datos ordenados se promedian de diez en diez: cada punto es un grupo. Así se ve la forma sin publicar pesos individuales. El registro, la diagonal y las bandas al 95 %, simuladas con muestras normales, están promediados igual. El panel de abajo es el mismo gráfico menos la diagonal." />
-                    <p>
-                        El registro completo se hunde a la izquierda: su cola de pesos bajos es mucho más
-                        larga que la normal. A la derecha queda apenas por debajo. La muestra también baja en el primer grupo, aunque menos.
-                    La distancia vertical a la diagonal se lee en desviaciones estándar: en el registro, ese grupo está en −2,51 y se esperaba en −2,05. Le faltan 0,46 desviaciones, unos 250 g. En la muestra le faltan 0,19, unos 100 g, y ese punto sigue dentro de las dos bandas.
-                    </p>
-
                     <h3>Dos bandas distintas</h3>
                     <p>
                         La banda <strong>puntual</strong> contiene, en cada puesto, el 95 % de las muestras
                         normales. No contiene enteras el 95 % de las muestras: con los 200 datos sin agrupar, más de ocho de cada diez sacan algún punto. Con los 20 grupos de la figura son menos, cerca de 46 de cada 100, pero siguen siendo muchas. La banda <strong>simultánea</strong> es más ancha y deja dentro
                         completa a cerca del 95 %.
                     </p>
+                    <p>
+                        El registro completo se hunde a la izquierda: su cola de pesos bajos es mucho más
+                        larga que la normal. A la derecha queda apenas por debajo. La muestra también baja en el primer grupo, aunque menos.
+                    La distancia vertical a la diagonal se lee en desviaciones estándar: en el registro, ese grupo está en −2,51 y se esperaba en −2,05. Le faltan 0,46 desviaciones, unos 250 g. En la muestra le faltan 0,19, unos 100 g, y ese punto sigue dentro de las dos bandas.
+                    </p>
+
                     <CodeTabs titulo="Cuántas muestras normales se salen de la banda puntual" bloques={COD_QQ}
                         nota="Unas pocas unidades de diferencia entre lenguajes vienen del sorteo." />
                     <p>
                         Punto por punto, los 200 pesos tienen 13 o 14 fuera de la banda puntual, según la simulación, y
                     ninguno fuera de la simultánea. En la figura, que promedia de diez en diez, solo un grupo de los 20 sale de la puntual: el penúltimo, por muy poco. Es el que lleva un círculo en el panel de abajo. Que Shapiro-Wilk rechace no contradice esa
-                        banda: la banda simultánea solo avisa cuando algún punto, por sí solo, se aleja mucho; la prueba suma muchas desviaciones pequeñas.
+                        banda: la banda mira los puntos de uno en uno y solo avisa si alguno se aleja mucho; <em>W</em> usa todos los puestos a la vez, y muchas desviaciones pequeñas pueden bajarlo.
                     </p>
 
-                    <h3>Para la casa: empates y redondeo</h3>
+                    <Plegable titulo="empates y redondeo: cuando la prueba detecta la balanza">
                     <p>
                         El 56 % de los pesos del registro termina en cero. La guía de los datos advierte que
                         algunas áreas reportan en libras y onzas <Cita k="nchsguia2024" loc="p. 65" />. R
@@ -4349,6 +4739,7 @@ print("sintéticos:", A(falsos))
                         filas={[{ celdas: ['Rechazos', '4,9 %', '5,7 %', '60 %', '100 %'] }]}
                         nota="La prueba detecta los escalones del instrumento, no una forma distinta de la población."
                     />
+                    </Plegable>
 
                     <DetectaError
                         titulo="R3 · Audita a la IA: «los datos son normales»"
@@ -4394,11 +4785,18 @@ print("sintéticos:", A(falsos))
                 <Motivacion icon="fa-database"
                     gancho="Si con millones de datos todo se rechaza y con veinte casi nada, ¿qué responde el p-valor?">
                     Con los tres millones y medio de nacimientos, las pruebas de este capítulo que admiten ese tamaño rechazan la normalidad.
-                    Con veinte pesos del mismo registro, unas ocho de cada diez veces no la rechazan. La
+                    Con veinte pesos del mismo registro, ni siquiera Shapiro-Wilk la rechaza en unas ocho de cada diez muestras. La
                     población es la misma en los dos casos. Lo que cambió fue la capacidad de ver la
                     desviación. Para decidir si la campana sirve hay que medir cuánto se aparta, y para
                     qué se va a usar.
                 </Motivacion>
+
+                <p>
+                    Dos consecuencias. <strong>No rechazar no prueba normalidad</strong>: con pocos datos
+                    casi nada se rechaza. <strong>Rechazar no dice que la desviación importe</strong>: con
+                    muchos datos casi cualquiera se rechaza, porque ningún conjunto de pesos reales es
+                    exactamente normal.
+                </p>
 
                 <h3>La desviación, medida en el registro</h3>
                 <CodeTabs titulo="Distancia a la normal en 3,5 millones de nacimientos" bloques={COD_REGISTRO}
@@ -4451,7 +4849,7 @@ print("sintéticos:", A(falsos))
                             </p>
                         </>}>
                         <p>
-                            Para los 200 pesos se obtuvo: KS con la tabla 0,92; Cramér-von Mises 0,68;
+                            Para los 200 pesos se obtuvieron estos p-valores (Cramér-von Mises y Jarque-Bera son dos pruebas más, plegadas en la sección 4): KS con la tabla 0,92; Cramér-von Mises 0,68;
                             Lilliefors 0,64; Anderson-Darling 0,29; Shapiro-Wilk 0,025; Jarque-Bera 0,0004.
                             El informe quiere usar una normal para planear camas de cuidado neonatal y un
                             colega propone citar solo el último. ¿Está de acuerdo? Justifique y diga qué
@@ -4460,7 +4858,7 @@ print("sintéticos:", A(falsos))
                     </Reto>
                 </Ejercicio>
 
-                <h3>Para la casa: no escoja la prueba principal con una prueba previa</h3>
+                <Plegable titulo="no escoja la prueba principal con una prueba previa">
                 <p>
                     Una costumbre es probar normalidad y, según salga, usar la t o
                     Mann-Whitney. Así la prueba final depende de los mismos datos que se analizan. En
@@ -4468,6 +4866,7 @@ print("sintéticos:", A(falsos))
                     curso la prueba se elige por la pregunta y la escala, antes de mirar; la eficiencia de
                     cada una es el tema del capítulo 6.
                 </p>
+                </Plegable>
             </>
         );
 
@@ -4499,6 +4898,10 @@ print("sintéticos:", A(falsos))
                 </p>
                 <CodeTabs titulo="Columnas iguales, relación perdida" bloques={COD_SINTETICOS}
                     nota="Las semanas tienen muchos empates: ks_2samp de SciPy no los tiene en cuenta y su p sale mayor, como en el capítulo 5." />
+                <p>
+                    En semanas, R da p = 0,588 y SciPy 0,968 con la misma <em>D</em>. Hay muchos valores
+                    repetidos: R los tiene en cuenta y SciPy no. Informe el de R.
+                </p>
                 <p>
                     Ninguna columna por separado se distingue de la reserva: la mayor diferencia es de 9
                     puntos en peso y 7 en semanas. No detectar no es igualdad: con 100 y 100 hacen falta diferencias de al menos 20 puntos para rechazar al 5 %. La relación, en cambio,
@@ -4593,7 +4996,7 @@ peso y semanas."`,
                         ],
                     },
                     {
-                        pregunta: 'Se prueban 4 categorías con probabilidades fijadas de antemano. ¿Cuántos grados de libertad tiene la referencia?',
+                        pregunta: 'Se prueban 4 categorías con probabilidades fijadas de antemano. ¿Cuántos grados de libertad tiene la ji-cuadrado de referencia?',
                         justificacion: 'Son c − 1 = 3 cuando no se estima ningún parámetro.',
                         opciones: [
                             { texto: 'Tres', correcta: true },
@@ -4643,7 +5046,7 @@ peso y semanas."`,
                         ],
                     },
                     {
-                        pregunta: 'En un Q-Q, los primeros puntos caen muy por debajo de la diagonal. ¿Qué indica?',
+                        pregunta: 'En un Q-Q con los datos en el eje vertical, los primeros puntos caen muy por debajo de la diagonal. ¿Qué indica?',
                         justificacion: 'Los datos más pequeños están más lejos del centro de lo que predice la normal.',
                         opciones: [
                             { texto: 'Una cola izquierda más larga de lo normal', correcta: true },
@@ -4683,6 +5086,27 @@ peso y semanas."`,
                         ],
                     },
                 ]} />
+
+                <EstudieConIA
+                    antes="resuelva la traza de las esperas de la tarde (sección 2) y mire la figura de las cinco bolsas (sección 3). Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Tengo cuatro esperas, en minutos: 1, 2, 4 y 9. El modelo, fijado de antemano, es uniforme de 0 a 10. Explíqueme paso a paso cómo se calcula D de Kolmogorov-Smirnov, con la escalera antes y después de cada dato, y termine con una pregunta para ver si entendí.',
+                            compruebe: 'D = 0,35, en 4 minutos (0,75 − 0,40). Si le da 0,15, comparó el modelo solo con la escalera de antes de cada salto. Si no muestra las dos comparaciones, pídaselas.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre por qué la tabla de Kolmogorov-Smirnov no sirve cuando la media y la desviación se estiman con los mismos datos. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'use el caso de la sección 3: D baja de 0,618 a 0,174 sin cambiar un dato, y la vara del 5 % baja de 0,56 a 0,34. Si le dice que la tabla rechaza de más, está al revés: rechaza de menos.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta conclusión sobre si unos datos son normales: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise el tamaño de la desviación, la prueba usada, cuántos datos había y si digo algo que los datos no permiten.',
+                            compruebe: 'compárela con la redacción de la sección 3: distancia 0,039, Lilliefors p = 0,64 y la proporción bajo 2500 g con su intervalo. Si deja pasar «los datos son normales» porque p es grande, se equivoca: vea la sección 6.',
+                        },
+                    ]}
+                />
 
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
@@ -4816,7 +5240,7 @@ peso y semanas."`,
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

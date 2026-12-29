@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3505,6 +3664,24 @@
 
         /* Diferencia de edades medias: las 9999 réplicas de COD_IC en R, contadas cada 0,25 años.
            Salida de cap03/figuras.R. La primera casilla llega hasta −3,75. */
+        /* Medias de las 5^5 remuestras de 1, 2, 3, 5 y 14, todas, para el laboratorio de BCa. */
+        const CINCO = [1, 2, 3, 5, 14];
+        const CINCO_SUMAS = (() => {
+            let cuenta = { 0: 1 };
+            for (let k = 0; k < 5; k++) {
+                const otra = {};
+                Object.keys(cuenta).forEach(s => CINCO.forEach(v => { const t = Number(s) + v; otra[t] = (otra[t] || 0) + cuenta[s]; }));
+                cuenta = otra;
+            }
+            return cuenta;
+        })();
+        const CINCO_X = Object.keys(CINCO_SUMAS).map(s => Number(s) / 5), CINCO_N = Object.values(CINCO_SUMAS);
+        const CINCO_ORDEN = CINCO_X.flatMap((x, i) => Array(CINCO_N[i]).fill(x));
+        /* Cuantil con interpolación lineal, como np.quantile. */
+        const cuantilCinco = p => { const h = 3124 * p, k = Math.floor(h); return CINCO_ORDEN[k] + (h - k) * ((CINCO_ORDEN[k + 1] ?? CINCO_ORDEN[k]) - CINCO_ORDEN[k]); };
+        const Phi = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const q = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return z > 0 ? 1 - q : q; };
+        const nivelesBCa = (z0, ac) => [-1.959964, 1.959964].map(z => Phi(z0 + (z0 + z) / (1 - ac * (z0 + z))));
+
         const REPLICAS_DESDE = -4;
         const REPLICAS_CONTEO = [2, 1, 1, 5, 7, 10, 16, 22, 31, 47, 59, 93, 144, 158, 223, 310, 345, 383, 442, 536, 566, 660, 692, 645, 673, 613, 565, 515, 452, 412, 355, 271, 236, 150, 131, 83, 49, 25, 28, 17, 8, 11, 2, 4, 1];
 
@@ -4048,6 +4225,19 @@ ic = 2 * x.mean() - q`,
                     los 60 datos.
                 </Motivacion>
 
+                <RutaEsencial clase={3} autonomas={4}
+                    llevarse={[
+                        'La muestra hace de población: se remuestrea con reposición para ver cuánto se mueve la cifra.',
+                        'El intervalo sale de los extremos de esas réplicas. Con datos sesgados, BCa corrige qué extremos leer.',
+                        'El 95 % es una promesa: con pocos datos, colas largas o días dependientes, no se cumple.',
+                    ]}
+                    primera="secciones 1, 2, 3, 6 y 7. De la 4, la idea y el laboratorio. Lo que está plegado puede esperar."
+                    minutos="secciones 1 (30 minutos), 2 (25), 3 (20), 4 (40), 6 (20) y 7 (35)."
+                    despues="secciones 5 y 8, el cuestionario, los ejercicios «para la casa» y los plegables que le interesen."
+                />
+
+                <Cuadernos num="03" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Explicar qué imita el bootstrap y en qué se distingue de una permutación.</li>
@@ -4066,16 +4256,6 @@ ic = 2 * x.mean() - q`,
                     { title: 'Cobertura', desc: 'Cuándo el 95 % no es 95' },
                     { title: 'Informe', desc: 'Auditar y redactar' },
                 ]} />
-
-                <Box type="info" label="Cómo repartir las 3 horas">
-                    En clase: las secciones 1 (30 minutos), 2 (25), 3 (20), 4 (40), 6 (20) y 7 (35). Como
-                    trabajo independiente: la sección 5, la 8 y el cuestionario, más lo que lleva la marca
-                    «para la casa»: las filas en R, el ejercicio R4, la traza de la aceleración, el BCa de la
-                    mediana, el máximo y el reto R8.
-                </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. El nivel de cada instrumento calificado lo fija el docente." />
 
                 <Box type="info" label="Qué se necesita de antes">
                     La prueba de permutación del capítulo 2 y la declaración sobre la población del
@@ -4243,7 +4423,7 @@ ic = 2 * x.mean() - q`,
                 <Box type="info" label="Dos errores que no se deben confundir">
                     <p>
                         El <strong>error de muestreo</strong> (cerca de 1,47 años) depende de los 120 datos.
-                        El <strong>error de simulación</strong> (cerca de 0,01) depende de <em>B</em>, el
+                        El <strong>error de simulación</strong> (cerca de 0,01; se aproxima dividiendo entre √(2B)) depende de <em>B</em>, el
                         número de remuestras, y se reduce aumentándolo. Con <em>B</em> infinito el primero
                         seguiría igual.
                     </p>
@@ -4261,10 +4441,10 @@ ic = 2 * x.mean() - q`,
                     tipos={TIPOS_ERROR_NP}
                     tipoCorrecto={IDX_ERROR.prueba}
                     explicacion="Al juntar los dos grupos antes de remuestrear se imita un mundo en el que no hay diferencia. Sirve para contrastar la nula, no para rodear la estimación. Cada grupo se remuestrea por separado."
-                    impacto="Remuestreando por grupos, el intervalo percentil va de cerca de −1,1 a 4,7 años: centrado en lo que se observó."
+                    impacto="Remuestreando por grupos, el 95 % central de las réplicas va de cerca de −1,1 a 4,7 años, alrededor de lo que se observó."
                 />
 
-                <h3>Para la casa: cuidado con las filas</h3>
+                <Plegable tipo="programa" titulo="cuidado con las filas en R">
                 <p>
                     En R, <span className="inline-code">boot</span> remuestrea filas. Si los grupos están
                     en una columna y no se dice nada, cada remuestra tendrá un número distinto de casos
@@ -4278,6 +4458,7 @@ ic = 2 * x.mean() - q`,
                     muestrearon 120 personas y después se vio su régimen. Aquí se sortearon 60 de cada
                     uno, así que la remuestra debe conservar esos tamaños.
                 </p>
+                </Plegable>
             </>
         );
 
@@ -4330,22 +4511,30 @@ ic = 2 * x.mean() - q`,
 
                 <h3>Percentil</h3>
                 <p>
-                    El intervalo <strong>percentil</strong> del 95 % va del cuantil 0,025 al cuantil 0,975
-                    de las réplicas. Tiene una justificación limpia: si existe una transformación creciente con la que el estimador queda normal, centrado en el parámetro transformado y con varianza constante, el percentil es el correcto, y no hace falta conocerla <Cita k="wasserman2006" loc="p. 34" />. El mismo pasaje
-                    advierte que esa transformación exacta rara vez existe.
-                </p>
-                <Eq>{'$$\\left[\\;q^*_{0{,}025},\\;q^*_{0{,}975}\\;\\right]$$'}</Eq>
-                <p>
-                    Con las 9999 réplicas de la diferencia de edades se cuentan cerca de 250 desde cada
-                    extremo. Donde termina la cuenta quedan los límites:
+                    Ordene las 9999 réplicas de la diferencia de edades y deje fuera las 250 más bajas y las
+                    250 más altas, cerca del 2,5 % por cada lado. Lo que queda en medio es el intervalo{' '}
+                    <strong>percentil</strong> del 95 %:
                 </p>
                 <ChartFrame id="fig-replicas" height="chart-h-320" fuente={{ k: 'dane2024' }}
                     caption="Réplicas en R, contadas cada 0,25 años. Las líneas punteadas son los límites del percentil. En rosa, las casillas que quedan fuera." />
+                <p>
+                    En símbolos, va del cuantil 0,025 al cuantil 0,975 de las réplicas. El asterisco
+                    recuerda que salen del mundo bootstrap:
+                </p>
+                <Eq>{'$$\\left[\\;q^*_{0{,}025},\\;q^*_{0{,}975}\\;\\right]$$'}</Eq>
+                <Plegable titulo="por qué es razonable leer los percentiles">
+                    <p>
+                        Tiene una justificación limpia: si existe una transformación creciente con la que el estimador queda normal, centrado en el parámetro transformado y con varianza constante, el percentil es el correcto, y no hace falta conocerla <Cita k="wasserman2006" loc="p. 34" />. El mismo pasaje
+                        advierte que esa transformación exacta rara vez existe.
+                    </p>
+                </Plegable>
 
                 <h3>Básico, o pivotal</h3>
                 <p>
                     Otra ruta supone que el error <em>θ̂* − θ̂</em> se comporta como el error <em>θ̂ − θ</em>.
-                    Despejando <em>θ</em> resulta el intervalo que en las librerías se llama{' '}
+                    Es decir: si las réplicas se alejan 3 por encima de la estimación, la estimación pudo quedar
+                    3 por encima del parámetro, y este estaría 3 por debajo de ella. Por eso los extremos se
+                    voltean. El resultado es el intervalo que en las librerías se llama{' '}
                     <strong> básico</strong> <Cita k="wasserman2006" loc="pp. 32-33" />. Es el percentil
                     reflejado alrededor de la estimación:
                 </p>
@@ -4396,7 +4585,7 @@ ic = 2 * x.mean() - q`,
                 />
                 <p>
                     Por eso, con datos sesgados, el intervalo básico se alarga
-                    justo hacia el lado contrario del que conviene <Cita k="hesterberg2014" loc="p. 55" />.
+                    hacia el lado de la cola corta, el contrario del que conviene <Cita k="hesterberg2014" loc="p. 55" />.
                 </p>
             </>
             );
@@ -4408,33 +4597,103 @@ ic = 2 * x.mean() - q`,
         const Seccion4 = () => (
             <>
                 <Motivacion icon="fa-sliders"
-                    gancho="Si el 2,5 % y el 97,5 % no son los cuantiles correctos, ¿cuáles lo son?">
-                    Las edades de los padres tienen una cola larga hacia arriba: hay varios mayores de
-                    45 y casi ninguno menor de 20. Con datos así, una media muestral baja suele venir
-                    acompañada de poca dispersión, porque a la muestra le faltaron los mayores. El
-                    intervalo debería estirarse más hacia arriba de lo que el percentil se estira.
+                    gancho="Si a la muestra le faltó el caso más grande, ¿cómo se nota y hacia dónde queda corto el intervalo?">
+                    Cinco pacientes esperaron 1, 2, 3, 5 y 14 minutos. El de 14 pesa mucho: con él, la media es
+                    5. Imagine que ese día no hubiera ido. La media bajaría a 2,75 y, además, los tiempos se
+                    verían muy parecidos entre sí. Quien analizara esos cuatro datos informaría una cifra baja
+                    con un margen angosto, y no tendría cómo sospecharlo.
                 </Motivacion>
 
-                <h3>BCa: percentiles movidos</h3>
+                <h3>Quite un dato cada vez</h3>
                 <p>
-                    <strong>BCa</strong> quiere decir corregido por sesgo y acelerado. Sigue leyendo
+                    Mire qué le pasa a la media y a la dispersión al quitar cada paciente:
+                </p>
+                <TablaResultados
+                    titulo="Cinco esperas, quitando una"
+                    subtitulo="Con los cinco datos: media 5,00 y desviación 5,24 minutos"
+                    columnas={['Sin el dato', 'Media', 'Desviación']}
+                    filas={[
+                        { celdas: ['1', '6,00', '5,48'] },
+                        { celdas: ['2', '5,75', '5,74'] },
+                        { celdas: ['3', '5,50', '5,92'] },
+                        { celdas: ['5', '5,00', '6,06'] },
+                        { celdas: ['14', '2,75', '1,71'] },
+                    ]}
+                />
+                <Fuente ilustrativo />
+                <p>
+                    Solo una fila es distinta. Sin el valor grande, la media cae <strong>y</strong> la dispersión
+                    también. Con cola a la derecha pasa eso: una muestra a la que le faltaron valores grandes
+                    da a la vez una media baja y un intervalo angosto, que se queda corto por arriba. Conviene, entonces,
+                    correr el intervalo hacia la cola.
+                </p>
+
+                <h3>BCa: las mismas réplicas, otros extremos</h3>
+                <p>
+                    <strong>BCa</strong> quiere decir corregido por sesgo y acelerado. No sortea nada nuevo. Sigue leyendo
                     cuantiles de las mismas réplicas, pero en niveles ajustados para la asimetría y para
                     el sesgo en mediana, es decir, que la estimación no caiga en la mitad de sus
-                    réplicas <Cita k="hesterberg2014" loc="p. 54" />. Usa dos constantes, <em>z₀</em> y <em>a</em>.
+                    réplicas <Cita k="hesterberg2014" loc="p. 54" />. Usa dos constantes:
                 </p>
                 <ul>
                     <li>
-                        <strong><em>z₀</em> corrige el sesgo.</strong> Compara la estimación con sus réplicas. Si más de la mitad
-                        queda por debajo, <em>z₀</em> es positivo y los dos niveles suben. Si queda menos de la mitad, es
-                        negativo y bajan. Con la mitad exacta vale 0.
+                        <strong><em>z₀</em> corrige el sesgo.</strong> Pregunta si la estimación cae en la mitad de sus réplicas.
+                        Si más de la mitad queda por debajo, <em>z₀</em> es positivo y los dos niveles suben. Si queda
+                        menos de la mitad, es negativo y bajan. Con la mitad exacta vale 0.{' '}
+                        <strong>Por qué se sube:</strong> en los cinco tiempos, 1603 de las 3125 medias posibles quedan
+                        por debajo de 5, 1361 por encima y 161 empatan: unas pocas medias muy altas tiran del
+                        promedio y dejan a la mayoría debajo. Si las remuestras se quedan cortas frente a la
+                        muestra más de la mitad de las veces, es razonable pensar que la muestra también se quedó
+                        corta frente a la población. El intervalo se corre hacia arriba para compensarlo.
                     </li>
                     <li>
-                        <strong><em>a</em> es la aceleración.</strong> Mide cuánto cambia el error estándar cuando cambia el
-                        valor que se estima. Con cola a la derecha, a la muestra que le faltaron valores grandes
-                        le salen a la vez una media baja y poca dispersión, y su intervalo se queda corto por arriba.
-                        Una <em>a</em> positiva lo corrige subiendo los dos niveles.
+                        <strong><em>a</em> es la aceleración.</strong> Recoge lo que mostró la tabla: cuánto cambia la dispersión
+                        cuando cambia la media. Con cola a la derecha es positiva y los dos niveles suben.
                     </li>
                 </ul>
+                <p>
+                    Con cinco datos hay 5⁵ = 3125 remuestras, y el laboratorio las usa todas. Empiece con las dos
+                    en cero, que es el percentil. Antes de mover <em>a</em>, diga qué extremo se correrá más.
+                </p>
+                <Laboratorio
+                    titulo="R9 · Mueva las dos correcciones"
+                    id="lab-bca"
+                    enunciado="Réplicas de la media de 1, 2, 3, 5 y 14. Las líneas oscuras son los extremos del percentil; las rosadas, los que se leen con sus valores de z₀ y a."
+                    controles={[
+                        { id: 'z', etiqueta: 'z₀ (sesgo)', min: -0.3, max: 0.3, paso: 0.05, valor: 0, formato: v => dec(v).replace('-', '−') },
+                        { id: 'a', etiqueta: 'a (aceleración)', min: -0.1, max: 0.1, paso: 0.01, valor: 0, formato: v => dec(v).replace('-', '−') },
+                    ]}
+                    calcular={(p) => {
+                        const [lo, hi] = nivelesBCa(p.z, p.a).map(cuantilCinco);
+                        const linea = (x, color, dash) => ({ type: 'line', x0: x, x1: x, yref: 'paper', y0: 0, y1: 1, line: { color, width: 3, dash } });
+                        return {
+                            traces: [{ x: CINCO_X, y: CINCO_N, type: 'bar', width: 0.17, marker: { color: '#A78BCB' /* contraste-ok: barra, no texto */ }, hovertemplate: 'Media %{x}: %{y} de 3125<extra></extra>' }],
+                            layout: {
+                                margin: { t: 15, r: 15, b: 45, l: 50 }, separators: ',.', showlegend: false,
+                                xaxis: { title: 'Media de la remuestra (minutos)', range: [0.5, 14.5], dtick: 2 }, yaxis: { title: 'Remuestras' },
+                                shapes: [linea(1.8, '#0F172A', 'dash'), linea(9.6, '#0F172A', 'dash'), linea(lo, ROSA, 'solid'), linea(hi, ROSA, 'solid')],
+                            },
+                        };
+                    }}
+                    lectura={(p) => {
+                        const n = nivelesBCa(p.z, p.a), q = n.map(cuantilCinco);
+                        return `Se leen los niveles ${dec(n[0], 3)} y ${dec(n[1], 3)}: el intervalo va de ${dec(q[0], 1)} a ${dec(q[1], 1)}. El percentil, con 0,025 y 0,975, va de 1,8 a 9,6.`;
+                    }}
+                    pregunta="Ponga a en −0,09. ¿Hacia dónde se estira ahora el intervalo, y qué forma tendrían los datos que lo piden?"
+                    nota="Con pocos valores posibles, los extremos avanzan a saltos."
+                />
+                <p>
+                    Ponga <em>z₀</em> = 0,10 y <em>a</em> = 0,09, los valores que usa Python con estos cinco datos: el
+                    intervalo pasa de 1,8–9,6 a 2,2–11,6 minutos. El extremo de abajo sube cuatro décimas y el de arriba,
+                    dos minutos: el estirón va hacia la cola. Python cuenta como «por debajo» la mitad de las 161 medias
+                    que empatan con 5. R no las cuenta: su <em>z₀</em> es 0,03 y sus extremos, otros (sección 5).
+                </p>
+
+                <h3>Con las edades de los padres</h3>
+                <p>
+                    En los 60 padres del régimen subsidiado hay varios mayores de 45 y casi ninguno menor de 20. La
+                    cola es la misma, pero más corta, y hay más datos. Por eso la corrección es pequeña:
+                </p>
                 <TablaResultados
                     titulo="Qué hace cada corrección"
                     subtitulo="Media de la edad del padre, subsidiado: z₀ = 0,023 y a = 0,0201 en R"
@@ -4446,6 +4705,23 @@ ic = 2 * x.mean() - q`,
                         { celdas: ['Las dos (BCa)', '0,033', '0,982'] },
                     ]}
                 />
+                <p>
+                    Los dos niveles suben, de 0,025 y 0,975 a 0,033 y 0,982 en R (0,031 y 0,981 en Python), y el intervalo se
+                    corre hacia arriba cerca de una décima de año. Es la dirección que pedía la cola larga.
+                </p>
+                <Ejercicio tipo="R2">
+                    <MCQ
+                        pregunta="Al remuestrear unos costos, el 60 % de las réplicas quedó por debajo de la estimación. Con a = 0, ¿qué hace BCa?"
+                        opciones={[
+                            { texto: 'Sube los dos niveles que se leen', correcta: true, justificacion: 'Más de la mitad por debajo da un z0 positivo, y con a = 0 los dos niveles suben.' },
+                            { texto: 'Baja los dos niveles que se leen', correcta: false },
+                            { texto: 'Sube uno y baja el otro por igual', correcta: false },
+                            { texto: 'Deja los niveles y sortea de nuevo', correcta: false },
+                        ]}
+                    />
+                </Ejercicio>
+
+                <Plegable titulo="las fórmulas de z₀ y de la aceleración">
                 <p>
                     Las fórmulas usan Φ, la distribución normal estándar, y <em>z</em><sub>α</sub>, su cuantil: −1,96 para α = 0,025
                     y 1,96 para α = 0,975. Para estimar <em>a</em> se usa la <strong>navaja</strong> (<em>jackknife</em>): se
@@ -4480,10 +4756,6 @@ ic = 2 * x.mean() - q`,
                 />
                 <CodeTabs titulo="BCa paso a paso" bloques={COD_BCA}
                     nota="Cada lenguaje sortea sus propias remuestras: z0 difiere por simulación y la aceleración, que no usa azar, coincide." />
-                <p>
-                    Los dos niveles suben, de 0,025 y 0,975 a 0,033 y 0,982 en R (0,031 y 0,981 en Python), y el intervalo se
-                    corre hacia arriba cerca de una décima de año. Es la dirección que pedía la cola larga.
-                </p>
                 <Ejercicio tipo="R2">
                     <MCQ
                         pregunta="En otro análisis, z0 = 0,10 y a = 0. ¿Qué niveles se leen en vez de 0,025 y 0,975?"
@@ -4522,6 +4794,7 @@ ic = 2 * x.mean() - q`,
                     ocultas={['s', 'l', 'c']}
                     pista="En una media, L resulta igual a cada dato menos la media. La suma de los cubos es positiva: la cola está a la derecha."
                 />
+                </Plegable>
             </>
         );
 
@@ -4538,6 +4811,24 @@ ic = 2 * x.mean() - q`,
                     programas exactamente las mismas réplicas y ver si el desacuerdo sobrevive.
                 </Motivacion>
 
+                <h3>Lo que hay que saber</h3>
+                <p>
+                    Los intervalos de R y de Python pueden diferir por dos motivos. El primero es el{' '}
+                    <strong>azar</strong>: cada uno sortea sus propias remuestras. Es ruido de simulación y baja al
+                    aumentar <em>B</em>. El segundo son las <strong>reglas</strong>: cada librería cuenta los empates y
+                    lee los cuantiles a su manera. Eso no se arregla con más remuestras, y pesa sobre todo cuando hay
+                    pocos datos o muchos repetidos.
+                </p>
+                <p>
+                    Con los cinco tiempos de la sección 4 se recorren las 3125 remuestras, así que no hay azar. Aun así, R da
+                    de 2,0 a 11,1 minutos y SciPy, de 2,2 a 11,6. Ninguno está mal: son dos convenciones.
+                </p>
+                <Box type="tip" label="Cómo se informa">
+                    Se escribe el método, el número de réplicas, la semilla y el programa con su versión.
+                    Con eso, otra persona puede saber por qué su cifra difiere en el último decimal.
+                </Box>
+
+                <Plegable tipo="programa" titulo="de dónde sale la diferencia entre boot.ci y SciPy">
                 <h3>Las mismas 3125 réplicas</h3>
                 <p>
                     Con los datos 1, 2, 3, 5 y 14 hay 5⁵ = 3125 remuestras, y se pueden recorrer todas.
@@ -4586,10 +4877,18 @@ ic = 2 * x.mean() - q`,
                     <span className="inline-code">boot.ci</span> sale de la función{' '}
                     <span className="inline-code">empinf</span> <Cita k="canty2025" loc="empinf, sec. Arguments" />.
                 </p>
-                <Box type="tip" label="Cómo se informa">
-                    Se escribe el método, el número de réplicas, la semilla y el programa con su versión.
-                    Con eso, otra persona puede saber por qué su cifra difiere en el último decimal.
-                </Box>
+                    <Ejercicio tipo="R2">
+                        <MCQ
+                            pregunta="Con las mismas réplicas, boot.ci y SciPy dan BCa distintos. ¿Cuál es una causa?"
+                            opciones={[
+                                { texto: 'Tratan distinto los empates al calcular z0', correcta: true, justificacion: 'R cuenta las réplicas estrictamente menores; SciPy reparte los empates por mitades. Además leen los cuantiles en posiciones distintas.' },
+                                { texto: 'Calculan z0 a partir de semillas distintas', correcta: false },
+                                { texto: 'Uno de los dos no usa z0 cuando hay empates', correcta: false },
+                                { texto: 'Interpolan igual, pero solo uno corrige el sesgo', correcta: false },
+                            ]}
+                        />
+                    </Ejercicio>
+                </Plegable>
             </>
         );
 
@@ -4619,7 +4918,8 @@ ic = 2 * x.mean() - q`,
                     <h3>La distribución completa, sin simular</h3>
                     <p>
                         La mediana de 60 datos es el promedio del 30.º y el 31.º. La probabilidad de cada
-                        pareja en una remuestra sale de la binomial, así que la distribución bootstrap se
+                        pareja en una remuestra sale de contar cuántas veces se repite
+                        cada dato (una binomial), así que la distribución bootstrap se
                         puede calcular exacta. Los datos son las consultas de 60 madres del régimen
                         subsidiado, sorteadas de la tabla de 2024 <Cita k="dane2024" />, las mismas del
                         capítulo 1.
@@ -4635,7 +4935,20 @@ ic = 2 * x.mean() - q`,
                         aunque su intervalo percentil no resulta malo <Cita k="hesterberg2014" loc="p. 24" />.
                     </p>
 
-                    <h3>Para la casa: lo que hacen las librerías</h3>
+                    <h3>¿Y el BCa?</h3>
+                    <p>
+                        Aquí no sirve. <em>z₀</em> cuenta cuántas réplicas quedan debajo de la estimación, y siete de cada
+                        diez valen lo mismo que ella. <em>a</em> mira cuánto cambia la cifra al quitar un dato, y al quitar
+                        uno solo esta mediana no se mueve. SciPy no entrega intervalo. R entrega
+                        uno de 5 a 6, cuyo extremo superior es la propia estimación.
+                    </p>
+                    <Box type="danger" label="BCa con estadísticos a saltos">
+                        Que un programa devuelva dos números no significa que sirvan. Para una mediana con
+                        muchos empates, informe el intervalo de estadísticos de orden del capítulo 1, o el
+                        percentil con la advertencia de que es discreto.
+                    </Box>
+
+                    <Plegable tipo="programa" titulo="qué hacen boot y SciPy con esta mediana">
                     <CodeTabs titulo="Percentil y BCa de la mediana" bloques={COD_LIB}
                         nota="Semilla 2027 en cada lenguaje, con remuestras distintas." />
                     <p>
@@ -4653,11 +4966,18 @@ ic = 2 * x.mean() - q`,
                         estima la aceleración por otro camino, una regresión sobre las réplicas (sección 5). Pero
                         su intervalo va de 5 a 6, y el extremo superior es la propia estimación.
                     </p>
-                    <Box type="danger" label="BCa con estadísticos a saltos">
-                        Que un programa devuelva dos números no significa que sirvan. Para una mediana con
-                        muchos empates, informe el intervalo de estadísticos de orden del capítulo 1, o el
-                        percentil con la advertencia de que es discreto.
-                    </Box>
+                    <Ejercicio tipo="R2">
+                        <MCQ
+                            pregunta="Un colega obtuvo nan en el BCa de una mediana con SciPy y propone subir B a 100 000. ¿Qué pasará?"
+                            opciones={[
+                                { texto: 'Seguirá en nan, porque la navaja no depende de B', correcta: true, justificacion: 'Las influencias se calculan con los datos, no con las réplicas. Si todas son cero, la aceleración sigue siendo 0/0. Informe estadísticos de orden o el percentil.' },
+                                { texto: 'Saldrá un intervalo que coincide con el del percentil', correcta: false },
+                                { texto: 'Saldrá un intervalo, porque habrá menos empates', correcta: false },
+                                { texto: 'Saldrá el mismo intervalo que entrega boot.ci en R', correcta: false },
+                            ]}
+                        />
+                    </Ejercicio>
+                    </Plegable>
 
                     <Ejercicio tipo="R7">
                         <Reto titulo="R7 · Explíquele los saltos a la coordinadora"
@@ -4674,17 +4994,6 @@ ic = 2 * x.mean() - q`,
                         </Reto>
                     </Ejercicio>
 
-                    <Ejercicio tipo="R2">
-                        <MCQ
-                            pregunta="Un colega obtuvo nan en el BCa de una mediana con SciPy y propone subir B a 100 000. ¿Qué pasará?"
-                            opciones={[
-                                { texto: 'Seguirá en nan, porque la navaja no depende de B', correcta: true, justificacion: 'Las influencias se calculan con los datos, no con las réplicas. Si todas son cero, la aceleración sigue siendo 0/0. Informe estadísticos de orden o el percentil.' },
-                                { texto: 'Saldrá un intervalo que coincide con el del percentil', correcta: false },
-                                { texto: 'Saldrá un intervalo, porque habrá menos empates', correcta: false },
-                                { texto: 'Saldrá el mismo intervalo que entrega boot.ci en R', correcta: false },
-                            ]}
-                        />
-                    </Ejercicio>
                 </>
             );
         };
@@ -4695,19 +5004,18 @@ ic = 2 * x.mean() - q`,
         const Seccion7 = () => (
             <>
                 <Motivacion icon="fa-bullseye"
-                    gancho="De cada cien intervalos del 95 % construidos así, ¿cuántos contienen de verdad el valor buscado?">
-                    Un equipo estudia los costos de atención, donde casi todos los casos son baratos y unos
-                    pocos cuestan cien veces más. Calculan un intervalo bootstrap y lo presentan como «del
-                    95 %». La etiqueta la puso la fórmula. Lo que el intervalo cumple de verdad solo se
-                    puede saber en un mundo donde la respuesta se conoce: uno simulado.
+                    gancho="¿Por qué un intervalo que promete acertar 95 de cada 100 veces acierta apenas 75?">
+                    Setenta y cinco de cada cien. Eso acierta un intervalo percentil «del 95 %» para la media de
+                    20 costos muy desiguales, de esos en que casi todos los casos son baratos y unos pocos
+                    cuestan muchísimo más. No hay error en el programa. Se sabe porque se probó en un mundo
+                    donde la respuesta se conoce: uno simulado.
                 </Motivacion>
 
                 <h3>Cómo se mide la cobertura</h3>
                 <p>
                     Se elige una población conocida, se sacan muchas muestras, se construye el intervalo en
                     cada una y se cuenta cuántos contienen el valor verdadero. El bootstrap no debe aplicarse
-                    a ciegas, pues necesita condiciones de regularidad para
-                    funcionar <Cita k="wasserman2006" loc="p. 35" />.
+                    a ciegas, pues solo funciona si la población y el estadístico cumplen ciertas condiciones técnicas <Cita k="wasserman2006" loc="p. 35" />.
                 </p>
                 <CodeTabs titulo="Cobertura del percentil: media, lognormal, n = 20" bloques={COD_COB}
                     nota="2000 muestras y 999 remuestras, para que corra en segundos. Los generadores difieren y cada cifra trae su error de simulación." />
@@ -4718,9 +5026,11 @@ ic = 2 * x.mean() - q`,
                 </p>
                 <p>
                     Además de los tres métodos conocidos aparece el <strong>t bootstrap</strong>, o
-                    estudentizado. Cada réplica se divide entre su propio error estándar, y los cuantiles de
-                    ese cociente reemplazan a los de la t <Cita k="wasserman2006" loc="p. 33" />. En la serie
-                    dependiente se agrega el remuestreo por bloques.
+                    estudentizado. Imita el estadístico <em>t</em>: a cada réplica se le resta la estimación y el resultado se
+                    divide entre el error estándar de esa misma remuestra. Los cuantiles de ese cociente
+                    reemplazan a los de la tabla <em>t</em> <Cita k="wasserman2006" loc="p. 33" />. En la serie
+                    dependiente, donde cada dato se parece al anterior, se agrega el remuestreo por bloques:
+                    se sortean tramos seguidos en vez de datos sueltos.
                 </p>
 
                 <Laboratorio
@@ -4796,11 +5106,13 @@ ic = 2 * x.mean() - q`,
                     con estos tamaños.
                 </p>
                 <p>
-                    <strong>Para la casa: el máximo.</strong> Para estimar el mayor valor posible de una población, el bootstrap usual falla por completo <Cita k="hesterberg2014" loc="p. 24" />. Una remuestra no
+                    <strong>El máximo.</strong> Para estimar el mayor valor posible de una población, el bootstrap usual falla por completo <Cita k="hesterberg2014" loc="p. 24" />. Una remuestra no
                     puede superar el máximo observado, y lo repite con probabilidad alta.
                 </p>
+                <Plegable tipo="programa" titulo="el máximo, simulado">
                 <CodeTabs titulo="El máximo: el percentil no lo alcanza" bloques={COD_MAX}
                     nota="Uniforme entre 0 y 1. Todo intervalo percentil termina, a lo sumo, en el máximo observado, que es menor que 1." />
+                </Plegable>
 
                 <Emparejamiento
                     titulo="R6 · Cada problema con su causa"
@@ -4981,13 +5293,13 @@ ic = 2 * x.mean() - q`,
                         ],
                     },
                     {
-                        pregunta: 'Con las mismas réplicas, boot.ci y SciPy dan BCa distintos. ¿Cuál es una causa?',
-                        justificacion: 'R cuenta las réplicas estrictamente menores; SciPy reparte los empates por mitades. Además leen los cuantiles en posiciones distintas.',
+                        pregunta: 'Con los mismos datos y el método percentil, usted obtuvo de −1,13 a 4,70 y su compañera, de −1,10 a 4,67. ¿Qué lo explica mejor?',
+                        justificacion: 'Es ruido de simulación: diferencias de centésimas entre dos sorteos de 9999 remuestras son lo esperable.',
                         opciones: [
-                            { texto: 'Tratan distinto los empates al calcular z0', correcta: true },
-                            { texto: 'Calculan z0 a partir de semillas distintas', correcta: false },
-                            { texto: 'Uno de los dos no usa z0 cuando hay empates', correcta: false },
-                            { texto: 'Interpolan igual, pero solo uno corrige el sesgo', correcta: false },
+                            { texto: 'Cada uno sorteó remuestras distintas', correcta: true },
+                            { texto: 'Uno de los dos perdió datos al cargar', correcta: false },
+                            { texto: 'Una de las dos muestras es más grande', correcta: false },
+                            { texto: 'Uno calculó un nivel de confianza mayor', correcta: false },
                         ],
                     },
                     {
@@ -5032,12 +5344,33 @@ ic = 2 * x.mean() - q`,
                     },
                 ]} />
 
+                <EstudieConIA
+                    antes="resuelva la traza de las 27 remuestras (sección 1) y use el laboratorio de la sección 7. Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio bootstrap por primera vez. Con los datos 2, 4 y 9, explíqueme por qué la media de las réplicas queda en 5 y cuánto vale el error estándar bootstrap de la media. Muestre la cuenta y termine con una pregunta para ver si entendí.',
+                            compruebe: 'el error estándar bootstrap es 1,70, contando las 27 remuestras. Si le da 2,08, usó la fórmula con n − 1: pídale que lo revise.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas sobre la diferencia entre una permutación y un bootstrap de dos grupos, de una en una. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'compare lo que concluya con la tabla «Dos remuestreos, dos preguntas» de la sección 2: juntar o separar los grupos, reponer o no, y dónde queda el centro.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta interpretación de un intervalo bootstrap: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise la cifra, el intervalo, el método, el número de remuestras y la población.',
+                            compruebe: 'use el modelo de redacción de la sección 8. Si la crítica dice que hay un 95 % de probabilidad de que el valor esté en su intervalo, es ella la que se equivoca: el 95 % describe el método en muestras repetidas.',
+                        },
+                    ]}
+                />
+
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
                     <li>El bootstrap pone la muestra en el lugar de la población e imita el muestreo. La permutación imita un mundo sin diferencia.</li>
                     <li>El número de remuestras reduce el error de simulación. No agrega información.</li>
-                    <li>El percentil lee cuantiles; BCa los mueve con z0 y la aceleración.</li>
-                    <li>R y SciPy tratan distinto los empates, la posición de los cuantiles y la aceleración.</li>
+                    <li>El percentil lee los extremos de las réplicas. BCa lee otros cuando hay sesgo o cola larga.</li>
+                    <li>Dos programas pueden diferir por el azar o por sus reglas: por eso se informan método, réplicas, semilla y versión.</li>
                     <li>El 95 % anunciado se puede quedar lejos con n pequeño, colas pesadas, dependencia o el máximo.</li>
                 </ul>
                 <p>
@@ -5165,7 +5498,7 @@ ic = 2 * x.mean() - q`,
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

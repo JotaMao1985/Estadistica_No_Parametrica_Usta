@@ -8,9 +8,10 @@ duracion: 270
 
 <!--
   Capítulo 13 · GAM y regresión cuantil. Los 270 minutos que la portada marca «en clase»:
-  secciones 1 (35 min), 2 (40), 3 (45), 4 (30), 5 (30), 6 (55) y 7 (35).
+  secciones 1 (35 min), 2 (50), 3 (45), 4 (20), 5 (35), 6 (55) y 7 (30). Quedan 30 para preguntas.
   El tiempo incluye trazas, programas, laboratorios y actividades del material.
-  Fuera: lo marcado «Para la casa» (backfitting, R5, R7 de la sección 7, R8) y el cuestionario.
+  Fuera: lo marcado «Para la casa» (R5, R7 de la sección 7, R8), el cuestionario y todo lo
+  plegado en el capítulo (backfitting, matrices, criterios de cada librería, errores estándar, GAM normal).
 
   El arco:
   · La pregunta: una coordinadora de control prenatal quiere el peso esperado según semanas,
@@ -39,7 +40,7 @@ Leer los dos encargos. Pedir en voz alta qué modelo usaría cada uno y guardar 
 - La muestra se entrega por el aula y no se publica
 
 ???
-Decirlo una vez: lo estimado se refiere al registro de ese año y no identifica causas. Este capítulo se estudia sin IA. Transición: el primer problema de la recta.
+Decirlo una vez: lo estimado se refiere al registro de ese año y no identifica causas. Con un asistente se estudia después de intentarlo solo; al final del capítulo hay tres peticiones. Transición: el primer problema de la recta.
 
 # Splines: tramos y base {seccion=sec1}
 
@@ -54,18 +55,7 @@ Decirlo una vez: lo estimado se refiere al registro de ese año y no identifica 
 > Se necesitan tramos que se unan.
 
 ???
-Preguntar dónde esperan que cambie el ritmo. Transición: el nombre de los tramos unidos.
-
-## Un spline es un polinomio por tramos sin saltos {fuente="Wasserman (2006), p. 81"}
-
-::: definicion [Spline]
-Polinomio por tramos cuyos pedazos se unen sin saltos. Los puntos de unión se llaman **nodos**.
-:::
-
-El más usado es el cúbico: en los nodos coinciden la curva y sus dos primeras derivadas.
-
-???
-El lineal es el que se calcula a mano; el cúbico es el de los programas. Transición: el caso más simple.
+Preguntar dónde esperan que cambie el ritmo. Transición: dónde unirlos.
 
 ## ¿Dónde pondría el punto de unión en el peso según las semanas? {.pregunta etiqueta="Pregunta para la clase"}
 
@@ -128,7 +118,18 @@ Complete (t)+ y f(t) para las semanas 36 a 40, con t = semana − 38.
 :::
 
 ???
-Tres minutos en el cuaderno. La tercera columna solo se enciende a la derecha del nodo. Transición: otra base.
+Tres minutos en el cuaderno. La tercera columna solo se enciende a la derecha del nodo. Transición: esto tiene nombre.
+
+## Un spline es un polinomio por tramos sin saltos {fuente="Wasserman (2006), p. 81"}
+
+::: definicion [Spline]
+Polinomio por tramos cuyos pedazos se unen sin saltos. Los puntos de unión se llaman **nodos**.
+:::
+
+El más usado es el cúbico: en los nodos coinciden la curva y sus dos primeras derivadas.
+
+???
+Es el nombre de lo que acaban de calcular: un nodo y dos rectas. El cúbico es el de los programas. Transición: otra base.
 
 ## Otra base para las mismas curvas: los B-splines {.plena fuente="Wasserman (2006), p. 83"}
 
@@ -176,39 +177,44 @@ Recoger dos o tres respuestas. Transición: es lo que pasa antes de la semana 32
 ???
 Pedir que propongan cuántos nodos usar. Transición: el precio.
 
-## Se le suma a la suma de cuadrados un castigo por doblarse {fuente="Wasserman (2006), pp. 81 y 84"}
+## Doblarse baja el error de 0,028 a cero. ¿Vale la pena? {.pregunta etiqueta="Pregunta para la clase" fuente="Datos ilustrativos: las cinco semanas"}
 
-$$\sum_i \big(y_i-r(x_i)\big)^2+\lambda\int r''(x)^2\,dx$$
+Con quiebre −0,2 la curva pasa por los cinco puntos. Con quiebre 0 queda la recta.
 
-- \(\lambda=0\): la curva persigue los datos
-- \(\lambda\) muy grande: la recta de mínimos cuadrados
-
-???
-La integral de la segunda derivada mide rugosidad: una recta no paga. Transición: con una base, la solución es directa.
-
-## Los grados de libertad efectivos son una traza {fuente="Wasserman (2006), p. 84"}
-
-$$\hat\beta=(B^\top B+\lambda\,\Omega)^{-1}B^\top y,\qquad L=B\,(B^\top B+\lambda\,\Omega)^{-1}B^\top$$
-
-::: definicion [Grados de libertad efectivos (gle)]
-Traza de \(L\), la matriz que convierte los datos observados en valores ajustados. Mide cuánta flexibilidad usa la curva.
+::: respuesta
+Depende de cuánto cueste doblarse. Con cinco datos, un quiebre así puede ser puro ruido.
 :::
 
 ???
-Es la misma idea del suavizador lineal del capítulo 12. Transición: verlo con un solo quiebre.
+No resolver todavía: hace falta un precio. Transición: ponerle precio.
 
-## Se castiga solo lo que la recta no puede imitar {fuente="Datos ilustrativos"}
+## Se cobra una multa: λ por el quiebre al cuadrado {fuente="Datos ilustrativos. Costo total = suma de cuadrados + λ · quiebre²"}
 
-- \(h=(0,0,0,1,2)\) y su recta es \(0{,}6+0{,}5\,t\)
-- \(h^*=h-\)recta \(=(0{,}4;\,-0{,}1;\,-0{,}6;\,-0{,}1;\,0{,}4)\)
-- \(\sum h^{*2}=0{,}70\) y \(\sum h^*y=-0{,}14\)
+| Quiebre | Error | Total, λ = 0 | Total, λ = 0,7 | Total, λ = 7 |
+|---|---:|---:|---:|---:|
+| 0 (recta) | 0,028 | 0,028 | 0,028 | **0,028** |
+| −0,1 | 0,007 | 0,007 | **0,014** | 0,077 |
+| −0,2 (pasa por los puntos) | 0 | **0** | 0,028 | 0,280 |
+
+> Gana la curva con menor costo total. Si doblarse es gratis, persigue los datos; si es muy caro, es la recta.
 
 ???
-Ω es una matriz de ceros con un uno en la posición de b: el castigo es λb². Transición: la fórmula que queda.
+Hacer en el tablero la celda 0,007 + 0,7 × 0,01 = 0,014. El cuadrado hace que dé igual doblarse hacia arriba o hacia abajo. Transición: con todos los quiebres posibles.
 
-## La penalización agranda el denominador y acerca b a cero
+## La multa deja una fracción del quiebre {fuente="Datos ilustrativos"}
 
-$$b_\lambda=\frac{-0{,}14}{0{,}70+\lambda},\qquad \text{gle}=2+\frac{0{,}70}{0{,}70+\lambda}$$
+$$b_\lambda=-0{,}2\times\frac{0{,}70}{0{,}70+\lambda}$$
+
+- El −0,2 es lo que piden los datos
+- La fracción es lo que sobrevive a la multa
+- El 0,70 es la parte de la pieza que una recta no imita: sobrantes al cuadrado, sumados
+
+???
+Sobrantes de (0, 0, 0, 1, 2) menos su recta: 0,4; −0,1; −0,6; −0,1; 0,4. El nodo sigue siendo uno; lo que varía es b. Con λ = 0,7 sobrevive la mitad, como en la tabla. Transición: cuánta flexibilidad se gastó.
+
+## Los grados de libertad efectivos cuentan esa fracción
+
+$$\text{gle}=2+\frac{0{,}70}{0{,}70+\lambda}$$
 
 ::: revelar
 | λ | 0 | 0,7 | 7 | muy grande |
@@ -218,12 +224,12 @@ $$b_\lambda=\frac{-0{,}14}{0{,}70+\lambda},\qquad \text{gle}=2+\frac{0{,}70}{0{,
 :::
 
 ???
-La constante y la pendiente no se castigan: aportan 1 cada una. El quiebre aporta una fracción. Transición: predecir antes de mover el laboratorio.
+La constante y la pendiente no pagan: cuentan 1 cada una. Los gle dicen qué tan flexible quedó la curva, no si es buena. Transición: predecir antes de mover el laboratorio.
 
 ## Con λ = 14, ¿cuánto vale el quiebre? ¿Algún λ lo anula? {.pregunta etiqueta="R9 · Laboratorio"}
 
 ::: respuesta
-−0,14/14,7 = −0,010. El numerador no depende de λ: ningún valor finito lo vuelve cero.
+−0,2 × 0,70/14,7 = −0,010. La fracción nunca es cero: ningún λ finito lo anula.
 :::
 
 ???
@@ -232,45 +238,36 @@ Abrir el laboratorio R9 de la sección 2: que predigan, mover λ y revelar. Tran
 ## Calcule el quiebre y los gle con λ = 2,1 {.pregunta etiqueta="R7 · Calcula"}
 
 ::: respuesta
-b = −0,14/2,80 = −0,05 y gle = 2 + 0,70/2,80 = 2,25. Queda la cuarta parte del quiebre y de su grado de libertad.
+La fracción es 0,70/2,80 = 0,25: b = −0,05 y gle = 2,25. Queda la cuarta parte del quiebre y de su grado de libertad.
 :::
 
 ???
-Dos minutos. Transición: la misma cuenta con matrices y luego con los nacimientos.
+Dos minutos. Transición: qué se ganó.
 
 ## La penalización no quita el quiebre: regula cuánto se usa {.idea}
 
 Por eso se puede dejar una base amplia y decidir después con \(\lambda\).
 
 ???
-Es la diferencia con quitar nodos. Transición: la misma cuenta en el programa.
+Es la diferencia con quitar nodos. Transición: de un quiebre a una curva lisa.
 
-## La misma cuenta con matrices {columnas=3:2}
+## En una curva lisa se suman los quiebres pequeñitos {fuente="Wasserman (2006), pp. 81 y 84"}
 
-```r El quiebre penalizado {resaltar=3-6}
-X <- cbind(1, t, pmax(t, 0))
-D <- diag(c(0, 0, 1))        # solo el quiebre
-A <- solve(t(X) %*% X +
-           lambda * D, t(X))
-b   <- A %*% peso
-edf <- sum(diag(X %*% A))    # traza
-```
+$$\sum_i \big(y_i-r(x_i)\big)^2+\lambda\int r''(x)^2\,dx$$
 
-|||
-
-- El castigo vive en `D`
-- `edf` es la traza
-- Cambie `lambda` y reproduzca la tabla
+- La segunda derivada mide cuánto cambia la pendiente en cada punto
+- \(\lambda=0\): la curva persigue los datos
+- \(\lambda\) muy grande: la recta de mínimos cuadrados, la única que no paga
 
 ???
-En Python es np.linalg.solve y np.trace. Transición: la base de doce.
+Es la misma cuenta: error más multa. Transición: la base de doce.
 
 ## Con doce B-splines el castigo recae en las segundas diferencias {fuente="mgcv 1.9-4, smooth.construct.ps.smooth.spec; Wasserman (2006), p. 84"}
 
-- Cuánto cambia la diferencia entre un coeficiente y el siguiente
+- Versión práctica de la misma multa: cuánto cambia la diferencia entre un coeficiente y el siguiente
 - Un B-spline con castigo discreto se llama **P-spline**
 - Con nodos a igual distancia, un λ enorme lleva a la recta
-- λ se puede escoger por validación cruzada generalizada (GCV)
+- λ se escoge por lo bien que predice casos no vistos: validación cruzada (GCV)
 
 ???
 Los nodos siguen a igual distancia más allá de los datos. Transición: el programa completo.
@@ -367,14 +364,14 @@ R2 ajustado 0,443 y desviación residual 407 g. En Python se usa GLMGam, con otr
 
 | Término | gle | Lectura |
 |---|---:|---|
-| Semanas | 4,35 | Lejos de ser una recta |
+| Semanas | 4,35 | Lejos de ser una recta, que aquí gasta 1 |
 | Edad | 1,00 | La penalización la dejó en una línea |
 | IMC | 2,27 | Algo curvada |
 
 > Los p-valores de los términos suaves son aproximados y pueden quedar algo bajos.
 
 ???
-Se calculan sin considerar que λ también se estimó. Transición: la curva de las semanas.
+En la sección 2 la recta gastaba 2 porque contaba la constante; aquí la constante es α y se cuenta aparte. Los p-valores se calculan sin considerar que λ también se estimó. Transición: la curva de las semanas.
 
 ## El eje vertical no es un peso: es cuánto sube o baja {.plena fuente="NCHS 2024. Banda de ±1,96 errores estándar"}
 
@@ -456,7 +453,6 @@ Preguntar cuál de los tres revisarían primero. Transición: la base.
 ## k fija el techo de flexibilidad: k − 1 grados de libertad {fuente="mgcv 1.9-4, choose.k y k.check"}
 
 - No hace falta acertarlo: basta con que sobre
-- Las semanas tienen 19 valores distintos: con `k = 20`, `gam` se detiene
 - Un *k-index* bastante menor que 1 sugiere un patrón sin recoger
 - Otra revisión: subir `k` y ver si algo cambia
 
@@ -506,19 +502,7 @@ Transición: el segundo valor que venía puesto.
 > El criterio se declara.
 
 ???
-REML es una forma de verosimilitud restringida. Transición: por qué Python no coincide.
-
-## Python da 3,27 gle en las semanas y casi el mismo tabaco {fuente="statsmodels 0.15.0, GLMGam; mgcv 1.9-4"}
-
-| | R (`gam`) | Python (`GLMGam`) |
-|---|---|---|
-| Base | la de `s()` | B-splines, nodos a igual distancia |
-| Criterio | REML | GCV con rejilla gruesa |
-| gle semanas | 4,35 | 3,27 |
-| Fuma (g) | −186 | −188 |
-
-???
-La rejilla explica cerca de 0,4 de la diferencia de gle. Las dos extrapolan sin avisar; en «prueba» hay un IMC apenas fuera del rango. Transición: auditar una conclusión.
+Por qué R y Python no dan los mismos gle está plegado en el capítulo: usan otra base y otro criterio. Transición: auditar una conclusión.
 
 ## «La edad de la madre no influye». ¿Dónde nace el error? {.pregunta etiqueta="R3 · Audita a la IA"}
 
@@ -549,17 +533,18 @@ Lo que se puede decir: diez años más van con unos 31 g más y los datos tambi�
 ???
 τ es la fracción que se quiere dejar por debajo: 0,1 para el percentil 10. Transición: la pérdida inclinada.
 
-## La pérdida pinball cobra τ arriba y 1 − τ abajo
+## Cinco pesos y dos multas: 0,3 hacia arriba y 0,7 hacia abajo {fuente="Datos ilustrativos: 2,6; 2,9; 3,2; 3,4 y 3,9 kg"}
 
-$$\rho_\tau(u)=\begin{cases}\tau\,u & u\ge 0\\ (\tau-1)\,u & u<0\end{cases}\qquad u=y-q$$
+- Se busca un peso *q* que deje cerca del 30 % por debajo
+- Cada bebé que pese más que *q* cuesta 0,3 por kilo de distancia
+- Cada bebé que pese menos cuesta 0,7 por kilo
 
-- \(q\) es el valor propuesto
-- Cada dato por encima cuesta τ por unidad; por debajo, 1 − τ
+> Gana el *q* que pague menos.
 
 ???
-Dibujar la V inclinada en el tablero. Transición: con cinco pesos.
+Pedir una apuesta antes de calcular. Transición: probar con 2,9.
 
-## Con τ = 0,3 y q = 2,9, la pérdida es 0,75 {fuente="Datos ilustrativos: 2,6; 2,9; 3,2; 3,4 y 3,9 kg"}
+## Con q = 2,9 se paga 0,75 {fuente="Datos ilustrativos: 2,6; 2,9; 3,2; 3,4 y 3,9 kg"}
 
 | Lado | Distancias | Costo |
 |---|---|---:|
@@ -570,34 +555,38 @@ Dibujar la V inclinada en el tablero. Transición: con cinco pesos.
 ???
 Que lo repitan con q = 3,2: da 0,90. Transición: por qué el mínimo es un percentil.
 
-## ¿Cuánto vale la pérdida en q = 3,2 con los mismos cinco pesos? {.pregunta etiqueta="R1 · Calcula"}
+## ¿Cuánto se paga en q = 3,2 con los mismos cinco pesos? {.pregunta etiqueta="R1 · Calcula"}
 
-τ = 0,3 y pesos 2,6; 2,9; 3,2; 3,4 y 3,9 kg.
+Multas de 0,3 y 0,7; pesos 2,6; 2,9; 3,2; 3,4 y 3,9 kg.
 
 ::: respuesta
 Arriba: 0,3 × (0,2 + 0,7) = 0,27. Abajo: 0,7 × (0,6 + 0,3) = 0,63. Total 0,90, más que en 2,9.
 :::
 
 ???
-Dos minutos. Transición: qué entregan las funciones de cuantil.
+Dos minutos. En 2,6 también da 0,90. Transición: por qué el mínimo es un percentil.
 
 
-## Subir q ayuda mientras queden menos de τ casos abajo
+## Conviene subir q mientras el ahorro de arriba gane {.arriba}
 
-::: revelar
-$$\text{Entre 2,6 y 2,9: }\;1\times0{,}7-4\times0{,}3=-0{,}5$$
-:::
+- Al subir *q*, cada dato de arriba ahorra 0,3 y cada dato de abajo cuesta 0,7 más
+- Las dos fuerzas se igualan con 7 datos arriba por cada 3 abajo
+- Es decir, cuando el 30 % queda por debajo
 
-::: revelar
-$$\text{Entre 2,9 y 3,2: }\;2\times0{,}7-3\times0{,}3=+0{,}5$$
-:::
-
-::: revelar
-$$\text{El cambio es cero si }\;\frac{\#\{y<q\}}{n}=\tau$$
-:::
+> Con multas iguales, el equilibrio es la mediana.
 
 ???
-Cada dato que queda abajo suma 1 − τ y cada uno que queda arriba resta τ. Si nτ es entero, la pérdida es plana y el mínimo no es único. Transición: la figura.
+Hacer la fuerza con las manos: siete tiran hacia arriba, tres hacia abajo. La cuenta exacta está plegada en el capítulo. Transición: escribirlo.
+
+## Eso es la pérdida pinball: τ arriba y 1 − τ abajo
+
+$$\rho_\tau(u)=\begin{cases}\tau\,u & u\ge 0\\ (\tau-1)\,u & u<0\end{cases}\qquad u=y-q$$
+
+- \(\tau\) es la fracción que se quiere dejar por debajo; aquí, 0,3
+- Para un percentil bajo, el error caro es dejar un dato por debajo
+
+???
+Dibujar la V inclinada en el tablero. Este τ no es el de Kendall. Transición: la figura.
 
 ## El mínimo cae en un dato, o en todo un tramo {.plena fuente="Datos ilustrativos: cinco pesos"}
 
@@ -708,45 +697,14 @@ La muestra lo sugiere, pero los intervalos son anchos y se solapan. Se contrasta
 :::
 
 ???
-El solapamiento no es una prueba de la diferencia. Transición: además, el error estándar depende del método.
+El solapamiento no es una prueba de la diferencia. Transición: por qué el intervalo es de bootstrap.
 
-## Hay tres errores estándar para el mismo −268 {fuente="quantreg 6.1, summary.rq; statsmodels, QuantReg.fit"}
+## No toda fórmula de error estándar cumple lo que anuncia {.dato cifra="77,5 %" fuente="Simulación del capítulo: intervalo del 95 % que quantreg da por defecto, en p10"}
 
-| Método | Qué hace | Error estándar en p10 (g) |
-|---|---|---:|
-| «nid» (R) | Supone cuantiles lineales para τ cercanos | 70,5 |
-| Fórmula robusta (statsmodels) | Densidad estimada por kernel | 105,9 |
-| Bootstrap | Reajusta en muestras de casos | 80,9 (R) · 78,4 (Python) |
+De cada 100 intervalos «del 95 %», unos 22 dejaron por fuera el valor verdadero. El bootstrap quedó en 94,2 %.
 
 ???
-Con más de 1 000 casos summary usa «nid» por defecto. Transición: en cuál confiar.
-
-## Tres respuestas distintas. ¿Cómo sabría en cuál confiar? {.pregunta etiqueta="Pregunta para la clase"}
-
-::: respuesta
-Simulando un caso donde se conozca la verdad y contando cuántos intervalos la contienen.
-:::
-
-???
-Es la idea de cobertura. Transición: la simulación del capítulo.
-
-## Se simuló un caso con respuesta conocida: −150 g en todo percentil {fuente="Simulación del capítulo: 2 000 muestras de 2 000 casos; 1 000 para statsmodels"}
-
-| Error estándar | Cobertura del IC 95 % en p10 |
-|---|---:|
-| «nid» (R) | 77,5 % |
-| Bootstrap, 400 remuestreos | 94,2 % |
-| Fórmula robusta (statsmodels) | 94,4 % |
-
-???
-La simulación toma los residuos con reemplazo: vale para este diseño con pocas fumadoras. Con 20 % de fumadoras, «nid» sube a 92 %. Transición: la cifra que importa.
-
-## Con «nid», más de un intervalo de cada cinco deja por fuera el valor {.dato cifra="77,5 %" fuente="Cobertura de un intervalo que anuncia 95 %"}
-
-El capítulo informa el bootstrap, que quedó cerca y existe en los dos lenguajes.
-
-???
-No es una regla general contra «nid»: es lo que pasó en este diseño. Transición: las curvas completas.
+Es la cobertura de un intervalo de confianza, la del capítulo 3. Se simuló un caso con respuesta conocida y pocas fumadoras: no es una regla general. El detalle está plegado en el capítulo. Transición: las curvas completas.
 
 ## Las curvas de percentiles sobre las semanas {.plena fuente="NCHS 2024. Niña de madre que no fumó; puntos: registro"}
 
@@ -803,9 +761,7 @@ Si el tabaco acorta el embarazo, al fijar las semanas se pierde parte de lo que 
 ## El −713 es muy frágil: lo deciden unos pocos partos {fuente="NCHS 2024, muestra de 2 000 casos"}
 
 - Quitar **uno** de tres partos prematuros de fumadoras lo lleva a unos −210 g
-- Sin prematuros en ningún grupo queda en −153 g
 - El percentil 10 de 39 personas descansa en muy pocos datos
-- Los percentiles del mismo bootstrap darían de −919 a 56 g
 
 > No es una base firme.
 
@@ -819,7 +775,7 @@ Decirlo sin rodeos: no se entrega ese número como hallazgo. Transición: el reg
 Semanas 37 a 41: entre −128 y −147 g en p10, p50 y p90.
 
 ???
-No se ve que el percentil 90 se salve. Las barras son intervalos del 95 % por bootstrap. Antes de la 34 hay entre 280 y 861 fumadoras por semana y 10 de los 12 intervalos contienen el cero: ahí no se ve la brecha de término, aunque tampoco se puede dar por nula. La comparación orienta, no cierra. Transición: una lectura.
+No se ve que el percentil 90 se salve. Las barras son intervalos del 95 % por bootstrap. Antes de la 34 hay entre 280 y 861 fumadoras por semana y 10 de los 12 intervalos (cuatro semanas por tres percentiles) contienen el cero: ahí no se ve la brecha de término, aunque tampoco se puede dar por nula. La comparación orienta, no cierra. Transición: una lectura.
 
 ## En p10, «hipertensión» vale −400 g sin semanas y −90 g con ellas {.pregunta etiqueta="R2 · Lee" fuente="Caso ilustrativo"}
 
@@ -850,11 +806,24 @@ El R8 para la casa lo practica. Transición: falta comprobar si el percentil cum
 
 - Se revisa en nacimientos nuevos, los de «prueba»
 - Pérdida pinball media, para comparar modelos
-- **Cobertura**: proporción que queda bajo la curva
+- **Cobertura en datos nuevos**: proporción que queda bajo la curva
 - Cumplir en total no basta: puede fallar en los prematuros
 
 ???
-Los prematuros son pocos y no mueven el promedio. Transición: el programa.
+Los prematuros son pocos y no mueven el promedio. Transición: la palabra «cobertura» ya se usó para otra cosa.
+
+## «Cobertura» se usa para dos cosas {columnas=1:1}
+
+### De un intervalo de confianza
+En cuántas muestras repetidas contiene el valor verdadero. Habla de un parámetro y se estudia con simulación.
+
+|||
+
+### De una predicción
+Cuántos nacimientos nuevos caen donde el modelo dijo. Habla de casos y se cuenta en datos nuevos.
+
+???
+El 77,5 % de hace un rato era de la primera clase; lo que sigue es de la segunda, y es el tema del capítulo 15. Transición: el programa.
 
 ## La evaluación son dos cuentas sobre datos nuevos
 
@@ -898,32 +867,7 @@ Revisar esa región, simplificar la base o ajustar en conjunto. No ordenar los v
 :::
 
 ???
-Relacionar con el extremo de las 24 semanas. Transición: el otro camino, sin cuantiles.
-
-## El atajo normal resta 1,28 desviaciones a la media del GAM
-
-```r GAM con error normal
-g <- gam(peso ~ s(semanas) + s(edad_madre) + s(imc) + sexo +
-           fuma + hipertension + primero, data = e, method = "REML")
-q_gam <- predict(g, p) + qnorm(0.1) * sqrt(g$sig2)
-```
-
-- Supone errores normales y con la misma dispersión en todas partes
-
-???
-qnorm(0,1) es −1,28. Se compara caso a caso con la regresión cuantil. Transición: las diferencias.
-
-## Las diferencias de pérdida incluyen el cero {fuente="Bootstrap de los casos de «prueba», 10 000 remuestras"}
-
-| Comparación | Diferencia (g) | IC 95 % |
-|---|---:|---|
-| Recta − spline | 0,14 | −0,53 a 0,80 |
-| GAM normal − spline | 0,05 | −0,72 a 0,78 |
-
-Pérdidas: 66,54 (recta), 66,41 (spline) y 66,46 (GAM normal).
-
-???
-Positiva quiere decir que gana el spline. El GAM normal deja 8,5 % por debajo; el spline 9,7 %, con intervalo de 8,4 a 11,0 %. Transición: la conclusión.
+Relacionar con el extremo de las 24 semanas. Transición: cómo informar cuál predice mejor.
 
 ## Recta menos spline: 0,14 g, IC −0,53 a 0,80. ¿Cómo se informa? {.pregunta etiqueta="Pregunta para la clase"}
 
@@ -939,7 +883,7 @@ El intervalo admite diferencias a favor de cualquiera de los dos. Transición: c
 Se justifica cuando la dispersión o la forma cambian con las variables, o no se quiere suponerlas.
 
 ???
-En p10 estos datos no separan los tres métodos. Transición: auditar.
+En p10 estos datos tampoco la separan de un GAM con error normal (la media del GAM menos 1,28 desviaciones); la comparación está plegada en el capítulo. Transición: auditar.
 
 ## Este programa dice «a igual edad gestacional». ¿Lo es? {.pregunta etiqueta="R3 · Audita a la IA"}
 
@@ -976,9 +920,9 @@ Transición: cerrar.
 
 ## El promedio va con un GAM; la cola, con cuantiles {.cierre}
 
-- La penalización decide cuánta flexibilidad se usa; los gle la miden
+- La penalización cobra por doblarse; los gle miden cuánta flexibilidad quedó
 - Un GAM suma curvas centradas y no inventa interacciones
-- El percentil con semanas y sin ellas responden preguntas distintas
+- Un percentil sale de cobrar distinto cada lado; con semanas y sin ellas responde preguntas distintas
 - Se comprueba en datos nuevos, por grupos, y se revisan los cruces
 - Para la próxima clase: Taller 13
 

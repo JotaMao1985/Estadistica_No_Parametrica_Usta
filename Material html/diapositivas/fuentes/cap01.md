@@ -3,27 +3,36 @@ modulo: ../../01_ENP_Escalas_rangos_y_supuestos.html
 salida: ../01_ENP_Escalas_rangos_y_supuestos.html
 agenda: si
 asignatura: Estadística No Paramétrica
-duracion: 90
+duracion: 175
 ---
 
 <!--
-  Capítulo 1 · Escalas, rangos y supuestos. Solo lo que el capítulo marca «en clase»:
-  secciones 1 a 5, sin laboratorios, retos R7 ni la comparación de funciones.
-  90 minutos de exposición de las 3 horas.
+  Capítulo 1 · Escalas, rangos y supuestos. Las 3 horas, con el reparto que marca la portada del capítulo:
+  portada (10 minutos) y secciones 1 (25), 2 (25), 3 (30), 4 (40) y 5 (45), y 5 para preguntas.
+  La sección 6, los laboratorios, los retos R7 y lo plegado no se proyectan.
 
   El arco:
-  · La pregunta: la hoja de cálculo promedia cualquier columna. ¿Qué se puede afirmar de verdad?
-  · Lo que hace falta: la escala (1), lo que aún se supone (2), los rangos (3), contar éxitos (4)
-    y contar signos (5).
+  · La pregunta: siete personas pasan los 10 minutos prometidos y la prueba t no lo ve.
+  · Lo que hace falta: la escala (1), qué se gana y qué se sigue suponiendo (2), los rangos (3),
+    contar éxitos (4) y contar signos (5).
   · La respuesta: lo que la escala y el diseño permiten, con tamaño, incertidumbre y población.
 -->
 
-## ¿Tiene sentido todo lo que se puede calcular con un número? {.gancho etiqueta="La pregunta de hoy"}
+## Las siete pasaron de 10 minutos y la prueba no lo ve. ¿Por qué? {.gancho etiqueta="La pregunta de hoy"}
 
-El sexo como 1 y 2, el dolor como 1, 2 y 3: el programa promedia y no protesta.
+Esperas: 11, 12, 12, 13, 14, 15 y 90 minutos. Prueba t contra 10: p-valor 0,26.
 
 ???
-Pedir un ejemplo de promedio sin sentido y anotarlo en el tablero; el cierre vuelve a él. Transición: un caso donde el promedio decide quién está peor.
+Recoger explicaciones antes de seguir: suele salir el 90. La media es 23,9 y la desviación 29,2. Transición: contemos.
+
+## Contando, el p-valor es 2 de 128 {fuente="Datos ilustrativos"}
+
+- Si lo corriente fuera 10 minutos, cada persona caería arriba o abajo como una moneda
+- 128 resultados posibles; las siete del mismo lado, solo 2
+- p-valor **0,016** · 7 de 7 por encima (IC 95 %: 59 a 100 %) · mediana 13
+
+???
+La t habla del promedio y el conteo de la mitad de la gente: no preguntan lo mismo. Si importan los minutos totales, el promedio es la cifra. Transición: antes de contar, qué se puede hacer con cada tipo de número.
 
 # Escalas de medida {seccion=sec1}
 
@@ -105,18 +114,6 @@ El Apgar informa el estado del recién nacido. Transición: si no se promedia, �
 
 > Si no se supone normalidad, ¿qué se sigue suponiendo?
 
-## No paramétrico: sin suponer una familia de pocos parámetros {fuente="Conover (1999), pp. 116 y 118; Wasserman (2006), p. 1"}
-
-::: definicion
-Sirve para datos nominales u ordinales, o para datos numéricos sin suponer que su distribución es de una familia como la normal.
-:::
-
-- Se siguen pidiendo otras cosas, como una muestra aleatoria.
-- La idea: inferir suponiendo lo menos posible.
-
-???
-Advertir que una definición precisa es difícil. «Libre de distribución» se refiere al estadístico bajo la nula. Transición: qué pide cada prueba.
-
 ## Todas piden observaciones independientes {fuente="Conover (1999), pp. 124, 157-158, 353 y 272-276"}
 
 | Prueba | ¿Normal? | Escala | Además |
@@ -129,6 +126,19 @@ Advertir que una definición precisa es difícil. «Libre de distribución» se 
 
 ???
 Las dos últimas filas son un adelanto. No pedir normalidad no garantiza ganar: con colas livianas la t suele tener igual o mayor potencia (capítulo 6). Transición: un caso.
+
+## Contar protege ante datos raros y pierde las distancias {fuente="Datos ilustrativos"}
+
+::: tarjetas {columnas=2}
+### Se gana
+Con el 90, la t queda sin conclusión (p-valor 0,26). El conteo da 0,016.
+
+### Se pierde
+Con 11, 12, 12, 13 y 14, la t da 0,009. El conteo da 0,063 y con cinco datos no puede bajar de ahí.
+:::
+
+???
+32 resultados posibles, 2 extremos. La t llega más lejos porque usa las distancias y supone normalidad. Con colas livianas suele tener igual o mayor potencia (capítulo 6). Transición: lo que no se quita.
 
 ## No paramétrico supone menos, no nada {.idea}
 
@@ -168,6 +178,28 @@ Población objetivo frente a muestreada. Los datos del curso son el registro de 
 
 > Si cada dato se cambia por su puesto, ¿qué se conserva y qué se pierde?
 
+## ¿Qué rangos tienen 5, 8, 8, 8, 11 y 40, y cuánto suman? {.pregunta etiqueta="R1 · Traza"}
+
+Escriba los seis rangos antes de ver la respuesta.
+
+::: respuesta
+1, 3, 3, 3, 5 y 6. Suman 21, que es 6 · 7 / 2.
+:::
+
+???
+Los tres ochos ocupan los puestos 2, 3 y 4. Transición: qué se ganó y qué se perdió.
+
+## Tiempos 3, 7, 7, 9, 12, 12, 12 y 30: ¿qué puesto recibe cada uno? {.pregunta etiqueta="A mano"}
+
+Numere los puestos del 1 al 8. ¿Qué hace con los repetidos?
+
+::: respuesta
+1; 2,5; 2,5; 4; 6; 6; 6; 8. Los iguales reciben el promedio de sus puestos, y la suma sigue siendo 36.
+:::
+
+???
+En el tablero: puestos 2 y 3 para los sietes; 5, 6 y 7 para los doces. Cuatro parejas de 9 dan 36. Transición: la regla.
+
 ## Alguien esperó 21 minutos y se anotó 210. ¿Qué cambia: la media, la mediana o su puesto? {.pregunta etiqueta="R2 · Predecir"}
 
 Son siete personas que esperaron entre 12 y 21 minutos.
@@ -178,15 +210,6 @@ La media pasa de 17 a 44 minutos. El puesto no cambia: sigue siendo el último.
 
 ???
 El laboratorio R9 del material deja mover el dato. Transición: ese puesto es el rango.
-
-## El rango es el puesto, y los empates se promedian {fuente="Conover (1999), p. 272"}
-
-Tiempos **3, 7, 7, 9, 12, 12, 12, 30**: los sietes reciben 2,5 y los doces, 6.
-
-$$\sum_{i=1}^{n}R_i=\frac{n(n+1)}{2}$$
-
-???
-Hacerlo en el tablero: puestos 2 y 3 para los sietes; 5, 6 y 7 para los doces. La suma no cambia al promediar. Transición: en R.
 
 ## En R y en Python, los empates salen promediados
 
@@ -206,16 +229,14 @@ cat("¿Cambian al tomar logaritmos?", cambian, "\n")
 ???
 En Python es scipy.stats.rankdata. Transición: ahora a mano, ustedes.
 
-## ¿Qué rangos tienen 5, 8, 8, 8, 11 y 40, y cuánto suman? {.pregunta etiqueta="R1 · Traza"}
+## El rango es el puesto, y los empates se promedian {fuente="Conover (1999), p. 272"}
 
-Escriba los seis rangos antes de ver la respuesta.
+Tiempos **3, 7, 7, 9, 12, 12, 12, 30**: los sietes reciben 2,5 y los doces, 6.
 
-::: respuesta
-1, 3, 3, 3, 5 y 6. Suman 21, que es 6 · 7 / 2.
-:::
+$$\sum_{i=1}^{n}R_i=\frac{n(n+1)}{2}$$
 
 ???
-Los tres ochos ocupan los puestos 2, 3 y 4. Transición: qué se ganó y qué se perdió.
+Hacerlo en el tablero: puestos 2 y 3 para los sietes; 5, 6 y 7 para los doces. La suma no cambia al promediar. Transición: qué se gana y qué se pierde con el cambio.
 
 ## Los rangos guardan el orden y pierden la distancia
 
@@ -230,7 +251,7 @@ La distancia: esperar 30 o 300 minutos da el mismo rango al último.
 > Es una pérdida cuando la distancia es la pregunta.
 
 ???
-Ejemplo de pérdida: el total de minutos que costó el turno. Preguntar qué transformación sí cambia los rangos: 1/x con valores positivos. Transición: antes de rangos, contemos.
+Ejemplo de pérdida: el total de minutos que costó el turno. Preguntar qué transformación sí cambia los rangos: 1/x con valores positivos. Transición: con los rangos vistos, ahora contemos.
 
 # La prueba binomial {seccion=sec4}
 
@@ -246,21 +267,39 @@ $$P(S=k)=\binom{n}{k}p_0^{\,k}(1-p_0)^{n-k}$$
 ???
 El valor p₀ se fija antes de mirar. Con p₀ = 1/2 la distribución es simétrica y coincide con lo que imprimen R y SciPy; el capítulo 2 vuelve sobre esto. Transición: a mano.
 
-## Ocho éxitos en diez intentos dan p = 0,109 {columnas=1:1}
+## Una moneda cae cara 8 veces de 10. ¿Está cargada? {.pregunta etiqueta="Contar"}
 
-- Cola de 8 o más: 45 + 10 + 1 = 56
-- Secuencias posibles: 1024
-- Dos colas: 112 / 1024 = **0,109**
+Con una moneda justa hay 1024 listas de diez lanzamientos.
+
+::: respuesta
+8 o más caras: 45 + 10 + 1 = 56 listas. Con el otro lado, 112 de 1024: p-valor 0,109. No se rechaza.
+:::
+
+???
+Hipótesis nula: probabilidad 1/2 y lanzamientos independientes. No rechazar no prueba que sea justa. Transición: la figura.
+
+## Los resultados tan extremos como 8 caras suman 112 listas {.plena fuente="Elaboración propia"}
+
+![Número de listas según el número de caras](../recursos/cap01/fig-caras.json){alto=440}
+
+???
+Señalar las dos colas. Transición: 112 de 1024 es el p-valor; falta el tamaño y su intervalo.
+
+## Ocho de diez: 80 % de éxitos, de 44 a 97 % {columnas=1:1}
+
+- p-valor 0,109: no se rechaza 1/2
+- Efecto: 30 puntos sobre 50 %
+- Intervalo muy ancho: son diez casos
 
 |||
 
 ```r Ocho de diez
 n <- 10; exitos <- 8
-cola <- sum(choose(n, exitos:n)) / 2^n
-2 * cola
+prueba <- binom.test(exitos, n, p = 0.5)
+prueba$p.value
 #> [1] 0.109375
-binom.test(exitos, n, p = 0.5)$p.value
-#> [1] 0.109375
+round(100 * prueba$conf.int[1:2])
+#> [1] 44 97
 ```
 
 ???
@@ -275,8 +314,8 @@ cat(sprintf("Proporción: %.2f %%\n", 100 * prueba$estimate))
 ic <- 100 * prueba$conf.int
 cat(sprintf("IC 95 %%: %.2f a %.2f\n", ic[1], ic[2]))
 #> IC 95 %: 51.14 a 51.43
-cat(sprintf("p = %.2g\n", prueba$p.value))
-#> p = 2e-67
+cat(sprintf("p-valor = %.2g\n", prueba$p.value))
+#> p-valor = 2e-67
 ```
 
 ???
@@ -301,21 +340,6 @@ La B, que da la cifra y su margen. «Muy» traduce un p-valor pequeño y el lect
 ???
 Volver a la periodista y su editor. Transición: ¿y si los casos no son independientes?
 
-## 40 pacientes califican 5 sesiones cada uno. ¿Sirve binom.test con 128 de 200? {.pregunta etiqueta="R3 · Audite a la IA"}
-
-```r Lo que escribió la IA
-exitos <- sum(mejoro)         # 128
-sesiones <- length(mejoro)    # 200
-prueba <- binom.test(exitos, sesiones, p = 0.5)
-```
-
-::: respuesta
-No: dependencia ignorada. Las 200 sesiones vienen de 40 personas; habría que definir un resultado por paciente.
-:::
-
-???
-El intervalo sale más estrecho y el p-valor más pequeño de lo que justifican 40 personas. Transición: la binomial también sirve para una mediana.
-
 # La prueba del signo {seccion=sec5}
 
 > ¿Se puede decir algo sobre la mediana usando solo quién quedó arriba y quién abajo?
@@ -339,7 +363,22 @@ Un «más», nueve «menos» y dos empates: n = 10. p = 2 · 11/1024 = 0,0215.
 :::
 
 ???
-Datos ilustrativos. Transición: ahora 60 madres reales.
+Datos ilustrativos. De las 10 que no están en 8, solo 1 la supera (10 %; IC 95 %: 0,3 a 44,5). Transición: la regla.
+
+## 40 pacientes califican 5 sesiones cada uno. ¿Sirve binom.test con 128 de 200? {.pregunta etiqueta="R3 · Audite a la IA"}
+
+```r Lo que escribió la IA
+exitos <- sum(mejoro)         # 128
+sesiones <- length(mejoro)    # 200
+prueba <- binom.test(exitos, sesiones, p = 0.5)
+```
+
+::: respuesta
+No: dependencia ignorada. Las 200 sesiones vienen de 40 personas; habría que definir un resultado por paciente.
+:::
+
+???
+El intervalo sale más estrecho y el p-valor más pequeño de lo que justifican 40 personas. Transición: la binomial también sirve para una mediana.
 
 ## La mayoría de las 60 madres quedó por debajo de ocho {.plena fuente="DANE, Estadísticas Vitales 2024; muestra de 60 madres, régimen subsidiado"}
 
@@ -348,14 +387,14 @@ Datos ilustrativos. Transición: ahora 60 madres reales.
 ???
 La OMS recomienda un mínimo de ocho contactos; no se afirma que consulta y contacto sean lo mismo. Cada fila del registro es un nacido vivo. Transición: la prueba.
 
-## 41 por debajo, 9 en 8 y 10 por encima: p = 0,000015
+## 41 por debajo, 9 en 8 y 10 por encima: p-valor 0,000015
 
 ```r Prueba del signo y su efecto {resaltar=3}
 # x: consultas de las 60 madres
 arriba <- sum(x > 8); abajo <- sum(x < 8)
 prueba <- binom.test(arriba, arriba + abajo)
-cat(sprintf("p = %.2g\n", prueba$p.value))
-#> p = 1.5e-05
+cat(sprintf("p-valor = %.2g\n", prueba$p.value))
+#> p-valor = 1.5e-05
 ic <- 100 * prueba$conf.int
 cat(sprintf("Sin empates, por encima: %.1f %% (IC 95 %%: %.1f a %.1f)\n",
             100 * prueba$estimate, ic[1], ic[2]))
@@ -380,14 +419,15 @@ Para contrastar la mediana contando los empates está la prueba de cuantiles (Co
 
 - Se ordenan los 60 datos
 - Extremos: los puestos 22 y 39, según Bin(60, 1/2)
-- Cobertura de al menos **97,3 %**: con puestos enteros no sale 95 % justo
+- Cada lado falla con probabilidad 0,0137: cobertura de al menos **97,3 %**
+- Con 23 y 38 bajaría a 94,8 %: no alcanza
 
 ???
 Los datos en esos puestos son 5 y 7. La cobertura es la probabilidad de que un intervalo así contenga la mediana de la población. Transición: armar la frase completa.
 
 ## La frase completa lleva efecto, incertidumbre y población
 
-> La mediana de consultas en la muestra fue 6 (de 5 a 7, nivel 97,3 %). Por debajo de 8 quedó el 68 % de las madres, en 8 el 15 % y por encima el 17 % (prueba del signo, p = 0,000015).
+> La mediana de consultas en la muestra fue 6 (de 5 a 7, nivel 97,3 %). Por debajo de 8 quedó el 68 % de las madres, en 8 el 15 % y por encima el 17 % (prueba del signo, p-valor = 0,000015).
 
 Habla de las madres subsidiadas del registro de 2024, de donde salió el sorteo.
 
@@ -421,6 +461,7 @@ Es el ejercicio R5. Transición: volver a la pregunta del principio.
 - No todo lo que se calcula significa algo: manda la escala
 - No paramétrico supone menos, no nada
 - Los rangos guardan el orden y pierden la distancia
+- Un p-valor se puede contar, y va con tamaño e intervalo
 - Binomial para una proporción; signo para quién queda arriba y abajo
 - Toda conclusión dice tamaño, incertidumbre y población
 

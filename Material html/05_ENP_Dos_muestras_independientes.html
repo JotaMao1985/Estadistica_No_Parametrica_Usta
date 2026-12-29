@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3503,6 +3662,7 @@ termino    <- c(8, 8, 9, 9, 10)
 rangos <- rank(c(pretermino, termino))          # rango medio en los empates
 W <- sum(rangos[1:4])                           # suma de rangos
 U <- W - 4 * 5 / 2                              # se le resta el mínimo posible
+# outer compara cada pretérmino con cada nacido a término: 1 si gana, 0.5 si empata
 pares <- outer(pretermino, termino, function(x, y) (x > y) + 0.5 * (x == y))
 
 cat("W =", W, "  U =", U, "  contando pares =", sum(pares), "\\n")
@@ -3518,7 +3678,7 @@ termino = np.array([8, 8, 9, 9, 10])
 rangos = rankdata(np.concatenate([pretermino, termino]))   # rango medio en los empates
 W = rangos[:4].sum()                                       # suma de rangos
 U = W - 4 * 5 / 2                                          # se le resta el mínimo posible
-x, y = pretermino[:, None], termino[None, :]
+x, y = pretermino[:, None], termino[None, :]                # todos contra todos
 pares = (x > y) + 0.5 * (x == y)
 
 print(f"W = {W:g}   U = {U:g}   contando pares = {pares.sum():g}")
@@ -3531,7 +3691,7 @@ print(f"mannwhitneyu devuelve: {mannwhitneyu(pretermino, termino).statistic:g}")
             r: `rangos <- rank(c(6, 7, 7, 8, 8, 8, 9, 9, 10))
 obs    <- sum(rangos[1:4])
 
-nula <- combn(9, 4, function(i) sum(rangos[i]))      # todos los repartos posibles
+nula <- combn(9, 4, function(i) sum(rangos[i]))      # la W de cada forma de elegir 4 puestos de 9
 extremos <- sum(abs(nula - mean(nula)) >= abs(obs - mean(nula)))
 cat(sprintf("p exacto = %d/%d = %.4f\\n", extremos, length(nula), extremos / length(nula)))
 #> p exacto = 6/126 = 0.0476`,
@@ -3643,6 +3803,7 @@ print(f"Por defecto:       p = {ks.pvalue:.3f}")
 #> Por defecto:       p = 0.291
 
 total, B = conteo_pre + conteo_ter, 100_000          # permutar las etiquetas B veces
+# cada fila: cuántos de cada puntaje caen, al azar, en un primer grupo de 150
 grupo1 = np.random.default_rng(2027).multivariate_hypergeometric(total, 150, size=B)
 D = np.abs(np.cumsum(grupo1 - (total - grupo1), axis=1) / 150).max(axis=1)
 p = np.mean(D >= ks.statistic - 1e-9)
@@ -3818,6 +3979,19 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                     También es suponer que pasar de 6 a 7 vale lo mismo que pasar de 9 a 10.
                 </Motivacion>
 
+                <RutaEsencial clase={5} autonomas={7}
+                    llevarse={[
+                        'U cuenta las parejas que gana un grupo, con medio punto por empate. Su distribución nula sale de repartir las etiquetas de todas las formas posibles.',
+                        'Mann-Whitney pregunta qué grupo tiende a ganar, no si las medianas difieren. A = U/(mn), con su intervalo, dice cuánto.',
+                        'La prueba se elige por la pregunta: quién gana (Mann-Whitney), si difieren en algo (Kolmogorov-Smirnov) o cuál varía más (una prueba de escala).',
+                    ]}
+                    primera="secciones 1 a 6 y, de la 7, la auditoría a la IA (R3) y «Cuando los datos son casi todos». Lo que está plegado puede esperar."
+                    minutos="secciones 1 (30 minutos), 2 (75), 3 (40), 4 (50), 5 (40), 6 (30) y 7 (35), ejercicios y laboratorios incluidos."
+                    despues="el ejercicio R5, los retos, el cuestionario y los plegables que le interesen."
+                />
+
+                <Cuadernos num="05" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Calcular a mano <em>W</em> y <em>U</em>, y construir su distribución nula.</li>
@@ -3836,15 +4010,6 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                     { title: 'Otras diferencias', desc: 'Distribución completa y escala' },
                     { title: 'Auditoría', desc: 'Un informe escrito por una IA' },
                 ]} />
-
-                <Box type="info" label="Cómo repartir las 5 horas">
-                    En clase: secciones 1 a 6 y el caso central de la 7. Como trabajo independiente: la
-                    deducción de la varianza (sección 2), los datos masivos con su laboratorio (sección 7) y el
-                    cuestionario.
-                </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. En el taller el nivel sube." />
 
                 <Box type="info" label="Qué se necesita de antes">
                     La idea de permutar etiquetas (capítulo 2) y la de rango (capítulo 1). Si las
@@ -3872,10 +4037,10 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                 <>
                     <Motivacion icon="fa-baby"
                         gancho="Si la escala solo ordena, ¿qué parte de la comparación depende de los datos y qué parte de los números que alguien eligió?">
-                        Dos analistas reciben el mismo archivo. Una usa el puntaje como viene; la otra lo
-                        pasa a logaritmos porque «se ve mejor». Ninguna cambió el orden de un solo recién
-                        nacido. Ambas corren la prueba t, llegan a p-valores distintos y discuten toda la
-                        mañana sobre cuál es el bueno. Ninguna de las dos calculó mal.
+                        De 150 nacidos antes de tiempo y 150 nacidos a término, la mediana del Apgar al
+                        minuto es 9 en los dos grupos. Pero 9,3 % de los primeros y 2,7 % de los segundos
+                        tienen 7 o menos. Y si el puntaje se escribe en otra escala, sin cambiar el orden
+                        de un solo recién nacido, el p-valor de la prueba t va de 0,004 a 0,08.
                     </Motivacion>
 
                     <h3>Los datos</h3>
@@ -3909,7 +4074,8 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                         En una <Termino def="Escala en la que los valores se pueden ordenar, pero la distancia entre ellos no tiene un significado fijo.">escala ordinal</Termino>,
                         cualquier recodificación que respete el orden es igual de legítima. La prueba t sí cambia con la recodificación:
                     </p>
-                    <CodeTabs titulo="Los mismos nacidos, tres maneras de escribir el puntaje" bloques={COD_RECODIFICA} />
+                    <CodeTabs titulo="Los mismos nacidos, tres maneras de escribir el puntaje" bloques={COD_RECODIFICA}
+                        nota="La prueba t es la de Welch, que no supone varianzas iguales: R la usa por defecto y en Python se pide con equal_var=False." />
                     <p>
                         El p-valor de la t va de 0,004 a 0,08 sin que haya cambiado un solo dato. El de los
                         rangos no se mueve, porque depende solo del orden. Con 150 casos por grupo la t no
@@ -3953,30 +4119,30 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                     hacer completa, sin fórmulas ni tablas.
                 </Motivacion>
 
-                <h3>De valores a rangos</h3>
+                <h3>U: las parejas que gana un grupo</h3>
                 <p>
-                    Los nueve puntajes son 6, 7, 7, 8 (pretérmino) y 8, 8, 9, 9, 10 (a término). Se juntan las dos muestras, se ordenan y a cada valor se le asigna su puesto. Los
-                    empatados comparten el <Termino def="Promedio de las posiciones que ocuparían los valores empatados si se pudieran ordenar.">rango medio</Termino>.
-                    Con <em>m</em> casos en el primer grupo y <em>n</em> en el segundo, la suma de rangos
-                    del primero es:
+                    Ponga cada caso de un grupo frente a cada caso del otro. Cada pareja reparte un punto:
+                    se lo lleva quien tiene el valor mayor y, si empatan, medio para cada uno. La suma
+                    de los puntos de un grupo se llama <em>U</em>. Con <em>m</em> casos en un grupo
+                    y <em>n</em> en el otro hay <em>mn</em> parejas, así que <em>U</em> va de 0
+                    a <em>mn</em>. Un caso pequeño: el grupo A tiene un 7 y un 9, y el grupo B, un 8,
+                    un 9 y un 10. Estos son los puntos de A en las seis parejas:
                 </p>
-                <Eq>{'$$W=\\sum_{i=1}^{m}R_i,\\qquad U=W-\\frac{m(m+1)}{2}$$'}</Eq>
+                <TablaResultados
+                    titulo="Las 2 × 3 parejas, vistas desde el grupo A"
+                    columnas={['Caso de A', 'frente al 8', 'frente al 9', 'frente al 10', 'Puntos']}
+                    filas={[
+                        { celdas: ['7', '0', '0', '0', '0'] },
+                        { celdas: ['9', '1', '0,5', '0', '1,5'] },
+                    ]}
+                    nota="Datos ilustrativos. U del grupo A = 0 + 1,5 = 1,5, de 6 puntos en juego."
+                />
                 <p>
-                    <em>U</em> tiene una lectura directa: es el número de parejas, una de cada grupo, en
-                    las que gana el primero, contando medio punto por empate. Hay <em>mn</em> parejas,
-                    así que <em>U</em> va de 0 a <em>mn</em>.
+                    Ahora cuente usted, con nueve recién nacidos.
                 </p>
-                <CodeTabs titulo="W y U, por dos caminos" bloques={COD_U}
-                    nota="Datos ilustrativos, inventados para poder seguir la cuenta a mano." />
-                <Box type="warn" label="Un nombre, dos cantidades">
-                    La literatura no es unánime: hay quien llama <em>W</em> a la suma de rangos y quien le
-                    resta el mínimo. R resta <Cita k="rcore2026" loc="wilcox.test, sec. Note" />. Por
-                    eso el programa imprime W = 11 en la primera salida y 1 en la segunda. En este curso, <em>W</em> es la suma y <em>U</em>, la resta.
-                </Box>
-
                 <TablaTraza
                     titulo="R1 · Cuente las parejas"
-                    enunciado={<>Para cada pretérmino, cuente a cuántos de los cinco nacidos a término (8, 8, 9, 9, 10) supera y con cuántos empata. Su aporte a <em>U</em> es lo primero más la mitad de lo segundo.</>}
+                    enunciado={<>Pretérminos: 6, 7, 7, 8. Para cada uno, cuente a cuántos de los cinco nacidos a término (8, 8, 9, 9, 10) supera y con cuántos empata. Su aporte a <em>U</em> es lo primero más la mitad de lo segundo.</>}
                     codigo={COD_TRAZA_U}
                     columnas={[
                         { clave: 'x', titulo: 'Pretérmino' },
@@ -3995,12 +4161,66 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                     pista="De 20 parejas posibles, casi todas las gana el grupo a término. Los empates solo pueden aparecer donde los dos grupos comparten un puntaje."
                 />
 
-                <h3>La distribución nula</h3>
+                <h3>W: la misma cuenta por rangos</h3>
                 <p>
-                    Si los dos grupos vinieran de la misma distribución, todos los arreglos de las
+                    Comparar todos contra todos cansa cuando hay muchos datos. El atajo son los rangos:
+                    se juntan las dos muestras, se ordenan y a cada valor se le asigna su puesto. Los
+                    empatados comparten el <Termino def="Promedio de las posiciones que ocuparían los valores empatados si se pudieran ordenar.">rango medio</Termino>.
+                    En el caso pequeño, 7, 8, 9, 9 y 10 reciben 1, 2, 3,5, 3,5 y 5. La suma de rangos
+                    del grupo A se llama <em>W</em> y vale 1 + 3,5 = 4,5.
+                </p>
+                <Eq>{'$$W=\\sum_{i=1}^{m}R_i,\\qquad U=W-\\frac{m(m+1)}{2}$$'}</Eq>
+                <p>
+                    ¿Por qué se resta <em>m</em>(<em>m</em> + 1)/2? El rango de un caso cuenta cuántos
+                    quedan por debajo de él, y en esa cuenta entran también los de su propio grupo. Esa
+                    parte suma siempre 1 + 2 + … + <em>m</em>, pase lo que pase: es la <em>W</em> más
+                    pequeña posible. Lo que sobra son los puntos ganados al otro grupo. En el caso
+                    pequeño, 4,5 − 3 = 1,5, la misma <em>U</em> de la tabla.
+                </p>
+                <CodeTabs titulo="W y U, por dos caminos" bloques={COD_U}
+                    nota="Datos ilustrativos, inventados para poder seguir la cuenta a mano." />
+                <Box type="warn" label="Un nombre, dos cantidades">
+                    La literatura no es unánime: hay quien llama <em>W</em> a la suma de rangos y quien le
+                    resta el mínimo. R resta <Cita k="rcore2026" loc="wilcox.test, sec. Note" />. Por
+                    eso el programa imprime W = 11 en la primera salida y 1 en la segunda. En este curso, <em>W</em> es la suma y <em>U</em>, la resta.
+                </Box>
+
+                <h3>La distribución nula, contada a mano</h3>
+                <p>
+                    ¿Cuándo una <em>U</em> es tan baja, o tan alta, que sorprende? Depende de lo que podría salir por puro azar. Si los dos grupos vinieran de la misma distribución, todos los arreglos de las
                     etiquetas en la muestra ordenada serían igual de probables. Ese es el principio de
-                    muchas pruebas de rangos <Cita k="conover1999" loc="pp. 279-280" />. Con nueve casos
-                    hay 126 maneras de elegir cuáles cuatro son los pretérmino.
+                    muchas pruebas de rangos <Cita k="conover1999" loc="pp. 279-280" />.
+                </p>
+                <p>
+                    Cuéntelo con cinco casos sin empates. Ocupan los puestos 1 a 5 y dos de ellos llevan
+                    la etiqueta A. Hay 10 maneras de escoger esos dos puestos, y
+                    en cada una <em>U</em> = <em>W</em> − 3:
+                </p>
+                <TablaResultados
+                    titulo="Los 10 repartos de 2 etiquetas A en 5 puestos"
+                    columnas={['U', 'Puestos de A', 'Repartos']}
+                    filas={[
+                        { celdas: ['0', '1 y 2', '1'] },
+                        { celdas: ['1', '1 y 3', '1'] },
+                        { celdas: ['2', '1 y 4 · 2 y 3', '2'] },
+                        { celdas: ['3', '1 y 5 · 2 y 4', '2'] },
+                        { celdas: ['4', '2 y 5 · 3 y 4', '2'] },
+                        { celdas: ['5', '3 y 5', '1'] },
+                        { celdas: ['6', '4 y 5', '1'] },
+                    ]}
+                    nota="Esta es la distribución nula de U con m = 2 y n = 3. Su centro es mn/2 = 3."
+                />
+                <p>
+                    Suponga que A ocupó los puestos 1 y 2, o sea <em>U</em> = 0. El p-valor bilateral es
+                    la proporción de repartos que quedan tan lejos del centro como ese, o más, hacia
+                    cualquiera de los dos lados: <em>U</em> = 0 y <em>U</em> = 6. Son 2 de 10, p = 0,2.
+                    Con dos y tres casos, ni la separación completa baja de 0,2.
+                </p>
+                <p>
+                    Con los nueve recién nacidos la receta es la misma. Hay 126 maneras de elegir cuáles
+                    cuatro son los pretérmino. La <em>W</em> observada es 11 y el centro de <em>W</em>{' '}
+                    es <em>m</em>(<em>m</em> + <em>n</em> + 1)/2 = 20. Tan extremos como el observado son
+                    los repartos con <em>W</em> de 11 o menos, o de 29 o más:
                 </p>
                 <DistribucionNula
                     id="lab-nula"
@@ -4019,9 +4239,19 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                 <h3>Cuando enumerar no alcanza</h3>
                 <p>
                     Con 150 y 150 casos hay demasiados repartos para listarlos uno por uno. Existen algoritmos que
-                    calculan el p-valor exacto sin listarlos, pero lo usual es aproximar con una normal que tenga la
-                    media y la varianza de <em>U</em> bajo la hipótesis nula. A ese p-valor se le llama asintótico.
+                    calculan el p-valor exacto sin listarlos, pero lo usual es aproximar la distribución
+                    de <em>U</em> con una normal. A ese p-valor se le llama asintótico. El centro sigue
+                    siendo <em>mn</em>/2, porque sin diferencia cada grupo gana la mitad de las parejas.
                 </p>
+                <p>
+                    En la muestra, la <em>U</em> del grupo a término es 12 794,5 y el centro,
+                    150 × 150/2 = 11 250. La desviación estándar de <em>U</em> bajo la hipótesis nula,
+                    ya reducida por los empates, es 705,6. La distancia al centro es de 2,19
+                    desviaciones: ese es el valor <em>z</em> que se lleva a la normal, y el p-valor
+                    bilateral es 0,029. R imprime 0,0287 porque además acerca <em>U</em> media unidad al
+                    centro antes de calcular <em>z</em> (corrección de continuidad).
+                </p>
+                <Plegable titulo="la media y la varianza de U, paso a paso">
                 <Derivacion
                     titulo="Media de U y varianza con empates"
                     pasos={[
@@ -4045,6 +4275,7 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                     rangos medios que de verdad se usaron <Cita k="conover1999" loc="p. 273" />. Es la misma
                     corrección, escrita de otra forma.
                 </p>
+                </Plegable>
             </>
         );
 
@@ -4055,21 +4286,42 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
             <>
                 <Motivacion icon="fa-equals"
                     gancho="¿Por qué tres llamados a la misma prueba entregan tres p-valores para los mismos datos?">
-                    Un equipo revisa los mismos nueve datos. Quien usa R reporta 0,048. Quien usa Python
-                    reporta 0,033, y cuando le piden la versión exacta, 0,032. El límite acordado era
-                    0,04. Según el programa, el hallazgo existe o no existe. Nadie se equivocó al
-                    teclear: cada función respondió con una distribución nula distinta, y una de ellas
-                    supone algo que estos datos no cumplen.
+                    Para los mismos nueve datos, R imprime p = 0,048; SciPy, 0,033; y SciPy con la
+                    opción que se llama exacta, 0,032. Con un límite de 0,04 fijado de antemano, dos
+                    cifras rechazan y una no. Nadie se equivocó al teclear: cada llamado usa una
+                    distribución nula distinta, y una de ellas supone algo que estos datos no cumplen.
                 </Motivacion>
 
-                <h3>Qué hace cada función</h3>
+                <h3>Por qué pasa</h3>
                 <p>
-                    Las tablas exactas de Mann-Whitney lo son solo cuando no hay empates; con ellos son
+                    Las tablas de siempre se calcularon para los puestos 1, 2, …, <em>N</em>, sin
+                    repetidos. Con empates los rangos son otros, como el 3,5 repetido del caso pequeño,
+                    y la distribución nula también cambia. Las tablas exactas de Mann-Whitney lo son solo cuando no hay empates; con ellos son
                     aproximadas <Cita k="conover1999" loc="p. 270" />. Lo mismo ocurre dentro de un
                     programa si calcula con la distribución de una muestra sin repetidos.
                 </p>
+                <TablaResultados
+                    titulo="Qué supone cada p-valor"
+                    subtitulo="Los nueve datos ilustrativos, contraste bilateral"
+                    columnas={['Procedimiento', 'p-valor', '¿Respeta los empates?']}
+                    filas={[
+                        { celdas: ['Enumeración · R por defecto · SciPy con PermutationMethod', { v: '0.0476', lee: 'La referencia: 6 de 126 repartos de los rangos que de verdad se observaron.' }, 'Sí'] },
+                        { celdas: ['Aproximación normal · SciPy por defecto', { v: '0.0327', lee: 'Corrige la varianza por los empates, pero con cuatro y cinco casos la normal es una aproximación pobre.' }, 'En la varianza'] },
+                        { celdas: ['SciPy, method="exact"', { v: '0.0317', lee: 'Son 4 de 126 repartos de una muestra sin repetidos, que no es esta.' }, 'No'] },
+                    ]}
+                    nota="Lea siempre el nombre del método que imprime la función, no solo la cifra."
+                />
+
+                <p>
+                    Las dos pestañas de abajo no coinciden por una razón concreta. R, por defecto,
+                    enumera los repartos de los rangos observados. SciPy, por defecto, usa aquí la
+                    normal. Y tanto <span className="inline-code">pwilcox</span> en R como{' '}
+                    <span className="inline-code">method="exact"</span> en SciPy leen la tabla sin
+                    empates, sin avisar.
+                </p>
                 <CodeTabs titulo="La misma prueba, tres p-valores" bloques={COD_DEFECTO}
-                    nota="R 4.6.2 y SciPy 1.18.1." />
+                    nota="R 4.6.2 y SciPy 1.18.1. PermutationMethod(n_resamples=np.inf) recorre todos los repartos; exact = FALSE pide la normal; pwilcox es la tabla sin empates." />
+                <Plegable titulo="lo que dice la documentación de cada función" tipo="programa">
                 <ul>
                     <li>
                         <strong>R 4.6.2</strong> hace inferencia exacta condicional a los rangos observados
@@ -4085,17 +4337,18 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                         había empates <Cita k="kloke2014" loc="p. 55" />. Un script antiguo puede dar hoy otro resultado.
                     </li>
                 </ul>
-                <TablaResultados
-                    titulo="Qué supone cada p-valor"
-                    subtitulo="Los nueve datos ilustrativos, contraste bilateral"
-                    columnas={['Procedimiento', 'p-valor', '¿Respeta los empates?']}
-                    filas={[
-                        { celdas: ['Enumeración · R por defecto · SciPy con PermutationMethod', { v: '0.0476', lee: 'La referencia: 6 de 126 repartos de los rangos que de verdad se observaron.' }, 'Sí'] },
-                        { celdas: ['Aproximación normal · SciPy por defecto', { v: '0.0327', lee: 'Corrige la varianza por los empates, pero con cuatro y cinco casos la normal es una aproximación pobre.' }, 'En la varianza'] },
-                        { celdas: ['SciPy, method="exact"', { v: '0.0317', lee: 'Son 4 de 126 repartos de una muestra sin repetidos, que no es esta.' }, 'No'] },
-                    ]}
-                    nota="Lea siempre el nombre del método que imprime la función, no solo la cifra."
-                />
+                <Ejercicio tipo="R2">
+                    <MCQ
+                        pregunta="En SciPy, mannwhitneyu con method=&quot;exact&quot; y datos con empates devuelve un p-valor. ¿Qué describe ese número?"
+                        opciones={[
+                            { texto: 'Los repartos de una muestra sin empates', correcta: true, justificacion: 'Usa la distribución de una muestra sin repetidos. La función no avisa.' },
+                            { texto: 'Los repartos de los rangos observados', correcta: false },
+                            { texto: 'Una aproximación normal con la varianza corregida', correcta: false },
+                            { texto: 'Una simulación con semilla fija', correcta: false },
+                        ]}
+                    />
+                </Ejercicio>
+                </Plegable>
 
                 <h3>Qué hacer en la práctica</h3>
                 <Box type="tip" label="Regla de trabajo del curso">
@@ -4118,7 +4371,7 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
 
                 <Ejercicio tipo="R2">
                     <MCQ
-                        pregunta="Dos muestras de 6 casos cada una, con un puntaje de satisfacción de 1 a 5 y varios empates. En SciPy, ¿qué opción da el p-valor exacto?"
+                        pregunta="Dos muestras de 6 casos cada una, con respuestas de satisfacción de 1 a 5 (una escala tipo Likert) y varios empates. En SciPy, ¿qué opción da el p-valor exacto?"
                         opciones={[
                             { texto: 'PermutationMethod, con todos los repartos posibles', correcta: true, justificacion: 'Son 924 repartos: se recorren todos con los rangos medios observados.' },
                             { texto: 'La opción «exact», pensada para muestras pequeñas', correcta: false },
@@ -4144,6 +4397,19 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                     compara la prueba.
                 </Motivacion>
 
+                <h3>Medianas iguales, parejas desiguales</h3>
+                <p>
+                    Se ve con seis datos. Un grupo X tiene 9, 9 y 10; un grupo Y, 5, 9 y 9. Las dos
+                    medianas son 9. Cuente ahora las nueve parejas desde X: cada 9 de X le gana al 5 y
+                    empata con los dos nueves, así que suma 2 puntos; el 10 le gana a los tres y
+                    suma 3. En total, <em>U</em> = 2 + 2 + 3 = 7 de 9.
+                </p>
+                <p>
+                    La mediana mira solo el dato del medio de cada grupo. <em>U</em> mira todas las
+                    parejas, incluidas las de las colas. Por eso las medianas pueden coincidir mientras un
+                    grupo gana mucho más de lo que pierde.
+                </p>
+
                 <h3>Qué contrasta</h3>
                 <p>
                     La hipótesis nula es que las dos distribuciones son iguales. La alternativa suele
@@ -4151,7 +4417,8 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                     que perder <Cita k="conover1999" loc="p. 274" />. La cantidad que resume esa idea es <em>A</em>. Desde aquí el
                     primer grupo es el de los nacidos a término: <em>X</em> es el puntaje de uno de ellos, <em>Y</em> el
                     de un pretérmino, y <em>U</em> cuenta las parejas que gana el grupo a término. En la sección 2 el
-                    primer grupo era el pretérmino.
+                    primer grupo era el pretérmino; se cambia para que <em>A</em> mayor que 0,5 quiera decir que
+                    gana el grupo a término. En los seis datos de arriba, <em>A</em> = 7/9 = 0,78.
                 </p>
                 <Eq>{'$$A=P(X>Y)+\\tfrac{1}{2}P(X=Y),\\qquad \\hat A=\\frac{U}{mn}$$'}</Eq>
                 <Anatomia
@@ -4164,10 +4431,11 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                     ]}
                 />
                 <p>
-                    Para leer el resultado como una comparación de medias basta un supuesto más: que, si las
+                    Para leer el resultado como una comparación de medianas, o de medias, basta un supuesto más: que, si las
                     distribuciones difieren, difieran solo en un desplazamiento <Cita k="conover1999" loc="p. 276" />. Kloke y McKean lo llaman modelo
                     de localización: una distribución es la otra corrida una constante, y por eso las dos tienen la misma
                     dispersión <Cita k="kloke2014" loc="p. 54" />.
+                    Correr una distribución es sumar la misma cantidad a todos sus valores.
                     Entonces las medianas se corren lo mismo. Un puntaje que termina en 10 y se amontona en 9 no se
                     desplaza: se deforma.
                 </p>
@@ -4187,8 +4455,18 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                 />
 
                 <h3>Cuánto, y con qué incertidumbre</h3>
+                <p>
+                    El intervalo de <em>A</em> se arma así. Cada nacido a término tiene una nota: la
+                    proporción de los 150 pretérmino que supera, con los empates a la mitad.
+                    El promedio de esas 150 notas es <em>A</em>. Lo mismo se puede hacer desde cada
+                    pretérmino. La varianza de cada lista, dividida por 150, mide cuánto cambiaría
+                    <em> A</em> si se sortearan otros casos de ese grupo. Como los dos grupos son
+                    independientes, las dos partes se suman, y su raíz es el error estándar.
+                    El intervalo es <em>A</em> más y menos 1,96 errores estándar. Es una aproximación
+                    normal: con muy pocos casos, o con <em>A</em> cerca de 0 o de 1, no se fíe de ella.
+                </p>
                 <CodeTabs titulo="p-valor, efecto e intervalo" bloques={COD_EFECTO}
-                    nota="El intervalo usa la aproximación normal: la variación de cuánto gana, en promedio, cada caso de un grupo frente a todos los del otro." />
+                    nota="rowMeans da las notas de los nacidos a término y colMeans, las de los pretérmino (en Python, mean por filas y por columnas). ee es el error estándar." />
                 <p>
                     Una redacción completa: «en 57 de cada 100 parejas, contando los empates a la mitad, el
                     nacido a término tiene mayor puntaje (IC 95 %: 51 a 63); p = 0,029». Son tres datos: la
@@ -4274,12 +4552,32 @@ IC 95 %: 0.51 a 0.63
                 <>
                     <Motivacion icon="fa-stairs"
                         gancho="¿Cómo se detecta una diferencia sin decidir antes en qué consiste?">
-                        A una fábrica le cambian un proveedor. Las piezas nuevas miden lo mismo en
-                        promedio, pero salen más de las muy cortas y de las muy largas. La comparación de
-                        rangos no encuentra nada, y tiene razón: ninguna muestra tiende a ganar. La línea
-                        de ensamblaje, mientras tanto, se detiene tres veces al día. La pregunta correcta
-                        no era cuál es mayor, sino si las dos distribuciones son la misma.
+                        A una fábrica le cambian un proveedor. Con 20 piezas de cada uno, las medianas
+                        son 50,05 y 50,00 mm y Mann-Whitney da p = 0,989. Pero del nuevo salen más piezas
+                        muy cortas y muy largas, y la línea de ensamblaje se detiene tres veces al día.
+                        La pregunta correcta no era cuál es mayor, sino si las dos distribuciones son
+                        la misma.
                     </Motivacion>
+
+                    <h3>Cuando nadie gana y aun así son distintos</h3>
+                    <p>
+                        En pequeño: un grupo tiene 1, 2, 9 y 10; el otro, 4, 5, 6 y 7. El primero gana 8 de
+                        las 16 parejas (su 9 y su 10 les ganan a los cuatro), así que <em>A</em> = 0,5 y
+                        Mann-Whitney no ve nada. Mire entonces otra cosa: qué proporción de cada grupo
+                        queda en cada valor o por debajo.
+                    </p>
+                    <TablaResultados
+                        titulo="Proporciones acumuladas de los dos grupos"
+                        columnas={['Hasta el valor', '1, 2, 9, 10', '4, 5, 6, 7', 'Distancia']}
+                        filas={[
+                            { celdas: ['2', '0,50', '0', '0,50'] },
+                            { celdas: ['4', '0,50', '0,25', '0,25'] },
+                            { celdas: ['5', '0,50', '0,50', '0'] },
+                            { celdas: ['7', '0,50', '1', '0,50'] },
+                            { celdas: ['10', '1', '1', '0'] },
+                        ]}
+                        nota="Datos ilustrativos. La mayor distancia es 0,50."
+                    />
 
                     <h3>La mayor distancia vertical</h3>
                     <p>
@@ -4290,7 +4588,9 @@ IC 95 %: 0.51 a 0.63
                     <Eq>{'$$D=\\sup_x\\,|F_m(x)-G_n(x)|$$'}</Eq>
                     <p>
                         <em>F</em> y <em>G</em> son las proporciones acumuladas de cada muestra, y sup indica la
-                        mayor diferencia al recorrer todos los valores de <em>x</em>.
+                        mayor diferencia al recorrer todos los valores de <em>x</em>. Su p-valor se define
+                        como en la sección 2: se reparten las etiquetas y se mira qué proporción de los
+                        repartos da un <em>D</em> igual o mayor que el observado.
                     </p>
                     <ChartFrame id="fig-fda" height="chart-h-360" fuente={{ k: 'dane2024' }}
                         caption="Muestra de 150 nacidos por grupo. La mayor distancia está en el puntaje 8." />
@@ -4346,11 +4646,24 @@ np.abs(np.subtract(F, G))`,
                         nota="La simulación de Python no puede coincidir hasta el último decimal con el cálculo exacto de R: difiere en lo que permite su error de simulación." />
                     <p>
                         De 0,29 a 0,065 sin tocar los datos. El primero usa la distribución continua; el
-                        segundo, los repartos posibles de estos puntajes, empates incluidos. R lo hace
+                        segundo, los repartos posibles de estos puntajes, empates incluidos. Con datos
+                        discretos informe el segundo: en R se pide
+                        con <span className="inline-code">exact = TRUE</span> y en Python se permuta.
+                    </p>
+                    <Plegable titulo="cuándo cada programa calcula exacto" tipo="programa">
+                    <p>
+                        R lo hace
                         por defecto si el producto de los tamaños es menor que
                         10 000 <Cita k="rcore2026" loc="ks.test, sec. Details" />. Aquí es 22 500, y por eso hay
-                        que pedirlo con <span className="inline-code">exact = TRUE</span>.
+                        que pedirlo.
                     </p>
+                    <p>
+                        El 0,291 «por defecto» de Python tampoco respeta los empates:{' '}
+                        <span className="inline-code">ks_2samp</span> calcula ahí la distribución exacta de
+                        datos continuos. El 0,290 de R es la aproximación asintótica de esa misma
+                        distribución.
+                    </p>
+                    </Plegable>
                     <FichaPrueba
                         prueba="Kolmogorov-Smirnov de dos muestras"
                         responde="¿Las dos distribuciones son la misma, sin precisar en qué difieren?"
@@ -4394,18 +4707,35 @@ np.abs(np.subtract(F, G))`,
                         y para verla hay que preguntar por ella.
                     </Motivacion>
 
-                    <h3>Dos pruebas de escala</h3>
+                    <h3>¿Cuál de los dos varía más?</h3>
                     <p>
-                        <strong>Ansari-Bradley</strong> da valores bajos a las observaciones extremas de la
-                        muestra conjunta y altos a las centrales: el grupo más disperso acumula menos. Supone que los dos
-                        grupos comparten la localización; la razón de escalas es el único parámetro que
-                        los separa <Cita k="rcore2026" loc="ansari.test, sec. Details" />.
+                        Kolmogorov-Smirnov responde si dos grupos difieren en algo, pero no dice en qué,
+                        y con pocos datos puede no verlo. Si la pregunta es cuál varía más, hay que mirar
+                        qué tan lejos del centro cae cada grupo.
                     </p>
                     <p>
-                        <strong>Fligner-Killeen</strong>, en la versión de R, resta primero a cada grupo su
-                        mediana y después compara los rangos de las distancias de cada dato a la
-                        mediana de su grupo <Cita k="rcore2026" loc="fligner.test, sec. Details" />. Por eso
-                        tolera que los centros sean distintos.
+                        <strong>Ansari-Bradley</strong> da valores bajos a las observaciones extremas de la
+                        muestra conjunta y altos a las centrales: el grupo más disperso acumula menos.
+                        Con A = 49,9 y 50,1 y B = 48 y 52, el orden es 48, 49,9, 50,1 y 52. Se numera desde
+                        las dos puntas hacia el centro: 1, 2, 2, 1. A suma 4 y B suma 2: B está en los
+                        extremos.
+                    </p>
+                    <p>
+                        La trampa aparece si los centros difieren. Con B = 58 y 62, el orden es 49,9,
+                        50,1, 58 y 62, y cada grupo suma 3: parecen iguales, aunque B varía veinte veces
+                        más. Por eso esta prueba supone que los dos
+                        grupos comparten la localización; lo único que puede separarlos es cuánto más
+                        ancho es uno que el otro, la razón de escalas <Cita k="rcore2026" loc="ansari.test, sec. Details" />.
+                    </p>
+                    <p>
+                        <strong>Fligner-Killeen</strong>, en la versión de R,
+                        mide la distancia de cada dato a la mediana de su propio grupo. Junta las
+                        distancias de los dos grupos, les pone rangos y mira qué grupo acumula los
+                        rangos altos <Cita k="rcore2026" loc="fligner.test, sec. Details" />; el p-valor
+                        sale de una aproximación ji cuadrado. En el
+                        ejemplo, las distancias de A son 0,1 y 0,1 y las de B, 2 y 2, esté B donde esté.
+                        Por eso tolera que los centros sean distintos. Úsela por defecto, y deje
+                        Ansari-Bradley para cuando sepa que los centros coinciden.
                     </p>
                     <ChartFrame id="fig-escala" height="chart-h-320" fuente={{ ilustrativo: true }}
                         caption="Datos ilustrativos: ocho lecturas de cada balanza. Las dos medianas son 50,05." />
@@ -4416,6 +4746,12 @@ np.abs(np.subtract(F, G))`,
                         cuatro gramos: Ansari-Bradley pasa a 1, porque el corrimiento se confunde con la
                         dispersión. Fligner-Killeen da la misma cifra que antes.
                     </p>
+                    <p>
+                        Con datos muy empatados, como el Apgar, las funciones de Ansari-Bradley de R y de
+                        SciPy dan p-valores distintos (0,20 y 0,059) con el mismo estadístico. Fíese del
+                        de R, o permute.
+                    </p>
+                    <Plegable titulo="Ansari-Bradley con empates en SciPy" tipo="programa">
                     <Box type="danger" label="Escala y empates en Python">
                         Con la muestra de Apgar, <span className="inline-code">ansari.test</span> de R da
                         p = 0,20 y <span className="inline-code">scipy.stats.ansari</span>, 0,059, con el
@@ -4423,6 +4759,7 @@ np.abs(np.subtract(F, G))`,
                         pero compara con la media del caso sin empates (11 325 en vez de 12 949,5). Si se invierte el orden
                         de los grupos, su p-valor pasa a 0,0001; el de R no cambia. Con datos muy empatados, use R o permute.
                     </Box>
+                    </Plegable>
                     <Box type="warn" label="Dispersión de un puntaje con techo">
                         En el Apgar, un grupo con peores puntajes también se ve más disperso, porque el otro
                         está apretado contra el 10. Localización y escala quedan mezcladas, y una prueba de
@@ -4502,8 +4839,8 @@ np.abs(np.subtract(F, G))`,
                         lineaCorrecta={{ r: 5, python: 8 }}
                         tipos={TIPOS_ERROR_NP}
                         tipoCorrecto={IDX_ERROR.prueba}
-                        explicacion="La prueba t compara promedios, y el promedio de una escala ordinal depende de los números con que se escribió. En la sección 1, la misma prueba pasó de 0,0039 a 0,0821 al recodificar sin alterar el orden. La frase de los «0,31 puntos» hereda el problema: esos puntos no son una unidad."
-                        impacto="Con rangos, p = 0,029 y A = 0,57 (IC 95 %: 0,51 a 0,63). La dirección coincide, pero la evidencia es más débil que el 0,0058 del informe y el efecto se expresa en parejas, no en puntos."
+                        explicacion="La prueba t compara promedios, y el promedio de una escala ordinal depende de los números con que se escribió. En la sección 1, la misma prueba pasó de 0,0039 a 0,0821 al recodificar sin alterar el orden. Al ejecutarlo, el programa imprime una diferencia de 0,31 puntos y p = 0,0058. Esos «0,31 puntos» heredan el problema: no son una unidad."
+                        impacto="Con rangos, p = 0,029 y A = 0,57 (IC 95 %: 0,51 a 0,63). La dirección coincide, pero la evidencia es más débil que el 0,0058 de la prueba t y el efecto se expresa en parejas, no en puntos."
                     />
                     <Box type="info" label="La t no está prohibida">
                         Si un equipo decide que el promedio del puntaje le sirve y lo declara, con 150 casos
@@ -4683,20 +5020,20 @@ np.abs(np.subtract(F, G))`,
                         ],
                     },
                     {
-                        pregunta: 'En SciPy, mannwhitneyu con method="exact" y datos con empates devuelve un p-valor. ¿Qué describe ese número?',
-                        justificacion: 'Usa la distribución de una muestra sin repetidos. La función no avisa.',
+                        pregunta: 'Un grupo tiene 2 casos y el otro 3, sin empates. Los dos del primero quedan por debajo de los otros tres. ¿Cuánto vale el p-valor bilateral exacto?',
+                        justificacion: 'Hay 10 repartos igualmente probables y solo dos, U = 0 y U = 6, quedan tan lejos del centro: 2/10.',
                         opciones: [
-                            { texto: 'Los repartos de una muestra sin empates', correcta: true },
-                            { texto: 'Los repartos de los rangos observados', correcta: false },
-                            { texto: 'Una aproximación normal con la varianza corregida', correcta: false },
-                            { texto: 'Una simulación con semilla fija', correcta: false },
+                            { texto: 'p = 0,2', correcta: true },
+                            { texto: 'p = 0,1', correcta: false },
+                            { texto: 'p = 0,4', correcta: false },
+                            { texto: 'p = 0,05', correcta: false },
                         ],
                     },
                     {
                         pregunta: 'Un estudio reporta A = 0,50 con IC 95 % de 0,48 a 0,52. ¿Cómo se lee?',
                         justificacion: 'El intervalo estrecho alrededor de 0,5 descarta ventajas grandes; no demuestra que sean iguales. Todavía pueden diferir en dispersión.',
                         opciones: [
-                            { texto: 'Si uno gana, la ventaja es mínima', correcta: true },
+                            { texto: 'La ventaja de un grupo es mínima', correcta: true },
                             { texto: 'Las distribuciones son idénticas', correcta: false },
                             { texto: 'La mitad de las parejas está empatada', correcta: false },
                             { texto: 'La muestra es pequeña para concluir', correcta: false },
@@ -4754,13 +5091,34 @@ np.abs(np.subtract(F, G))`,
                     },
                 ]} />
 
+                <EstudieConIA
+                    antes="resuelva la traza de las parejas y el laboratorio de la distribución nula (sección 2). Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'El grupo A tiene los tiempos 3 y 8, y el grupo B, 5, 9 y 12. Explíqueme cómo se cuenta U para A comparando parejas, cómo salen los 10 repartos posibles de las etiquetas y cuánto vale el p-valor bilateral exacto. Muestre la cuenta y termine con una pregunta para ver si entendí.',
+                            compruebe: 'U = 1, porque solo la pareja 8 contra 5 la gana A, y el p-valor es 4/10 = 0,4 (U igual a 0, 1, 5 o 6). Si le da 0,2, contó una sola cola.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre qué compara la prueba de Mann-Whitney y en qué se diferencia de comparar medianas. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'use el ejemplo de la sección 4: 9, 9 y 10 frente a 5, 9 y 9 tienen la misma mediana y A = 0,78. Si el asistente afirma que la prueba compara medianas sin suponer un desplazamiento, se equivoca.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta frase sobre la comparación de dos grupos independientes: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise qué compara la prueba, el tamaño del efecto, su intervalo y si afirmo algo que los datos no permiten.',
+                            compruebe: 'compare con la redacción de la sección 4: A = 0,57, IC 95 %: 0,51 a 0,63 (p = 0,029). Si deja pasar «la mediana es mayor» cuando usted lo escribió, se equivoca: las dos medianas son 9.',
+                        },
+                    ]}
+                />
+
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
                     <li>Mann-Whitney compara la tendencia a ganar. Se lee como comparación de medianas si las distribuciones solo difieren en un desplazamiento.</li>
                     <li>Los empates cambian la distribución nula. El nombre del método importa tanto como la cifra.</li>
                     <li>A = U/(mn) y su intervalo dicen cuánto. El p-valor, por sí solo, no.</li>
                     <li>KS mira toda la distribución; con datos discretos hay que pedirle el cálculo que respeta los empates.</li>
-                    <li>La dispersión se pregunta aparte, y Ansari-Bradley exige el mismo centro.</li>
+                    <li>La dispersión se pregunta aparte: Fligner-Killeen por defecto; Ansari-Bradley solo si los centros coinciden.</li>
                 </ul>
                 <p>
                     Queda abierto cuánto se corre un grupo respecto del otro, en las unidades de la medida, y
@@ -4886,7 +5244,7 @@ np.abs(np.subtract(F, G))`,
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

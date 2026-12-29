@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3730,6 +3889,38 @@ for nombre, h in [("nrd0", silverman), ("fijo", 0.72)]:     # 0,72 es el que da 
     print(f"{nombre:<4} h = {h:.2f}  modas en: {', '.join(f'{v:.0f}' for v in x[pico])}")
 #> nrd0 h = 2.65  modas en: 12, 30
 #> fijo h = 0.72  modas en: 10, 14, 30`,
+        };
+
+        const COD_REDONDEO = {
+            r: `p <- (seq_len(300) - 0.5) / 300
+peso <- round(qnorm(p, 3300, 550) / 250) * 250   # anotados de 250 en 250 g
+cat("valores distintos:", length(unique(peso)), "\\n")
+#> valores distintos: 14
+for (regla in c("nrd0", "SJ")) {
+  d <- density(peso, bw = regla, from = 1500, to = 5100, n = 1801)
+  pico <- which(diff(sign(diff(d$y))) == -2) + 1
+  pico <- pico[d$y[pico] > 0.01 * max(d$y)]      # se ignoran ondas diminutas
+  cat(sprintf("%-4s h = %.0f g; picos: %d\\n", regla, d$bw, length(pico)))
+}
+#> nrd0 h = 159 g; picos: 1
+#> SJ   h = 29 g; picos: 14`,
+            python: `import numpy as np
+from scipy.stats import norm, iqr
+
+p = (np.arange(1, 301) - 0.5) / 300
+peso = np.round(norm.ppf(p, 3300, 550) / 250) * 250   # anotados de 250 en 250 g
+print("valores distintos:", len(np.unique(peso)))
+#> valores distintos: 14
+
+x = np.linspace(1500, 5100, 1801)
+silverman = 0.9 * min(peso.std(ddof=1), iqr(peso) / 1.34) * len(peso) ** -0.2
+for nombre, h in [("nrd0", silverman), ("SJ", 29.1)]:   # 29,1 es el que da bw.SJ en R
+    y = norm.pdf((x[:, None] - peso) / h).mean(axis=1) / h
+    pico = np.where((y[1:-1] > y[:-2]) & (y[1:-1] > y[2:]))[0] + 1
+    pico = pico[y[pico] > 0.01 * y.max()]               # se ignoran ondas diminutas
+    print(f"{nombre:<4} h = {h:.0f} g; picos: {len(pico)}")
+#> nrd0 h = 159 g; picos: 1
+#> SJ   h = 29 g; picos: 14`,
         };
 
         const COD_DIG = {
@@ -4171,13 +4362,24 @@ informe("media +- 3 s ", np.where(np.abs(nuevo - referencia.mean()) > 3 * refere
         const PortadaSection = () => (
             <>
                 <Motivacion icon="fa-chart-area"
-                    gancho="¿Qué forma tienen los datos cuando nadie la ha decidido de antemano?">
-                    Una enfermera jefe pide una sola figura con los pesos al nacer de su servicio. Quien
-                    la prepara hace un histograma, ve dos jorobas y escribe «hay dos grupos de recién
-                    nacidos». Una compañera abre el mismo archivo, empieza las barras cien gramos más
-                    adelante y las jorobas cambian de sitio. Los datos son los mismos. Lo que cambió fue
-                    una decisión que ninguna de las dos declaró.
+                    gancho="¿Cuánto de lo que muestra una curva está en los niños y cuánto en las decisiones de quien la dibujó?">
+                    El registro de Estados Unidos de 2024 trae 3 510 293 pesos al nacer, y el 56,1 %
+                    termina en 0. Una curva muy fina sobre ellos dibuja picos cada 28 gramos, que son
+                    onzas y no grupos de niños. Una curva muy ancha borra hasta lo que sí está.
                 </Motivacion>
+
+                <RutaEsencial clase={5} autonomas={6}
+                    llevarse={[
+                        'La curva se arma a mano: una lomita (una campana) sobre cada dato, y en cada punto el promedio de sus alturas.',
+                        'El ancho h de las lomitas decide lo que se ve. Muy angosto inventa picos, muy ancho los borra. Por defecto se usa la regla SJ, y se escribe cuál se usó.',
+                        'Un pico o un caso raro de la curva todavía no es un hecho: puede venir de cómo se anotó el dato, del azar de la muestra o de un borde.',
+                    ]}
+                    primera="secciones 1, 2, 3, 4, 5 y 7. Lo que está plegado puede esperar."
+                    minutos="10 de portada y las secciones 1 (50 minutos), 2 (45), 3 (50), 4 (45), 5 (20), 6 (20) y 7 (35). Quedan 25 para preguntas."
+                    despues="los retos, el cuestionario y los plegables que le interesen."
+                />
+
+                <Cuadernos num="10" />
 
                 <h3>Qué va a poder hacer</h3>
                 <ul>
@@ -4213,15 +4415,6 @@ informe("media +- 3 s ", np.where(np.abs(nuevo - referencia.mean()) > 3 * refere
                     del registro, pero ninguno es un bebé real.
                 </p>
 
-                <Box type="info" label="Cómo repartir las 5 horas (300 minutos)">
-                    En clase: portada 10 minutos, sección 1, 45; sección 2, 45; sección 3, 55;
-                    sección 4, 45; sección 5, 20; sección 6, 20; sección 7, 35. Son 275 minutos y quedan
-                    25 para preguntas. Van para la casa los apartados cuyo título empieza por «Para la casa» y el cuestionario.
-                </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. En el taller el nivel sube." />
-
                 <Box type="info" label="Qué se necesita de antes">
                     La idea de bootstrap (capítulo 3) y la distribución normal como curva. Aquí no hay
                     pruebas de hipótesis. Comparar los datos con una normal u otro modelo es el tema del
@@ -4245,6 +4438,19 @@ informe("media +- 3 s ", np.where(np.abs(nuevo - referencia.mean()) > 3 * refere
                     xaxis: { title: 'Peso (g)', range: [1000, 5500], anchor: 'y2' },
                     yaxis: { domain: [0.55, 1], range: [0, 66], title: 'Casos' }, yaxis2: { domain: [0, 0.45], range: [0, 66], title: 'Casos' },
                     legend: { orientation: 'h', y: 1.12 },
+                }), []);
+            usePlotly('fig-lomitas',
+                () => [0.1, 0.3, 1].flatMap((h, k) => {
+                    const d = [3.0, 3.2, 4.0], g = rango(1.8, 5.2, 0.01), yaxis = 'y' + (k + 1);
+                    return [
+                        ...d.map(x => ({ x: g, y: g.map(t => normalDens((t - x) / h) / (h * 3)), type: 'scatter', mode: 'lines', line: { color: GRIS, width: 1.5 }, hoverinfo: 'skip', yaxis })),
+                        { x: g, y: kde(d, h, g), type: 'scatter', mode: 'lines', line: { color: MORADO, width: 3 }, name: 'h = ' + dec(h, 1), yaxis },
+                    ];
+                }),
+                () => ({
+                    margin: { t: 10, r: 15, b: 45, l: 50 }, separators: ',.', showlegend: false,
+                    xaxis: { title: 'Peso (kg)', anchor: 'y3' },
+                    yaxis: { domain: [0.72, 1], title: 'h = 0,1' }, yaxis2: { domain: [0.36, 0.64], title: 'h = 0,3' }, yaxis3: { domain: [0, 0.28], title: 'h = 1' },
                 }), []);
             usePlotly('fig-mano',
                 () => {
@@ -4280,7 +4486,7 @@ informe("media +- 3 s ", np.where(np.abs(nuevo - referencia.mean()) > 3 * refere
                         tiene unidades, aquí «por gramo» o «por kilogramo».
                     </p>
                     <p>
-                        La muestra tiene 300 recién nacidos simulados. Los conteos de los que sale son de partos de un solo bebé, y las semanas, la estimación obstétrica, que es la medida estándar
+                        La muestra tiene 300 recién nacidos simulados. Los conteos de los que sale son de partos de un solo bebé, y las semanas, que se usan en la sección 6, son la estimación obstétrica, que es la medida estándar
                     desde 2014 <Cita k="nchsguia2024" loc="p. 65" />.
                     </p>
 
@@ -4296,19 +4502,44 @@ informe("media +- 3 s ", np.where(np.abs(nuevo - referencia.mean()) > 3 * refere
 
                     <h3>Una campana sobre cada dato</h3>
                     <p>
-                        La estimación por <Termino def="Función no negativa, simétrica y de área 1 que se coloca sobre cada dato para repartir su peso alrededor.">kernel</Termino>{' '}
-                        quita el origen. Sobre cada dato se pone un montículo de área 1/<em>n</em> y se
-                        suman las alturas <Cita k="wasserman2006" loc="p. 132" />:
+                        La misma pregunta sin casillas: ¿cuánta concentración hay cerca de 3,1 kg? Tome tres
+                        pesos ilustrativos, 3,0, 3,2 y 4,0 kg. Sobre cada uno ponga una{' '}
+                        <strong>lomita</strong>: la curva de la normal centrada en el dato, con desviación
+                        estándar <em>h</em> = 0,3 kg. Cada lomita encierra área 1 y en su cima mide
+                        0,399/0,3 = 1,330. La letra <em>h</em> se llama <Termino def="Número que fija qué tan ancha es cada lomita. Con kernel normal es su desviación estándar.">ancho de banda</Termino>.
                     </p>
-                    <Eq>{'$$\\hat f_h(x)=\\frac{1}{nh}\\sum_{i=1}^{n}K\\!\\left(\\frac{x-X_i}{h}\\right)$$'}</Eq>
+                    <p>La altura de una lomita en un punto <em>x</em> se halla en dos pasos:</p>
+                    <ol>
+                        <li><em>u</em> = (<em>x</em> − dato)/<em>h</em>: a cuántos anchos queda el punto del dato.</li>
+                        <li>La altura de la normal estándar en <em>u</em>, dividida entre <em>h</em>. Se divide para que el área siga siendo 1, como en Probabilidad al cambiar la escala de una variable.</li>
+                    </ol>
+                    <TablaResultados
+                        titulo="Tres lomitas, dos puntos"
+                        columnas={['Dato', 'u en 3,1', 'Altura en 3,1', 'u en 3,6', 'Altura en 3,6']}
+                        filas={[
+                            { celdas: ['3,0', '0,333', '1,258', '2,000', '0,180'] },
+                            { celdas: ['3,2', '−0,333', '1,258', '1,333', '0,547'] },
+                            { celdas: ['4,0', '−3,000', '0,015', '−1,333', '0,547'] },
+                            { celdas: ['Suma', '', '2,531', '', '1,273'] },
+                            { celdas: ['Promedio', '', '0,844', '', '0,424'] },
+                        ]}
+                    />
                     <p>
-                        <em>K</em> es el kernel y <em>h</em>, el <Termino def="Número que fija qué tan ancho es cada montículo. Con kernel normal es su desviación estándar.">ancho de banda</Termino>.
-                        Con el kernel normal, <em>K</em>(<em>u</em>) es la altura de la normal estándar en
-                        <em> u</em> y cada montículo es una campana con desviación estándar <em>h</em>.
+                        El promedio es la altura de la curva: 0,844 por kg en 3,1, cerca de dos datos, y 0,424
+                        en 3,6, entre dos grupos. La curva completa es repetir la cuenta en cada <em>x</em>.
                     </p>
+
                     <p>
-                        Cinco pesos ilustrativos en kilogramos, 2,6, 3,0, 3,2, 3,3 y 4,0, con <em>h</em> = 0,3.
-                        Para saber la altura de la curva en 3,1:
+                        Antes de mirar la figura, apueste: ¿qué pasa con la altura en 3,6 si las lomitas son
+                        muy angostas? ¿Y con las dos jorobas si son muy anchas?
+                    </p>
+                    <ChartFrame id="fig-lomitas" height="chart-h-420" fuente={{ ilustrativo: true }}
+                        caption="Los mismos tres pesos con h = 0,1, 0,3 y 1 kg. En gris, cada lomita dividida entre 3; en morado, la suma. Con 0,1 la altura en 3,6 es casi cero (0,001); con 1 queda una sola joroba." />
+
+                    <h3>Con cinco datos</h3>
+                    <p>
+                        La cuenta es la misma con cinco pesos ilustrativos, 2,6, 3,0, 3,2, 3,3 y 4,0 kg,
+                        con <em>h</em> = 0,3. Para la altura en 3,1:
                     </p>
                     <TablaResultados
                         titulo="La densidad en 3,1, dato por dato"
@@ -4320,12 +4551,26 @@ informe("media +- 3 s ", np.where(np.abs(nuevo - referencia.mean()) > 3 * refere
                             { celdas: ['3,3', '−0,667', '0,3194', '1,065'] },
                             { celdas: ['4,0', '−3,000', '0,0044', '0,015'] },
                         ]}
-                        nota="La suma de los aportes es 3,928; dividida entre n = 5 da 0,785 por kg."
+                        nota="Con todos los decimales, la suma de los aportes es 3,927; dividida entre n = 5 da 0,785 por kg."
                     />
                     <ChartFrame id="fig-mano" height="chart-h-320" fuente={{ ilustrativo: true }}
                         caption="Cinco pesos ilustrativos, h = 0,3 kg. En gris, el aporte de cada dato dividido entre 5; en morado, la suma." />
+                    <h3>La misma receta, escrita como fórmula</h3>
+                    <p>
+                        A esta estimación se la llama por <Termino def="Función no negativa, simétrica y de área 1 que se coloca sobre cada dato para repartir su peso alrededor.">kernel</Termino>{' '}
+                        (la forma de la lomita). Sobre cada dato se pone un montículo de área 1/<em>n</em> y se
+                        suman las alturas <Cita k="wasserman2006" loc="p. 132" />:
+                    </p>
+                    <Eq>{'$$\\hat f_h(x)=\\frac{1}{nh}\\sum_{i=1}^{n}K\\!\\left(\\frac{x-X_i}{h}\\right)$$'}</Eq>
+                    <p>
+                        Léala con la tabla al lado. Lo que va dentro del paréntesis es <em>u</em>;{' '}
+                        <em>K</em>(<em>u</em>) es la altura de la normal estándar; dividir entre <em>h</em>{' '}
+                        conserva el área, y sumar y dividir entre <em>n</em> es promediar. El sombrero de{' '}
+                        <em>f̂</em> dice que es una estimación. No hay casillas, así que no hay origen: queda el
+                        ancho <em>h</em>.
+                    </p>
                     <CodeTabs titulo="La misma cuenta en código" bloques={COD_MANO}
-                        nota="En gaussian_kde el número que se pasa es un factor que multiplica la desviación estándar de los datos, no el ancho." />
+                        nota="dnorm y norm.pdf dan la altura de la normal estándar; density es la función de R que hace todo de una vez, y bw es su nombre para h. En gaussian_kde de SciPy, en cambio, el número que se pasa es un factor que multiplica la desviación estándar de los datos, no el ancho." />
 
                     <TablaTraza
                         titulo="R1 · Otra densidad a mano"
@@ -4377,14 +4622,15 @@ np.cumsum(K)`,
                 <>
                     <Motivacion icon="fa-sliders"
                         gancho="¿Cuál de las dos decisiones, la forma del montículo o su ancho, cambia la conclusión?">
-                        Un analista pasa una tarde probando kernels suaves, el normal y el de Epanechnikov, y las curvas casi se superponen. Después cambia el ancho una sola vez, a la mitad, y aparecen picos que antes no existían. Había gastado el día en la decisión que no
-                        importaba.
+                        Con los 300 pesos, cambiar la lomita normal por la de Epanechnikov, que es una
+                        parábola invertida, mueve el 0,9 % del área de la curva. Partir el ancho a la mitad
+                        mueve el 3,9 %, y aparecen picos que antes no se veían.
                     </Motivacion>
 
                     <h3>El ancho pesa más que el kernel</h3>
                     <p>
                         La elección del kernel no es crucial, pero la del ancho sí
-                        lo es <Cita k="wasserman2006" loc="p. 132" />. Con los 300 pesos se toma como referencia la curva normal con <em>h</em> = 145,2 g, el ancho que R usa por defecto (sección 3), y se mide qué parte del área total habría que mover para llegar a cada una de las otras:
+                        lo es <Cita k="wasserman2006" loc="p. 132" />. Con los 300 pesos se toma como referencia la curva normal con <em>h</em> = 145,2 g, el ancho que R usa si no se le dice otro (en la sección 3 se recomienda SJ), y se mide qué parte del área total habría que mover para llegar a cada una de las otras:
                     </p>
                     <TablaResultados
                         titulo="Qué parte del área cambia de sitio frente a la curva normal con h = 145,2 g"
@@ -4402,46 +4648,16 @@ np.cumsum(K)`,
                         cambio, puede tomar cualquier valor: con la mitad o el doble la curva ya cambia más, y
                         en el laboratorio de esta sección se ve cómo aparecen y se borran picos.
                     </p>
-                    <Box type="warn" label="«h» no significa lo mismo en todas partes">
-                        En <span className="inline-code">density()</span> de R, <span className="inline-code">bw</span> es
-                        la desviación estándar del kernel, sea cual sea el kernel, y la propia ayuda avisa
-                        que eso difiere de los libros que cita <Cita k="rcore2026" loc="density, sec. Arguments" />.
-                        En el ejercicio anterior, <em>h</em> era la mitad del ancho del montículo de
-                        Epanechnikov. Para que coincida con R hay que pedir <span className="inline-code">bw = h/√5</span>.
-                    </Box>
-
-                    <h3>Sesgo y varianza</h3>
+                    <h3>Mueva el ancho antes de ver fórmulas</h3>
                     <p>
-                        Si se repite el muestreo, la curva estimada cambia. Su <Termino def="Cuánto se aparta, en promedio sobre muchas muestras, la curva estimada de la verdadera.">sesgo</Termino>{' '}
-                        crece con <em>h</em>, porque el promedio se toma sobre una zona más ancha y aplana
-                        picos y valles. Su <Termino def="Cuánto cambia la curva estimada de una muestra a otra, alrededor de su propio promedio.">varianza</Termino>{' '}
-                        baja con <em>h</em>, porque en cada zona entran más datos. Cuando <em>n</em> es grande, <em>h</em> es pequeño y la densidad es suave, se cumple aproximadamente <Cita k="wasserman2006" loc="pp. 133-134" />:
+                        ¿Qué gana y qué pierde la curva al ensanchar las lomitas? Aquí hay algo que en la
+                        práctica nunca se tiene: la verdad. El archivo de 2024 trae el peso de 3 510 293
+                        nacidos en partos de un solo bebé; su densidad, suavizada con 30 g, es la curva gris.
                     </p>
-                    <Eq>{'$$\\begin{aligned}\\text{sesgo}&\\approx \\tfrac{1}{2}\\sigma_K^2 h^2 f\'\'(x)\\\\ \\text{varianza}&\\approx \\frac{f(x)\\int K^2}{nh}\\end{aligned}$$'}</Eq>
-                    <p>
-                        σ²<sub>K</sub> es la varianza del kernel, <em>f</em>″ la curvatura de la densidad y ∫<em>K²</em> el área bajo el cuadrado del kernel, una constante.
-                        El signo del sesgo sigue al de la curvatura: en un pico la curva estimada queda por
-                        debajo y en un valle, por encima.
-                    </p>
-
-                    <h3>Medirlo con la verdad a la vista</h3>
-                    <p>
-                        El archivo de 2024 trae el peso de 3 510 293 nacidos en partos de un solo bebé. Se tomó como
-                        población y su densidad, suavizada con 30 g, como verdad. De ella se sortearon
-                        4 000 muestras de 300 y en cada una se estimó la curva con cada <em>h</em>. El error integrado es el área del cuadrado de la diferencia con la verdad. En promedio sobre las muestras, es la suma del sesgo al cuadrado y la varianza, integrados sobre todos los pesos.
-                    </p>
-                    <ChartFrame id="fig-sesgovar" height="chart-h-360" fuente={{ k: 'nchs2024' }}
-                        caption="Simulación con 4 000 muestras de 300, semilla 2027. El error de simulación del total no pasa de 0,15 en estas unidades. Kernel normal." />
-                    <p>
-                        El error total es mínimo cerca de <em>h</em> = 160 g. Con 70 g la varianza es 11,6 y
-                        casi no hay sesgo. Con 300 g la varianza baja a 1,5, pero el sesgo al cuadrado sube a
-                        12,4. El fondo de la curva es plano: entre 140 y 190 g el error cambia poco.
-                    </p>
-
                     <Laboratorio
                         titulo="R9 · Mueva el ancho con la verdad a la vista"
                         id="lab-h"
-                        enunciado="La curva morada usa los 300 pesos simulados. La gris es la densidad del registro completo. Mueva h."
+                        enunciado="La curva morada usa los 300 pesos simulados. La gris es la densidad del registro completo. Pruebe h = 30, 70, 160 y 300 g. Debajo se explican el sesgo² y la varianza de la lectura."
                         controles={[{ id: 'h', etiqueta: 'Ancho h (g)', min: 30, max: 500, paso: 10, valor: 140 }]}
                         calcular={(p) => {
                             const g = rango(500, 6000, 20);
@@ -4463,6 +4679,50 @@ np.cumsum(K)`,
                         pregunta="Busque el h con el que la curva de la muestra le parece más fiel. ¿Es el mismo que el de menor error promedio? ¿Qué no puede saber con una sola muestra sin la curva gris?"
                         nota="La lectura es el promedio de la simulación, no el error de la curva que está viendo."
                     />
+
+                    <h3>Lo que acaba de ver: sesgo y varianza</h3>
+                    <p>
+                        Con lomitas angostas la curva morada tiembla: otra muestra daría otros dientes. Esa es
+                        la <Termino def="Cuánto cambia la curva estimada de una muestra a otra, alrededor de su propio promedio.">varianza</Termino>,
+                        y baja al crecer <em>h</em> porque en cada zona entran más datos. Con lomitas anchas la
+                        curva se aplana y ya no llega a la cima del registro, salga la muestra que salga. Ese
+                        es el <Termino def="Cuánto se aparta, en promedio sobre muchas muestras, la curva estimada de la verdadera.">sesgo</Termino>,
+                        y crece con <em>h</em>. En un pico la curva estimada queda por debajo y en un valle, por
+                        encima.
+                    </p>
+                    <p>
+                        Para ponerles número se sortearon 4 000 muestras de 300 del registro y en cada una se
+                        estimó la curva con cada <em>h</em>. El error integrado es el área del cuadrado de la
+                        diferencia con la verdad. Su promedio sobre las muestras es sesgo² más varianza, la
+                        misma descomposición del error cuadrático medio de Inferencia, sumada sobre todos los
+                        pesos. Las cifras son diminutas porque la densidad es por gramo.
+                    </p>
+                    <TablaResultados
+                        titulo="Tres anchos (×10⁻⁶)"
+                        columnas={['h', 'Sesgo²', 'Varianza', 'Error total']}
+                        filas={[
+                            { celdas: ['70 g', '0,04', '11,57', '11,61'] },
+                            { celdas: ['160 g', '1,34', '4,07', '5,41'] },
+                            { celdas: ['300 g', '12,37', '1,52', '13,89'] },
+                        ]}
+                    />
+                    <ChartFrame id="fig-sesgovar" height="chart-h-360" fuente={{ k: 'nchs2024' }}
+                        caption="Simulación con 4 000 muestras de 300, semilla 2027. El error de simulación del total no pasa de 0,15 en estas unidades. Kernel normal." />
+                    <p>
+                        El error total es mínimo cerca de <em>h</em> = 160 g: ni el menor sesgo ni la menor
+                        varianza, sino el mejor canje entre ambos. El fondo de la curva es plano: entre 140 y
+                        190 g el error cambia poco.
+                    </p>
+
+                    <Plegable titulo="las fórmulas aproximadas del sesgo y la varianza">
+                        <p>
+                            Cuando <em>n</em> es grande, <em>h</em> es pequeño y la densidad es suave, se cumple aproximadamente <Cita k="wasserman2006" loc="pp. 133-134" />:
+                        </p>
+                        <Eq>{'$$\\begin{aligned}\\text{sesgo}&\\approx \\tfrac{1}{2}\\sigma_K^2 h^2 f\'\'(x)\\\\ \\text{varianza}&\\approx \\frac{f(x)\\int K^2}{nh}\\end{aligned}$$'}</Eq>
+                        <p>
+                            σ²<sub>K</sub> es la varianza del kernel, <em>f</em>″ la curvatura de la densidad y ∫<em>K²</em> el área bajo el cuadrado del kernel, una constante. El signo del sesgo sigue al de la curvatura.
+                        </p>
+                    </Plegable>
 
                     <Reto titulo="Compare con su lectura"
                         solucion={<p>
@@ -4516,82 +4776,87 @@ np.cumsum(K)`,
                 <>
                     <Motivacion icon="fa-ruler-horizontal"
                         gancho="Si nadie escribió el ancho de banda, ¿quién lo eligió?">
-                        Dos personas estiman la densidad del mismo archivo, una en R y otra en Python, sin
-                        tocar ninguna opción. Obtienen curvas distintas y cada una cree que la otra se
-                        equivocó. Ninguna se equivocó: cada función aplicó su propia regla, y una de las
-                        librerías no aplicó regla alguna.
+                        Con los mismos 300 pesos y sin tocar ninguna opción, R dibuja la curva con un ancho
+                        de 145 g, SciPy, en Python, con 175 g, y scikit-learn, también en Python, con 1 g.
+                        Ninguno se equivocó: cada uno aplicó lo que trae escrito.
                     </Motivacion>
 
-                    <h3>La regla de referencia normal</h3>
+                    <h3>Una regla es una cuenta</h3>
                     <p>
-                        El mejor <em>h</em> depende de la curvatura de la densidad, que no se conoce. Una
-                        salida es calcularlo como si <em>f</em> fuera normal. Con kernel normal da
-                        1,06·σ·<em>n</em><sup>−1/5</sup>, donde σ se estima con el menor entre <em>s</em> y
-                        RIC/1,34, y funciona bien si la densidad verdadera es muy
-                        suave <Cita k="wasserman2006" loc="p. 135" />. RIC es el rango intercuartílico.
-                        La variante de Silverman baja la constante a 0,9:
+                        El ancho debe crecer si los datos están más dispersos y achicarse si hay más datos.
+                        La regla más conocida de R hace justo eso, y se sigue a mano. La dispersión se mide de
+                        dos formas: la desviación estándar, <em>s</em> = 547,7 g, y el rango intercuartílico
+                        (RIC, lo que separa los percentiles 25 y 75) dividido entre 1,34, que da 504,7 g. Se
+                        toma la menor, para que unos pocos valores lejanos no la inflen. Entonces
+                        0,9 × 504,7 × 300<sup>−1/5</sup> = 0,9 × 504,7 × 0,3196 = 145,2 g.
                     </p>
                     <Eq>{'$$h_{\\text{nrd0}}=0{,}9\\,\\min\\!\\left(s,\\frac{\\text{RIC}}{1{,}34}\\right)n^{-1/5}$$'}</Eq>
                     <p>
+                        ¿De dónde sale? El mejor <em>h</em> depende de qué tan curva es la densidad, que no se
+                        conoce. Una salida es calcularlo como si <em>f</em> fuera normal. Con kernel normal da
+                        1,06·σ·<em>n</em><sup>−1/5</sup>, donde σ se estima con el menor entre <em>s</em> y
+                        RIC/1,34, y funciona bien si la densidad verdadera es muy
+                        suave <Cita k="wasserman2006" loc="p. 135" />. La variante de Silverman baja la constante a 0,9.
                         En R es <span className="inline-code">bw.nrd0</span>, y <span className="inline-code">bw.nrd</span> usa
-                        1,06 <Cita k="rcore2026" loc="bw.nrd0, sec. Details" />. Con la muestra:
-                        0,9 × 504,7 × 300<sup>−1/5</sup> = 0,9 × 504,7 × 0,3196 = 145,2 g.
+                        1,06 <Cita k="rcore2026" loc="bw.nrd0, sec. Details" />.
                     </p>
 
-                    <h3>Qué usa cada función sin que se le diga</h3>
-                    <CodeTabs titulo="Un archivo, muchos anchos" bloques={COD_REGLAS}
-                        nota="R 4.6.2, SciPy 1.18.1, statsmodels 0.15.0 y scikit-learn 1.10.0. Cambia la versión y puede cambiar el valor por defecto." />
-                    <TablaResultados
-                        titulo="Los valores por defecto"
-                        columnas={['Función', 'Regla por defecto', 'h con la muestra']}
-                        filas={[
-                            { celdas: ['density() de R', { v: 'nrd0', lee: 'La ayuda de R dice que se conserva por razones históricas y de compatibilidad, y sugiere SJ.' }, '145,2 g'] },
-                            { celdas: ['gaussian_kde de SciPy', { v: 'Scott', lee: 'Factor n^(-1/5) por la desviación estándar, sin mirar el rango intercuartílico.' }, '175,0 g'] },
-                            { celdas: ['KDEUnivariate de statsmodels', { v: 'referencia normal', lee: 'Constante cercana a 1,06 sobre el menor entre s y RIC/1,349.' }, '169,7 g'] },
-                            { celdas: ['KernelDensity de scikit-learn', { v: 'ninguna', lee: 'Usa 1, en las unidades de los datos. Aquí, un gramo.' }, '1 g'] },
-                        ]}
-                    />
-                    <p>
-                        R advierte que <span className="inline-code">nrd0</span> sigue siendo el valor por
-                        defecto por historia y no como recomendación
-                        general <Cita k="rcore2026" loc="density, sec. Arguments" />. SciPy usa la regla de
-                        Scott y avisa que las densidades con dos o más modas tienden a quedar
-                        sobresuavizadas <Cita k="scipy2026" loc="gaussian_kde, descripción y sec. Notes" />. Su opción
-                        «silverman» tampoco es la de R: la misma página aclara que no es la regla práctica
-                        de Silverman. En scikit-learn el ancho por defecto es
-                        1,0 <Cita k="sklearn2026" loc="KernelDensity, sec. Parameters" />, y en la versión
-                        1.10.0 las opciones «scott» y «silverman» devuelven solo un factor, sin multiplicar por la dispersión. statsmodels usa una referencia
-                        normal <Cita k="statsmodels2026" loc="KDEUnivariate.fit, sec. Parameters" />.
-                    </p>
-
-                    <DetectaError
-                        titulo="R3 · Audita a la IA: una curva con cientos de dientes"
-                        enunciado="Se pidió a un modelo de lenguaje la densidad de los pesos, en gramos, con la regla de Scott. SciPy aplica la regla de Scott como n^(−1/5) multiplicado por la desviación estándar. El programa corre sin avisos y la curva sale erizada. Señale la línea defectuosa y clasifique el error. En este capítulo, «prueba inadecuada» incluye un procedimiento que no corresponde a la escala de los datos."
-                        lineas={IA_ANCHO}
-                        lineaCorrecta={{ r: 5, python: 7 }}
-                        tipos={TIPOS_ERROR_NP}
-                        tipoCorrecto={IDX_ERROR.prueba}
-                        explicacion="El ancho no corresponde a la escala de los datos. La regla de Scott es un factor por la dispersión. La línea señalada usa solo el factor, así que el ancho queda cercano a un tercio de gramo para cualquier escala. En R, density(peso, bw = sd(peso) * n^(-1/5)); en Python, gaussian_kde(peso), que sí multiplica por la desviación estándar."
-                        impacto="El ancho pasa de 0,32 g a 175,0 g. Con el primero cada peso repetido es un diente y la figura no dice nada de la población."
-                    />
-
-                    <h3>Validación cruzada y Sheather-Jones</h3>
+                    <h3>Las otras dos ideas</h3>
                     <p>
                         La <Termino def="Se evalúa cada dato con una curva construida sin él, para que no se premie a sí mismo.">validación cruzada</Termino>{' '}
-                        no supone una forma. Se elige el <em>h</em> que minimiza una estimación del error,
-                        calculada con curvas que dejan un dato
-                        fuera <Cita k="wasserman2006" loc="p. 135" />:
+                        (<span className="inline-code">bw.ucv</span> en R) no supone una forma. Prueba muchos{' '}
+                        <em>h</em> y se queda con el de menor error. Como ese error no se conoce, usa una estimación, calculada con curvas que dejan un dato fuera <Cita k="wasserman2006" loc="p. 135" />. Sheather y Jones
+                        (<span className="inline-code">bw = "SJ"</span>) estima la curvatura a partir de los datos y la pone en la fórmula del mejor <em>h</em> <Cita k="rcore2026" loc="bw.nrd0, sec. Details" />. La curvatura es cuánto se dobla la curva: mucho en un pico, nada en una recta. SciPy 1.18.1 no la trae.
+                        Con la muestra dan: nrd0, 145,2 g; SJ, 148,1 g; ucv, 160,4 g; nrd, 171,0 g.
                     </p>
-                    <Eq>{'$$\\hat J(h)=\\int \\hat f_h^{\\,2}(x)\\,dx-\\frac{2}{n}\\sum_{i=1}^{n}\\hat f_{-i}(X_i)$$'}</Eq>
-                    <CodeTabs titulo="Validación cruzada, escrita a mano" bloques={COD_VC}
-                        nota="bw.ucv de R no calcula exactamente esta fórmula: en el segundo término divide entre n² y no entre n(n − 1), y además agrupa los datos en casillas. Por eso da 160,4 y no 159,7, que es el mínimo sin redondear." />
-                    <p>
-                        La regla de Sheather y Jones, <span className="inline-code">bw = "SJ"</span> en R,
-                        sigue otro camino: estima la curvatura a partir de los datos y la pone en la
-                        fórmula del mejor <em>h</em> <Cita k="rcore2026" loc="bw.nrd0, sec. Details" />. SciPy 1.18.1 no la trae.
-                    </p>
+                    <Plegable titulo="la validación cruzada: la fórmula y el programa">
+                        <Eq>{'$$\\hat J(h)=\\int \\hat f_h^{\\,2}(x)\\,dx-\\frac{2}{n}\\sum_{i=1}^{n}\\hat f_{-i}(X_i)$$'}</Eq>
+                        <p><em>f̂</em><sub>−<em>i</em></sub> es la curva construida sin el dato <em>i</em>. Se elige el <em>h</em> que hace mínimo <em>Ĵ</em>.</p>
+                        <CodeTabs titulo="Validación cruzada, escrita a mano" bloques={COD_VC}
+                            nota="bw.ucv de R no calcula exactamente esta fórmula: en el segundo término divide entre n² y no entre n(n − 1), y además agrupa los datos en casillas. Por eso da 160,4 y no 159,7, que es el mínimo sin redondear." />
+                    </Plegable>
 
-                    <h3>Para la casa: cuándo falla la regla</h3>
+                    <h3>Cuál usar</h3>
+                    <Box type="info" label="La recomendación del curso">
+                        <strong>Por defecto, SJ:</strong> <span className="inline-code">density(x, bw = "SJ")</span> en R.{' '}
+                        <strong>No la use</strong> si la variable viene muy redondeada, con pocos valores
+                        distintos: entonces use la regla 0,9 (nrd0). En Python, donde SciPy no trae SJ, calcule
+                        nrd0 a mano. <strong>Siempre:</strong> escriba la regla y el valor de <em>h</em>, y dibuje
+                        además la curva con la mitad y con el doble.
+                    </Box>
+                    <p>
+                        ¿Por qué no dejar el valor por defecto de R? Su propia ayuda dice que nrd0 se conserva
+                        por historia y no como recomendación
+                        general, y sugiere SJ <Cita k="rcore2026" loc="density, sec. Arguments" />. Con estos pesos
+                        casi coinciden (145,2 y 148,1 g), así que lo que muestran las figuras del capítulo, hechas con
+                        145,2 g, vale también para SJ. SJ no gana siempre: en la simulación con esta población quedó algo
+                        por detrás de las reglas sencillas. Lo que ofrece es que no funde grupos separados, como se ve más abajo.
+                    </p>
+                    <Plegable titulo="cuánto se equivocó cada regla con estos pesos">
+                        <p>
+                            Con la misma población de la sección 2 se sortearon 2 000 muestras de 300 y se
+                            aplicó cada regla. Scott es la regla por defecto de SciPy: <em>s</em>·<em>n</em><sup>−1/5</sup>.
+                        </p>
+                        <TablaResultados
+                            titulo="Error integrado medio por regla (×10⁻⁶)"
+                            columnas={['Regla', 'h mediano', 'h en el 95 % central', 'Error medio']}
+                            filas={[
+                                { celdas: ['Scott, como en SciPy', '175', '156 a 197', '5,70'] },
+                                { celdas: ['nrd (1,06)', '162', '140 a 183', '5,74'] },
+                                { celdas: ['nrd0', '137', '119 a 155', '6,03'] },
+                                { celdas: ['SJ', '153', '119 a 181', '6,13'] },
+                                { celdas: ['ucv', '167', '59 a 207', '7,51'] },
+                            ]}
+                            nota="Simulación en R con semilla 2027. El error estándar de cada media está entre 0,08 y 0,14."
+                        />
+                        <p>
+                            En esta población, con una moda principal y una cola izquierda más larga, las reglas simples quedan
+                            cerca del mejor error posible. La validación cruzada es la más inestable. En la
+                            mezcla de abajo, en cambio, las reglas simples fallan: no hay una regla mejor para todo.
+                        </p>
+                    </Plegable>
+
+                    <h3>Cuándo falla la regla sencilla: varios grupos</h3>
                     <p>
                         Tiempos de entrega inventados, en horas: dos grupos cercanos, en 10 y 14, y uno
                         lejano en 30. Se construyen con cuantiles de la normal igualmente espaciados en probabilidad, sin azar, para que R y
@@ -4602,51 +4867,96 @@ np.cumsum(K)`,
                     <CodeTabs titulo="Dos modas que se funden en una" bloques={COD_MEZCLA} />
                     <p>
                         El grupo lejano infla la desviación estándar y el rango intercuartílico, y la regla
-                        responde con un ancho de 2,65 horas cuando cada grupo tiene desviación 1. Con nrd0 no se habría sabido que había tres grupos.
+                        responde con un ancho de 2,65 horas cuando cada grupo tiene desviación 1. Con nrd0 no se habría sabido que había tres grupos. SJ sí los separa.
                     </p>
 
-                    <h3>Para la casa: qué regla acierta más con estos pesos</h3>
+                    <h3>Cuándo falla SJ: datos muy redondeados</h3>
                     <p>
-                        Con la misma población de la sección 2 se sortearon 2 000 muestras de 300 y se
-                        aplicó cada regla:
+                        Ahora 300 pesos ilustrativos, repartidos como una normal y anotados de 250 en 250 g.
+                        Quedan 14 valores distintos. SJ confunde el redondeo con estructura: pide 29 g y dibuja
+                        un diente por cada valor. La regla 0,9 pide 159 g y deja una sola joroba, que es la que había antes de redondear. No hace falta que el ancho pase del salto: dos lomitas iguales separadas menos de dos veces <em>h</em> se funden en un solo pico, y 250 es menos que 2 × 159 = 318. Con 29 g quedan sueltas.
                     </p>
-                    <TablaResultados
-                        titulo="Error integrado medio por regla (×10⁻⁶)"
-                        columnas={['Regla', 'h mediano', 'h en el 95 % central', 'Error medio']}
-                        filas={[
-                            { celdas: ['Scott, como en SciPy', '175', '156 a 197', '5,70'] },
-                            { celdas: ['nrd (1,06)', '162', '140 a 183', '5,74'] },
-                            { celdas: ['nrd0', '137', '119 a 155', '6,03'] },
-                            { celdas: ['SJ', '153', '119 a 181', '6,13'] },
-                            { celdas: ['ucv', '167', '59 a 207', '7,51'] },
-                        ]}
-                        nota="Simulación en R con semilla 2027. El error estándar de cada media está entre 0,08 y 0,14."
+                    <CodeTabs titulo="Catorce valores, catorce dientes" bloques={COD_REDONDEO} />
+
+                    <h3>Cada programa trae su propio ancho</h3>
+                    <p>
+                        Si no escribe el ancho, R usa nrd0, SciPy usa la regla de Scott
+                        (<em>s</em>·<em>n</em><sup>−1/5</sup>) y scikit-learn usa 1 en las unidades de los datos.
+                        Escríbalo siempre.
+                    </p>
+                    <Plegable titulo="qué ancho usa cada función sin que se le diga" tipo="programa">
+                        <CodeTabs titulo="Un archivo, muchos anchos" bloques={COD_REGLAS}
+                            nota="R 4.6.2, SciPy 1.18.1, statsmodels 0.15.0 y scikit-learn 1.10.0. Cambia la versión y puede cambiar el valor por defecto." />
+                        <TablaResultados
+                            titulo="Los valores por defecto"
+                            columnas={['Función', 'Regla por defecto', 'h con la muestra']}
+                            filas={[
+                                { celdas: ['density() de R', { v: 'nrd0', lee: 'La ayuda de R dice que se conserva por razones históricas y de compatibilidad, y sugiere SJ.' }, '145,2 g'] },
+                                { celdas: ['gaussian_kde de SciPy', { v: 'Scott', lee: 'Factor n^(-1/5) por la desviación estándar, sin mirar el rango intercuartílico.' }, '175,0 g'] },
+                                { celdas: ['KDEUnivariate de statsmodels', { v: 'referencia normal', lee: 'Constante cercana a 1,06 sobre el menor entre s y RIC/1,349.' }, '169,7 g'] },
+                                { celdas: ['KernelDensity de scikit-learn', { v: 'ninguna', lee: 'Usa 1, en las unidades de los datos. Aquí, un gramo.' }, '1 g'] },
+                            ]}
+                        />
+                        <p>
+                            SciPy usa la regla de
+                            Scott y avisa que las densidades con dos o más modas tienden a quedar
+                            sobresuavizadas <Cita k="scipy2026" loc="gaussian_kde, descripción y sec. Notes" />. Su opción
+                            «silverman» tampoco es la de R: la misma página aclara que no es la regla práctica
+                            de Silverman. En scikit-learn el ancho por defecto es
+                            1,0 <Cita k="sklearn2026" loc="KernelDensity, sec. Parameters" />, y en la versión
+                            1.10.0 las opciones «scott» y «silverman» devuelven solo un factor, sin multiplicar por la dispersión. statsmodels usa una referencia
+                            normal <Cita k="statsmodels2026" loc="KDEUnivariate.fit, sec. Parameters" />.
+                        </p>
+                        <Box type="warn" label="«h» no significa lo mismo en todas partes">
+                            En <span className="inline-code">density()</span> de R, <span className="inline-code">bw</span> es
+                            la desviación estándar del kernel, sea cual sea el kernel, y la propia ayuda avisa
+                            que eso difiere de los libros que cita <Cita k="rcore2026" loc="density, sec. Arguments" />.
+                            En la traza de la sección 1, <em>h</em> era la mitad del ancho del montículo de
+                            Epanechnikov. Como esa parábola, entre −1 y 1, tiene desviación estándar 1/√5, para que coincida con R hay que pedir <span className="inline-code">bw = h/√5</span>.
+                        </Box>
+                        <Ejercicio tipo="R2">
+                            <MCQ
+                                pregunta="En density() de R, ¿qué es bw?"
+                                opciones={[
+                                    { texto: 'La desviación estándar del kernel', correcta: true, justificacion: 'R escala todos sus kernels para que bw sea su desviación estándar.' },
+                                    { texto: 'La mitad del soporte del kernel', correcta: false },
+                                    { texto: 'El ancho de las casillas iniciales', correcta: false },
+                                    { texto: 'La desviación estándar de los datos', correcta: false },
+                                ]}
+                            />
+                        </Ejercicio>
+                    </Plegable>
+
+                    <DetectaError
+                        titulo="R3 · Audita a la IA: una curva con cientos de dientes"
+                        enunciado="Se pidió a un modelo de lenguaje la densidad de los pesos, en gramos, con la regla de Scott. La regla de Scott es el factor n^(−1/5) multiplicado por la desviación estándar, y no todas las librerías que escriben «Scott» hacen la multiplicación. El programa corre sin avisos y la curva sale erizada. Señale la línea defectuosa y clasifique el error. En este capítulo, «prueba inadecuada» incluye un procedimiento que no corresponde a la escala de los datos."
+                        lineas={IA_ANCHO}
+                        lineaCorrecta={{ r: 5, python: 7 }}
+                        tipos={TIPOS_ERROR_NP}
+                        tipoCorrecto={IDX_ERROR.prueba}
+                        explicacion="El ancho no corresponde a la escala de los datos. La regla de Scott es un factor por la dispersión. La línea señalada usa solo el factor, así que el ancho queda cercano a un tercio de gramo para cualquier escala. En R, density(peso, bw = sd(peso) * n^(-1/5)); en Python, gaussian_kde(peso), que sí multiplica por la desviación estándar."
+                        impacto="El ancho pasa de 0,32 g a 175,0 g. Con el primero cada peso repetido es un diente y la figura no dice nada de la población."
                     />
-                    <p>
-                        En esta población, con una moda principal y una cola izquierda más larga, las reglas simples quedan
-                        cerca del mejor error posible. La validación cruzada es la más inestable. En la
-                        mezcla de arriba, en cambio, las reglas simples fallan: no hay una regla mejor para todo.
-                    </p>
 
                     <Emparejamiento
-                        titulo="R6 · Cada llamada con lo que hace"
-                        enunciado="Relacione cada llamada con el ancho que usa. Sobra una descripción."
-                        etiquetaIzq="Llamada"
-                        etiquetaDer="Ancho"
+                        titulo="R6 · Cada regla con su idea"
+                        enunciado="Relacione cada función de R con la manera en que elige el ancho. Sobra una descripción."
+                        etiquetaIzq="Función"
+                        etiquetaDer="Cómo elige"
                         izquierda={[
-                            'density(x) en R',
-                            'gaussian_kde(x) en SciPy',
-                            'KernelDensity().fit(X) en scikit-learn',
-                            'density(x, bw = "SJ") en R',
+                            'bw.nrd',
+                            'bw.nrd0',
+                            'bw.SJ',
+                            'bw.ucv',
                         ]}
                         derecha={[
                             'Estima la curvatura con los datos y la usa en la fórmula',
-                            'Vale 1 en las unidades de los datos, sin mirarlos',
-                            'Constante 0,9 y el menor entre s y RIC/1,34',
+                            'Toma el ancho de la casilla más alta del histograma',
+                            'Constante 1,06 sobre el menor entre s y RIC/1,34',
                             'Minimiza el error de curvas que dejan un dato fuera',
-                            'Factor de Scott por la desviación estándar',
+                            'Constante 0,9 sobre el menor entre s y RIC/1,34',
                         ]}
-                        solucion={[2, 4, 1, 0]}
+                        solucion={[2, 4, 0, 3]}
                     />
                 </>
             );
@@ -4697,13 +5007,18 @@ np.cumsum(K)`,
 
                     <h3>Dígitos preferidos</h3>
                     <p>
+                        Haga la cuenta de un caso. Un hospital anota 7 libras 3 onzas, o sea 7 × 16 + 3 = 115
+                        onzas; a 28,35 g cada una, 3260 g. Una onza más son 116 × 28,35 = 3289 g. Entre esos dos
+                        valores casi nadie que use libras puede caer: por eso se amontonan.
+                    </p>
+                    <p>
                         En el registro, el 56,1 % de los pesos termina en 0. Los valores más repetidos son
                         3260, 3430, 3090 y 3600 g, que corresponden a 7 libras 3 onzas, 7 libras 9 onzas,
                         6 libras 13 onzas y 7 libras 15 onzas. La guía del archivo explica que unas áreas
                         reportan el peso en libras y onzas y otras en
                         gramos <Cita k="nchsguia2024" loc="p. 65" />. Una onza son 28,35 g, y el 23,3 % de
                         los nacidos tiene justamente un número entero de onzas redondeado a gramos, aunque
-                        esos valores son solo el 3,5 % de los posibles.
+                        esos valores son solo el 3,5 % de los posibles. Las onzas no bastan para explicar tantos ceros: aunque todos esos pesos terminaran en 0, faltarían más de 30 de cada 100. Entre lo anotado en gramos también se prefiere el 0.
                     </p>
                     <ChartFrame id="fig-digitos" height="chart-h-360" fuente={{ k: 'nchs2024' }}
                         caption="Registro de 2024. Arriba, la proporción en cada gramo sobre los casos de la ventana de 3150 a 3350; abajo, las dos curvas entre 3200 y 3300, con otra escala. Con h = 5 g la curva dibuja las onzas." />
@@ -4734,14 +5049,14 @@ np.cumsum(K)`,
                         toman los percentiles 2,5 y 97,5.
                     </p>
                     <ChartFrame id="fig-banda" height="chart-h-360" fuente={{ k: 'nchs2024' }}
-                        caption="Muestra simulada de 300 con h = 145,2 g fijo, 4 000 remuestras, semilla 2027. La banda es punto por punto. La línea a trazos es el registro, con pesos entre 500 y 6000 g, suavizado con 30 g. La de puntos es el mismo registro aplanado con 145,2 g: es a la que apunta la banda." />
+                        caption="Muestra simulada de 300 con h = 145,2 g fijo, 4 000 remuestras, semilla 2027. La banda es punto por punto: cada peso tiene su intervalo, sin garantía para la curva entera a la vez. La línea a trazos es el registro, con pesos entre 500 y 6000 g, suavizado con 30 g. La de puntos es el mismo registro aplanado con 145,2 g: es a la que apunta la banda." />
                     <CodeTabs titulo="La banda en dos puntos" bloques={COD_BANDA}
                         nota="R y Python usan generadores distintos; difieren en la tercera cifra, dentro del error de simulación." />
                     <p>
                         Entre 3050 y 3250 g el registro queda por encima de la banda; aplanado con el mismo ancho, vuelve a caber. Por debajo de 1150 g y cerca de 4800 g no cabe ninguno de los dos, porque ahí la muestra casi no tiene casos. La banda describe la variación, no corrige el sesgo. Llamemos <strong><em>f</em> suavizada</strong> a la curva que quedaría al promediar, sobre muchísimas muestras, las estimaciones hechas con ese <em>h</em>: es la verdadera <em>f</em> ya aplanada por el kernel, y lo que las separa es el sesgo. La banda apunta a <em>f</em> suavizada, no a <em>f</em>. Para histogramas, Wasserman
                         hace las afirmaciones de confianza sobre la versión promediada de la densidad y no
                         sobre ella misma <Cita k="wasserman2006" loc="p. 130" />. La simulación lo muestra
-                        con estos pesos, con 2 000 muestras de 300 y 999 remuestras en cada una:
+                        con estos pesos, con 2 000 muestras de 300 y 999 remuestras en cada una (se usó 140 g, casi igual a 145,2 g, y 300 g):
                     </p>
                     <TablaResultados
                         titulo="Con qué frecuencia la banda del 95 % contiene cada cosa"
@@ -4805,6 +5120,19 @@ np.cumsum(K)`,
                         cada montículo del otro lado.
                     </Motivacion>
 
+                    <h3>Un caso con un solo dato</h3>
+                    <p>
+                        Una persona esperó 0,1 minutos y <em>h</em> = 0,3. Su lomita está centrada en 0,1, así que
+                        parte cae a la izquierda del cero: la probabilidad de que una normal quede 0,333
+                        desviaciones o más por debajo de su media, 0,369. El 37 % de ese dato se va a tiempos
+                        negativos, que no existen.
+                    </p>
+                    <p>
+                        El arreglo más simple es doblar esa parte hacia adentro, como en un espejo. En cero la
+                        lomita mide 1,258; su reflejo, centrado en −0,1, aporta otro tanto y la altura queda en
+                        2,516.
+                    </p>
+
                     <h3>El sesgo en la frontera</h3>
                     <p>
                         Cerca de un borde, el estimador promedia zonas donde no puede haber datos. Los
@@ -4817,7 +5145,8 @@ np.cumsum(K)`,
                     </ul>
                     <Eq>{'$$\\begin{aligned}\\hat f_{\\text{refl}}(x)&=\\hat f(x)+\\hat f(-x),\\quad x\\ge 0\\\\ \\hat f_{\\log}(x)&=\\hat g(\\ln x)/x,\\quad x>0\\end{aligned}$$'}</Eq>
                     <p>
-                        <em>g</em> es la densidad estimada de los logaritmos. La división por <em>x</em> mantiene
+                        La primera es el espejo del caso: a la altura en <em>x</em> se le suma la que la curva puso
+                        en −<em>x</em>. En la segunda, <em>g</em> es la densidad estimada de los logaritmos. La división por <em>x</em> mantiene
                         el área en 1.
                     </p>
                     <ChartFrame id="fig-front" height="chart-h-360" fuente={{ ilustrativo: true }}
@@ -4840,8 +5169,8 @@ np.cumsum(K)`,
                         <MCQ
                             pregunta="Una variable es una proporción entre 0 y 1 con muchos valores cerca de 1. ¿Qué problema tiene la densidad por kernel normal sin ajuste?"
                             opciones={[
-                                { texto: 'Pone área por encima de 1 y queda baja junto al borde', correcta: true, justificacion: 'El montículo de cada dato cercano a 1 se reparte a ambos lados, así que parte del área sale del intervalo.' },
-                                { texto: 'Pone área por encima de 1 y queda alta junto al borde', correcta: false },
+                                { texto: 'Pone área a la derecha de 1 y queda baja junto al borde', correcta: true, justificacion: 'El montículo de cada dato cercano a 1 se reparte a ambos lados, así que parte del área sale del intervalo.' },
+                                { texto: 'Pone área a la derecha de 1 y queda alta junto al borde', correcta: false },
                                 { texto: 'Encierra un área menor que 1 sobre toda la recta real', correcta: false },
                                 { texto: 'Toma valores negativos en los puntos cercanos al borde', correcta: false },
                             ]}
@@ -4886,16 +5215,32 @@ np.cumsum(K)`,
 
                     <h3>El ancho se vuelve una matriz</h3>
                     <p>
-                        En dos variables cada montículo es una campana en dos dimensiones. Su tamaño y su
-                        orientación los fija una <Termino def="Tabla 2×2 con la dispersión del montículo en cada variable y la relación entre ambas.">matriz de anchos</Termino> <em>H</em>:
+                        Ahora cada dato es un par (semanas, peso) y su lomita es una campana vista desde arriba,
+                        como una montaña. Necesita tres números: un ancho en semanas, un ancho en gramos y una
+                        inclinación. Si las semanas y el peso suben juntos, la montaña se estira en diagonal. La
+                        tabla de 2×2 que guarda esos números se llama <Termino def="Tabla 2×2 con la dispersión del montículo en cada variable y la relación entre ambas.">matriz de anchos</Termino>{' '}
+                        <em>H</em>. Es <em>diagonal</em> si no tiene inclinación y <em>completa</em> si la tiene. La
+                        cuenta no cambia: en cada punto, el promedio de las alturas.
                     </p>
-                    <Eq>{'$$\\hat f_H(\\mathbf{x})=\\frac{1}{n}\\sum_{i=1}^{n}\\frac{\\exp\\!\\left(-\\tfrac12(\\mathbf{x}-\\mathbf{X}_i)^{\\!\\top} H^{-1}(\\mathbf{x}-\\mathbf{X}_i)\\right)}{2\\pi\\sqrt{\\det H}}$$'}</Eq>
-                    <p>
-                        Con <em>H</em> diagonal las campanas se alinean con los ejes. Con <em>H</em> completa
-                        se inclinan como los datos. SciPy construye <em>H</em> multiplicando la matriz de covarianzas de los datos por{' '} <em>n</em><sup>−1/3</sup>, la regla de Scott en dos
-                        dimensiones <Cita k="scipy2026" loc="gaussian_kde, sec. Notes" />. En R, el paquete ks
-                        ofrece <span className="inline-code">Hpi</span>, que elige una matriz completa estimando la curvatura con los datos (método de sustitución) <Cita k="ks2026" loc="Hpi, sec. Description" />.
-                    </p>
+                    <Plegable titulo="la fórmula en dos variables y cómo elige H cada programa">
+                        <Eq>{'$$\\hat f_H(\\mathbf{x})=\\frac{1}{n}\\sum_{i=1}^{n}\\frac{\\exp\\!\\left(-\\tfrac12(\\mathbf{x}-\\mathbf{X}_i)^{\\!\\top} H^{-1}(\\mathbf{x}-\\mathbf{X}_i)\\right)}{2\\pi\\sqrt{\\det H}}$$'}</Eq>
+                        <p>
+                            SciPy construye <em>H</em> multiplicando la matriz de covarianzas de los datos por{' '} <em>n</em><sup>−1/3</sup>, la regla de Scott en dos
+                            dimensiones <Cita k="scipy2026" loc="gaussian_kde, sec. Notes" />. En R, el paquete ks
+                            ofrece <span className="inline-code">Hpi</span>, que elige una matriz completa estimando la curvatura con los datos (método de sustitución) <Cita k="ks2026" loc="Hpi, sec. Description" />.
+                        </p>
+                        <Ejercicio tipo="R2">
+                            <MCQ
+                                pregunta="¿Para qué sirven los términos fuera de la diagonal de H?"
+                                opciones={[
+                                    { texto: 'Para inclinar cada campana', correcta: true, justificacion: 'Inclinan cada campana según la relación entre las variables.' },
+                                    { texto: 'Para igualar las escalas', correcta: false },
+                                    { texto: 'Para evitar el sesgo de borde', correcta: false },
+                                    { texto: 'Para reducir las dimensiones', correcta: false },
+                                ]}
+                            />
+                        </Ejercicio>
+                    </Plegable>
                     <ChartFrame id="fig-dos" height="chart-h-420" fuente={{ k: 'nchs2024' }}
                         caption="Muestra simulada de 300: cada punto es una casilla de semana y peso redondeado a 100 g, más grande cuantos más casos. Contornos de densidad por semana y kg, con H completa." />
                     <CodeTabs titulo="Matriz completa frente a diagonal" bloques={COD_DOS}
@@ -4976,6 +5321,12 @@ np.cumsum(K)`,
                         Cada dato pone su propio montículo justo donde está, así que infla su densidad. Se
                         calcula dejándolo fuera:
                     </p>
+                    <p>
+                        Con los cinco pesos de la sección 1 y lomitas normales de <em>h</em> = 0,3, mire el de
+                        4,0. Los otros cuatro le aportan en total 0,130 y su propia lomita, 1,330. Con las cinco,
+                        la altura en 4,0 es 1,460/5 = 0,292. Sin la suya es 0,130/4 = 0,033: casi nueve veces menos.
+                        Se divide entre 4 porque quedan cuatro lomitas; no es el <em>n</em> − 1 de la varianza.
+                    </p>
                     <Eq>{'$$\\hat f_{-i}(X_i)=\\frac{1}{(n-1)h}\\sum_{j\\ne i}K\\!\\left(\\frac{X_i-X_j}{h}\\right)$$'}</Eq>
                     <TablaTraza
                         titulo="R1 · Densidad sin el propio dato"
@@ -5007,7 +5358,8 @@ K = lambda u: np.where(np.abs(u) < 1, 0.75 * (1 - u**2), 0)
                     <h3>En los pesos</h3>
                     <CodeTabs titulo="Los seis pesos de densidad más baja" bloques={COD_ANOM} />
                     <p>
-                        Se señalan 1389, 1440, 1450, 1673, 1840 y 5225 g. En el registro, el 1,64 % pesa 1840 g
+                        Se señalan 1389, 1440, 1450, 1673, 1840 y 5225 g. Se usó el ancho de las figuras, 145,2 g; con SJ, que es
+                    el recomendado, salen los mismos seis. En el registro, el 1,64 % pesa 1840 g
                     o menos y el 0,03 %, 5225 g o más. El de 5225 g no tiene ningún vecino cerca: toda su densidad
                     venía de su propio montículo. Son pesos poco frecuentes. Eso no los convierte en errores de digitación ni les asigna una causa: la densidad no dice nada de ninguna de las dos cosas. Un peso de 1389 g con 31 semanas es raro en la población y puede ser perfectamente correcto.
                     </p>
@@ -5020,7 +5372,7 @@ K = lambda u: np.where(np.abs(u) < 1, 0.75 * (1 - u**2), 0)
                     </p>
                     <CodeTabs titulo="Densidad baja frente a tres desviaciones" bloques={COD_SENSOR} />
                     <p>
-                        La curva se construye con las 120 lecturas de referencia. El umbral es el cuantil 2 % de sus densidades, cada una calculada sin el propio dato. Una lectura nueva se señala si su densidad queda por debajo. Así se señalan las cinco, además de tres lecturas normales en la cola del
+                        La curva se construye con las 120 lecturas de referencia, con <em>h</em> = 1 grado fijado a mano para el ejemplo (no sale de SJ); el laboratorio deja cambiarlo. El umbral es el cuantil 2 % de sus densidades, cada una calculada sin el propio dato. Una lectura nueva se señala si su densidad queda por debajo. Así se señalan las cinco, además de tres lecturas normales en la cola del
                         régimen de carga. La regla de tres desviaciones no señala ninguna. En datos reales
                         no se conoce la lista verdadera y estas dos cifras no se pueden calcular sin
                         revisar los casos. Hay otros métodos de detección, como el bosque de aislamiento,
@@ -5184,13 +5536,13 @@ el cuantil 2 % de densidad
                         ],
                     },
                     {
-                        pregunta: 'En density() de R, ¿qué es bw?',
-                        justificacion: 'R escala todos sus kernels para que bw sea su desviación estándar.',
+                        pregunta: 'Con tres datos y kernel normal, ¿cómo se obtiene la altura de la curva en un punto?',
+                        justificacion: 'Cada dato aporta la altura de su lomita en ese punto, y las tres se promedian.',
                         opciones: [
-                            { texto: 'La desviación estándar del kernel', correcta: true },
-                            { texto: 'La mitad del soporte del kernel', correcta: false },
-                            { texto: 'El ancho de las casillas iniciales', correcta: false },
-                            { texto: 'La desviación estándar de los datos', correcta: false },
+                            { texto: 'Promediando las alturas de las tres campanas', correcta: true },
+                            { texto: 'Sumando las áreas que encierran las tres campanas', correcta: false },
+                            { texto: 'Tomando la altura de la campana más cercana', correcta: false },
+                            { texto: 'Contando los datos que caen justo en ese punto', correcta: false },
                         ],
                     },
                     {
@@ -5254,13 +5606,13 @@ el cuantil 2 % de densidad
                         ],
                     },
                     {
-                        pregunta: '¿Para qué sirven los términos fuera de la diagonal de H?',
-                        justificacion: 'Inclinan cada campana según la relación entre las variables.',
+                        pregunta: 'Una variable viene anotada a saltos grandes y SJ dibuja un diente en cada valor. ¿Qué se hace?',
+                        justificacion: 'Los dientes son del redondeo. El ancho de nrd0 basta para que las lomitas vecinas se fundan.',
                         opciones: [
-                            { texto: 'Para inclinar cada campana', correcta: true },
-                            { texto: 'Para igualar las escalas', correcta: false },
-                            { texto: 'Para evitar el sesgo de borde', correcta: false },
-                            { texto: 'Para reducir las dimensiones', correcta: false },
+                            { texto: 'Pasar a la regla nrd0 y declararlo', correcta: true },
+                            { texto: 'Borrar los valores que se repiten', correcta: false },
+                            { texto: 'Sacar muchas más remuestras bootstrap', correcta: false },
+                            { texto: 'Cambiar el kernel normal por otro', correcta: false },
                         ],
                     },
                     {
@@ -5275,10 +5627,31 @@ el cuantil 2 % de densidad
                     },
                 ]} />
 
+                <EstudieConIA
+                    antes="llene la traza de la sección 1 y repita a mano la tabla de las tres lomitas. Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Tengo tres datos, 3,0, 3,2 y 4,0, y quiero la densidad por kernel normal con h = 0,3. Explíqueme paso a paso la altura en 3,6: qué es u, por qué se divide entre h y por qué se promedia. Termine con una pregunta para ver si entendí.',
+                            compruebe: 'la altura es 0,424 por kg. Si le da 1,27, sumó y no dividió entre 3; si le da 0,127, no dividió entre h.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre qué le pasa a una densidad por kernel al cambiar el ancho h: sesgo, varianza y qué se ve en la figura. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'use la tabla de la sección 2: con 70 g la varianza es 11,57 y el sesgo al cuadrado 0,04; con 300 g son 1,52 y 12,37 (×10⁻⁶). Si le dice que el h más pequeño es el más fiel, o deja pasar que usted lo diga, se equivoca.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta lectura de una curva de densidad: [pegue su frase]. Señale qué le falta o qué afirma de más, sin reescribirla. Revise si digo el ancho y la regla, si llamo grupo a un pico, si llamo error a un caso raro y qué afirmo sobre la banda.',
+                            compruebe: 'compare con la sección 4: la banda mide cuánto cambia la curva con ese h, y en 3300 g con h = 300 g ninguna de las bandas contuvo la densidad real. Si le acepta que la verdad está en la banda con 95 % de confianza, se equivoca, aunque usted lo haya escrito.',
+                        },
+                    ]}
+                />
+
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
                     <li>El histograma depende del ancho y del origen; el kernel quita el origen, no el ancho.</li>
-                    <li>Declare <em>h</em> y la regla. Cada función trae la suya y alguna no trae ninguna.</li>
+                    <li>Por defecto, SJ; con datos muy redondeados, la regla 0,9. Declare siempre <em>h</em> y la regla.</li>
                     <li>Un ancho muy pequeño puede dibujar el instrumento.</li>
                     <li>La banda bootstrap mide variación, no sesgo.</li>
                     <li>Cerca de un borde y en muchas variables, el método pierde.</li>
@@ -5408,7 +5781,7 @@ el cuantil 2 % de densidad
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

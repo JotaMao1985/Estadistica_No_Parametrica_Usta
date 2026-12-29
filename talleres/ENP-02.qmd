@@ -17,6 +17,8 @@ stopifnot(file.exists("../datos/edad_padre_regimen_2024.csv"),
 ::: {.callout-important}
 ## Uso de IA
 
+Estudiar y entregar son cosas distintas. Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. En este taller, que se entrega, la regla es esta:
+
 Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia.
 :::
 
@@ -165,7 +167,7 @@ print(mi_tabla)                      # filas: contributivo, subsidiado
 
 **4.2** Aplique la prueba exacta de Fisher y ji-cuadrado, con y sin la corrección de Yates. Presente los tres p-valores en una tabla y diga cuál informa y por qué.
 
-**4.3** Informe la diferencia de proporciones de cesárea con su intervalo del 95 %, y la razón de momios en sus dos versiones: el cociente muestral y la estimación condicional. Interprete una de ellas en una frase.
+**4.3** Informe la diferencia de proporciones de cesárea con su intervalo del 95 %, y la razón de momios en sus dos versiones: el cociente muestral y la estimación condicional (la segunda se explica en el desplegable «dos estimaciones de la razón de momios», sección 5 del capítulo). Interprete una de ellas en una frase.
 
 **4.4** Repita la diferencia de proporciones, la razón de momios y el coeficiente φ con la tabla completa del país. Compare con su muestra: ¿qué cambia mucho y qué cambia poco?
 

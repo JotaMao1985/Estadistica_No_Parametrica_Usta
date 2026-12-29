@@ -17,6 +17,8 @@ stopifnot(file.exists("../datos/muestra_nacimientos_eeuu.csv"))
 ## Uso de IA
 
 Puede usar un modelo de lenguaje en las partes 1 a 5, si registra cada intercambio en la bitácora (parte 7). La auditoría de la parte 6 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
+
+Estudiar y entregar son cosas distintas. Para estudiar, el capítulo trae tres peticiones con su comprobación («Estudie con IA», al final). En lo que entrega valen las reglas de este recuadro.
 :::
 
 ::: {.callout-warning}
@@ -250,10 +252,10 @@ Escriba un párrafo de máximo seis frases para la coordinadora de control prena
 |---|---:|
 | Parte 1: cifras reproducidas | 5 % |
 | Parte 2: puestos a mano y límite de un solo lado | 20 % |
-| Parte 3: su umbral, las repeticiones y su lectura | 25 % |
+| Parte 3: su umbral, las repeticiones y su lectura | 20 % |
 | Parte 4: regresión cuantil conformada y elección | 20 % |
 | Parte 5: grupos y lo que se puede prometer | 15 % |
-| Parte 6: errores ubicados, clasificados y corregidos con código | 5 % |
+| Parte 6: errores ubicados, clasificados y corregidos con código | 10 % |
 | Parte 7: bitácora completa | 2 % |
 | Parte 8: párrafo correcto y comprensible | 8 % |
 

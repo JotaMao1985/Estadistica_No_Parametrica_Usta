@@ -8,6 +8,7 @@ duracion: 110
 
 <!--
   Capítulo 9 · Post-hoc y multiplicidad. 110 de los 120 minutos de clase (quedan 10 para preguntas).
+  Minutos: familia 10, Holm 20, BH 20, Dunn y Nemenyi 40, muchas comparaciones 10, auditoría 10.
   Los apartados «Para la casa» no se proyectan.
 
   El arco:
@@ -104,7 +105,20 @@ $$\text{se rechaza si } p\le\frac{\alpha}{m},\qquad p_{\text{ajustado}}=\min(1,\
 - No pide independencia
 
 ???
-Coordinadora con siete comparaciones planeadas: solo una pasa y la segunda, 0,008, queda fuera por poco. Transición: se puede recuperar sin prometer menos.
+Coordinadora con siete comparaciones planeadas: solo una se rechaza y la segunda, 0,008, queda fuera por poco. Transición: se puede recuperar sin prometer menos.
+
+## El segundo p-valor compite con seis, no con siete
+
+Siete p-valores ilustrativos: 0,002 · 0,008 · 0,027 · 0,028 · 0,031 · 0,180 · 0,450
+
+- Bonferroni exige 0,05/7 = 0,0071: solo se rechaza 0,002
+- Si ese rechazo fue correcto, ya no puede dar una falsa alarma: quedan seis que sí
+- El 0,05 se reparte entre seis: 0,05/6 = 0,0083, y 0,008 se rechaza
+
+> ¿Y si el primero ya era falso? La falsa alarma estaba dada. Se limita la probabilidad de al menos una.
+
+???
+Esta es la razón de la escalera; dígala antes de la fórmula. Transición: la regla completa.
 
 ## Holm ordena los p-valores y sube una escalera
 
@@ -115,14 +129,14 @@ $$p_{(i)}\le\frac{\alpha}{m-i+1},\qquad i=1,2,\dots$$
 3. En el primer fallo se detiene: esa hipótesis y las siguientes quedan sin rechazar
 
 ???
-Subraye que se detiene aunque alguna posterior quepa en su escalón. El divisor empieza en m y baja de uno en uno. Transición: hagámoslo con siete p-valores.
+Subraye que se detiene aunque alguna posterior quepa en su escalón: el escalón más holgado se gana con un rechazo. Transición: hagámoslo con siete p-valores.
 
-## Siete p-valores: ¿cuántos rechaza Bonferroni y cuántos Holm? {.pregunta etiqueta="R1 · Traza"}
+## Bonferroni rechaza uno de los siete. ¿Cuántos rechaza Holm? {.pregunta etiqueta="R1 · Traza"}
 
 0,002 · 0,008 · 0,027 · 0,028 · 0,031 · 0,180 · 0,450, con α = 0,05 (ilustrativos).
 
 ::: respuesta
-Bonferroni, 1 (límite 0,00714). Holm, 2: se detiene en 0,027, que supera 0,010.
+Dos. Se detiene en 0,027, que supera 0,05/5 = 0,010, y los cuatro siguientes quedan sin rechazar.
 :::
 
 ???
@@ -155,7 +169,7 @@ $$p^{\text{aj}}_{(i)}=(m-i+1)\,p_{(i)}$$
 
 - Sin dejar que baje respecto del anterior
 - Recortado en 1
-- Se rechaza si no pasa de α
+- Se rechaza si es menor o igual que α
 
 ???
 El cuarto sería 4 × 0,028 = 0,112, menor que el anterior: se queda en 0,135. En Python, multipletests con method="holm". Transición: ¿qué promete exactamente?
@@ -177,7 +191,7 @@ Anuncie que en la sección 4 aparece un caso donde esa condición no es automát
 La misma familia y los mismos p-valores.
 
 ::: respuesta
-No. El primer escalón es α/m y los siguientes son mayores: lo que pasa bajo α/m queda antes del primer fallo.
+No. El primer escalón es α/m y los siguientes son mayores: lo que Bonferroni rechaza queda antes del primer fallo.
 :::
 
 ???
@@ -203,34 +217,51 @@ Tres minutos en parejas. Transición: ¿y si la lista es para decidir qué estud
 
 > Si la lista es para decidir qué estudiar después, ¿hace falta que no tenga ni un solo error?
 
-## BH busca el último p-valor que queda bajo la recta
+## Cada corte tiene su cuenta de falsas esperadas
 
-$$k=\max\left\{i:\;p_{(i)}\le\frac{i}{m}\,q\right\}$$
+Si nada difiriera, bajo un corte caerían por azar 7 × corte p-valores, en promedio.
 
-- Se rechazan las \(k\) primeras hipótesis
-- \(q\) es la FDR que se tolera, por ejemplo 0,05
-- Un p-valor que quede encima de la recta se rechaza si uno posterior vuelve a quedar debajo
+| Corte | Declara | 7 × corte | Falsas / declaradas |
+|---:|---:|---:|---:|
+| 0,008 | 2 | 0,056 | 0,028 |
+| 0,027 | 3 | 0,189 | 0,063 |
+| 0,028 | 4 | 0,196 | 0,049 |
+| 0,031 | 5 | 0,217 | 0,043 |
+| 0,180 | 6 | 1,260 | 0,210 |
+
+> Si se tolera un 5 %, el corte más generoso que sirve es 0,031.
 
 ???
-Contraste con Holm: Holm se detiene en el primer fallo; BH busca el último acierto. Transición: ¿qué pasa con el 0,027?
+Haga en el tablero la fila de 0,031. Es la idea de Benjamini-Hochberg, no su demostración. Transición: hay una fila que incomoda, la de 0,027.
 
-## El tercer p-valor, 0,027, está sobre su límite de 0,0214. ¿BH lo rechaza? {.pregunta etiqueta="R2 · Predice"}
+## Con el corte en 0,027 la cuenta da 0,063, más de 0,05. ¿BH deja fuera a 0,027? {.pregunta etiqueta="R2 · Predice"}
 
-Los mismos siete p-valores, con q = 0,05.
+Los mismos siete p-valores. Se tolera un 5 %.
 
 ::: respuesta
-Sí. El quinto, 0,031, queda bajo su límite de 0,0357 y arrastra a los anteriores: k = 5.
+No. El corte en 0,031 da 0,043, que sí cumple, y 0,027 cabe en esa lista: se rechazan cinco.
 :::
 
 ???
-Deje que respondan antes de mostrar la figura. Transición: la recta, desde el final.
+Deje que respondan antes de mostrar la figura. Transición: la misma búsqueda, desde el final.
 
 ## BH baja desde el mayor y se detiene en el primero que cumple {fuente="Los mismos siete p-valores, q = 0,05. Los triángulos no caben en la escala"}
 
 ![](../recursos/cap09/anim-bh.svg){alto=450}
 
 ???
-Cuatro clics: la recta con sus siete límites; los puestos 7 y 6, que no cumplen; el 5, que sí (0,031 frente a 0,0357); y los cuatro anteriores, que entran con él. Señale 0,027: está por encima de su propio límite, 0,0214, y aun así se rechaza. Transición: las dos reglas en un solo dibujo.
+Cuatro clics: la recta con sus siete límites; los puestos 7 y 6, que no cumplen; el 5, que sí (0,031 frente a 0,0357); y los cuatro anteriores, que entran con él. Señale 0,027: está por encima de su propio límite, 0,0214, y aun así se rechaza. Transición: escribamos la regla.
+
+## BH busca el último p-valor que queda bajo la recta
+
+$$k=\max\left\{i:\;p_{(i)}\le\frac{i}{m}\,q\right\}$$
+
+- Se rechazan las \(k\) primeras hipótesis
+- \(q\) es la FDR que se tolera, por ejemplo 0,05
+- Es la cuenta de la tabla: \(m\,p_{(i)}/i\) no debe superar \(q\)
+
+???
+Contraste con Holm: Holm se detiene en el primer fallo; BH busca el último acierto. Transición: las dos reglas en un solo dibujo.
 
 ## La recta de BH queda por encima de la escalera de Holm {fuente="Siete p-valores ilustrativos. La escala corta en 0,06: quedan fuera 0,180 y 0,450"}
 
@@ -252,28 +283,40 @@ Compare las dos reglas puesto por puesto: empiezan juntas y se separan desde el 
 > El p ajustado de BH es \(m\,p_{(i)}/i\), sin dejar que supere al siguiente.
 
 ???
-BY divide el límite por c = 1 + 1/2 + … + 1/7 = 2,59. Muchos programas llaman q-value al p ajustado. Transición: ¿qué garantiza cada uno?
+BY divide el límite por c = 1 + 1/2 + … + 1/7 = 2,59. Muchos programas llaman q-value al p ajustado. Transición: ¿qué garantiza BH?
+
+## BH promete sobre el promedio de muchas listas, no sobre la suya {columnas=3:2 fuente="Simulación del curso, semilla 2027. R Core Team (2026), p.adjust, sec. Details"}
+
+| Estudio | Declaradas | Falsas | Proporción |
+|---:|---:|---:|---:|
+| 1 | 10 | 1 | 10,0 % |
+| 2 | 11 | 2 | 18,2 % |
+| 3 | 2 | 0 | 0,0 % |
+| 4 | 7 | 0 | 0,0 % |
+| 5 | 7 | 1 | 14,3 % |
+| 6 | 8 | 0 | 0,0 % |
+
+|||
+
+- 20 pruebas independientes, 10 nulas ciertas, q = 0,10
+- Promedio en 100 000 estudios: 5,0 %
+- Con más del 10 % de falsas: cerca de 22 de cada 100 listas
+- No dice cuál hallazgo es el equivocado
+
+???
+Pregunte qué fila le tocó a quien hizo un solo estudio: no lo sabe. El promedio da 5 y no 10 porque solo la mitad de las nulas eran ciertas. Transición: ¿esa promesa vale siempre?
 
 ## La garantía de BH pide independencia o dependencia positiva {fuente="R Core Team (2026), p.adjust, sec. Details; Dinno, dunn.test, sec. Details"}
 
 ::: warn Los pares de un mismo estudio no son independientes
-Con la nula cierta y 10 datos por grupo, los estadísticos de Dunn A−B y A−C tienen correlación 0,50. Entre todos los pares, con dos colas, el capítulo no demuestra que la condición se cumpla.
+Con la nula cierta y 10 datos por grupo, los estadísticos de Dunn A−B y A−C tienen correlación 0,50. Entre todos los pares, con dos colas, el capítulo no demuestra que la condición se cumpla: no se da por cumplida.
 :::
 
 - Benjamini-Yekutieli (BY) vale con cualquier dependencia y es más estricto
 - Holm, sobre pruebas por pareja, promete otra cosa: el error por familia
 
 ???
-BH se usa mucho en todos los pares. Si la garantía importa, BY o Holm. Transición: y la FDR, ¿qué no es?
-
-## La FDR es un promedio de proporciones, no una nota para cada hallazgo {fuente="R Core Team (2026), p.adjust, sec. Details"}
-
-- Se promedia sobre repeticiones del estudio la proporción de errores de la lista
-- En un estudio concreto esa proporción puede ser 0 o mucho mayor que \(q\)
-- No dice cuál de los hallazgos es el equivocado
-
-???
-Promedio sobre repeticiones del estudio. Transición: recorran ustedes la recta.
+En el curso: BH para escoger candidatos, escribiendo que la condición no está demostrada; BY para garantizar la FDR; Holm para afirmar. Transición: recorran ustedes la recta.
 
 ## Recorra la recta hasta el final {.pregunta etiqueta="R1 · Traza"}
 
@@ -290,16 +333,36 @@ Error típico: parar en 0,060. Transición: ya hay correcciones; falta saber de 
 
 > Cuando la prueba global dice que algo difiere, ¿cómo se averigua entre quiénes?
 
-## Dunn compara rangos promedio del ordenamiento conjunto
+## El chat queda 4 puestos por debajo del formulario. ¿Es mucho? {.pregunta etiqueta="Antes de la fórmula"}
 
-$$z_{ij}=\frac{\bar R_i-\bar R_j}{\sqrt{\left(\dfrac{N(N+1)}{12}-\dfrac{\sum(t^3-t)}{12(N-1)}\right)\left(\dfrac1{n_i}+\dfrac1{n_j}\right)}}$$
+Minutos: chat 11 y 14; correo 12 y 17; formulario 21, 25 y 30. Rangos promedio: 2, 3 y 6 (datos ilustrativos).
 
-- Un solo ordenamiento, el mismo de Kruskal-Wallis
-- El segundo término corrige los empates
-- El p-valor sale de la normal y después se ajusta
+::: respuesta
+Baraje siete fichas, del 1 al 7, y reparta 2, 2 y 3. Hay 210 repartos: basta ver qué tan lejos quedan los promedios por puro azar.
+:::
 
 ???
-t es cuántos datos comparten cada valor repetido. Transición: con siete tiempos se hace a mano.
+Si hay tiempo, haga dos o tres repartos con papelitos. Transición: los 210 repartos.
+
+## Solo 6 de los 210 repartos separan 4 puestos o más {fuente="Datos ilustrativos. Enumeración completa"}
+
+![](../recursos/cap09/fig-azar-dunn.json){alto=400}
+
+> El tamaño típico es 1,972 puestos. Lo observado, −4, es −2,028 veces ese tamaño: eso es el z de Dunn.
+
+???
+Tamaño típico es la desviación típica de la figura. El p de la normal es 0,0425; contando repartos, 6/210 = 0,029: con siete datos la normal es una aproximación gruesa. Transición: la fórmula da ese 1,972 sin enumerar.
+
+## Dunn divide la diferencia de rangos entre la que suele dar el azar
+
+$$z_{ij}=\frac{\bar R_i-\bar R_j}{\sqrt{\dfrac{N(N+1)}{12}\left(\dfrac1{n_i}+\dfrac1{n_j}\right)}}$$
+
+- Un solo ordenamiento, el mismo de Kruskal-Wallis
+- \(N(N+1)/12\) es la varianza de los puestos con divisor \(N-1\): 7 × 8/12 = 4,667
+- \(\sqrt{4{,}667\,(1/2+1/3)}=1{,}972\), lo mismo que las fichas
+
+???
+Con divisor N, como en Probabilidad, daría 4 y no 4,667. Aquí las fichas se reparten sin reposición: si un grupo recibe las altas, al otro le quedan las bajas y los promedios se separan más. Con 4 saldría 1,826, no 1,972. Con datos repetidos el tamaño típico baja un poco y las funciones lo descuentan; la fórmula está plegada en el capítulo. Transición: los tres pares.
 
 ## Con Holm, ningún par baja de 0,05 aunque la global rechaza
 
@@ -314,33 +377,22 @@ t es cuántos datos comparten cada valor repetido. Transición: con siete tiempo
 <small>Fuente: datos ilustrativos; minutos: chat 11 y 14; correo 12 y 17; formulario 21, 25 y 30.</small>
 
 ???
-En el tablero: rangos promedio 2, 3 y 6; z de chat contra formulario es (2 − 6)/1,972. No es una contradicción. Transición: ahora el mismo cálculo con las funciones.
+En el tablero: rangos promedio 2, 3 y 6; z de chat contra formulario es (2 − 6)/1,972. No es una contradicción. Transición: el mismo par sale con tres p distintos según el programa.
 
-## Cada función trae otras colas y otro ajuste
+## La misma pareja sale con tres p-valores
 
-| Función | Colas | Ajuste por defecto |
-|---|---|---|
-| `dunn.test` (R) | Una, salvo `altp = TRUE` | Ninguno |
-| `kwAllPairsDunnTest`, PMCMRplus (R) | Dos | Holm |
-| `posthoc_dunn`, scikit-posthocs (Python) | Dos | Ninguno |
+Chat contra formulario, con las opciones por defecto:
 
-::: warn Dos trampas
-Los p ajustados de `dunn.test` 1.4.3 no son los de `p.adjust`. Y `kwAllPairsDunnTest` 1.9.13, con una lista, ignora el ajuste que usted pida y aplica Holm.
-:::
+| Función | p | Qué es |
+|---|---:|---|
+| `dunn.test` (R) | 0,0213 | Una cola, sin ajustar |
+| `posthoc_dunn` (Python) | 0,0425 | Dos colas, sin ajustar |
+| `kwAllPairsDunnTest` (R) | 0,1276 | Dos colas, con Holm |
 
-???
-Para informar p ajustados, pase los p de dos colas a p.adjust. Las decisiones que marca dunn.test coinciden. Transición: ¿qué pasa si se lee mal la cola?
-
-## `dunn.test` informa p = 0,03 en un par, sin ajuste. Con 0,05 bilateral, ¿qué concluye? {.pregunta etiqueta="R2 · Predice"}
-
-No se pidió `altp = TRUE`.
-
-::: respuesta
-No se rechaza: es el p de una cola y se compara con 0,025. El de dos colas es 0,06.
-:::
+> Antes de copiar un p-valor: ¿de cuántas colas es?, ¿ya viene ajustado?
 
 ???
-Con los 351 pares y sin ajuste, ese descuido sube las diferencias declaradas de 152 a 178. Transición: otra diferencia, menos visible.
+No hay que memorizar la tabla: hay que hacer las dos preguntas. Los detalles por versión están plegados en el capítulo. Transición: otra diferencia, menos visible.
 
 ## En Dunn, A contra B depende de dónde esté C {columnas=3:2}
 
@@ -370,46 +422,54 @@ Los rangos de A y B se asignan junto con los de C. Transición: esto toca la con
 ## Con solo algunos grupos iguales, Dunn con Holm no asegura el 5 % {fuente="Simulación del curso, capítulo 9, sección 4"}
 
 - Dunn calcula su varianza suponiendo que **todos** los grupos son iguales
-- Simulación con A y B iguales y C muy concentrado en 0,5: A y B salieron distintos en el 8 % de los estudios, no en el 5 %
+- Simulación con A y B normales (0; 1), C normal (0,5; 0,01) y 100 datos por grupo: A y B salieron distintos en el 8 % de los estudios, no en el 5 %
 - El p de Mann-Whitney de una pareja es válido si esas dos distribuciones son iguales: con él, Holm controla en sentido fuerte
 
 ???
-Regla práctica: si cada diferencia se va a sostener por separado, Mann-Whitney por pares con Holm; si se quiere seguir en la escala de Kruskal-Wallis, Dunn, y decirlo. Transición: ¿y con bloques?
+En las normales, el segundo número es la desviación. Regla del curso: por defecto, Mann-Whitney por pares con Holm. Dunn, cuando el informe deba quedarse en los rangos conjuntos, y se advierte. Transición: ¿y con bloques?
 
-## Nemenyi compara rangos promedio dentro del bloque {fuente="Pohlert (2026), frdAllPairsNemenyiTest, sec. Details"}
+## Si el régimen no importara, ¿cuánto separaría el azar dos puestos? {.pregunta etiqueta="Antes de la fórmula"}
 
-$$CD=\frac{q_{\alpha,k}}{\sqrt2}\sqrt{\frac{k(k+1)}{6b}}$$
+Tres regímenes, puestos 1, 2 y 3 en cada departamento. Los seis órdenes serían igual de probables.
 
-- \(b\) bloques y \(k\) tratamientos
-- Dos tratamientos se declaran distintos si sus rangos promedio difieren en más de \(CD\)
-- Cesáreas del capítulo 8: \(b=25\), \(k=3\), \(q=3{,}314\), así que \(CD=0{,}663\)
+::: respuesta
+En cuatro órdenes quedan a 1 puesto y en dos, a 2. Tamaño típico: \(\sqrt{(4\times1+2\times4)/6}=\sqrt2=1{,}414\). Al promediar 25 departamentos se divide por 5: 0,283.
+:::
 
 ???
-q es el cuantil del rango estudentizado con infinitos grados de libertad. Transición: compare las tres diferencias con 0,663.
+Escriba los seis órdenes en el tablero. Para una sola pareja bastaría 1,96 veces, 0,554; la mayor de las tres supera ese valor el 13,7 % de las veces. Transición: la distribución de la mayor.
+
+## La mayor de las tres separaciones supera 0,663 solo el 5 % de las veces {fuente="Cálculo exacto del curso: 25 bloques, tres tratamientos sin diferencia"}
+
+![](../recursos/cap09/fig-azar-nemenyi.json){alto=430}
+
+???
+0,663 es 2,343 veces 0,283. El 2,343 lo da una función: qtukey(0.95, 3, Inf) / sqrt(2) en R. Es más que 1,96 porque se mira la más separada de tres. Transición: esa vara tiene nombre.
+
+## La diferencia crítica es una sola vara para todas las parejas {fuente="Pohlert (2026), frdAllPairsNemenyiTest, sec. Details"}
+
+$$CD=c_{\alpha,k}\,\sqrt{\frac{k(k+1)}{6b}}$$
+
+- \(b\) bloques, \(k\) tratamientos; aquí \(CD=2{,}343\times0{,}283=0{,}663\)
+- Dos tratamientos se declaran distintos si sus rangos promedio difieren en más de \(CD\)
+
+::: warn Otra q
+Muchos libros escriben \(c=q/\sqrt2\), con \(q=3{,}314\) del rango estudentizado. No es la \(q\) de Benjamini-Hochberg.
+:::
+
+???
+La q de BH es una proporción tolerada; esta es un multiplicador. Transición: compare las tres diferencias con 0,663.
 
 ## Rangos promedio 3; 1,84 y 1,16 con CD = 0,663. ¿Qué parejas se declaran? {.pregunta etiqueta="R1 · Traza"}
 
 Contributivo, subsidiado y no asegurado, en ese orden.
 
 ::: respuesta
-Las tres: las diferencias son 1,16; 1,84 y 0,68. La última apenas pasa.
+Las tres: las diferencias son 1,16; 1,84 y 0,68. La última apenas la supera.
 :::
 
 ???
-La prueba del signo con Holm también declara las tres; para subsidiado y no asegurado da 9,1 × 10⁻⁴ frente a 0,043 de Nemenyi. Los departamentos no son una muestra. Transición: antes de usar la función, tres cuidados.
-
-## Nemenyi tiene tres cuidados
-
-- `frdAllPairsNemenyiTest` exige una matriz con `dimnames`
-- Ni scikit-posthocs ni PMCMRplus 1.9.13 corrigen por empates
-- El rango de dos tratamientos depende del tercero
-
-::: warn
-Con solo algunos tratamientos intercambiables, el control del error por familia no está asegurado: con A y B intercambiables y siempre a lados opuestos de C, los declaró distintos en el 11 % de las simulaciones.
-:::
-
-???
-Sin nombres, la función falla con «number of levels differs». Cuando ese caso importe, prueba por pareja, signo o Mann-Whitney según el diseño, con Holm. Transición: audite esta respuesta.
+La prueba del signo con Holm también declara las tres; para subsidiado y no asegurado da 9,1 × 10⁻⁴ frente a 0,043 de Nemenyi. Los departamentos no son una muestra. Como en Dunn, el puesto de dos depende del tercero: para sostener una pareja por separado, signo con Holm. Transición: audite esta respuesta.
 
 ## La IA compara los regímenes después de Friedman. ¿Qué línea falla? {.pregunta etiqueta="R3 · Audita a la IA"}
 
@@ -475,14 +535,7 @@ En promedio 17,4, cerca de 351 × 0,05 = 17,55. Y en el 97,4 % de los barajados 
 :::
 
 ???
-Error de simulación del promedio: 0,25. Transición: no salen siempre los mismos ni la misma cantidad.
-
-## Sin ajustar, la cantidad de pares «distintos» cambia mucho de un barajado a otro {fuente="Simulación del curso, 2000 barajados, semilla 2027"}
-
-![](../recursos/cap09/fig-baraja.json){alto=440}
-
-???
-Cada barra es el porcentaje de barajados con esa cantidad de pares. Transición: con ajuste, ¿qué queda?
+Error de simulación del promedio: 0,25. La figura con todos los barajados queda para la lectura. Transición: con ajuste, ¿qué queda?
 
 ## Con ajuste, casi ningún barajado declara algo
 
@@ -496,11 +549,11 @@ Cada barra es el porcentaje de barajados con esa cantidad de pares. Transición:
 <small>Fuente: simulación del curso, 2000 barajados, semilla 2027; error de 0,4 puntos como máximo.</small>
 
 ???
-La última columna es el error por familia cuando todas las nulas son ciertas. Transición: entonces, ¿qué se le responde al director?
+La última columna es el error por familia cuando todas las nulas son ciertas. Holm iguala a Bonferroni porque el primer escalón es el mismo. No llega al 5 % porque las parejas comparten departamentos y las falsas alarmas caen varias en el mismo barajado. Transición: entonces, ¿qué se le responde al director?
 
 ## La lista depende de lo que se vaya a hacer con ella {.idea}
 
-Para afirmar cada diferencia, Holm: 37 pares con Dunn, o 33 con Mann-Whitney. Para escoger qué estudiar, BH: 113, advirtiendo su condición.
+Para afirmar cada diferencia, Holm: 33 pares con Mann-Whitney, o 37 con Dunn. Para escoger qué estudiar, BH: 113, advirtiendo su condición.
 
 ???
 El control de la lista de 33 con Mann-Whitney no depende de los demás grupos. La de 152 no controla el error de la familia. Transición: audite un código que solo entrega una cifra.
@@ -532,7 +585,7 @@ No sale ningún mensaje de error. Aun sin diferencia alguna se esperarían cerca
 
 | Situación | Global | Pares después |
 |---|---|---|
-| Grupos independientes | Kruskal-Wallis | Dunn, o Mann-Whitney, con ajuste |
+| Grupos independientes | Kruskal-Wallis | Mann-Whitney por pares con Holm; o Dunn |
 | Grupos con orden previsto | Jonckheere-Terpstra | Si se hacen, con ajuste |
 | Bloques | Friedman | Nemenyi, o prueba pareada con ajuste |
 | Bloques con orden previsto | Page | Si se hacen, con ajuste |

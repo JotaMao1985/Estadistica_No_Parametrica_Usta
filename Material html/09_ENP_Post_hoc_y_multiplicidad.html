@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3476,6 +3635,12 @@
                 );
             }}</PasoAPaso>
         );
+
+        /* Cuentas exactas de azar.py (comprobadas en azar_R.R).
+           AZAR_DUNN[s]: cuántos de los 210 repartos dan una diferencia de s sextos; la lista es simétrica.
+           AZAR_NEMENYI[s]: probabilidad (%) de que la mayor diferencia sea s/25, con 25 bloques y 3 tratamientos. */
+        const AZAR_DUNN = [10,6,5,6,5,8,6,8,4,5,5,4,3,4,4,5,2,3,3,3,1,4,1,2,1,1,0,1];
+        const AZAR_NEMENYI = [1.08,0,6.24,5.78,5.56,9.9,8.66,7.85,9.71,8.02,6.83,6.95,5.42,4.32,3.81,2.8,2.08,1.63,1.12,0.78,0.55,0.35,0.22,0.14,0.08,0.05,0.03,0.02,0.01];
 
         /* Los 351 pares: [|A en el registro − 0,5|, |z| de Dunn en la muestra, clase]
            clase 0 no declarado, 1 solo sin ajuste, 2 además BH, 3 además Holm. */
@@ -3596,9 +3761,9 @@ k <- max(c(0, which(p <= limite)))                 # el ÚLTIMO que queda bajo l
 cat("BH rechaza los primeros", k, "\\n")
 #> BH rechaza los primeros 5
 
-q <- rev(cummin(rev(pmin(1, m * p / i))))          # p ajustados (q)
-cat("q a mano: ", round(q, 3), "\\n")
-#> q a mano:  0.014 0.028 0.043 0.043 0.043 0.21 0.45
+ajustado <- rev(cummin(rev(pmin(1, m * p / i))))   # p ajustados de BH
+cat("BH a mano:", round(ajustado, 3), "\\n")
+#> BH a mano: 0.014 0.028 0.043 0.043 0.043 0.21 0.45
 cat("p.adjust: ", round(p.adjust(p, "BH"), 3), "\\n")
 #> p.adjust:  0.014 0.028 0.043 0.043 0.043 0.21 0.45
 
@@ -3629,9 +3794,9 @@ k = max(i[p <= limite], default=0)                 # el ÚLTIMO que queda bajo l
 print("BH rechaza los primeros", k)
 #> BH rechaza los primeros 5
 
-q = np.minimum.accumulate(np.minimum(1, m * p / i)[::-1])[::-1]    # p ajustados (q)
-print("q a mano:     ", *[f"{v:.3f}" for v in q])
-#> q a mano:      0.014 0.028 0.043 0.043 0.043 0.210 0.450
+ajustado = np.minimum.accumulate(np.minimum(1, m * p / i)[::-1])[::-1]    # p ajustados de BH
+print("BH a mano:    ", *[f"{v:.3f}" for v in ajustado])
+#> BH a mano:     0.014 0.028 0.043 0.043 0.043 0.210 0.450
 print("multipletests:", *[f"{v:.3f}" for v in multipletests(p, method="fdr_bh")[1]])
 #> multipletests: 0.014 0.028 0.043 0.043 0.043 0.210 0.450
 
@@ -4274,6 +4439,19 @@ p <= limite`,
                     se cuelen.
                 </Motivacion>
 
+                <RutaEsencial clase={2} autonomas={6}
+                    llevarse={[
+                        'Cada comparación de más es otra oportunidad de anunciar algo falso. Primero se declara cuántas son.',
+                        'Holm sirve para afirmar cada diferencia. Benjamini-Hochberg, para escoger candidatos: su promesa es un promedio.',
+                        'Dunn y Nemenyi preguntan lo mismo: cuántas veces supera esta diferencia de rangos a la que suele dar el azar.',
+                    ]}
+                    primera="secciones 1 a 4 y, de la 5, los 351 pares y los barajados. Lo que está plegado puede esperar."
+                    minutos="secciones 1 (10 minutos), 2 (20), 3 (20), 4 (40), 5 (10) y 6 (10). Quedan 10 para preguntas. Las otras 2 horas de la semana son el parcial de la unidad."
+                    despues="los ejercicios «para la casa», el laboratorio, el cuestionario y la preparación del parcial, que se presenta sin IA."
+                />
+
+                <Cuadernos num="09" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Delimitar la familia de comparaciones y decir qué error se quiere controlar.</li>
@@ -4293,15 +4471,6 @@ p <= limite`,
                     { title: 'Auditoría', desc: 'Y repaso de la unidad' },
                 ]} />
 
-                <Box type="info" label="Cómo repartir las 2 horas de clase (120 minutos)">
-                    Sección 1, 15 minutos. Sección 2, 20. Sección 3, 20. Sección 4, 30. Sección 5, 15.
-                    Sección 6, 10. Quedan 10 minutos para preguntas. Las otras 2 horas de la semana son
-                    el parcial de la unidad. Los apartados titulados «Para la casa» y el cuestionario son trabajo independiente. Es un capítulo cargado para dos horas: si falta tiempo en clase, dé prioridad a las secciones 1 a 4.
-                </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. En el taller el nivel sube." />
-
                 <Box type="info" label="Qué se necesita de antes">
                     La suma de rangos y el efecto <em>A</em> (capítulo 5), Kruskal-Wallis (capítulo 7)
                     y Friedman y la Q de Cochran (capítulo 8). La prueba del signo viene del capítulo 1.
@@ -4316,10 +4485,10 @@ p <= limite`,
             <>
                 <Motivacion icon="fa-layer-group"
                     gancho="Si un estudio hace diez comparaciones y nada difiere, ¿cuántas veces anunciará algo?">
-                    Cinco sedes aplican la misma encuesta y en realidad responden igual. La analista
-                    compara las diez parejas, cada una al 5 %, y marca en rojo las que cruzan el
-                    umbral. En la reunión solo se habla de la celda roja. Nadie menciona las nueve que
-                    no salieron ni que el 5 % se prometió para una prueba sola.
+                    Se barajaron al azar las etiquetas de departamento de 1080 madres: ninguna diferencia
+                    entre departamentos podía ser real. Después se compararon las 351 parejas, cada una
+                    al 5 %. En promedio salieron «distintas» 17. En 97 de cada 100 barajados apareció al
+                    menos una. Quien solo viera esa lista creería que encontró algo.
                 </Motivacion>
 
                 <h3>La familia</h3>
@@ -4404,7 +4573,7 @@ p <= limite`,
                 <Motivacion icon="fa-stairs"
                     gancho="¿Hay que exigir a todas las comparaciones el umbral que se le exige a la más fuerte?">
                     Una coordinadora planeó siete comparaciones. Con el umbral repartido en partes
-                    iguales, solo una pasa. La segunda tiene un p-valor de 0,008 y queda fuera por poco.
+                    iguales, solo una se rechaza. La segunda tiene un p-valor de 0,008 y queda fuera por poco.
                     Ella pregunta si hay una manera de no perderla sin prometer menos. La hay, y se
                     hace con la misma calculadora.
                 </Motivacion>
@@ -4420,20 +4589,33 @@ p <= limite`,
 
                 <h3>Holm: la escalera</h3>
                 <p>
-                    Se ordenan los p-valores, <em>p</em><sub>(1)</sub> ≤ … ≤ <em>p</em><sub>(m)</sub>, y
-                    se compara cada uno con su escalón:
+                    Son siete comparaciones, con estos p-valores ilustrativos: 0,002; 0,008; 0,027; 0,028;
+                    0,031; 0,180 y 0,450. Bonferroni exige 0,05/7 = 0,0071. Solo se rechaza la primera.
+                </p>
+                <p>
+                    Ahora piense en la segunda. Si el primer rechazo fue correcto, esa comparación ya no puede
+                    dar una falsa alarma: solo quedan seis que puedan darla. Basta repartir el 0,05 entre
+                    seis: 0,05/6 = 0,0083, y la de 0,008 se rechaza. Quedan cinco: 0,05/5 = 0,0100, y la de
+                    0,027 no se rechaza. ¿Y si
+                    el primer rechazo ya era falso? Entonces la falsa alarma estaba dada, y una segunda no
+                    cambia la cuenta: lo que se limita es la probabilidad de <strong>al menos una</strong>.
+                </p>
+                <p>
+                    Esa es la regla de Holm. Se ordenan los
+                    p-valores, <em>p</em><sub>(1)</sub> ≤ … ≤ <em>p</em><sub>(m)</sub>, y se compara cada uno
+                    con su escalón:
                 </p>
                 <Eq>{'$$p_{(i)}\\le\\frac{\\alpha}{m-i+1},\\qquad i=1,2,\\dots$$'}</Eq>
                 <p>
                     Se sube mientras se cumpla. En el primer fallo se detiene: esa hipótesis y todas las
-                    que siguen quedan sin rechazar, aunque alguna quepa en su escalón. Con siete p-valores
-                    ilustrativos (0,002; 0,008; 0,027; 0,028; 0,031; 0,180; 0,450):
+                    que siguen quedan sin rechazar, aunque alguna quepa en su escalón. El escalón más
+                    holgado se ganaba con un rechazo, y no lo hubo.
                 </p>
                 <CodeTabs titulo="Bonferroni y Holm, a mano y con la función" bloques={COD_HOLM} />
                 <p>
                     El p ajustado de Holm es (<em>m</em> − <em>i</em> + 1) × <em>p</em><sub>(i)</sub>, sin
-                    dejar que baje respecto del anterior y recortado en 1. Se rechaza si el ajustado no
-                    pasa de α.
+                    dejar que baje respecto del anterior y recortado en 1. Se rechaza si el ajustado es
+                    menor o igual que α.
                 </p>
 
                 <h3>Qué controla Holm</h3>
@@ -4454,15 +4636,16 @@ p <= limite`,
                     arbitrarios <Cita k="rcore2026" loc="p.adjust, sec. Details, párrafo segundo" />.
                 </p>
 
-                <h3>Para la casa: por qué cumple</h3>
+                <Plegable titulo="la demostración de que Holm cumple">
                 <p>
                     Sea <em>j</em> la posición, en la lista ordenada, de la primera nula cierta. Antes de
                     ella hay <em>j</em> − 1 falsas, que son a lo sumo <em>m</em> − <em>m</em><sub>0</sub>.
-                    Entonces su escalón, α/(<em>m</em> − <em>j</em> + 1), no pasa de α/<em>m</em><sub>0</sub>.
+                    Entonces su escalón, α/(<em>m</em> − <em>j</em> + 1), no supera α/<em>m</em><sub>0</sub>.
                     Para que haya algún rechazo falso, Holm tiene que rechazar esa, y por tanto alguna de
                     las <em>m</em><sub>0</sub> ciertas tiene que quedar bajo α/<em>m</em><sub>0</sub>. Eso
                     ocurre con probabilidad α como máximo.
                 </p>
+                </Plegable>
 
                 <TablaTraza
                     titulo="R1 · Suba la escalera"
@@ -4488,7 +4671,7 @@ p <= limite`,
                     <MCQ
                         pregunta="Con la misma familia y los mismos p-valores, ¿puede Bonferroni rechazar una hipótesis que Holm no rechace?"
                         opciones={[
-                            { texto: 'Es imposible, por cómo crecen los escalones', correcta: true, justificacion: 'El primer escalón es α/m y los siguientes son mayores. Lo que pasa bajo α/m queda antes del primer fallo.' },
+                            { texto: 'Es imposible, por cómo crecen los escalones', correcta: true, justificacion: 'El primer escalón es α/m y los siguientes son mayores. Lo que Bonferroni rechaza queda antes del primer fallo.' },
                             { texto: 'Sí, cuando las pruebas de la familia son dependientes', correcta: false },
                             { texto: 'Sí, cuando Holm se detiene en una comparación temprana', correcta: false },
                             { texto: 'Solo si no hay nulas falsas', correcta: false },
@@ -4528,29 +4711,32 @@ p <= limite`,
                         sin lista. Necesitan otra promesa.
                     </Motivacion>
 
-                    <h3>Benjamini-Hochberg: la recta</h3>
+                    <h3>¿Cuántos de estos serían falsos?</h3>
                     <p>
-                        Con los p-valores ordenados, se busca el <strong>último</strong> <em>i</em> que
-                        cumple la desigualdad, se llama <em>k</em>, y se rechazan las <em>k</em> primeras
-                        hipótesis:
+                        Con los mismos siete p-valores, suponga que corta en 0,031: se rechazan los cinco menores
+                        o iguales que ese corte. Si ninguna de las siete diferencias existiera, por azar quedarían bajo ese
+                        corte 7 × 0,031 = 0,217, en promedio. Frente a cinco declaradas, es
+                        0,217/5 = 0,043: cerca del 4 % de la lista. Haga la misma cuenta con cada corte:
                     </p>
-                    <Eq>{'$$k=\\max\\left\\{i:\\;p_{(i)}\\le\\frac{i}{m}\\,q\\right\\}$$'}</Eq>
+                    <TablaResultados
+                        titulo="Siete cortes posibles"
+                        columnas={['Corte', 'Declara', 'Falsas esperadas (7 × corte)', 'Falsas / declaradas']}
+                        filas={[
+                            { celdas: ['0,002', '1', '0,014', '0,014'] },
+                            { celdas: ['0,008', '2', '0,056', '0,028'] },
+                            { celdas: ['0,027', '3', '0,189', '0,063'] },
+                            { celdas: ['0,028', '4', '0,196', '0,049'] },
+                            { celdas: ['0,031', '5', '0,217', '0,043'] },
+                            { celdas: ['0,180', '6', '1,260', '0,210'] },
+                            { celdas: ['0,450', '7', '3,150', '0,450'] },
+                        ]}
+                        nota="Datos ilustrativos."
+                    />
                     <p>
-                        Aquí <em>q</em> es la FDR que se tolera, por ejemplo 0,05. Si un p-valor queda por
-                        encima de la recta y uno posterior vuelve a quedar por debajo, se rechaza también
-                        el primero.
-                    </p>
-                    <CodeTabs titulo="BH y BY a mano y con la función" bloques={COD_BH}
-                        nota="Los mismos siete p-valores ilustrativos de la sección 2." />
-                    <ChartFrame id="fig-recta" height="chart-h-320" fuente={{ ilustrativo: true }}
-                        caption="Siete p-valores ordenados y los tres límites. La escala corta en 0,06: quedan fuera 0,180 y 0,450." />
-                    <p>
-                        Sin corregir salen 5; con Bonferroni, 1; con Holm, 2; con BH, 5. El tercer p-valor,
-                        0,027, está por encima de su punto de la recta (0,0214) y aun así se rechaza,
-                        porque el quinto queda por debajo del suyo. El p ajustado de BH
-                        es <em>m p</em><sub>(i)</sub>/<em>i</em>, sin dejar que supere al siguiente. Muchos
-                        programas lo llaman <em>q-value</em>; aquí se dice p ajustado, para no confundirlo
-                        con la <em>q</em> tolerada.
+                        Si se tolera un 5 %, el corte más generoso que sirve es 0,031: se declaran cinco. En
+                        0,027 la cuenta da 0,063, pero eso no detiene la búsqueda, porque más abajo hay una
+                        lista más larga que sí cumple. Eso es Benjamini-Hochberg (BH). Explica la idea; no
+                        es la demostración.
                     </p>
 
                     <h3>Las dos reglas, paso a paso</h3>
@@ -4562,30 +4748,90 @@ p <= limite`,
                     <HolmBHPasos />
                     <Fuente ilustrativo />
 
+                    <h3>La recta de Benjamini-Hochberg</h3>
+                    <p>
+                        Llame <em>q</em> a la FDR que se tolera, por ejemplo 0,05. Pedir
+                        que <em>m p</em><sub>(i)</sub>/<em>i</em> no supere <em>q</em> es pedir
+                        que <em>p</em><sub>(i)</sub> no supere <em>i q</em>/<em>m</em>: una recta que sube con
+                        el puesto. Se busca el <strong>último</strong> <em>i</em> que cumple, se
+                        llama <em>k</em>, y se rechazan las <em>k</em> primeras hipótesis:
+                    </p>
+                    <Eq>{'$$k=\\max\\left\\{i:\\;p_{(i)}\\le\\frac{i}{m}\\,q\\right\\}$$'}</Eq>
+                    <p>
+                        El programa calcula también Benjamini-Yekutieli (BY), una versión más estricta: divide
+                        cada límite de BH por <em>c</em>(<em>m</em>) = 1 + 1/2 + … + 1/<em>m</em>. Con siete
+                        pruebas, <em>c</em>(7) = 2,593. Para qué sirve se ve al final de la sección.
+                    </p>
+                    <CodeTabs titulo="BH y BY a mano y con la función" bloques={COD_BH}
+                        nota="Los mismos siete p-valores ilustrativos de la sección 2." />
+                    <ChartFrame id="fig-recta" height="chart-h-320" fuente={{ ilustrativo: true }}
+                        caption="Siete p-valores ordenados y los tres límites. La escala corta en 0,06: quedan fuera 0,180 y 0,450." />
+                    <p>
+                        Sin corregir salen 5; con Bonferroni, 1; con Holm, 2; con BH, 5. El tercer p-valor,
+                        0,027, está por encima de su punto de la recta (0,0214) y aun así se rechaza,
+                        porque el quinto queda por debajo del suyo. El p ajustado de BH es la columna
+                        «Falsas / declaradas» de la tabla «Siete cortes posibles», sin dejar que supere al siguiente: el 0,063 baja a 0,043. Muchos
+                        programas lo llaman <em>q-value</em>; aquí se dice p ajustado, para no confundirlo
+                        con la <em>q</em> tolerada.
+                    </p>
+
                     <h3>Qué garantiza y qué no</h3>
                     <p>
-                        BH mantiene la FDR en <em>q</em> o por debajo cuando las pruebas son independientes
+                        Se simularon estudios de 20 pruebas independientes, 10 de ellas con la nula cierta, y a
+                        cada uno se le aplicó BH con <em>q</em> = 0,10. Aquí se sabe cuáles son falsas. Estos
+                        son los ocho primeros:
+                    </p>
+                    <TablaResultados
+                        titulo="Ocho estudios, ocho listas"
+                        columnas={['Estudio', 'Declaradas', 'Falsas', 'Proporción falsa']}
+                        filas={[
+                            { celdas: ['1', '10', '1', '10,0 %'] },
+                            { celdas: ['2', '11', '2', '18,2 %'] },
+                            { celdas: ['3', '2', '0', '0,0 %'] },
+                            { celdas: ['4', '7', '0', '0,0 %'] },
+                            { celdas: ['5', '7', '1', '14,3 %'] },
+                            { celdas: ['6', '8', '0', '0,0 %'] },
+                            { celdas: ['7', '12', '2', '16,7 %'] },
+                            { celdas: ['8', '10', '2', '20,0 %'] },
+                        ]}
+                        nota="Datos simulados, semilla 2027. Las nulas falsas tienen un efecto de 3 errores estándar."
+                    />
+                    <Fuente propia />
+                    <p>
+                        BH promete algo sobre el <strong>promedio</strong> de la columna «Proporción falsa» si el estudio se
+                        repitiera muchas veces: no supera <em>q</em>. En 100 000 estudios fue 5,0 %. Es menos
+                        que el 10 % tolerado porque la cuenta supone que las 20 nulas podrían ser ciertas, y
+                        solo lo eran 10. Aun así, cerca de 22 de cada 100 listas tuvieron más del 10 % de
+                        falsas. Quien hace un solo estudio no sabe cuál fila le tocó.
+                    </p>
+                    <p>
+                        Por eso la FDR <strong>no</strong> es la probabilidad de que un hallazgo concreto sea
+                        falso. Es un promedio, sobre repeticiones del estudio, de la proporción de errores
+                        en la lista <Cita k="rcore2026" loc="p.adjust, sec. Details, definición de FDR" />, y
+                        no dice cuál de los hallazgos es el equivocado.
+                    </p>
+                    <p>
+                        La promesa tiene una condición: vale cuando las pruebas son independientes
                         o tienen <Termino def="De forma informal: saber que el estadístico de una nula cierta salió más grande no vuelve menos probable que los demás salgan grandes. La condición formal es más exigente que una correlación positiva.">dependencia positiva</Termino>{' '}
                         <Cita k="dunntest2026" loc="dunn.test, sec. Details, método bh" />. Si la dependencia
                         puede ser cualquiera, Benjamini-Yekutieli (BY) controla la FDR al precio de dividir
                         el límite por <em>c</em> = 1 + 1/2 + … + 1/<em>m</em> <Cita k="rcore2026" loc="p.adjust, sec. Details, método BY" />.
                         Con siete pruebas, <em>c</em> = 2,59, y BY declara 1.
                     </p>
-                    <Box type="warn" label="Los pares de un mismo estudio no son independientes">
-                        Dos comparaciones que comparten un grupo están correlacionadas: en una simulación
-                        con la nula cierta y 10 datos por grupo, los estadísticos de Dunn A−B y A−C tienen
-                        correlación 0,50. Entre todos los pares, con pruebas de dos colas, este capítulo no demuestra que se
-                        cumpla la dependencia positiva. BH se usa mucho en ese caso. Si la garantía importa,
-                        se usa BY, o Holm, que promete otra cosa, sobre p-valores de pruebas por pareja
-                        (sección 4).
-                    </Box>
                     <p>
-                        Lo que la FDR <strong>no</strong> es: la probabilidad de que un hallazgo concreto sea
-                        falso. Es un promedio, sobre repeticiones del estudio, de la proporción de errores
-                        en la lista <Cita k="rcore2026" loc="p.adjust, sec. Details, definición de FDR" />. En un
-                        estudio particular esa proporción puede ser 0 o mucho mayor que <em>q</em>, y no
-                        dice cuál de los hallazgos es el equivocado.
+                        ¿Cumplen esa condición las parejas de un mismo estudio? Comparten grupos, así que no son
+                        independientes, y <strong>este capítulo no tiene una demostración de que su dependencia
+                        sea positiva</strong>. No se da por cumplida. En el curso se hace esto: para escoger
+                        candidatos, BH, escribiendo que la condición no está demostrada; si hay que garantizar la
+                        FDR, BY; si se va a afirmar cada diferencia, Holm sobre pruebas por pareja (sección 4).
                     </p>
+                    <Plegable titulo="cuánto dependen dos parejas que comparten un grupo">
+                        <p>
+                            En una simulación con la nula cierta y 10 datos por grupo, los estadísticos de Dunn
+                            A−B y A−C tienen correlación 0,50. Entre todos los pares, con pruebas de dos colas,
+                            este capítulo no demuestra que se cumpla la dependencia positiva.
+                        </p>
+                    </Plegable>
 
                     <TablaTraza
                         titulo="R1 · Recorra la recta hasta el final"
@@ -4616,13 +4862,13 @@ Se detiene ahí: rechaza 1."`,
                             python: `"0,030 no queda bajo 0,025.
 Se detiene ahí: rechaza 1."` }, nota: '' }}
                         b={{ etiqueta: 'Versión B', codigo: {
-                            r: `"El último que pasa es 0,048.
+                            r: `"El último que cumple es 0,048.
 Rechaza los 4."`,
-                            python: `"El último que pasa es 0,048.
+                            python: `"El último que cumple es 0,048.
 Rechaza los 4."` }, nota: '' }}
                         pregunta="¿Cuál aplica BH?"
                         opciones={[
-                            { texto: 'La B, porque BH busca el último que pasa', correcta: true, justificacion: 'La A aplica la regla de parada de Holm a los límites de BH.' },
+                            { texto: 'La B, porque BH busca el último que cumple', correcta: true, justificacion: 'La A aplica la regla de parada de Holm a los límites de BH.' },
                             { texto: 'La A, pues el primer fallo cierra', correcta: false },
                             { texto: 'Ninguna, porque BH no rechaza sobre la recta', correcta: false },
                         ]}
@@ -4634,7 +4880,36 @@ Rechaza los 4."` }, nota: '' }}
         /* ============================================================
            SECCIÓN 4
         ============================================================ */
-        const Seccion4 = () => (
+        const Seccion4 = () => {
+            usePlotly('fig-azar-dunn',
+                () => {
+                    const s = AZAR_DUNN.flatMap((n, i) => i ? [[-i, n], [i, n]] : [[0, n]]).sort((u, v) => u[0] - v[0]);
+                    const parte = (name, f, color) => ({ x: f.map(v => v[0] / 6), y: f.map(v => v[1]), name, type: 'bar', width: 0.14, marker: { color },
+                        hovertemplate: 'diferencia %{x:.2f}: %{y} repartos<extra></extra>' });
+                    return [parte('Menos de 4 puestos', s.filter(v => Math.abs(v[0]) < 24), GRIS), parte('4 puestos o más (6 de 210)', s.filter(v => Math.abs(v[0]) >= 24), ROSA)];
+                },
+                () => ({
+                    margin: { t: 40, r: 10, b: 50, l: 45 }, separators: ',.', barmode: 'overlay',
+                    xaxis: { title: 'Rango medio de chat − formulario', range: [-5, 5], dtick: 1 }, yaxis: { title: 'Repartos' },
+                    legend: { orientation: 'h', y: 1.2 },
+                    shapes: [{ type: 'line', x0: -4, x1: -4, yref: 'paper', y0: 0, y1: 0.72, line: { color: MORADO, width: 2, dash: 'dash' } }],
+                    annotations: [{ x: -4, yref: 'paper', y: 0.74, yanchor: 'bottom', xanchor: 'left', xshift: -20, showarrow: false, text: 'Lo observado: −4', font: { size: 13 } }],
+                }), []);
+            usePlotly('fig-azar-nemenyi',
+                () => {
+                    const s = AZAR_NEMENYI.map((v, i) => [i / 25, v]);
+                    const parte = (name, f, color) => ({ x: f.map(v => v[0]), y: f.map(v => v[1]), name, type: 'bar', width: 0.034, marker: { color },
+                        hovertemplate: 'mayor diferencia %{x:.2f}: %{y:.2f} %<extra></extra>' });
+                    return [parte('Hasta 0,663', s.filter(v => v[0] < 0.663), GRIS), parte('Más de 0,663 (5 %)', s.filter(v => v[0] > 0.663), ROSA)];
+                },
+                () => ({
+                    margin: { t: 40, r: 10, b: 50, l: 45 }, separators: ',.', barmode: 'overlay',
+                    xaxis: { title: 'Mayor diferencia de rangos' }, yaxis: { title: '% de los casos' },
+                    legend: { orientation: 'h', y: 1.2 },
+                    shapes: [{ type: 'line', x0: 0.663, x1: 0.663, yref: 'paper', y0: 0, y1: 0.8, line: { color: MORADO, width: 2, dash: 'dash' } }],
+                    annotations: [{ x: 0.663, yref: 'paper', y: 0.8, xanchor: 'left', xshift: 6, yanchor: 'top', showarrow: false, text: 'CD = 0,663', font: { size: 13 } }],
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-people-arrows"
                     gancho="Cuando la prueba global dice que algo difiere, ¿cómo se averigua entre quiénes?">
@@ -4647,21 +4922,56 @@ Rechaza los 4."` }, nota: '' }}
 
                 <h3>Dunn, después de Kruskal-Wallis</h3>
                 <p>
-                    Dunn compara los rangos promedio de dos grupos, pero con los rangos del
-                    ordenamiento <strong>conjunto</strong>, el mismo de Kruskal-Wallis. Con <em>N</em>{' '}
-                    datos en total y rangos promedio <em>R̄</em><sub>i</sub> y <em>R̄</em><sub>j</sub>:
-                </p>
-                <Eq>{'$$z_{ij}=\\frac{\\bar R_i-\\bar R_j}{\\sqrt{\\left(\\dfrac{N(N+1)}{12}-\\dfrac{\\sum(t^3-t)}{12(N-1)}\\right)\\left(\\dfrac1{n_i}+\\dfrac1{n_j}\\right)}}$$'}</Eq>
-                <p>
-                    El segundo término del primer paréntesis corrige los empates; <em>t</em> es cuántos
-                    datos comparten cada valor repetido. El p-valor sale de la normal y después se ajusta.
+                    Son los siete tiempos del capítulo 7: chat 11 y 14 minutos, correo 12 y 17, formulario
+                    21, 25 y 30. Se ordenan <strong>juntos</strong>, como en Kruskal-Wallis, y se promedian
+                    los puestos de cada canal: 2, 3 y 6. El chat queda 4 puestos por debajo del formulario.
+                    ¿Eso es mucho, o el azar da diferencias así a cada rato?
                 </p>
                 <p>
-                    A mano, con los siete tiempos del capítulo 7: chat 11 y 14 minutos, correo 12 y 17,
-                    formulario 21, 25 y 30. Los rangos promedio son 2, 3 y 6. No hay empates
-                    y <em>N</em>(<em>N</em> + 1)/12 = 7 × 8/12 = 4,667. Para chat contra
-                    formulario: <em>z</em> = (2 − 6)/√(4,667 × (1/2 + 1/3)) = −4/1,972 = −2,028.
+                    Se puede averiguar con siete fichas numeradas del 1 al 7. Baraje y reparta dos al chat, dos
+                    al correo y tres al formulario: así sería un mundo donde el canal no importa. Reste los
+                    promedios de chat y formulario. Hay 210 repartos posibles; la figura los trae todos.
                 </p>
+                <ChartFrame id="fig-azar-dunn" height="chart-h-320" fuente={{ ilustrativo: true }}
+                    caption="Los 210 repartos de siete puestos en grupos de 2, 2 y 3. En 6 de ellos la diferencia es de 4 puestos o más, hacia cualquiera de los dos lados." />
+                <p>
+                    Las diferencias se reparten alrededor de 0. Su tamaño típico, es decir su desviación
+                    típica, es 1,972 puestos. La observada, −4, equivale a −4/1,972 = −2,028 veces
+                    ese tamaño. <strong>Ese cociente es el <em>z</em> de Dunn</strong>: la diferencia de
+                    rangos promedio, medida en unidades de lo que suele dar el azar.
+                </p>
+                <p>
+                    No hace falta enumerar los repartos para hallar el 1,972. Con <em>N</em> datos sin
+                    empates y rangos promedio <em>R̄</em><sub>i</sub> y <em>R̄</em><sub>j</sub>, sale de una
+                    fórmula:
+                </p>
+                <Eq>{'$$z_{ij}=\\frac{\\bar R_i-\\bar R_j}{\\sqrt{\\dfrac{N(N+1)}{12}\\left(\\dfrac1{n_i}+\\dfrac1{n_j}\\right)}}$$'}</Eq>
+                <p>
+                    El factor de la derecha dice cuánto se mueven dos promedios: con más datos por grupo,
+                    menos. El otro, <em>N</em>(<em>N</em> + 1)/12, es la varianza de los puestos 1, 2,
+                    …, <em>N</em> <strong>con divisor <em>N</em> − 1</strong>: aquí 7 × 8/12 = 4,667, lo que
+                    da <code>var(1:7)</code> en R. En Probabilidad, la varianza de la uniforme discreta divide
+                    entre <em>N</em> y da 4. Esa sirve si cada puesto se sortea aparte y puede repetirse.
+                </p>
+                <p>
+                    Las fichas se reparten sin reposición: si al chat le tocan las altas, al formulario le
+                    quedan las bajas. Los dos promedios se separan un poco más, y el divisor <em>N</em> − 1 lo
+                    recoge. Con 4 saldría √(4 × (1/2 + 1/3)) = 1,826. Con 4,667 sale
+                    √(4,667 × (1/2 + 1/3)) = 1,972, lo mismo que dieron las fichas.
+                </p>
+                <p>
+                    El p-valor se lee en la normal: 0,0425. Contando repartos es 6/210 = 0,029. Con siete datos la
+                    normal es una aproximación gruesa; mejora cuando los grupos crecen. Después se ajusta por
+                    las tres parejas.
+                </p>
+                <Plegable titulo="la fórmula cuando hay datos repetidos">
+                    <p>
+                        Los empates acercan los puestos entre sí, y el tamaño típico baja un poco. La fórmula
+                        lo descuenta; <em>t</em> es cuántos datos comparten cada valor repetido. Las funciones
+                        del programa ya lo hacen.
+                    </p>
+                    <Eq>{'$$z_{ij}=\\frac{\\bar R_i-\\bar R_j}{\\sqrt{\\left(\\dfrac{N(N+1)}{12}-\\dfrac{\\sum(t^3-t)}{12(N-1)}\\right)\\left(\\dfrac1{n_i}+\\dfrac1{n_j}\\right)}}$$'}</Eq>
+                </Plegable>
                 <CodeTabs titulo="Los tres pares, a mano y con las funciones" bloques={COD_DUNN}
                     nota="Datos ilustrativos." />
                 <p>
@@ -4670,7 +4980,12 @@ Rechaza los 4."` }, nota: '' }}
                     señales que ninguna pareja alcanza a mostrar sola.
                 </p>
 
-                <h3>Lo que cada función hace por defecto</h3>
+                <p>
+                    Mire otra vez la salida de R. Para chat y formulario aparecen 0,0213, 0,0425 y 0,1276. Son la
+                    misma cuenta: una cola, dos colas y dos colas con Holm. Antes de copiar un p-valor,
+                    averigüe de cuántas colas es y si ya viene ajustado.
+                </p>
+                <Plegable tipo="programa" titulo="lo que cada función de Dunn hace por defecto">
                 <TablaResultados
                     titulo="Antes de copiar un p-valor"
                     columnas={['Función', 'Colas', 'Ajuste por defecto']}
@@ -4682,7 +4997,7 @@ Rechaza los 4."` }, nota: '' }}
                 />
                 <p>
                     <code>dunn.test</code> informa P(<em>Z</em> ≥ |<em>z</em>|) y rechaza cuando ese
-                    número no pasa de α/2 <Cita k="dunntest2026" loc="dunn.test, sec. Details" />.
+                    número es menor o igual que α/2 <Cita k="dunntest2026" loc="dunn.test, sec. Details" />.
                     Compararlo con α duplica el nivel. En la sección 5, con 351 pares y sin ajuste, ese
                     descuido sube las diferencias declaradas de 152 a 178.
                 </p>
@@ -4694,6 +5009,18 @@ Rechaza los 4."` }, nota: '' }}
                     a <code>p.adjust</code>. Y si a <code>kwAllPairsDunnTest</code> 1.9.13 le entrega una
                     lista en vez de valores y grupo, ignora el ajuste que usted pida y aplica Holm.
                 </Box>
+                    <Ejercicio tipo="R2">
+                        <MCQ
+                            pregunta="dunn.test sin altp entrega p de 0,03 en un par. Con nivel bilateral de 0,05 y sin ajuste, ¿qué se concluye?"
+                            opciones={[
+                                { texto: 'Se mantiene la nula al comparar con 0,025', correcta: true, justificacion: 'Ese número es de una cola; el de dos colas es 0,06.' },
+                                { texto: 'Se rechaza, pues no supera el nivel pedido', correcta: false },
+                                { texto: 'Se rechaza, pues la función ya duplicó el valor', correcta: false },
+                                { texto: 'No se decide, pues falta la prueba global', correcta: false },
+                            ]}
+                        />
+                    </Ejercicio>
+                </Plegable>
 
                 <h3>Rangos conjuntos o rangos nuevos</h3>
                 <p>
@@ -4705,15 +5032,17 @@ Rechaza los 4."` }, nota: '' }}
                 <p>
                     Esto toca la condición de la sección 2. El p-valor de Mann-Whitney de una pareja es válido si
                     esas dos distribuciones son iguales, pase lo que pase con las otras, y con él Holm
-                    controla en sentido fuerte. El de Dunn calcula su varianza suponiendo que{' '}
-                    <strong>todos</strong> los grupos son iguales. Cuando otros difieren, ya no está asegurado: en una simulación con A y B iguales y C
-                    muy concentrado en 0,5, Dunn con Holm declaró distintos a A y B en el 8 % de los
+                    controla en sentido fuerte. El de Dunn mide el azar suponiendo que{' '}
+                    <strong>todos</strong> los grupos son iguales. Cuando otros difieren, ya no está asegurado: en una simulación con 100 datos por grupo, A y B normales de media 0 y
+                    desviación 1, y C normal de media 0,5 y desviación 0,01, Dunn con Holm declaró distintos a A y B en el 8 % de los
                     estudios, no en el 5 % prometido.
                 </p>
                 <p>
-                    Regla práctica: si cada diferencia se va a sostener por separado, use Mann-Whitney por
-                    pares con Holm. Si quiere seguir en la escala de rangos de Kruskal-Wallis, que es lo
-                    habitual, use Dunn y dígalo.
+                    <strong>Por defecto, después de Kruskal-Wallis use Mann-Whitney por pares con
+                    Holm.</strong> Cada p-valor depende solo de sus dos grupos, y por eso la promesa de Holm se
+                    sostiene pareja por pareja. Use Dunn cuando el informe tenga que quedarse en los rangos
+                    conjuntos de Kruskal-Wallis, por ejemplo para compararse con otro que ya lo usó. En ese
+                    caso escriba que el control no está asegurado si solo algunos grupos son iguales.
                 </p>
 
                 <Ejercicio tipo="R2">
@@ -4740,7 +5069,7 @@ Rechaza los 4."` }, nota: '' }}
                     causa.
                 </p>
 
-                <h3>Para la casa: ¿hace falta que la global rechace?</h3>
+                <Plegable titulo="¿hace falta que la prueba global rechace?">
                 <p>
                     Depende del método. El procedimiento de Conover solo se aplica si Kruskal-Wallis, o
                     Friedman, rechazó <Cita k="conover1999" loc="p. 290" /> <Cita k="conover1999" loc="p. 371" />.
@@ -4750,6 +5079,7 @@ Rechaza los 4."` }, nota: '' }}
                     pruebas por pareja, Mann-Whitney o signo, con Holm. Si usa la global como
                     filtro, dígalo en el informe: cambia el procedimiento que se está aplicando.
                 </p>
+                </Plegable>
 
                 <Ejercicio tipo="R8">
                     <Reto titulo="R8 · Para la casa: la global rechaza y los pares no"
@@ -4770,29 +5100,63 @@ Rechaza los 4."` }, nota: '' }}
 
                 <h3>Nemenyi, después de Friedman</h3>
                 <p>
-                    Con <em>b</em> bloques y <em>k</em> tratamientos, dos tratamientos se declaran
-                    distintos si sus rangos promedio dentro del bloque difieren en más que la diferencia
-                    crítica. Aquí <em>q</em><sub>α,k</sub> es el cuantil del rango estudentizado con
-                    infinitos grados de libertad <Cita k="pohlert2026" loc="frdAllPairsNemenyiTest, sec. Details" />:
-                </p>
-                <Eq>{'$$CD=\\frac{q_{\\alpha,k}}{\\sqrt2}\\sqrt{\\frac{k(k+1)}{6b}}$$'}</Eq>
-                <p>
-                    En el caso de las cesáreas del capítulo 8, <em>b</em> = 25 y <em>k</em> = 3.
-                    Con <em>q</em> = 3,314, <em>CD</em> = (3,314/1,414) × √(12/150) = 2,343 × 0,283 = 0,663.
+                    Con bloques, la pregunta es la misma y el barajado se hace <strong>dentro</strong> de cada
+                    bloque. En las cesáreas del capítulo 8 cada uno de los 25 departamentos reparte los puestos
+                    1, 2 y 3 entre los tres regímenes.
                     Los rangos promedio son 3 (contributivo), 1,84 (subsidiado) y 1,16 (no
-                    asegurado) <Cita k="dane2024" />.
+                    asegurado) <Cita k="dane2024" />. ¿Cuánto tienen que separarse dos para no culpar al azar?
                 </p>
+                <p>
+                    <strong>Primero, el tamaño típico.</strong> Si el régimen no importara, los seis órdenes de
+                    un departamento serían igual de probables. En cuatro de ellos, dos regímenes fijos quedan a 1
+                    puesto; en los otros dos, a 2. El tamaño típico, la raíz del promedio de los cuadrados, es
+                    √((4 × 1 + 2 × 4)/6) = √2 = 1,414. Al promediar 25 departamentos se divide por
+                    √25 = 5: queda en 0,283. La fórmula general es √(<em>k</em>(<em>k</em> + 1)/(6 × <em>b</em>)),
+                    con <em>k</em> tratamientos y <em>b</em> bloques: √(12/150) = 0,283.
+                </p>
+                <p>
+                    <strong>Después, cuántas veces ese tamaño.</strong> Para una sola pareja escogida de antemano
+                    bastaría 1,96 veces, como en la normal: 0,554. Pero se miran las tres, y la que llama la
+                    atención es la más separada. Sin ninguna diferencia real, la mayor de las tres supera
+                    0,554 en el 13,7 % de los casos. Para que eso ocurra solo en el 5 % hay que
+                    pedir 2,343 veces: 2,343 × 0,283 = 0,663.
+                </p>
+                <ChartFrame id="fig-azar-nemenyi" height="chart-h-320" fuente={{ propia: true }}
+                    caption="Cálculo exacto con 25 bloques y tres tratamientos sin diferencia: cuánto se separan los dos rangos medios más alejados." />
+                <p>
+                    Ese 0,663 es la <Termino def="Separación mínima entre dos rangos promedio para declararlos distintos, fijada de modo que, si ningún tratamiento difiere, la mayor de todas las separaciones la supere solo con probabilidad α.">diferencia
+                    crítica</Termino>, <em>CD</em>: una sola vara para todas las parejas, que ya cuenta con que
+                    se miran todas. Con <em>b</em> bloques, <em>k</em> tratamientos y el
+                    multiplicador <em>c</em><sub>α,k</sub>:
+                </p>
+                <Eq>{'$$CD=c_{\\alpha,k}\\,\\sqrt{\\frac{k(k+1)}{6b}}$$'}</Eq>
+                <p>
+                    Las tres separaciones, 1,16, 1,84 y 0,68, superan 0,663. El multiplicador sale de una tabla
+                    llamada rango estudentizado, con
+                    infinitos grados de libertad <Cita k="pohlert2026" loc="frdAllPairsNemenyiTest, sec. Details" />:
+                    para tres tratamientos trae 3,314, y se divide entre √2 para obtener 2,343. No se halla a mano: en R
+                    es <code>qtukey(0.95, 3, Inf) / sqrt(2)</code>, y en
+                    Python <code>studentized_range.ppf(0.95, 3, np.inf) / np.sqrt(2)</code>.
+                </p>
+                <Box type="warn" label="Dos letras q que no son la misma">
+                    Muchos libros escriben <em>q</em> para ese 3,314. No tiene que ver con
+                    la <em>q</em> de Benjamini-Hochberg. Aquí <em>q</em> es solo la FDR que se tolera: una
+                    proporción, como 0,05. El 3,314 es un multiplicador: dividido entre √2, dice cuántas veces hay que superar
+                    el tamaño típico.
+                </Box>
                 <CodeTabs titulo="Nemenyi y la prueba del signo con Holm" bloques={COD_NEMENYI} plegable={true}
                     nota="Los conteos son los del capítulo 8. La mediana es la de las diferencias dentro del departamento." />
                 <p>
                     Las tres parejas se declaran distintas por las dos vías. Para subsidiado y no
-                    asegurado, la diferencia de rangos (0,68) apenas pasa la crítica, mientras el signo da
+                    asegurado, la diferencia de rangos (0,68) apenas supera la crítica, mientras el signo da
                     un p mucho menor. Nemenyi mira el lugar de cada uno entre los tres; la prueba del
                     signo, solo cuál de los dos es mayor. Como en el capítulo 8, estos departamentos no
                     son una muestra: el p responde si el orden sería raro con etiquetas intercambiables
-                    dentro de cada uno.
+                    dentro de cada uno. Y como en Dunn, el puesto de dos tratamientos depende del tercero: si
+                    una pareja se va a sostener por separado, use la del signo con Holm.
                 </p>
-                <Box type="warn" label="Tres cuidados">
+                <Plegable tipo="programa" titulo="tres cuidados con las funciones de Nemenyi">
+                <p>
                     <code>frdAllPairsNemenyiTest</code> falló con una matriz sin nombres de filas o de
                     columnas, con el mensaje «number of levels differs»: póngale <code>dimnames</code>.
                     La función de scikit-posthocs advierte que no revisa los
@@ -4800,14 +5164,15 @@ Rechaza los 4."` }, nota: '' }}
                     su código ni el de PMCMRplus 1.9.13 corrigen por ellos. Y como en Dunn, el rango de dos
                     tratamientos depende del tercero: con A y B intercambiables y siempre a lados opuestos
                     de C, Nemenyi los declaró distintos en el 11 % de las simulaciones.
-                </Box>
+                </p>
+                </Plegable>
 
-                <h3>Para la casa: pares después de la Q de Cochran</h3>
+                <Plegable titulo="pares después de la Q de Cochran">
                 <p>
                     Con respuesta de acierto o fallo, cada pareja es una McNemar exacta sobre los bloques
                     que cambian, y las tres se ajustan. Son los tres clasificadores del capítulo 8.
                 </p>
-                <CodeTabs titulo="McNemar exacta por pares y Holm" bloques={COD_COCHRAN} plegable={true}
+                <CodeTabs titulo="McNemar exacta por pares y Holm" bloques={COD_COCHRAN}
                     nota="Datos ilustrativos." />
                 <p>
                     La Q global daba 0,012 y ningún par sobrevive a Holm. La frase correcta es que los tres
@@ -4815,6 +5180,7 @@ Rechaza los 4."` }, nota: '' }}
                     Con puntajes en bloques, la prueba por pareja puede ser la del signo, o la de rangos
                     con signo si las diferencias son razonablemente simétricas (capítulo 4).
                 </p>
+                </Plegable>
 
                 <DetectaError
                     titulo="R3 · Audita a la IA: los regímenes sueltos"
@@ -4826,9 +5192,9 @@ Rechaza los 4."` }, nota: '' }}
                     explicacion="Dunn ordena todos los datos juntos y trata las tres columnas como grupos independientes. Aquí cada departamento aporta las tres: corresponde Nemenyi, o una prueba pareada por cada par con su ajuste."
                     impacto="La variación entre departamentos entra como ruido en cada comparación y se pierde la razón de haber bloqueado."
                 />
-
-                </>
-        );
+            </>
+            );
+        };
 
         /* ============================================================
            SECCIÓN 5
@@ -4853,7 +5219,7 @@ Rechaza los 4."` }, nota: '' }}
                     shapes: [{ type: 'line', x0: 17.4, x1: 17.4, yref: 'paper', y0: 0, y1: 1, line: { color: ROSA, width: 2, dash: 'dash' } }],
                     annotations: [
                         { x: 17.4, yref: 'paper', y: 1, xanchor: 'left', xshift: 6, yanchor: 'top', showarrow: false, text: 'Promedio al barajar: 17,4', font: { size: 13 } },
-                        { xref: 'paper', x: 1, yref: 'paper', y: 0.75, xanchor: 'right', showarrow: false, text: 'Con los datos sin barajar: 152,<br>fuera de este eje →', align: 'right', font: { size: 13 } },
+                        { xref: 'paper', x: 1, yref: 'paper', y: 0.75, xanchor: 'right', showarrow: false, text: 'Sin barajar: 152,<br>fuera del eje →', align: 'right', font: { size: 13 } },
                     ],
                 }), []);
             const fila = (nombre, a, b) => ({ celdas: [nombre, a, b] });
@@ -4914,16 +5280,28 @@ Rechaza los 4."` }, nota: '' }}
                         nota="Semilla 2027. Error de simulación de los porcentajes: 0,4 puntos como máximo."
                     />
                     <Fuente propia />
-
                     <p>
-                        Al director: si va a afirmar cada diferencia, la lista de Holm: 37
-                        pares con Dunn, o 33 con Mann-Whitney por pareja, cuyo control no depende de los
-                        demás grupos. Si va a
-                        escoger parejas para estudiarlas después, la de BH, con 113, advirtiendo su
-                        condición de dependencia. La de 152 no controla el error de la familia.
+                        <strong>¿Por qué Holm sale igual que Bonferroni?</strong> Con todas las nulas ciertas hay
+                        falsa alarma si se rechaza al menos el p-valor más pequeño. Ese se compara con el primer
+                        escalón, 0,05/351, que es el límite de Bonferroni. La ventaja de Holm aparece después de
+                        rechazar algo.
+                    </p>
+                    <p>
+                        <strong>¿Por qué 2,4 % y no 5 %?</strong> El 5 % es un tope: suma las 351 probabilidades como
+                        si las falsas alarmas llegaran siempre de a una. Pero las parejas comparten departamentos.
+                        Si a uno le tocan por azar rangos muy altos, se separa de varios a la vez, y varias
+                        falsas alarmas caen en el mismo barajado. Con 20 000 barajados, más precisos, el error por
+                        familia fue 3,1 %, y donde hubo alguna hubo 1,4 en promedio.
                     </p>
 
-                <h3>Para la casa: ¿y con otras muestras?</h3>
+                    <p>
+                        Al director: si va a afirmar cada diferencia, una lista con Holm. Con Dunn son 37 pares;
+                        la que se sostiene pareja por pareja, según la regla de la sección 4, es la de
+                        Mann-Whitney: 33. Si va a escoger parejas para estudiarlas después, la de BH, con 113,
+                        advirtiendo su condición de dependencia. La de 152 no controla el error de la familia.
+                    </p>
+
+                <Plegable titulo="¿y con otras muestras?">
                     <p>
                         La muestra anterior salió generosa: en promedio se declaran 127 pares sin ajustar,
                         y allí fueron 152; con Holm, 27 frente a 37; con BH, 85 frente a 113. Lo que se
@@ -4945,7 +5323,9 @@ Rechaza los 4."` }, nota: '' }}
                     />
                     <Fuente propia />
 
-                <h3>Para la casa: la prueba por pareja también cuenta</h3>
+                </Plegable>
+
+                <Plegable titulo="la prueba por pareja también cambia la lista">
                     <p>
                         Con Mann-Whitney y aproximación normal, la misma muestra da 159 sin ajustar, 31
                         con Bonferroni, 33 con Holm y 124 con BH. Y R 4.6 calcula, por defecto y con menos
@@ -4955,7 +5335,9 @@ Rechaza los 4."` }, nota: '' }}
                         familia.
                     </p>
 
-                    <h3>Para la casa: mil genes (datos simulados)</h3>
+                </Plegable>
+
+                <Plegable titulo="mil genes (datos simulados) y el p-valor más pequeño posible">
                     <p>
                         <strong>Estos datos son simulados, no son de ningún experimento.</strong> Son 1000
                         genes, 3 condiciones y 6 réplicas por condición. En 100 genes una de las condiciones
@@ -4970,7 +5352,7 @@ Rechaza los 4."` }, nota: '' }}
                         totalmente separados. En un gen alterado solo se corre una condición; que las otras
                         dos queden además separadas entre sí depende del azar, y pocos genes lo logran.
                     </p>
-                    <CodeTabs titulo="Un experimento simulado, con p aproximado y exacto" bloques={COD_GENES} plegable={true}
+                    <CodeTabs titulo="Un experimento simulado, con p aproximado y exacto" bloques={COD_GENES}
                         nota="Datos simulados. R y Python generan experimentos distintos, por eso sus cuentas difieren." />
                     <TablaResultados
                         titulo="500 experimentos SIMULADOS"
@@ -4995,6 +5377,19 @@ Rechaza los 4."` }, nota: '' }}
                         proporción de falsos en su lista es en promedio 0,045. En un experimento concreto
                         puede ser otra: es la diferencia entre un promedio y un hallazgo.
                     </p>
+
+                    <Ejercicio tipo="R2">
+                        <MCQ
+                            pregunta="Con 6 datos por grupo y 1000 genes, Kruskal-Wallis con ji-cuadrado y Bonferroni no declara nada. ¿Qué explica eso?"
+                            opciones={[
+                                { texto: 'Su p más pequeño queda sobre el límite', correcta: true, justificacion: 'El p más pequeño que esa aproximación puede dar está por encima del límite.' },
+                                { texto: 'Queda probado que no cambia ningún gen', correcta: false },
+                                { texto: 'La prueba no admite un nivel tan exigente', correcta: false },
+                                { texto: 'Los empates anulan el valor del estadístico', correcta: false },
+                            ]}
+                        />
+                    </Ejercicio>
+                </Plegable>
 
                     <Laboratorio
                         titulo="R9 · Para la casa: cuántas pruebas y qué método"
@@ -5027,16 +5422,16 @@ Rechaza los 4."` }, nota: '' }}
                     <Ejercicio tipo="R7">
                         <Reto titulo="R7 · Para la casa: la lista de genes"
                             solucion={<p>
-                                Una respuesta posible: «De 1000 genes (simulados) se seleccionan los que pasan
-                                BH con q = 0,05 sobre el p exacto de Kruskal-Wallis. El método limita en
-                                promedio la proporción de falsos de la lista; no dice cuáles son ni asegura
-                                la proporción de esta lista. Cada uno se confirma antes de afirmar algo sobre
-                                él». Para publicar un gen como hallazgo aislado haría falta controlar el
-                                error por familia o una réplica.
+                                Una respuesta posible: «De 1000 genes (simulados) se seleccionan los que
+                                rechaza BH con q = 0,05. El método limita en promedio la proporción de falsos de la
+                                lista; no dice cuáles son ni asegura la proporción de esta lista. Cada uno se
+                                confirma antes de afirmar algo sobre él». Para publicar un gen como hallazgo
+                                aislado haría falta controlar el error por familia o una réplica.
                             </p>}>
                             <p>
-                                El laboratorio puede validar unos cien genes. Escriba en tres frases qué
-                                método usa, sobre qué p-valor, y qué puede y qué no puede prometer de la lista.
+                                Un laboratorio compara 1000 genes entre tres condiciones (datos simulados) y después
+                                puede validar unos cien. Escriba en tres frases qué método usa para escogerlos,
+                                qué puede prometer de la lista y qué no.
                             </p>
                         </Reto>
                     </Ejercicio>
@@ -5051,10 +5446,10 @@ Rechaza los 4."` }, nota: '' }}
             <>
                 <Motivacion icon="fa-bug"
                     gancho="Si el código corre y entrega una lista de diferencias, ¿qué falta revisar?">
-                    Un asistente de programación recibe la petición: «dime qué departamentos difieren».
-                    Devuelve seis líneas limpias, sin errores de sintaxis, y una cifra grande que suena
-                    a resultado. Quien la recibe tiene que presentarla en una hora. Lo único que está
-                    mal no produce ningún mensaje.
+                    «Dime qué departamentos difieren», se le pide a un asistente de programación. Con la
+                    muestra de la sección 5, su programa en Python responde 159, sin un solo aviso. Cada
+                    p-valor está bien calculado. Aun así, esa cifra no se puede presentar. Busque la razón
+                    en el código, no en la aritmética.
                 </Motivacion>
 
                 <DetectaError
@@ -5075,7 +5470,7 @@ Rechaza los 4."` }, nota: '' }}
                     titulo="Qué prueba, qué supuesto, qué sigue"
                     columnas={['Situación', 'Prueba global', 'Supuesto que más pesa', 'Pares después']}
                     filas={[
-                        { celdas: ['Grupos independientes', 'Kruskal-Wallis', 'Independencia entre y dentro de los grupos', 'Dunn, o Mann-Whitney por pares, con ajuste'] },
+                        { celdas: ['Grupos independientes', 'Kruskal-Wallis', 'Independencia entre y dentro de los grupos', 'Mann-Whitney por pares con Holm; Dunn, si se conservan los rangos conjuntos'] },
                         { celdas: ['Grupos con orden previsto', 'Jonckheere-Terpstra', 'El orden se fija antes de mirar', 'Si se hacen, con ajuste'] },
                         { celdas: ['Bloques', 'Friedman', 'Bloques independientes entre sí', 'Nemenyi, o prueba pareada con ajuste'] },
                         { celdas: ['Bloques con orden previsto', 'Page', 'El orden se fija antes de mirar', 'Si se hacen, con ajuste'] },
@@ -5186,10 +5581,10 @@ Rechaza los 4."` }, nota: '' }}
                         pregunta: '¿Qué promete Holm cuando algunas nulas son falsas?',
                         justificacion: 'El control es fuerte: vale para cualquier combinación, con p-valores válidos.',
                         opciones: [
-                            { texto: 'Mantiene acotado el error sobre las ciertas', correcta: true },
-                            { texto: 'Controla el error solo si todas son ciertas', correcta: false },
-                            { texto: 'Controla solo la proporción media de falsos', correcta: false },
-                            { texto: 'Acota el error de cada prueba por separado', correcta: false },
+                            { texto: 'Acota la probabilidad de rechazar alguna nula cierta', correcta: true },
+                            { texto: 'Acota el error solo si todas las nulas son ciertas', correcta: false },
+                            { texto: 'Acota solo la proporción media de rechazos falsos', correcta: false },
+                            { texto: 'Acota el error de cada prueba, pero no el del conjunto', correcta: false },
                         ],
                     },
                     {
@@ -5213,13 +5608,13 @@ Rechaza los 4."` }, nota: '' }}
                         ],
                     },
                     {
-                        pregunta: 'dunn.test sin altp entrega p de 0,03 en un par. Con nivel bilateral de 0,05 y sin ajuste, ¿qué se concluye?',
-                        justificacion: 'Ese número es de una cola; el de dos colas es 0,06.',
+                        pregunta: 'Dos rangos promedio difieren en 4 puestos. Al repartir los puestos al azar, el tamaño típico de esa diferencia es 2. ¿Cuánto vale el z de Dunn, sin signo?',
+                        justificacion: 'El z dice cuántas veces supera la diferencia observada al tamaño típico que da el azar.',
                         opciones: [
-                            { texto: 'Se mantiene la nula al comparar con 0,025', correcta: true },
-                            { texto: 'Se rechaza, pues no supera el nivel pedido', correcta: false },
-                            { texto: 'Se rechaza, pues la función ya duplicó el valor', correcta: false },
-                            { texto: 'No se decide, pues falta la prueba global', correcta: false },
+                            { texto: 'Dos, al dividir la diferencia entre la típica', correcta: true },
+                            { texto: 'Ocho, al multiplicar la diferencia por la típica', correcta: false },
+                            { texto: 'Medio, al dividir la típica entre la diferencia', correcta: false },
+                            { texto: 'Seis, al sumar la diferencia y la típica', correcta: false },
                         ],
                     },
                     {
@@ -5243,22 +5638,44 @@ Rechaza los 4."` }, nota: '' }}
                         ],
                     },
                     {
-                        pregunta: 'Con 6 datos por grupo y 1000 genes, Kruskal-Wallis con ji-cuadrado y Bonferroni no declara nada. ¿Qué explica eso?',
-                        justificacion: 'El p más pequeño que esa aproximación puede dar está por encima del límite.',
+                        pregunta: 'Un estudio aplica BH con q de 0,10 y declara diez diferencias. ¿Qué se puede decir de esa lista?',
+                        justificacion: 'BH limita el promedio sobre muchos estudios. La proporción de una lista concreta puede ser 0 o superar q.',
                         opciones: [
-                            { texto: 'Su p más pequeño queda sobre el límite', correcta: true },
-                            { texto: 'Queda probado que no cambia ningún gen', correcta: false },
-                            { texto: 'La prueba no admite un nivel tan exigente', correcta: false },
-                            { texto: 'Los empates anulan el valor del estadístico', correcta: false },
+                            { texto: 'Puede tener más de una falsa: q limita un promedio', correcta: true },
+                            { texto: 'Tiene exactamente una diferencia falsa entre las diez', correcta: false },
+                            { texto: 'Cada diferencia tiene un 10 % de probabilidad de ser falsa', correcta: false },
+                            { texto: 'Hay un 90 % de probabilidad de que ninguna sea falsa', correcta: false },
                         ],
                     },
                 ]} />
+
+                <EstudieConIA
+                    antes="resuelva las dos trazas (secciones 2 y 3) y mueva el laboratorio de la sección 5. Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio comparaciones múltiples por primera vez. Con los p-valores 0,002; 0,008; 0,027; 0,028; 0,031; 0,180 y 0,450 y nivel 0,05, explíqueme cuántos rechaza Holm y cuántos Benjamini-Hochberg, y por qué difieren. Muestre cada límite y termine con una pregunta para ver si entendí.',
+                            compruebe: 'Holm rechaza 2 y Benjamini-Hochberg, 5 (sección 3). El error probable es detener el segundo en 0,027 y responder 2: ese método busca el último que cumple, no el primero que falla.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre qué promete el error por familia y qué promete la tasa de falsos descubrimientos. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'compare lo que concluya con la tabla «Ocho estudios, ocho listas» de la sección 3. Si le dice que cada hallazgo de la lista tiene un 5 % de probabilidad de ser falso, el error es de la IA: el 5 % es un promedio de listas.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí este párrafo con comparaciones por pares: [pegue su párrafo]. Señale qué le falta o qué está mal, sin reescribirlo. Revise la familia, el número de comparaciones, el ajuste, el efecto de cada una con su intervalo y lo que no se sostuvo.',
+                            compruebe: 'use la lista con que termina el repaso de la sección 6. Si le propone corregir solo por las parejas que salieron, no lo acepte: la familia se declara antes de ver los resultados (sección 1).',
+                        },
+                    ]}
+                />
 
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
                     <li>Primero la familia; después el método.</li>
                     <li>Holm para sostener afirmaciones; BH para cribar, con su condición de dependencia.</li>
                     <li>La FDR es un promedio de proporciones, no la probabilidad de un hallazgo.</li>
+                    <li>El z de Dunn divide una diferencia de rangos entre la que suele dar el azar. La diferencia crítica de Nemenyi es una vara común para todas las parejas.</li>
                     <li>Dunn usa rangos conjuntos; Nemenyi, rangos dentro del bloque. Los dos dependen de los demás grupos.</li>
                     <li>Lea las colas y el ajuste por defecto de cada función.</li>
                     <li>Cada diferencia declarada lleva su efecto e intervalo.</li>
@@ -5382,7 +5799,7 @@ Rechaza los 4."` }, nota: '' }}
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

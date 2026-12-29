@@ -57,17 +57,17 @@
  * animaciones quedan congeladas, y un `file://` se abre como URL `data:` sin
  * almacenamiento. Aquí el renderizado es el de verdad.
  *
- * Necesita Google Chrome en la ruta de macOS y Node 22 o más (WebSocket global).
+ * Necesita Chrome for Testing (ver cerrar_chrome.mjs) y Node 22 o más (WebSocket global).
  * Devuelve 0 si todo pasa, 1 si algo falla y 2 si no pudo arrancar Chrome.
  */
 import {createServer} from 'node:net';
 import { spawn } from 'node:child_process';
+import { asegurarCierre, CHROME } from './cerrar_chrome.mjs';
 import { mkdtempSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const MODOS = new Set(['file', '375', '320', 'sin-almacen', 'sin-cdnjs', 'sin-tailwind']);
 // El host que cada modo deja sin resolver, y que por eso no cuenta como error.
 const SIN_HOST = { 'sin-cdnjs': 'cdnjs.cloudflare.com', 'sin-tailwind': 'cdn.tailwindcss.com' };
@@ -101,7 +101,7 @@ const chrome = spawn(CHROME, [
     'about:blank',
 ], { stdio: 'ignore' });
 const cerrar = async () => { try { chrome.kill(); } catch { } await espera(300); rmSync(perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); };
-for (const [s, n] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(s, async () => { await cerrar(); process.exit(n); });
+asegurarCierre(chrome, perfil);
 
 let ws;
 for (let i = 0; i < 50 && !ws; i++) {
@@ -265,7 +265,7 @@ const ANULAR_SUBIDA = `(() => { const c = document.getElementById('contenido-scr
     c.scrollTo = () => {}; })()`;
 const RESTAURAR_SUBIDA = `(() => { const c = document.getElementById('contenido-scroll'); delete c.scrollTop; delete c.scrollTo; })()`;
 const ABRIR_MENU = `(() => { const b = document.querySelector('button[aria-label$="menú"]'); if (b) b.click(); return !!b; })()`;
-const IR_A = k => `(() => { const b = document.querySelectorAll('aside nav button')[${k}]; if (b) b.click(); return !!b; })()`;
+const IR_A = k => `(() => { const b = document.querySelectorAll('aside nav button')[${k}]; if (b) b.click(); /* los Plegable se miden abiertos */ setTimeout(()=>document.querySelectorAll('.prose-np details').forEach(d=>d.open=true),200); return !!b; })()`;
 const MONTADO = `!!document.querySelector('#root') && document.querySelector('#root').innerText.length > 200`;
 const LECCION = `(() => { const m = document.body.innerText.match(/lección (\\d+) de (\\d+)/i); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; })()`;
 const SIGUIENTE = `(() => { const b = [...document.querySelectorAll('button')].find(b => /^\\s*Siguiente/i.test(b.innerText) && !b.disabled); if (b) b.click(); return !!b; })()`;

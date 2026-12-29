@@ -8,7 +8,7 @@ duracion: 275
 
 <!--
   Capítulo 10 · Densidades por kernel. 275 minutos en clase, con el reparto de la portada del
-  capítulo: secciones 1 (45 min), 2 (45), 3 (55), 4 (45), 5 (20), 6 (20) y 7 (35); quedan 25 para
+  capítulo: secciones 1 (50 min), 2 (45), 3 (50), 4 (45), 5 (20), 6 (20) y 7 (35); quedan 25 para
   preguntas. Incluye trazas, laboratorios y actividades. Lo «para la casa» y el cuestionario no se
   proyectan. Los 300 casos son simulados (datos/simular_cap10.py); del registro solo hay conteos.
 
@@ -52,15 +52,27 @@ Una densidad es una función no negativa que encierra área 1. El área entre do
 ???
 Preguntar si una densidad puede valer más que 1. Sí: depende de las unidades. Transición: quitemos el origen.
 
-## Sobre cada dato, un montículo de área 1/n {fuente="Wasserman (2006), p. 132"}
+## Tres datos, tres lomitas: ¿cuánto vale la curva en 3,1?
 
-$$\hat f_h(x)=\frac{1}{nh}\sum_{i=1}^{n}K\!\left(\frac{x-X_i}{h}\right)$$
+Pesos ilustrativos 3,0 · 3,2 · 4,0 kg. Sobre cada uno, una campana con desviación \(h=0{,}3\).
 
-- \(K\): el kernel, la forma del montículo
-- \(h\): el ancho de banda; con kernel normal, su desviación estándar
+| Dato | \(u=(3{,}1-X_i)/h\) | Altura de su lomita |
+|---|---:|---:|
+| 3,0 | 0,333 | 1,258 |
+| 3,2 | −0,333 | 1,258 |
+| 4,0 | −3,000 | 0,015 |
+
+> Promedio: **0,844 por kg**. Eso es todo el método.
 
 ???
-No hay casillas, así que no hay origen. Queda el ancho. Transición: hagámoslo con cinco datos.
+Hacerlo en el tablero: u dice a cuántos anchos está el punto; se lee la altura normal en u y se divide entre h para que el área siga siendo 1. Pedir después la altura en 3,6: 0,424. Transición: ¿y si las lomitas son más angostas o más anchas?
+
+## El ancho de las lomitas decide lo que se ve {.plena fuente="Datos ilustrativos"}
+
+![Tres lomitas con h de 0,1, 0,3 y 1 kg](../recursos/cap10/fig-lomitas.json){alto=440}
+
+???
+Antes de proyectar, pedir una apuesta. Con 0,1 la altura en 3,6 es casi cero; con 1 queda una sola joroba. Transición: la misma cuenta con cinco datos.
 
 ## ¿Cuál de los cinco pesos aporta menos a la curva en 3,1? {.pregunta etiqueta="R2 · Predice"}
 
@@ -104,6 +116,16 @@ Hacer una fila en el tablero. En gaussian_kde de SciPy el número que se pasa no
 
 ???
 Señalar el dato de 4,0: queda como una joroba pequeña y aislada. Transición: otra forma de montículo.
+
+## La misma receta, escrita como fórmula {fuente="Wasserman (2006), p. 132"}
+
+$$\hat f_h(x)=\frac{1}{nh}\sum_{i=1}^{n}K\!\left(\frac{x-X_i}{h}\right)$$
+
+- \(K\): el kernel, la forma de la lomita
+- \(h\): el ancho de banda; con kernel normal, su desviación estándar
+
+???
+Señalar en la fórmula cada paso de la tabla: u, la altura, dividir entre h y promediar. No hay casillas, así que no hay origen.
 
 ## Con Epanechnikov y h = 0,5, ¿cuánto vale la curva en 3,0? {.pregunta etiqueta="R1 · Traza"}
 
@@ -155,18 +177,6 @@ Baja y varía menos: se promedia una zona más ancha, con más datos en ella.
 ???
 Que respondan antes de ver las fórmulas. Transición: eso tiene nombre.
 
-## Un h grande aplana; uno pequeño tiembla {fuente="Wasserman (2006), pp. 133-134"}
-
-$$\text{sesgo}\approx\tfrac{1}{2}\sigma_K^2h^2f''(x)\qquad\text{varianza}\approx\frac{f(x)\int K^2}{nh}$$
-
-- El sesgo sigue la curvatura: por debajo en los picos, por encima en los valles
-- La varianza baja con \(nh\)
-
-> Vale con n grande, h pequeño y densidad suave.
-
-???
-\(\sigma_K^2\) es la varianza del kernel y \(\int K^2\) una constante. Transición: para medir el sesgo hay que conocer la verdad. La podemos fabricar.
-
 ## El registro completo hace de verdad conocida
 
 ::: flujo
@@ -179,13 +189,6 @@ $$\text{sesgo}\approx\tfrac{1}{2}\sigma_K^2h^2f''(x)\qquad\text{varianza}\approx
 ???
 El promedio del error sobre las muestras es la suma del sesgo al cuadrado y la varianza integrados. Semilla 2027.
 
-## El error total es mínimo cerca de 160 g {.plena fuente="Simulación del capítulo: 4 000 muestras de 300, semilla 2027"}
-
-![Sesgo al cuadrado, varianza y error total según h](../recursos/cap10/fig-sesgovar.json){alto=440}
-
-???
-Leer tres puntos: con 70 g la varianza es 11,6 y casi no hay sesgo; con 300 g la varianza baja a 1,5 pero el sesgo al cuadrado sube a 12,4; entre 140 y 190 g el fondo es plano. Unidades: millonésimas.
-
 ## Mueva h con la verdad a la vista, y después sin ella {.pregunta etiqueta="R9 · Laboratorio"}
 
 ¿El ancho que mejor le parece es el de menor error promedio?
@@ -196,6 +199,27 @@ No tiene por qué: depende de los 300 pesos que salieron. Sin la curva del regis
 
 ???
 Abrir el laboratorio R9 de la sección 2 en vivo: probar 30, 70, 160 y 500 g. Dar unos minutos para que escriban su respuesta antes de revelar.
+
+## Un h grande aplana; uno pequeño tiembla
+
+::: tarjetas
+### Sesgo
+Cuánto se aparta de la verdad la curva promedio. Crece con \(h\): baja los picos y llena los valles.
+### Varianza
+Cuánto cambia la curva de una muestra a otra. Baja al crecer \(h\).
+:::
+
+> El error total junta las dos: sesgo² más varianza.
+
+???
+Ponerle nombre a lo que vieron al mover h. Es la descomposición del error cuadrático medio de Inferencia, sumada sobre todos los pesos. Las fórmulas aproximadas están plegadas en el material.
+
+## El error total es mínimo cerca de 160 g {.plena fuente="Simulación del capítulo: 4 000 muestras de 300, semilla 2027"}
+
+![Sesgo al cuadrado, varianza y error total según h](../recursos/cap10/fig-sesgovar.json){alto=440}
+
+???
+Leer tres puntos: con 70 g la varianza es 11,6 y casi no hay sesgo; con 300 g la varianza baja a 1,5 pero el sesgo al cuadrado sube a 12,4; entre 140 y 190 g el fondo es plano. Unidades: millonésimas.
 
 ## Con una sola muestra no se sabe qué jorobas son reales {.idea}
 
@@ -224,25 +248,11 @@ RIC es el rango intercuartílico. Aquí s = 547,7 g y RIC/1,34 = 504,7 g, así q
 `density(peso)` en R y `gaussian_kde(peso)` en SciPy, con los mismos datos en gramos.
 
 ::: respuesta
-No. R usa 145,2 g y SciPy 175,0 g. Ninguno se equivocó: cada uno aplicó su regla.
+No. R usa 145,2 g y SciPy 175,0 g. scikit-learn, sin decirle nada, usa 1 g. Cada uno aplicó lo suyo.
 :::
 
 ???
-Pedir una apuesta antes de revelar. Transición: veamos cuatro funciones.
-
-## Cada función trae su regla, y una no trae ninguna {fuente="R 4.6.2, SciPy 1.18.1, statsmodels 0.15.0 y scikit-learn 1.10.0, ejecutados en el capítulo"}
-
-| Función | Regla por defecto | h con la muestra |
-|---|---|---:|
-| `density()` de R | nrd0 | 145,2 g |
-| `gaussian_kde` de SciPy | Scott | 175,0 g |
-| `KDEUnivariate` de statsmodels | Referencia normal | 169,7 g |
-| `KernelDensity` de scikit-learn | Ninguna: usa 1 | 1 g |
-
-> Declare la función, la regla y el valor de h.
-
-???
-R advierte que nrd0 se conserva por historia y no como recomendación. SciPy usa Scott sin mirar el rango intercuartílico, y su opción «silverman» no es la de R. Con otra versión puede cambiar.
+Pedir una apuesta antes de revelar. La tabla por librería está plegada en la sección 3 del material. Lo que importa: escribir siempre el ancho.
 
 ## La IA debía usar la regla de Scott. ¿En qué línea falló? {.pregunta etiqueta="R3 · Audita a la IA"}
 
@@ -260,49 +270,61 @@ En la tercera: Scott es un factor por la dispersión. Faltó `sd(peso)`, y el an
 ???
 El programa corre sin avisos y la curva sale con cientos de dientes. Tipo de error: prueba inadecuada, el ancho no corresponde a la escala de los datos. En Python el equivalente es KernelDensity(bandwidth="scott"), que también devuelve solo el factor en la versión 1.10.0.
 
-## La validación cruzada no supone una forma {fuente="Wasserman (2006), p. 135"}
+## Dos ideas más para elegir h {fuente="Wasserman (2006), p. 135; R 4.6.2, ayuda de bw.nrd0"}
 
-$$\hat J(h)=\int\hat f_h^{\,2}(x)\,dx-\frac{2}{n}\sum_{i=1}^{n}\hat f_{-i}(X_i)$$
-
-- \(\hat f_{-i}\): la curva construida sin el dato \(i\)
-- Se elige el \(h\) que minimiza \(\hat J\)
+| Regla | Cómo elige | h |
+|---|---|---:|
+| `bw.nrd0` | 0,9 por la dispersión | 145,2 g |
+| `bw.SJ` | Estima la curvatura con los datos | 148,1 g |
+| `bw.ucv` | Curvas que dejan un dato fuera | 160,4 g |
+| `bw.nrd` | 1,06 por la dispersión | 171,0 g |
 
 ???
-Se deja fuera el dato para que no se premie a sí mismo: si no, ganarían los anchos diminutos. Con la muestra da 160 g.
+En validación cruzada se deja fuera el dato para que no se premie a sí mismo. La fórmula y el programa están plegados en el material. SciPy 1.18.1 no trae SJ.
 
-## Con la misma muestra, las reglas van de 145 a 171 g {columnas=1:1}
+## Por defecto, SJ; con datos muy redondeados, la regla 0,9 {fuente="R 4.6.2, ayuda de density"}
 
-| Regla | h |
-|---|---:|
-| `bw.nrd0` | 145,2 g |
-| `bw.SJ` | 148,1 g |
-| `bw.ucv` | 160,4 g |
-| `bw.nrd` | 171,0 g |
+- En R: `density(x, bw = "SJ")`
+- En Python, sin SJ en SciPy: nrd0 escrita a mano
+- Siempre: escribir regla y \(h\), y mirar la mitad y el doble
+
+???
+La ayuda de R dice que nrd0 se conserva por historia y sugiere SJ. Con los pesos casi coinciden, 145,2 y 148,1 g. En la simulación SJ quedó algo por detrás de las reglas sencillas; lo que ofrece es no fundir grupos.
+
+## Tres grupos de tiempos de entrega: la regla 0,9 ve dos {.plena fuente="Mezcla ilustrativa de tres normales"}
+
+![Verdad, nrd0 y SJ](../recursos/cap10/fig-mezcla.json){alto=440}
+
+???
+El grupo lejano infla la dispersión: nrd0 pide 2,65 horas cuando cada grupo tiene desviación 1. SJ pide 0,72 y separa las tres modas.
+
+## Anotados de 250 en 250 g, SJ dibuja un diente por valor {columnas=1:1 fuente="300 pesos ilustrativos, calculados en el capítulo"}
+
+| Regla | h | Picos |
+|---|---:|---:|
+| nrd0 | 159 g | 1 |
+| SJ | 29 g | 14 |
 
 |||
 
-- Sheather y Jones estima la curvatura con los datos
-- `bw.ucv` divide entre n² y agrupa en casillas: da 160,4 y no 159,7
-- SciPy 1.18.1 no trae SJ
+- 14 valores distintos
+- SJ confunde el redondeo con estructura
+- Aquí se usa la regla 0,9
 
 ???
-El capítulo trae la validación cruzada escrita a mano en la sección 3. Para casa: la mezcla de tres grupos en la que nrd0 funde dos, y la tabla de error por regla.
+Antes de redondear había una sola joroba. Dos lomitas iguales separadas menos de 2h se funden: 250 < 318. Es el caso en que no se usa SJ.
 
-## ¿Qué ancho usa cada llamada? {.pregunta etiqueta="R6 · Emparejar"}
+## ¿Cómo elige el ancho cada función de R? {.pregunta etiqueta="R6 · Emparejar"}
 
 ::: tarjetas {columnas=2}
-### `density(x)`
-En R.
-### `gaussian_kde(x)`
-En SciPy.
-### `KernelDensity().fit(X)`
-En scikit-learn.
-### `density(x, bw = "SJ")`
-En R.
+### `bw.nrd`
+### `bw.nrd0`
+### `bw.SJ`
+### `bw.ucv`
 :::
 
 ::: respuesta
-0,9 por el menor entre s y RIC/1,34 · factor de Scott por s · 1, en las unidades de los datos · estima la curvatura.
+1,06 por la dispersión · 0,9 por la dispersión · estima la curvatura · deja un dato fuera.
 :::
 
 ???
@@ -412,6 +434,17 @@ Dos minutos en parejas. En 3300 g con h = 140, solo el 87,7 % de las bandas cont
 
 > ¿Puede una curva de tiempos de espera decir que alguien esperó menos de cero minutos?
 
+## Esperó 0,1 minutos: ¿qué parte de su lomita cae antes del cero? {.pregunta etiqueta="R2 · Predice"}
+
+Lomita normal centrada en 0,1, con \(h=0{,}3\).
+
+::: respuesta
+El 37 %: la normal queda 0,333 desviaciones o más por debajo de su media con probabilidad 0,369.
+:::
+
+???
+El arreglo es doblar esa parte como en un espejo: en cero la lomita mide 1,258 y con su reflejo, 2,516.
+
 ## El kernel reparte área donde no puede haber datos {.plena fuente="200 tiempos ilustrativos repartidos como una exponencial"}
 
 ![Verdad, estimación directa, reflejada y con logaritmo](../recursos/cap10/fig-front.json){alto=440}
@@ -437,7 +470,7 @@ En x = 0,05, verdad 0,951. El logaritmo acierta en este caso, que le es favorabl
 ## Una proporción con muchos valores cerca de 1: ¿qué hace el kernel sin ajuste? {.pregunta etiqueta="R2 · Predice"}
 
 ::: respuesta
-Pone área por encima de 1 y queda baja junto al borde.
+Pone área a la derecha de 1 y queda baja junto al borde.
 :::
 
 ???
@@ -447,15 +480,14 @@ Pedir el arreglo: reflejar en 1. Transición: hasta aquí una variable.
 
 > ¿Un recién nacido de 3300 gramos es común o raro? Depende de cuándo nació.
 
-## El ancho se vuelve una matriz {fuente="SciPy 1.18.1, gaussian_kde; ks 1.15.3, Hpi"}
+## En dos variables, cada lomita es una montaña
 
-$$\hat f_H(\mathbf x)=\frac1n\sum_{i=1}^{n}\frac{\exp\left(-\frac12(\mathbf x-\mathbf X_i)^{\top}H^{-1}(\mathbf x-\mathbf X_i)\right)}{2\pi\sqrt{\det H}}$$
-
-- \(H\) diagonal: campanas alineadas con los ejes
-- \(H\) completa: se inclinan como los datos
+- Un ancho en semanas y un ancho en gramos
+- Una inclinación, si las dos variables suben juntas
+- La tabla de 2×2 que los guarda es la matriz \(H\): diagonal sin inclinación, completa con ella
 
 ???
-SciPy usa la covarianza por n elevado a −1/3, la regla de Scott en dos dimensiones. En R, ks ofrece Hpi, que estima una matriz completa. Con la muestra: 0,58 semanas, 212 g y correlación del kernel 0,59.
+La cuenta no cambia: en cada punto, el promedio de las alturas. La fórmula está plegada en el material. Con la muestra: 0,58 semanas, 212 g y correlación del kernel 0,59.
 
 ## Semanas y peso, estimados juntos {.plena fuente="Muestra simulada de 300 a partir de tablas de NCHS 2024; matriz completa"}
 
@@ -533,6 +565,15 @@ El de 4,0: no tiene vecinos a menos de 0,5. Con su propio montículo tendría 0,
 ???
 Completar la traza R1 de la sección 7: 0,135, 0,69, 0,675, 0,6 y 0.
 
+## El dato de 4,0 vale 0,292 con su lomita y 0,033 sin ella {fuente="Cinco pesos ilustrativos, kernel normal, h = 0,3"}
+
+- Los otros cuatro le aportan en total 0,130
+- Su propia lomita le aporta 1,330
+- Con las cinco: 1,460/5; sin la suya: 0,130/4
+
+???
+Se divide entre 4 porque quedan cuatro lomitas; no es el n − 1 de la varianza. Transición: la fórmula.
+
 ## El dato no puede calificarse a sí mismo
 
 $$\hat f_{-i}(X_i)=\frac{1}{(n-1)h}\sum_{j\ne i}K\!\left(\frac{X_i-X_j}{h}\right)$$
@@ -589,7 +630,7 @@ Para casa quedan los retos R7 y R8 de la sección 7: la alarma que suena demasia
 ## No hay curva sin decisiones: declare h y vea qué sobrevive a otro ancho {.cierre}
 
 - El histograma depende del ancho y del origen; el kernel solo quita el origen
-- Cada función trae su regla, y alguna ninguna
+- Por defecto, SJ; con datos muy redondeados, la regla 0,9
 - Un pico puede ser de la anotación o del azar
 - La banda mide variación, no sesgo
 - Para la próxima: Taller 10 y los apartados «Para la casa»

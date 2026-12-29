@@ -18,7 +18,7 @@ Otro equipo le pasa su informe. No compila y, cuando compile, todavía no se pod
 ::: {.callout-important}
 ## Uso de IA
 
-La parte 2 la hace usted, sin asistencia. En las partes 3 y 4 puede usar un modelo de lenguaje si registra cada intercambio en la bitácora (parte 5).
+Estudiar no es entregar. Para estudiar el capítulo, un asistente puede ser su tutor después de que lo intente solo. Para este taller: la parte 2 la hace usted, sin asistencia; en las partes 3 y 4 puede usar un modelo de lenguaje, después de escribir su primera respuesta, si registra cada intercambio en la bitácora (parte 5).
 :::
 
 ::: {.callout-note}
@@ -305,7 +305,7 @@ Trabaje con los datos de su informe ya reparado.
 
 ## El plan de su proyecto
 
-Escriba, en **máximo una página**, el plan de análisis de su propio proyecto. Hágalo antes de calcular resultados con sus datos. No use datos de los capítulos, los talleres ni los casos, y no pegue aquí datos de personas.
+Escriba, en **máximo una página**, el plan de análisis de su propio proyecto. Si todavía busca o revisa sus datos, lea [Consiga sus datos](../../proyecto/datos.html). Hágalo antes de calcular resultados con sus datos. No use datos de los capítulos, los talleres ni los casos, y no pegue aquí datos de personas.
 
 | Punto | Su respuesta |
 |---|---|

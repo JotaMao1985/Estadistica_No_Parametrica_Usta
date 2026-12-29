@@ -9,8 +9,8 @@ duracion: 140
 <!--
   Capítulo 3 · Bootstrap. Clase de 3 horas, con el reparto de la portada del capítulo:
   sección 1 (30), 2 (25), 3 (20), 4 (40), 6 (20) y 7 (35), ejercicios y laboratorio incluidos.
-  Fuera: secciones 5 y 8, cuestionario y lo marcado «para la casa» (filas en R, R4, traza de la
-  aceleración, BCa de la mediana, el máximo y el reto R8).
+  Fuera: secciones 5 y 8, cuestionario, el reto R8 y lo que el capítulo pliega: filas en R,
+  fórmulas y programa del BCa, traza de la aceleración, BCa de la mediana y el máximo.
 
   El arco:
   · La pregunta: la mediana de consultas fue 6. ¿Cuánto se movería con otras 60 madres, si no
@@ -300,91 +300,77 @@ Insistir: incluir el cero no demuestra igualdad. Del orden de 10 000 remuestras 
 
 > Si el 2,5 % y el 97,5 % no son los cuantiles correctos, ¿cuáles lo son?
 
-## Con cola a la derecha, ¿qué lado del intervalo se queda corto? {.pregunta etiqueta="R2 · Predecir"}
+## A una muestra le faltó el dato más grande. ¿Qué lado del intervalo se queda corto? {.pregunta etiqueta="R2 · Predecir"}
 
-A una muestra le faltaron, por azar, los padres mayores de 45.
+Cinco pacientes esperaron 1, 2, 3, 5 y 14 minutos. Imagine que el de 14 no hubiera ido.
 
 ::: respuesta
-El de arriba. Sale a la vez una media baja y poca dispersión: el intervalo no sube lo suficiente.
+El de arriba. La media baja y la dispersión también: el intervalo queda abajo y angosto.
 :::
 
 ???
-Las edades tienen varios mayores de 45 y casi ningún menor de 20. Transición: BCa corrige justamente eso.
+Datos ilustrativos. Dejar que discutan un minuto antes de mostrar la tabla. Transición: veámoslo quitando a cada paciente.
+
+## Sin el dato grande caen la media y la dispersión a la vez
+
+| Se quita | Media | Desviación |
+|---|---:|---:|
+| 1 | 6,00 | 5,48 |
+| 2 | 5,75 | 5,74 |
+| 3 | 5,50 | 5,92 |
+| 5 | 5,00 | 6,06 |
+| 14 | 2,75 | 1,71 |
+
+> Una muestra sin valores grandes informa una cifra baja, y con mucha seguridad.
+
+<small>Datos ilustrativos. Con los cinco: media 5,00 y desviación 5,24 minutos.</small>
+
+???
+Señalar solo la última fila. Con cola a la derecha, media y dispersión se mueven juntas. Por eso conviene correr el intervalo hacia la cola. Transición: BCa hace eso sin sortear nada nuevo.
 
 ## BCa lee las mismas réplicas en otros niveles
 
 ::: tarjetas
 ### \(z_0\): sesgo en mediana
-Compara la estimación con sus réplicas. Si queda más de la mitad por debajo, es positivo.
+¿Cae la estimación en la mitad de sus réplicas? Si más de la mitad queda por debajo, es positivo.
 
 ### \(a\): aceleración
-Mide cuánto cambia el error estándar cuando cambia el valor que se estima.
+¿Cambia la dispersión cuando cambia la media? Con cola a la derecha, es positiva.
 :::
 
-> BCa: corregido por sesgo y acelerado.
+> Positivos, los dos suben los niveles. Con ambos en cero, BCa es el percentil.
 
 <small>Fuente: Hesterberg (2014), p. 54.</small>
 
 ???
-z0 positivo sube los dos niveles; negativo, los baja. Una a positiva, por cola derecha, también los sube. Transición: las fórmulas.
-
-## z0 mide dónde cae la estimación entre sus réplicas
-
-$$\hat z_0=\Phi^{-1}\!\left(\frac{\#\{\hat\theta^*_b<\hat\theta\}}{B}\right)$$
-
-- Φ: distribución normal estándar
-- Con la mitad exacta por debajo, \(z_0=0\)
-
-???
-En R es qnorm(mean(rep < estimación)). Transición: predigan el signo.
+BCa: corregido por sesgo y acelerado. No sortea remuestras nuevas. Las fórmulas están plegadas en la sección 4 del material, para quien quiera verlas. Transición: predigan el signo.
 
 ## El 60 % de las réplicas quedó por debajo. ¿Qué hacen los niveles? {.pregunta etiqueta="R2 · Predecir"}
+
+Con \(a=0\).
 
 ::: respuesta
 \(z_0\) es positivo y los dos niveles suben.
 :::
 
 ???
-Pedir que dibujen el histograma con la estimación marcada a la derecha del centro. Transición: la otra constante.
+Pedir que dibujen el histograma con la estimación marcada a la derecha del centro. Si preguntan por qué subir: las remuestras se quedan cortas frente a la muestra más de la mitad de las veces; es razonable pensar que la muestra también se quedó corta frente a la población. Transición: moverlo en el laboratorio.
 
-## La aceleración se estima quitando un dato cada vez
+## Con cinco datos, el extremo de arriba sube 2 minutos y el de abajo, 0,4
 
-$$\hat a=\frac{\sum_i L_i^3}{6\left(\sum_i L_i^2\right)^{3/2}},\qquad L_i=(n-1)\left(\bar\theta_{(\cdot)}-\hat\theta_{(i)}\right)$$
+| | Inferior | Superior |
+|---|---:|---:|
+| Percentil (\(z_0=0\), \(a=0\)) | 1,8 | 9,6 |
+| BCa (\(z_0=0{,}10\), \(a=0{,}09\)) | 2,2 | 11,6 |
 
-- \(\hat\theta_{(i)}\): la estimación sin el dato \(i\) (navaja, *jackknife*)
-- \(\bar\theta_{(\cdot)}\): el promedio de todas ellas
-- En una media, \(L_i\) es el dato menos la media
+> El intervalo se estira hacia la cola.
 
-???
-La traza con 1, 2 y 9 es para la casa. No usa azar, así que R y Python coinciden en a. Transición: juntar las dos.
-
-## Los niveles ajustados combinan z0 y a
-
-$$\alpha_{ajust}=\Phi\!\left(\hat z_0+\frac{\hat z_0+z_\alpha}{1-\hat a\,(\hat z_0+z_\alpha)}\right)$$
-
-- \(z_\alpha=-1{,}96\) para \(\alpha=0{,}025\) y \(1{,}96\) para \(0{,}975\)
-- Con \(z_0=0\) y \(a=0\), los niveles vuelven a 0,025 y 0,975
+<small>Datos ilustrativos, en minutos. Se usan las 3125 remuestras posibles.</small>
 
 ???
-Se calcula dos veces, una por extremo, y los niveles que salen son los cuantiles de las réplicas que se leen. Transición: en código.
+Abrir el laboratorio de la sección 4 del material y mover primero a, después z0. Preguntar antes de cada movimiento qué extremo se correrá más. Con a negativa se estira hacia abajo. Transición: con datos reales y más grandes, ¿cuánto cambia?
 
-## BCa paso a paso, con la media del subsidiado
-
-```r La edad del padre, subsidiado {resaltar=3-7}
-set.seed(2027)
-rep_ <- replicate(9999, mean(sample(x, replace = TRUE)))
-z0 <- qnorm(mean(rep_ < mean(x)))
-L  <- x - mean(x)
-a  <- sum(L^3) / (6 * sum(L^2)^1.5)
-alfa <- pnorm(z0 + (z0 + qnorm(c(0.025, 0.975))) /
-                   (1 - a * (z0 + qnorm(c(0.025, 0.975)))))
-quantile(rep_, alfa)          # entre 28,58 y 32,87
-```
-
-???
-x son las 60 edades del subsidiado, con media 30,53. z0 = 0,023 y a = 0,0201 en R. Transición: cuánto aporta cada una.
-
-## Las dos correcciones empujan hacia arriba
+## Con las edades de los padres, la corrección es pequeña
 
 | Se corrige | Nivel inferior | Nivel superior |
 |---|---:|---:|
@@ -398,16 +384,7 @@ x son las 60 edades del subsidiado, con media 30,53. z0 = 0,023 y a = 0,0201 en 
 <small>Fuente: DANE, Estadísticas Vitales 2024. Media de la edad del padre, subsidiado; R, semilla 2027.</small>
 
 ???
-Se corre hacia arriba cerca de una décima de año, la dirección que pedía la cola larga. Python: 0,031 y 0,981. Transición: que lo calculen ellos.
-
-## Con z0 = 0,10 y a = 0, ¿qué niveles se leen? {.pregunta etiqueta="R2 · Calcule"}
-
-::: respuesta
-\(\Phi(2z_0+z_\alpha)\): \(\Phi(-1{,}76)=0{,}039\) y \(\Phi(2{,}16)=0{,}985\). Los dos suben.
-:::
-
-???
-Tres minutos, con la tabla normal o con pnorm. Error típico: sumar z0 una sola vez. Transición: qué se gana con todo esto.
+Son 60 datos y la cola es más corta que en el ejemplo de cinco. Se corre hacia arriba cerca de una décima de año. Python: 0,031 y 0,981. El programa paso a paso está plegado en el material y en el cuaderno de Colab. Transición: qué se gana con todo esto.
 
 ## BCa es de segundo orden; eso no lo hace ganar siempre {.idea}
 

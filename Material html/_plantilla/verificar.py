@@ -1794,7 +1794,8 @@ def verificar(ruta, hash_base, revisar_cuota=True, con_salidas=False, fnt=None, 
             )
 
     # 2 · cuota de ejercicios
-    conteo = contar_ejercicios(cuerpo)
+    # Lo que va dentro de un <Plegable> es optativo: no suma carga ni cubre el mínimo.
+    conteo = contar_ejercicios(re.sub(r"<Plegable\b.*?</Plegable>", "", cuerpo, flags=re.S))
     if revisar_cuota:
         for tipo, (lo, hi) in CUOTA.items():
             n = conteo[tipo]

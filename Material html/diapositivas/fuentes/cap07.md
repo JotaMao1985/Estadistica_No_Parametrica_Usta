@@ -8,8 +8,8 @@ duracion: 215
 
 <!--
   Capítulo 7 · Más de dos grupos. 215 minutos de exposición y trabajo en clase de las 4 horas,
-  con el reparto de la portada del capítulo: secciones 1 (20 min), 2 (45), 3 (40), 4 (30), 5 (45),
-  6 (20) y 7 (15); 25 minutos para preguntas. Lo «para la casa» y el cuestionario no se proyectan.
+  con el reparto de la portada del capítulo: secciones 1 (15 min), 2 (55), 3 (35), 4 (40), 5 (45),
+  6 (15) y 7 (10); 25 minutos para preguntas. Lo «para la casa» y el cuestionario no se proyectan.
   Las parejas de grupos solo se describen: la corrección por multiplicidad es del capítulo 9.
 
   El arco:
@@ -96,20 +96,7 @@ Dejar claro que hoy no se calculan p-valores por pareja. Transición: construyam
 
 > Con siete datos en tres grupos, ¿cuántos repartos se ven tan separados como el observado?
 
-## H mide cuánto se alejan los rangos promedio del promedio general
-
-$$H=\frac{12}{N(N+1)}\sum_{i=1}^{k}\frac{R_i^2}{n_i}-3(N+1)$$
-
-- \(n_i\): tamaño del grupo; \(R_i\): su suma de rangos; \(N\): total de datos
-- Vale 0 si todos los grupos tienen rango promedio \((N+1)/2\)
-- Crece cuando los rangos promedio se separan
-
-<small>Fuente: Conover (1999), p. 289; Kloke y McKean (2014), p. 126. Sin empates.</small>
-
-???
-Leer la fórmula como un promedio ponderado de distancias al cuadrado. Transición: tres canales de respuesta.
-
-## Ordene los siete tiempos: ¿qué suma de rangos tiene cada canal? {.pregunta etiqueta="R1 · Traza"}
+## Ordene los siete tiempos: ¿qué rango promedio tiene cada canal? {.pregunta etiqueta="R1 · Traza"}
 
 | Canal | Minutos |
 |---|---|
@@ -118,11 +105,75 @@ Leer la fórmula como un promedio ponderado de distancias al cuadrado. Transici�
 | Formulario | 21, 25, 30 |
 
 ::: respuesta
-Chat 1 y 3: suma 4. Correo 2 y 4: suma 6. Formulario 5, 6 y 7: suma 18. Juntas, 28.
+Rangos: chat 1 y 3, correo 2 y 4, formulario 5, 6 y 7. Promedios: 2, 3 y 6. El de todos es 4.
 :::
 
 ???
-Datos ilustrativos. La comprobación de que las sumas dan N(N+1)/2 evita la mitad de los errores. Transición: con esas sumas, H.
+Datos ilustrativos. Como en el capítulo 5: juntar, ordenar, rango. Transición: cómo se mide la separación.
+
+## La separación suma las distancias al promedio de todos, al cuadrado
+
+$$2\,(2-4)^2+2\,(3-4)^2+3\,(6-4)^2=8+2+12=22$$
+
+- Cada canal cuenta tantas veces como datos tiene
+- Vale 0 si los tres promedios son 4
+- Crece cuando los promedios se separan
+
+???
+Preguntar por qué se eleva al cuadrado. Transición: ¿22 es mucho?
+
+## ¿22 es mucho? Se reparten siete fichas, numeradas de 1 a 7
+
+| Reparto | Chat · correo · formulario | Separación |
+|---|---|---:|
+| Muy mezclado | 1,7 · 2,6 · 3,4,5 | 0 |
+| El observado | 1,3 · 2,4 · 5,6,7 | 22 |
+| Sin mezclarse | 1,2 · 3,4 · 5,6,7 | 25 |
+
+???
+Que cada pareja de estudiantes haga un reparto y diga su separación. Si los canales son iguales, todos los repartos son igual de probables. Transición: cuántos hay.
+
+## ¿Cuántos repartos se separan tanto como el observado, o más? {.pregunta etiqueta="R1 · Traza"}
+
+Tres grupos de 2, 2 y 3 fichas: \(21\times10=210\) repartos.
+
+::: respuesta
+Diez: 6 con los canales sin mezclarse (25) y 4 con el formulario en un extremo y los otros alternados (22).
+:::
+
+???
+Las 6 son las 3! maneras de poner los canales en fila. Transición: el p-valor ya está.
+
+## Diez de los 210 repartos: el p-valor exacto {.dato cifra="0,048"}
+
+\((6+4)/210\). No ha hecho falta ninguna fórmula.
+
+???
+Es la idea de la permutación del capítulo 2 y de la suma de rangos del capítulo 5. Transición: ponerle nombre a la separación.
+
+## H es la parte de la variación que queda entre grupos, por N − 1
+
+$$H=(N-1)\,\frac{\text{separación}}{\text{variación total}}=6\cdot\frac{22}{28}=4{,}714$$
+
+- Variación total: \(9+4+1+0+1+4+9=28\)
+- Vale 0 sin separación y crece cuando los grupos se apartan
+
+???
+El factor N − 1 deja la cifra en la escala de la ji-cuadrado. Transición: la fórmula de los libros.
+
+## La fórmula de los libros dice lo mismo {columnas=3:2}
+
+$$H=\frac{12}{N(N+1)}\sum_{i=1}^{k}\frac{R_i^2}{n_i}-3(N+1)$$
+
+|||
+
+- \(n_i\): tamaño del grupo; \(R_i\): su suma de rangos; \(N\): total de datos
+- Sin empates
+
+<small>Fuente: Conover (1999), p. 289; Kloke y McKean (2014), p. 126.</small>
+
+???
+Con las sumas 4, 6 y 18. Transición: hacer la cuenta.
 
 ## Con las sumas 4, 6 y 18, H vale 4,714
 
@@ -138,34 +189,12 @@ cat(sprintf("H = %.4f, p = %.4f\n", kw$statistic, kw$p.value))
 ???
 Hacer la cuenta en el tablero antes de correr el código. Transición: ¿es 4,714 mucho?
 
-## Si los tres canales son iguales, los 210 repartos son igual de probables
+## La ji-cuadrado da el doble que el conteo {.dato cifra="0,095"}
 
-- 21 maneras de elegir los dos rangos del chat
-- Por 10 de elegir los dos del correo
-- El p-valor exacto es la fracción de repartos con \(H\) igual o mayor que la observada
-
-> Con siete datos se puede contar todo.
+Con 2 grados de libertad. El conteo exacto da 0,048.
 
 ???
-Es la misma idea de la permutación del capítulo 2 y de la suma de rangos del capítulo 5. Transición: que cuenten ellos.
-
-## H llega al máximo cuando los grupos no se mezclan. ¿Cuántos repartos lo logran? {.pregunta etiqueta="R1 · Traza"}
-
-Tres grupos de 2, 2 y 3 datos.
-
-::: respuesta
-Seis: las \(3!\) maneras de ordenar tres bloques. Allí \(H=5{,}357\).
-:::
-
-???
-El siguiente valor, 4,714, sale en cuatro repartos: el grupo de tres en un extremo y los de dos alternados. Total: 10. Transición: juntemos los dos conteos.
-
-## Solo 10 de los 210 repartos llegan a 4,714 {.dato cifra="0,048"}
-
-\((6+4)/210\). La ji-cuadrado con 2 grados de libertad da 0,095.
-
-???
-Con el umbral en 5 %, la decisión cambia. Dejar las dos cifras en el tablero. Transición: ver la diferencia en toda la escala.
+\(H=4{,}714\) es la separación 22 y 5,357 es la 25. Con el umbral en 5 %, la decisión cambia. Transición: ver la diferencia en toda la escala.
 
 ## La aproximación ji-cuadrado queda lejos de la distribución exacta {.plena}
 
@@ -229,6 +258,7 @@ Sirve para hablar de la resistencia a valores extremos y también de lo que se p
 $$H_c=\frac{H}{1-\dfrac{\sum_j (t_j^3-t_j)}{N^3-N}}$$
 
 - Los empatados comparten el rango medio
+- Sus rangos varían menos: el total baja de 28 a 27
 - \(t_j\): datos que comparten el valor repetido \(j\)
 
 |||
@@ -292,7 +322,7 @@ Que escriban su apuesta para un grupo disperso pequeño y para uno grande. Trans
 > No sirve para detectar dispersión y tampoco es inmune a ella.
 
 ???
-Simulación en R, semilla 2027, 10 000 réplicas. Los tres diseños con dispersiones distintas incumplen el último supuesto. Si la pregunta es de dispersión, prueba de escala (capítulo 5). Transición: moverlo en vivo.
+Simulación en R, semilla 2027, 10 000 réplicas. Por qué pesa el tamaño: la ji-cuadrado cuenta con cierta oscilación de cada rango promedio; con 30, 30 y 10, el del grupo disperso oscila 8,6 y la prueba cuenta con 6,0. Los tres diseños con dispersiones distintas incumplen el último supuesto. Si la pregunta es de dispersión, prueba de escala (capítulo 5). Transición: moverlo en vivo.
 
 ## Mueva un grupo, o solo su dispersión
 
@@ -347,13 +377,13 @@ La jefa pregunta si p = 0,0000001 significa que la diferencia es enorme. No resp
 $$\varepsilon^2=\frac{H}{N-1}$$
 
 - Va de 0, rangos promedio iguales, a 1
-- rstatix entrega por defecto \((H-k+1)/(N-k)\) = 0,257
-- Con `method = "epsilon2"` entrega \(H/(N-1)\) = 0,269
+- En los canales: \(22/28 = 0{,}79\)
+- Otra fórmula, \((H-k+1)/(N-k)\), descuenta el azar
 
 > El nombre no basta: escriba la fórmula.
 
 ???
-La segunda fórmula descuenta lo que aparecería por azar con k grupos. rstatix 1.1.0. Transición: toda cifra lleva su margen.
+Cuál entrega cada programa está plegado en la sección 4 del material. Transición: toda cifra lleva su margen.
 
 ## ¿Dónde hay que remuestrear para el intervalo de ε²? {.pregunta etiqueta="R2 · Predecir"}
 
@@ -432,6 +462,33 @@ Jonckheere-Terpstra sí usa el orden, escrito antes de mirar los datos.
 ???
 La investigadora del capítulo: a mayor nivel educativo, más consultas. Transición: cómo se cuenta.
 
+## Separación perfecta, en el orden anunciado: ¿rechaza Kruskal-Wallis? {.pregunta etiqueta="R2 · Predecir"}
+
+| Dosis | Respuestas |
+|---|---|
+| Baja | 5, 7 |
+| Media | 9, 11 |
+| Alta | 12, 14 |
+
+::: respuesta
+No: los 3! = 6 repartos sin mezclarse dan la misma H, y p = 6/90 = 0,067.
+:::
+
+???
+Datos ilustrativos. Recordar los seis órdenes de la sección 2. Transición: ¿y si se usa el orden?
+
+## Quien anuncia el orden solo cuenta ese orden
+
+| Prueba | Repartos tan extremos | p |
+|---|---:|---:|
+| Kruskal-Wallis | 6 de 90 | 0,067 |
+| Jonckheere-Terpstra | 1 de 90 | 0,011 |
+
+> Gana potencia en la dirección anunciada y no ve las demás.
+
+???
+Kruskal-Wallis reparte su 5 % entre todas las maneras de diferir. Transición: cómo se cuenta el estadístico ordenado.
+
 ## J suma las U de todas las parejas de grupos ordenados
 
 $$J=\sum_{u<v}U_{uv},\qquad \mathbb{E}(J)=\frac{N^2-\sum n_i^2}{4}$$
@@ -463,16 +520,15 @@ Datos ilustrativos. Cada pareja de grupos tiene cuatro parejas de datos. Transic
 
 Baja: 8, 11, 12, 15. Media: 10, 14, 17, 19. Alta: 16, 18, 21, 24.
 
-$$\mathbb{E}(J)=24,\quad \operatorname{Var}(J)=\frac{N^2(2N+3)-\sum n_i^2(2n_i+3)}{72}=46{,}67$$
+Sin tendencia se esperarían 24.
 
 | Cálculo | p |
 |---|---:|
 | Jonckheere, los 34 650 repartos, una cola | 0,0061 |
-| Jonckheere, normal \(z=2{,}49\), una cola | 0,0064 |
 | Kruskal-Wallis exacto, mismos datos | 0,037 |
 
 ???
-La varianza vale sin empates. kruskal.test informaría 0,049, el de la ji-cuadrado. Transición: ¿cuándo se permite una cola?
+La aproximación normal y su varianza están plegadas en la sección 5 del material. kruskal.test informaría 0,049, el de la ji-cuadrado. Transición: ¿cuándo se permite una cola?
 
 ## ¿Cuándo es legítima la prueba a una cola? {.pregunta etiqueta="R8 · Criterio"}
 
@@ -505,12 +561,12 @@ cat(sprintf("J = %g, p = %.2e\n", cl$statistic, cl$p.value))
 #> J = 4323, p = 8.79e-08
 ```
 
-> Las dos cuentan el mismo J y dan p-valores distintos.
+> Con empates, PMCMRplus corrige la varianza y clinfun 1.1.6 no.
 
 <small>Fuente: DANE, Estadísticas Vitales 2024, variables NUMCONSUL y NIV_EDUM.</small>
 
 ???
-Primaria o menos, secundaria, media, técnica o tecnológica, profesional o más. La primera es de PMCMRplus y la segunda de clinfun. En Python: kendalltau entre el nivel y las consultas. Transición: cuánto.
+Primaria o menos, secundaria, media, técnica o tecnológica, profesional o más. La primera es de PMCMRplus y la segunda de clinfun. Con muchos datos J se compara con una normal: z dice cuántas desviaciones queda por encima de lo esperado. Los empates reducen la varianza de J. En Python: kendalltau entre el nivel y las consultas. Transición: cuánto.
 
 ## En el 69 % de las parejas, tiene más consultas la madre de nivel más alto {.dato cifra="69 %" fuente="DANE, Estadísticas Vitales 2024. Muestra de 25 madres por nivel"}
 
@@ -526,11 +582,10 @@ Un `factor()` sin `levels` se ordena alfabéticamente, y `jonckheereTest` lo ace
 :::
 
 - Grupos como números o factor ordenado, en el orden de la hipótesis
-- Con empates, clinfun 1.1.6 no corrige la varianza
-- Muestras pequeñas: `nperm` en clinfun o enumerar
+- Muestras pequeñas con empates: `nperm` en clinfun o enumerar
 
 ???
-La comparación de las dos funciones con seis datos es trabajo para la casa. Transición: un programa que cayó en la primera trampa.
+La comparación de las dos funciones con seis datos está plegada en la sección 5. Transición: un programa que cayó en la primera trampa.
 
 ## Este programa dice que no hay tendencia. ¿En qué línea está el error? {.pregunta etiqueta="R3 · Audita a la IA"}
 

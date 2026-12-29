@@ -8,9 +8,10 @@ duracion: 120
 
 <!--
   Capítulo 2 · Permutación y tablas. 120 minutos, con el reparto de la portada del capítulo:
-  sección 1 (30), 2 (20), 3 con laboratorio (15), 4 (20), 5 (25) y una auditoría de la 6 (10).
-  Fuera: trazas R1, retos R7 y R8, «De dónde sale el uno», reglas del bilateral, programa de la
-  sección 3, resto de la 6 y cuestionario.
+  sección 1 (30), 2 (15), 3 con laboratorio (15), 4 (25), 5 (25) y una auditoría de la 6 (10).
+  Fuera: trazas R1, retos R7 y R8, lo plegado (de dónde sale el uno, las dos estimaciones de la
+  razón de momios), las dos reglas del bilateral, programa de la sección 3, resto de la 6 y
+  cuestionario.
 
   El arco:
   · La pregunta: ocho personas, 6 minutos de diferencia. ¿Alcanza para decir algo?
@@ -30,6 +31,24 @@ Datos ilustrativos. Pedir una respuesta escrita: «sí», «no» o «depende de 
 
 > ¿Qué autoriza a cambiar de grupo a una persona después de haberla medido?
 
+## Empiece con cuatro personas: si el formulario no hace nada, ¿qué pudo salir?
+
+| Grupo A | Grupo B | A − B |
+|---|---|---:|
+| **12, 14** (observado) | 17, 25 | **−8** |
+| 12, 17 | 14, 25 | −5 |
+| 12, 25 | 14, 17 | 3 |
+| 14, 17 | 12, 25 | −3 |
+| 14, 25 | 12, 17 | 5 |
+| 17, 25 | 12, 14 | 8 |
+
+> Dos de seis repartos quedan a 8 o más de cero: p = 2/6 = 0,33.
+
+<small>Fuente: datos ilustrativos del capítulo, sección 1.</small>
+
+???
+Antes de mostrar la última línea, preguntar cuántos quedan tan lejos de cero como el observado. Con la nula, cada persona habría tardado lo mismo con cualquier formulario; solo cambia quién lleva la etiqueta. Transición: ahora las ocho.
+
 ## Los cuatro del formulario nuevo tardaron menos en promedio
 
 | Formulario | Minutos | Media |
@@ -42,7 +61,7 @@ La diferencia observada es A − B = −6 minutos.
 <small>Fuente: datos ilustrativos del capítulo, sección 1.</small>
 
 ???
-Preguntar si esa diferencia podría salir aunque el formulario no hiciera nada. Para responder hace falta un mundo en el que no haga nada. Transición: ese mundo se describe así.
+Las mismas preguntas con ocho personas: ¿cuántos repartos hay y cuántos quedan a 6 o más de cero? Transición: la idea, con su nombre.
 
 ## Si la nula es cierta, la etiqueta no informa nada del tiempo
 
@@ -68,7 +87,7 @@ $$p=\frac{\#\{\text{repartos con }|T^*|\ge|t_{obs}|\}}{\dbinom{N}{m}}$$
 - La diferencia de medias usa distancias: pide escala al menos de intervalo
 
 ???
-Decir en voz alta la regla: se cuenta con |T*| ≥ |t|, en toda la clase. La otra regla bilateral queda como trabajo independiente. Para escalas ordinales se permutan rangos, capítulo 5. Transición: antes de contar, predigan.
+Es la misma cuenta del caso de cuatro personas, escrita en general. Decir en voz alta la regla: se cuenta con |T*| ≥ |t|, en toda la clase. La otra regla bilateral queda como trabajo independiente. Para escalas ordinales se permutan rangos, capítulo 5. Transición: antes de contar, predigan.
 
 ## Con dos grupos de cuatro, ¿cuál es el menor p-valor que se podría obtener? {.pregunta etiqueta="R2 · Predecir"}
 
@@ -152,6 +171,8 @@ Con 60 casos por grupo los repartos posibles son un número de 35 cifras. Transi
 
 ## Se cuenta el observado como un reparto más
 
+Sortee solo 9 de los 70 y que ninguno llegue: con el observado quedan **1 de 10**.
+
 $$p=\frac{b+1}{M+1}$$
 
 - \(M\): repartos sorteados; \(b\): los al menos tan extremos como el observado
@@ -161,7 +182,7 @@ $$p=\frac{b+1}{M+1}$$
 <small>Fuente: Phipson y Smyth (2010), secs. 1, 5 y 6.1.</small>
 
 ???
-Si el sorteo permite repetir repartos, sigue siendo válido y un poco conservador. Válido no quiere decir igual al de enumerar todo. La derivación queda para estudiar. Transición: datos reales.
+Válido no quiere decir igual al de enumerar todo. La derivación y los casos con y sin repetición quedan para estudiar, en el desplegable de la sección 2. Transición: datos reales.
 
 ## Sortear repartos cambia el p-valor un poco, y eso se puede medir
 
@@ -242,7 +263,23 @@ Con varianzas y tamaños distintos, la probabilidad de rechazar puede quedar muy
 <small>Fuente: Chung y Romano (2013), sec. 1.</small>
 
 ???
-Son los supuestos de la ficha de la sección 3. La tercera es la que falla en el caso del piloto. Transición: predigan qué pasa cuando falla.
+Son los supuestos de la ficha de la sección 3. La tercera es la que falla en el caso del piloto. Transición: por qué falla, con dos cuentas.
+
+## Al barajar, la dispersión de un grupo se mezcla con la del otro
+
+A: 10 casos, desviación 4. B: 40 casos, desviación 1. Medias iguales.
+
+| La diferencia de medias se mueve | Cuenta | Desviación |
+|---|---|---:|
+| En la realidad | \(\sqrt{16/10+1/40}\) | **1,27** |
+| Al barajar (varianza mezclada: 4) | \(\sqrt{4/10+4/40}\) | **0,71** |
+
+> La prueba cree que las diferencias se mueven casi la mitad: rechaza de más.
+
+<small>Fuente: datos ilustrativos del capítulo, sección 3.</small>
+
+???
+La varianza mezclada es (10·16 + 40·1)/50 = 4. Pedir que hagan las dos cuentas con 40 en A y 10 en B antes del laboratorio: salen invertidas. Transición: predigan.
 
 ## Medias iguales y A cuatro veces más disperso. ¿Con qué tamaños rechaza de más? {.pregunta etiqueta="R9 · Laboratorio"}
 
@@ -294,14 +331,28 @@ En la figura queda entre 0,04 y 0,06. El programa de la simulación es trabajo i
 ???
 El titular pedido es «hay más cesáreas en el contributivo». En la muestra es cierto. La pregunta es por los demás nacimientos. Transición: se barajan las etiquetas de régimen.
 
+## Con ocho nacimientos se cuentan los 70 repartos
+
+| Cesáreas en el contributivo | 0 | 1 | 2 | **3** (observado) | 4 |
+|---|---:|---:|---:|---:|---:|
+| Repartos de 70 | 1 | 16 | 36 | **16** | 1 |
+
+- 4 nacimientos por régimen, 4 cesáreas; observado: 3 y 1
+- Tan raras como la observada o más: (1 + 16 + 16 + 1)/70 = **0,49**
+
+<small>Fuente: datos ilustrativos del capítulo, sección 4.</small>
+
+???
+Escoger 4 de 8 para llamarlos contributivo: 70, como en la sección 1. Para 3 cesáreas: 4 maneras de tomar 3 de las 4, por 4 de tomar 1 espontáneo. Transición: con 50 la cuenta es la misma y la fórmula la resume.
+
 ## Con los totales fijos, la primera casilla sube en uno. ¿Qué pasa con las otras tres? {.pregunta etiqueta="R2 · Predecir"}
 
 ::: respuesta
-Las dos vecinas bajan en uno y la diagonal sube en uno. Por eso basta una casilla para saber la tabla entera.
+Las dos vecinas bajan en uno y la opuesta sube en uno. Por eso basta una casilla para saber la tabla entera.
 :::
 
 ???
-Hacerlo sobre la tabla anterior en el tablero: 17, 8, 13, 12. Transición: esa casilla tiene distribución conocida.
+Hacerlo sobre la tabla de los 50 en el tablero: 17, 8, 13, 12. Transición: esa casilla tiene distribución conocida.
 
 ## Esa casilla sigue una distribución hipergeométrica
 
@@ -358,28 +409,29 @@ La regla bilateral se declara siempre; las dos reglas de la sección 4 quedan pa
 
 > Con cientos de miles de nacimientos y un p-valor que se imprime como cero, ¿qué queda por averiguar?
 
-## Ji-cuadrado compara lo observado con lo esperado bajo independencia
-
-$$X^2=\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$$
-
-- \(E_{ij}\): total de la fila por total de la columna, dividido entre \(N\)
-- En una tabla 2×2 se compara con una ji-cuadrado de 1 grado de libertad
-- Es una aproximación
-
-???
-En los 50 nacimientos los esperados son 15 y 10 en cada fila. Calcular uno en el tablero. Transición: R y SciPy añaden algo sin avisar.
-
-## En los 50 nacimientos, todos los esperados pasan de 5
+## Sin asociación se esperarían 15 cesáreas en cada régimen
 
 | Régimen | Cesárea: O (E) | Espontáneo: O (E) |
 |---|---:|---:|
 | Contributivo | 16 (15) | 9 (10) |
 | Subsidiado | 14 (15) | 11 (10) |
 
-$$X^2=\tfrac{1}{15}+\tfrac{1}{10}+\tfrac{1}{15}+\tfrac{1}{10}=0{,}333$$
+- 30 de 50 son cesáreas, el 60 %: en cada fila de 25 se esperan 15
+- Cada casilla se aparta en 1
 
 ???
-Cada desviación vale 1. Con X² = 0,333 el p-valor es 0,5637. Transición: la función no devuelve ese número por defecto.
+Calcular el esperado en voz alta antes de mostrar la tabla. Todos los esperados pasan de 5. Transición: cómo se resumen las cuatro distancias.
+
+## Ji-cuadrado resume las cuatro distancias
+
+$$X^2=\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}=\tfrac{1}{15}+\tfrac{1}{10}+\tfrac{1}{15}+\tfrac{1}{10}=0{,}333$$
+
+- Dividir por \(E\): apartarse en 1 pesa más si se esperaban 10 que si se esperaban 15
+- En una tabla 2×2 se compara con una ji-cuadrado de 1 grado de libertad
+- Es una aproximación al conteo de tablas
+
+???
+Sin corrección, p = 0,5637. Transición: la función no devuelve ese número por defecto.
 
 ## La misma tabla da 0,56 o 0,77 según la corrección de Yates
 
@@ -414,26 +466,10 @@ $$\widehat{OR}=\frac{a/b}{c/d}=\frac{16/9}{14/11}=1{,}40$$
 - Momios del contributivo: 1,78; del subsidiado: 1,27
 - Vale 1 cuando no hay asociación
 - No significa que la **proporción** de cesáreas sea 1,4 veces mayor
+- IC 95 %: 0,45 a 4,35, calculado en logaritmos
 
 ???
-La proporción es 64 % contra 56 %: el cociente de proporciones es 1,14. Transición: los programas no dan el mismo 1,40.
-
-## R y SciPy dan cifras distintas y ninguno se equivoca {columnas=1:1}
-
-### fisher.test (R)
-**1,387**, con IC 95 % de 0,39 a 5,07
-
-Máxima verosimilitud condicionada a los totales
-
-|||
-
-### fisher_exact (SciPy)
-**1,397**
-
-Cociente muestral \(ad/bc\)
-
-???
-La versión de R se obtiene en Python con scipy.stats.contingency.odds_ratio. Fuentes: ayuda de fisher.test y documentación de SciPy 1.18.1. Transición: la tabla del país.
+La proporción es 64 % contra 56 %: el cociente de proporciones es 1,14. El intervalo, por logaritmos, va de 0,45 a 4,35 y contiene el 1. Si alguien ve 1,39 en fisher.test: es otra estimación, en el desplegable de la sección 5. Transición: la tabla del país.
 
 ## En el país hay más de 400 000 nacimientos
 

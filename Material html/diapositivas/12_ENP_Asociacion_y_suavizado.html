@@ -486,7 +486,9 @@
             border-top: 4px solid var(--primary);
             padding: 0.8em 1em 0.7em;
             font-size: 0.86em;
-            transition: all 0.3s ease;
+            /* Solo lo que cambia al pasar el ratón: con `all` se animaba también el
+               tamaño de letra, y el ajuste medía la tarjeta antes de que creciera. */
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
         }
 
         .tarjeta:nth-child(even) { border-top-color: var(--secondary); }
@@ -1269,13 +1271,13 @@
                     <line x1="12" y1="20" x2="12" y2="10"/>
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg><span>El coeficiente de Spearman</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Spearman: comparar puestos</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="2" width="20" height="20" rx="2"/>
                     <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
                     <line x1="14" y1="7" x2="18" y2="7"/>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg><span>Kendall y la nula exacta</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Kendall: contar parejas</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg><span>Empates y relaciones ocultas</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1302,7 +1304,7 @@
             <h2 style="margin-bottom:34px">Lo que vamos a construir hoy</h2>
             <div class="ra-caja"><div class="etq">Resultado de aprendizaje</div><div class="ra">RA5</div></div>
             <div class="chips"><span>Spearman y Kendall</span><span>Nula exacta y empates</span><span>Promedio y recta local</span><span>LOESS y validación cruzada</span><span>Banda bootstrap</span></div>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">2 / 77</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">2 / 84</span></div>
         </div>
     </div>
 </section>
@@ -1313,7 +1315,7 @@
         <h2>La recta promete pesos que nadie ha visto. ¿Qué parte de la curva es dato?</h2>
         <div class="cuerpo"><p>2000 nacidos, sus semanas de gestación y su peso.</p></div>
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">3 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">3 / 84</span></div>
 </section>
 <section class="diapo arriba">
     
@@ -1333,7 +1335,7 @@
 </ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS, Natality public use file, 2024. DANE, EEVV 2024, variables PESO_NAC y T_GES</span></span><span class="num">4 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS, Natality public use file, 2024. DANE, EEVV 2024, variables PESO_NAC y T_GES</span></span><span class="num">4 / 84</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -1346,13 +1348,13 @@
                     <line x1="12" y1="20" x2="12" y2="10"/>
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg><span>El coeficiente de Spearman</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Spearman: comparar puestos</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="2" width="20" height="20" rx="2"/>
                     <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
                     <line x1="14" y1="7" x2="18" y2="7"/>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg><span>Kendall y la nula exacta</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Kendall: contar parejas</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg><span>Empates y relaciones ocultas</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1377,10 +1379,10 @@
         <div class="principal">
             <div class="parte">Parte 1 de 7</div>
             <div class="numero-grande">01</div>
-            <h2>El coeficiente de Spearman</h2>
+            <h2>Spearman: comparar puestos</h2>
             <div class="gancho"><p>Si en lugar de los gramos se usa su logaritmo, ¿debe cambiar la medida de la relación?</p></div>
-            <a class="enlace-material" href="../12_ENP_Asociacion_y_suavizado.html" target="_blank" rel="noopener" data-indice="1"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 1. El coeficiente de Spearman <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">5 / 77</span></div>
+            <a class="enlace-material" href="../12_ENP_Asociacion_y_suavizado.html" target="_blank" rel="noopener" data-indice="1"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 1. Spearman: comparar puestos <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">5 / 84</span></div>
         </div>
     </div>
 </section>
@@ -1393,7 +1395,7 @@
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
                 </svg></div>
-            <div><div class="antetitulo">El coeficiente de Spearman</div><h2>Dos personas, los mismos cinco pares, dos números distintos</h2></div>
+            <div><div class="antetitulo">Spearman: comparar puestos</div><h2>Dos personas, los mismos cinco pares, dos números distintos</h2></div>
         </div>
         <div class="cuerpo"><div class="columnas centradas" style="grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)">
 <div class="col"><ul>
@@ -1408,7 +1410,7 @@
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">6 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">6 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -1419,41 +1421,7 @@
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
                 </svg></div>
-            <div><div class="antetitulo">El coeficiente de Spearman</div><h2>Pearson mide rectas; Spearman, el orden</h2></div>
-        </div>
-        <div class="cuerpo"><div class="caja definicion"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-book"></i>[Coeficiente de Spearman]</span><div class="caja-cuerpo"><p>La correlación de Pearson calculada sobre los <strong>rangos</strong> de cada variable, con rangos promedio si hay repetidos.</p></div></div>
-<p>Vale 1 cuando al subir una variable la otra sube siempre, aunque no en línea recta: una relación <strong>monótona</strong>.</p></div>
-        
-    </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Kloke y McKean (2014), p. 109; Conover (1999), pp. 314-315</span></span><span class="num">7 / 77</span></div>
-</section>
-<section class="diapo ">
-    
-    <div class="marco">
-        <div class="cabecera">
-            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="20" x2="12" y2="10"/>
-                    <line x1="18" y1="20" x2="18" y2="4"/>
-                    <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg></div>
-            <div><div class="antetitulo">El coeficiente de Spearman</div><h2>Sin repetidos hay un atajo con las diferencias de rangos</h2></div>
-        </div>
-        <div class="cuerpo"><p>$$\rho_S=1-\frac{6\sum d_i^2}{n(n^2-1)}$$</p>
-<p>\(d_i\): diferencia entre los dos rangos de cada individuo.</p></div>
-        
-    </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 315</span></span><span class="num">8 / 77</span></div>
-</section>
-<section class="diapo ">
-    
-    <div class="marco">
-        <div class="cabecera">
-            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="20" x2="12" y2="10"/>
-                    <line x1="18" y1="20" x2="18" y2="4"/>
-                    <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg></div>
-            <div><div class="antetitulo">El coeficiente de Spearman</div><h2>Cinco nacidos, a mano: la suma de d² es 4</h2></div>
+            <div><div class="antetitulo">Spearman: comparar puestos</div><h2>Cinco nacidos, a mano: la suma de d² es 4</h2></div>
         </div>
         <div class="cuerpo"><table><thead><tr><th>Semanas</th><th>Peso (g)</th><th>Rango x</th><th>Rango y</th><th>d</th><th>d²</th></tr></thead><tbody>
 <tr><td>30</td><td>1600</td><td>1</td><td>2</td><td>−1</td><td>1</td></tr>
@@ -1462,10 +1430,30 @@
 <tr><td>38</td><td>2950</td><td>4</td><td>3</td><td>1</td><td>1</td></tr>
 <tr><td>40</td><td>3500</td><td>5</td><td>5</td><td>0</td><td>0</td></tr>
 </tbody></table>
-<div class="cita"><p>\(\rho_S = 1-24/120 = 0{,}80\)</p></div></div>
+<div class="cita"><p>Dos filas: por semanas y por peso. d es la diferencia de puestos; la suma de d² es 4.</p></div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">9 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">7 / 84</span></div>
+</section>
+<section class="diapo arriba">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="20" x2="12" y2="10"/>
+                    <line x1="18" y1="20" x2="18" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="16"/>
+                </svg></div>
+            <div><div class="antetitulo">Spearman: comparar puestos</div><h2>Filas iguales suman 0; filas al revés, 40</h2></div>
+        </div>
+        <div class="cuerpo"><ul>
+<li>Filas iguales: la suma de d² es 0 y la medida debe valer 1</li>
+<li>Filas al revés: 16 + 4 + 0 + 4 + 16 = 40 y debe valer −1</li>
+</ul>
+<div class="cita"><p>1 − 2 × 4/40 = 0,80</p></div></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">8 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -1476,7 +1464,41 @@
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
                 </svg></div>
-            <div><div class="antetitulo">El coeficiente de Spearman</div><h2>Pearson da 0,981 y Spearman 0,80</h2></div>
+            <div><div class="antetitulo">Spearman: comparar puestos</div><h2>Pearson mide rectas; Spearman, el orden</h2></div>
+        </div>
+        <div class="cuerpo"><div class="caja definicion"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-book"></i>[Coeficiente de Spearman]</span><div class="caja-cuerpo"><p>La correlación de Pearson calculada sobre los <strong>rangos</strong> de cada variable, con rangos promedio si hay repetidos.</p></div></div>
+<p>Vale 1 cuando al subir una variable la otra sube siempre, aunque no en línea recta: una relación <strong>monótona</strong>.</p></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Kloke y McKean (2014), p. 109; Conover (1999), pp. 314-315</span></span><span class="num">9 / 84</span></div>
+</section>
+<section class="diapo ">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="20" x2="12" y2="10"/>
+                    <line x1="18" y1="20" x2="18" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="16"/>
+                </svg></div>
+            <div><div class="antetitulo">Spearman: comparar puestos</div><h2>Sin repetidos hay un atajo con las diferencias de rangos</h2></div>
+        </div>
+        <div class="cuerpo"><p>$$\rho_S=1-\frac{6\sum d_i^2}{n(n^2-1)}$$</p>
+<p>\(d_i\): diferencia entre los dos rangos de cada individuo.</p></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 315</span></span><span class="num">10 / 84</span></div>
+</section>
+<section class="diapo ">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="20" x2="12" y2="10"/>
+                    <line x1="18" y1="20" x2="18" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="16"/>
+                </svg></div>
+            <div><div class="antetitulo">Spearman: comparar puestos</div><h2>Pearson da 0,981 y Spearman 0,80</h2></div>
         </div>
         <div class="cuerpo"><div class="codigo" data-lang="r" data-foco=""><div class="codigo-cabecera"><span class="codigo-titulo"><i aria-hidden="true" class="fas fa-chart-line"></i>Con gramos y con su logaritmo</span><button class="btn-copiar" title="Copiar"><i aria-hidden="true" class="fas fa-copy"></i> Copiar</button></div><pre><code>cor(semanas, peso)                              # 0.981
 cor(semanas, peso, method = "spearman")         # 0.800
@@ -1485,7 +1507,7 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
 <div class="cita"><p>Al pasar a logaritmo, Pearson cambia y Spearman no.</p></div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">10 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">11 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1502,7 +1524,7 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Rangos del peso: 1, 3, 4, 2, 5. Suma de d² = 6. Spearman = 1 − 36/120 = 0,70.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">11 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">12 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1519,7 +1541,7 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Spearman queda igual y Pearson se mueve: el nacido más pesado sigue siendo el quinto y ningún rango cambia.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">12 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">13 / 84</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -1532,13 +1554,13 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
                     <line x1="12" y1="20" x2="12" y2="10"/>
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg><span>El coeficiente de Spearman</span></div><div class="item-seccion actual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Spearman: comparar puestos</span></div><div class="item-seccion actual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="2" width="20" height="20" rx="2"/>
                     <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
                     <line x1="14" y1="7" x2="18" y2="7"/>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg><span>Kendall y la nula exacta</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Kendall: contar parejas</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg><span>Empates y relaciones ocultas</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1563,34 +1585,12 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
         <div class="principal">
             <div class="parte">Parte 2 de 7</div>
             <div class="numero-grande">02</div>
-            <h2>Kendall y la nula exacta</h2>
+            <h2>Kendall: contar parejas</h2>
             <div class="gancho"><p>Si el peso no tuviera nada que ver con las semanas, ¿con qué frecuencia saldrían cinco pares tan ordenados?</p></div>
-            <a class="enlace-material" href="../12_ENP_Asociacion_y_suavizado.html" target="_blank" rel="noopener" data-indice="2"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 2. Kendall y la nula exacta <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">13 / 77</span></div>
+            <a class="enlace-material" href="../12_ENP_Asociacion_y_suavizado.html" target="_blank" rel="noopener" data-indice="2"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 2. Kendall: contar parejas <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">14 / 84</span></div>
         </div>
     </div>
-</section>
-<section class="diapo ">
-    
-    <div class="marco">
-        <div class="cabecera">
-            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="2" width="20" height="20" rx="2"/>
-                    <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
-                    <line x1="14" y1="7" x2="18" y2="7"/>
-                    <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
-                    <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg></div>
-            <div><div class="antetitulo">Kendall y la nula exacta</div><h2>Kendall cuenta parejas concordantes y discordantes</h2></div>
-        </div>
-        <div class="cuerpo"><ul>
-<li><strong>Concordante:</strong> quien tiene más semanas también pesa más</li>
-<li><strong>Discordante:</strong> quien tiene más semanas pesa menos</li>
-</ul>
-<p>$$\tau=\frac{N_c-N_d}{n(n-1)/2}$$</p></div>
-        
-    </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 319</span></span><span class="num">14 / 77</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1605,19 +1605,29 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
                 </svg></div>
             <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>R1 · Traza</span></div><h2>Con 10 parejas, ¿cuáles van al revés?</h2></div>
         </div>
-        <div class="cuerpo"><p>Semanas 30, 31, 37, 38 y 40; pesos 1600, 1450, 3100, 2950 y 3500 g.</p>
+        <div class="cuerpo"><p>Concordante: quien tiene más semanas también pesa más. Semanas 30, 31, 37, 38 y 40; pesos 1600, 1450, 3100, 2950 y 3500 g.</p>
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Dos: 30 con 31 semanas y 37 con 38. Quedan \(N_c=8\), \(N_d=2\) y \(\tau=0{,}60\): 80 % concuerdan y 20 % no.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">15 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">15 / 84</span></div>
 </section>
-<section class="diapo idea">
+<section class="diapo plena">
+    
     <div class="marco">
-        <div class="etq-idea"><span class="punto"><i aria-hidden="true" class="fas fa-compass"></i></span>Idea clave</div>
-        <h2>Tau y Spearman no se comparan entre sí</h2>
-        <div class="cuerpo"><p>Miden cosas distintas: que aquí τ sea menor no significa que vea menos relación.</p></div>
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="2"/>
+                    <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
+                    <line x1="14" y1="7" x2="18" y2="7"/>
+                    <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
+                    <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
+                </svg></div>
+            <div><div class="antetitulo">Kendall: contar parejas</div><h2>Cada cruce de líneas es una pareja discordante</h2></div>
+        </div>
+        <div class="cuerpo"><figure class="figura" style="--alto:420px"><div class="grafica" data-fuente="fig-puestos"></div><figcaption>Puesto de cada bebé por semanas y por peso</figcaption></figure></div>
+        
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">16 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">16 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -1630,7 +1640,55 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
                 </svg></div>
-            <div><div class="antetitulo">Kendall y la nula exacta</div><h2>Si son independientes, los 120 órdenes son igual de probables</h2></div>
+            <div><div class="antetitulo">Kendall: contar parejas</div><h2>Kendall resta discordantes de concordantes y divide</h2></div>
+        </div>
+        <div class="cuerpo"><p>$$\tau=\frac{N_c-N_d}{n(n-1)/2}$$</p></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 319</span></span><span class="num">17 / 84</span></div>
+</section>
+<section class="diapo ">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="2"/>
+                    <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
+                    <line x1="14" y1="7" x2="18" y2="7"/>
+                    <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
+                    <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
+                </svg></div>
+            <div><div class="antetitulo">Kendall: contar parejas</div><h2>Por defecto, Spearman; Kendall para hablar de parejas</h2></div>
+        </div>
+        <div class="cuerpo"><table><thead><tr><th></th><th>Spearman</th><th>Kendall</th></tr></thead><tbody>
+<tr><td>Qué hace</td><td>Compara puestos</td><td>Cuenta parejas</td></tr>
+<tr><td>Se lee</td><td>Como una correlación</td><td>Resta de proporciones</td></tr>
+<tr><td>Cuándo</td><td>Por defecto</td><td>Si quiere hablar de parejas, o el otro informe usa tau</td></tr>
+</tbody></table></div>
+        
+    </div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">18 / 84</span></div>
+</section>
+<section class="diapo idea">
+    <div class="marco">
+        <div class="etq-idea"><span class="punto"><i aria-hidden="true" class="fas fa-compass"></i></span>Idea clave</div>
+        <h2>Tau y Spearman no se comparan entre sí</h2>
+        <div class="cuerpo"><p>Miden cosas distintas: que aquí τ sea menor no significa que vea menos relación.</p></div>
+    </div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">19 / 84</span></div>
+</section>
+<section class="diapo ">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="2"/>
+                    <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
+                    <line x1="14" y1="7" x2="18" y2="7"/>
+                    <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
+                    <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
+                </svg></div>
+            <div><div class="antetitulo">Kendall: contar parejas</div><h2>Si son independientes, los 120 órdenes son igual de probables</h2></div>
         </div>
         <div class="cuerpo"><div class="flujo">
 <div class="paso-flujo paso"><span class="num">1</span><span class="t">Fijar</span><span class="d">las semanas en su orden</span></div>
@@ -1644,7 +1702,7 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
 <p>Vale si los pares son una muestra aleatoria y no hay repetidos.</p></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 314</span></span><span class="num">17 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), p. 314</span></span><span class="num">20 / 84</span></div>
 </section>
 <section class="diapo plena">
     
@@ -1657,12 +1715,12 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
                 </svg></div>
-            <div><div class="antetitulo">Kendall y la nula exacta</div><h2>En rosa, los 16 órdenes con |ρ| de 0,80 o más</h2></div>
+            <div><div class="antetitulo">Kendall: contar parejas</div><h2>En rosa, los 16 órdenes con |ρ| de 0,80 o más</h2></div>
         </div>
         <div class="cuerpo"><figure class="figura" style="--alto:420px"><div class="grafica" data-fuente="fig-nula"></div><figcaption>Los 120 órdenes según su Spearman</figcaption></figure></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">18 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">21 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -1675,7 +1733,7 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
                 </svg></div>
-            <div><div class="antetitulo">Kendall y la nula exacta</div><h2>Antes de usar la tabla: qué contrasta y qué supone</h2></div>
+            <div><div class="antetitulo">Kendall: contar parejas</div><h2>Antes de usar la tabla: qué contrasta y qué supone</h2></div>
         </div>
         <div class="cuerpo"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td>Hipótesis nula</td><td>Las dos variables son independientes</td></tr>
@@ -1686,7 +1744,7 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
 </tbody></table></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 314-321</span></span><span class="num">19 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 314-321</span></span><span class="num">22 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -1699,7 +1757,7 @@ cor(semanas, log(peso), method = "spearman")    # 0.800</code></pre></div>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
                 </svg></div>
-            <div><div class="antetitulo">Kendall y la nula exacta</div><h2>El p exacto sale de enumerar</h2></div>
+            <div><div class="antetitulo">Kendall: contar parejas</div><h2>El p exacto sale de enumerar</h2></div>
         </div>
         <div class="cuerpo"><div class="columnas centradas" style="grid-template-columns:minmax(0, 3fr) minmax(0, 2fr)">
 <div class="col"><div class="codigo" data-lang="r" data-foco="1-3"><div class="codigo-cabecera"><span class="codigo-titulo"><i aria-hidden="true" class="fas fa-chart-line"></i>Los 120 órdenes</span><button class="btn-copiar" title="Copiar"><i aria-hidden="true" class="fas fa-copy"></i> Copiar</button></div><pre><code>P   &lt;- permutar(1:5)
@@ -1713,26 +1771,7 @@ obs &lt;- c(2, 1, 4, 3, 5)</code></pre></div></div>
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">20 / 77</span></div>
-</section>
-<section class="diapo pregunta">
-    
-    <div class="marco">
-        <div class="cabecera">
-            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="2" width="20" height="20" rx="2"/>
-                    <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
-                    <line x1="14" y1="7" x2="18" y2="7"/>
-                    <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
-                    <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg></div>
-            <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>R2 · Predecir</span></div><h2>SciPy entrega 0,1041 para Spearman. ¿Es exacto?</h2></div>
-        </div>
-        <div class="cuerpo"><p>El p exacto es 0,1333.</p>
-<div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>No. <code>spearmanr</code> usa una aproximación; su documentación dice que solo es precisa con más de 500 datos y recomienda permutar. <code>cor.test</code> de R sí da 0,1333.</p></div></div></div></div>
-        
-    </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: SciPy, documentación de spearmanr, apartado pvalue</span></span><span class="num">21 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">23 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1757,7 +1796,7 @@ obs &lt;- c(2, 1, 4, 3, 5)</code></pre></div></div>
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>B, D, E, A, C. Primero se necesita el valor contra el que se compara.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">22 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">24 / 84</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -1770,13 +1809,13 @@ obs &lt;- c(2, 1, 4, 3, 5)</code></pre></div></div>
                     <line x1="12" y1="20" x2="12" y2="10"/>
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg><span>El coeficiente de Spearman</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Spearman: comparar puestos</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="2" width="20" height="20" rx="2"/>
                     <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
                     <line x1="14" y1="7" x2="18" y2="7"/>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg><span>Kendall y la nula exacta</span></div><div class="item-seccion actual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Kendall: contar parejas</span></div><div class="item-seccion actual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg><span>Empates y relaciones ocultas</span></div><div class="item-seccion "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1804,7 +1843,7 @@ obs &lt;- c(2, 1, 4, 3, 5)</code></pre></div></div>
             <h2>Empates y relaciones ocultas</h2>
             <div class="gancho"><p>Cuando muchos datos comparten el mismo valor, ¿qué quiere decir que una pareja vaya en orden?</p></div>
             <a class="enlace-material" href="../12_ENP_Asociacion_y_suavizado.html" target="_blank" rel="noopener" data-indice="3"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 3. Empates y relaciones ocultas <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">23 / 77</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">25 / 84</span></div>
         </div>
     </div>
 </section>
@@ -1829,12 +1868,12 @@ obs &lt;- c(2, 1, 4, 3, 5)</code></pre></div></div>
 <div class="col"><ul>
 <li>Entre los cuatro de 39 semanas no hay quién tenga más</li>
 <li>No concuerdan ni discuerdan</li>
-<li>El atajo de Spearman da un número, pero no el correcto</li>
+<li>Con el de 40 semanas hay 4 parejas, todas discordantes</li>
 </ul></div>
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">24 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">26 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -1844,7 +1883,7 @@ obs &lt;- c(2, 1, 4, 3, 5)</code></pre></div></div>
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg></div>
-            <div><div class="antetitulo">Empates y relaciones ocultas</div><h2>Con empates, la fórmula corta da −0,25 y Spearman es −0,707</h2></div>
+            <div><div class="antetitulo">Empates y relaciones ocultas</div><h2>R y SciPy dividen por las parejas sin empate en cada variable</h2></div>
         </div>
         <div class="cuerpo"><p>$$\tau_b=\frac{N_c-N_d}{\sqrt{(n_0-n_x)(n_0-n_y)}}$$</p>
 <ul>
@@ -1853,7 +1892,7 @@ obs &lt;- c(2, 1, 4, 3, 5)</code></pre></div></div>
 </ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Conover (1999), pp. 315 y 320. R, ayuda de cor</span></span><span class="num">25 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: R, ayuda de cor</span></span><span class="num">27 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -1863,7 +1902,7 @@ obs &lt;- c(2, 1, 4, 3, 5)</code></pre></div></div>
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg></div>
-            <div><div class="antetitulo">Empates y relaciones ocultas</div><h2>Las parejas empatadas salen del denominador de distinta manera</h2></div>
+            <div><div class="antetitulo">Empates y relaciones ocultas</div><h2>Hay otra división, y da otro número</h2></div>
         </div>
         <div class="cuerpo"><div class="columnas centradas" style="grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)">
 <div class="col"><h3>tau-b</h3>
@@ -1873,7 +1912,7 @@ obs &lt;- c(2, 1, 4, 3, 5)</code></pre></div></div>
 </div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: R, ayuda de cor; Conover (1999), p. 320</span></span><span class="num">26 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: R, ayuda de cor; Conover (1999), p. 320</span></span><span class="num">28 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -1893,7 +1932,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
 <div class="cita"><p>Antes de comparar dos informes hay que saber cuál usó cada uno.</p></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">27 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">29 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1910,7 +1949,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>El A. El −1 sale de solo cuatro parejas útiles, todas con el mismo nacido.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">28 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">30 / 84</span></div>
 </section>
 <section class="diapo dato">
     <div class="marco">
@@ -1919,7 +1958,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
         <h2>El p exacto es más del doble del aproximado</h2>
         <div class="cuerpo"><p><code>cor.test</code> da 0,182 (Spearman) y 0,157 (Kendall).</p></div>
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos, cinco pares</span></span><span class="num">29 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos, cinco pares</span></span><span class="num">31 / 84</span></div>
 </section>
 <section class="diapo plena">
     
@@ -1934,7 +1973,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
         <div class="cuerpo"><figure class="figura" style="--alto:420px"><div class="grafica" data-fuente="fig-u"></div><figcaption>Cinco puntos en forma de U</figcaption></figure></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos; Conover (1999), p. 317</span></span><span class="num">30 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos; Conover (1999), p. 317</span></span><span class="num">32 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -1955,7 +1994,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>La primera. Una relación que sube y luego baja puede dar un coeficiente cercano a cero.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">31 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">33 / 84</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -1968,13 +2007,13 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
                     <line x1="12" y1="20" x2="12" y2="10"/>
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg><span>El coeficiente de Spearman</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Spearman: comparar puestos</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="2" width="20" height="20" rx="2"/>
                     <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
                     <line x1="14" y1="7" x2="18" y2="7"/>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg><span>Kendall y la nula exacta</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Kendall: contar parejas</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg><span>Empates y relaciones ocultas</span></div><div class="item-seccion actual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2002,7 +2041,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
             <h2>Semanas y peso al nacer</h2>
             <div class="gancho"><p>Con los mismos 2000 nacidos, ¿por qué una correlación vale 0,62, otra 0,47 y otra 0,36?</p></div>
             <a class="enlace-material" href="../12_ENP_Asociacion_y_suavizado.html" target="_blank" rel="noopener" data-indice="4"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 4. Semanas y peso al nacer <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">32 / 77</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">34 / 84</span></div>
         </div>
     </div>
 </section>
@@ -2025,7 +2064,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">33 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">35 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2043,7 +2082,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Pearson: cae de 0,62 a 0,35. Están lejos del resto en las dos variables y pesan mucho en una medida hecha con distancias.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">34 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">36 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2067,7 +2106,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
 </ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra «entrena» de 2000 nacidos</span></span><span class="num">35 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra «entrena» de 2000 nacidos</span></span><span class="num">37 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2095,7 +2134,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">36 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">38 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2126,7 +2165,7 @@ quantile(sim, c(0.025, 0.975))</code></pre></div></div>
 </div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Kloke y McKean (2014), p. 115</span></span><span class="num">37 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Kloke y McKean (2014), p. 115</span></span><span class="num">39 / 84</span></div>
 </section>
 <section class="diapo dato">
     <div class="marco">
@@ -2135,7 +2174,7 @@ quantile(sim, c(0.025, 0.975))</code></pre></div></div>
         <h2>«El peso tiende a ser mayor con más semanas»</h2>
         <div class="cuerpo"><p>Entre los nacidos de 2024: Spearman 0,47; IC 95 %: 0,43 a 0,51.</p></div>
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra de 2000 nacidos</span></span><span class="num">38 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra de 2000 nacidos</span></span><span class="num">40 / 84</span></div>
 </section>
 <section class="diapo idea">
     <div class="marco">
@@ -2143,7 +2182,7 @@ quantile(sim, c(0.025, 0.975))</code></pre></div></div>
         <h2>Asociación no es causa</h2>
         <div class="cuerpo"><p>Ningún coeficiente dice qué pasaría si se cambiaran las semanas de un embarazo.</p></div>
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">39 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">41 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2163,7 +2202,7 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Resultado incompleto: falta cuánto van juntas y con qué precisión. Spearman 0,47; IC 95 %: 0,43 a 0,51.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">40 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">42 / 84</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -2176,13 +2215,13 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
                     <line x1="12" y1="20" x2="12" y2="10"/>
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg><span>El coeficiente de Spearman</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Spearman: comparar puestos</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="2" width="20" height="20" rx="2"/>
                     <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
                     <line x1="14" y1="7" x2="18" y2="7"/>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg><span>Kendall y la nula exacta</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Kendall: contar parejas</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg><span>Empates y relaciones ocultas</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2210,7 +2249,7 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
             <h2>Promedio local y recta local</h2>
             <div class="gancho"><p>Para decir cuánto pesa en promedio un nacido de 34 semanas, ¿a quiénes más se debe escuchar?</p></div>
             <a class="enlace-material" href="../12_ENP_Asociacion_y_suavizado.html" target="_blank" rel="noopener" data-indice="5"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 5. Promedio local y recta local <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">41 / 77</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">43 / 84</span></div>
         </div>
     </div>
 </section>
@@ -2233,9 +2272,9 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
 </ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra de 2000 nacidos</span></span><span class="num">42 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra de 2000 nacidos</span></span><span class="num">44 / 84</span></div>
 </section>
-<section class="diapo ">
+<section class="diapo arriba">
     
     <div class="marco">
         <div class="cabecera">
@@ -2245,13 +2284,16 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
                     <line x1="12" y1="10" x2="12" y2="14"/><line x1="16" y1="10" x2="16" y2="14"/>
                     <line x1="8" y1="18" x2="16" y2="18"/>
                 </svg></div>
-            <div><div class="antetitulo">Promedio local y recta local</div><h2>Nadaraya-Watson: un promedio con pesos de cercanía</h2></div>
+            <div><div class="antetitulo">Promedio local y recta local</div><h2>Los tres vecinos de x0 = 1 promedian 4,333</h2></div>
         </div>
-        <div class="cuerpo"><p>$$\hat r(x_0)=\frac{\sum_i K\!\left(\frac{x_i-x_0}{h}\right)y_i}{\sum_i K\!\left(\frac{x_i-x_0}{h}\right)}$$</p>
-<p>K es un kernel y h el ancho, los del capítulo 10. No se supone que la media sea una recta.</p></div>
+        <div class="cuerpo"><ul>
+<li>Cinco datos: x = 1 a 5; y = 3, 4, 6, 9, 9</li>
+<li>Escuchar a x = 1, 2 y 3: (3 + 4 + 6)/3</li>
+<li>Siguiente paso: más voz al más cercano</li>
+</ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Wasserman (2006), p. 71</span></span><span class="num">43 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">45 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2275,7 +2317,25 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
 <div class="cita"><p>Promedio local: 89/22 = 4,045</p></div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos; Epanechnikov</span></span><span class="num">44 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos; Epanechnikov</span></span><span class="num">46 / 84</span></div>
+</section>
+<section class="diapo ">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2"/>
+                    <line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/>
+                    <line x1="12" y1="10" x2="12" y2="14"/><line x1="16" y1="10" x2="16" y2="14"/>
+                    <line x1="8" y1="18" x2="16" y2="18"/>
+                </svg></div>
+            <div><div class="antetitulo">Promedio local y recta local</div><h2>Nadaraya-Watson: un promedio con pesos de cercanía</h2></div>
+        </div>
+        <div class="cuerpo"><p>$$\hat r(x_0)=\frac{\sum_i K\!\left(\frac{x_i-x_0}{h}\right)y_i}{\sum_i K\!\left(\frac{x_i-x_0}{h}\right)}$$</p>
+<p>K es un kernel y h el ancho, los del capítulo 10. No se supone que la media sea una recta.</p></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Wasserman (2006), p. 71</span></span><span class="num">47 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2292,7 +2352,24 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
         <div class="cuerpo"><div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Todos los vecinos están a la derecha, donde y es mayor, y lo arrastran hacia arriba: el <strong>sesgo de frontera</strong> (Wasserman, 2006, p. 73).</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">45 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">48 / 84</span></div>
+</section>
+<section class="diapo plena">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2"/>
+                    <line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/>
+                    <line x1="12" y1="10" x2="12" y2="14"/><line x1="16" y1="10" x2="16" y2="14"/>
+                    <line x1="8" y1="18" x2="16" y2="18"/>
+                </svg></div>
+            <div><div class="antetitulo">Promedio local y recta local</div><h2>El promedio 4,045 corresponde a x = 1,818, no a x = 1</h2></div>
+        </div>
+        <div class="cuerpo"><figure class="figura" style="--alto:400px"><div class="grafica" data-fuente="fig-vecinos"></div><figcaption>Promedio local y recta local en el borde</figcaption></figure></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">49 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2310,7 +2387,7 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
 <p>Se lee solo su altura en \(x_0\), con \(d=x-x_0\).</p></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Wasserman (2006), p. 76</span></span><span class="num">46 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Wasserman (2006), p. 76</span></span><span class="num">50 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2333,7 +2410,7 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
 </tbody></table></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos, x0 = 1</span></span><span class="num">47 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos, x0 = 1</span></span><span class="num">51 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2360,7 +2437,7 @@ cat(sprintf("Resultado: p = %.1e, muy significativo\n", k$p.value))</code></pre>
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">48 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">52 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2382,7 +2459,7 @@ local &lt;- function(x0, h = 3) {
 }</code></pre></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">49 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">53 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2400,7 +2477,7 @@ local &lt;- function(x0, h = 3) {
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Pesos 0, 0, 5, 8 y 9. Promedio = 407/22 = 18,50, por debajo del dato, 20.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">50 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">54 / 84</span></div>
 </section>
 <section class="diapo dato">
     <div class="marco">
@@ -2409,7 +2486,7 @@ local &lt;- function(x0, h = 3) {
         <h2>En x0 = 5 la recta local queda más cerca del dato</h2>
         <div class="cuerpo"><p>El promedio local daba 18,50 y el dato es 20: \(5960/292\).</p></div>
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">51 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos</span></span><span class="num">55 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2432,7 +2509,7 @@ local &lt;- function(x0, h = 3) {
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>1, Kendall. 2, Spearman. 3, recta local. 4, Nadaraya-Watson. Sobra Pearson.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">52 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">56 / 84</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -2445,13 +2522,13 @@ local &lt;- function(x0, h = 3) {
                     <line x1="12" y1="20" x2="12" y2="10"/>
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg><span>El coeficiente de Spearman</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Spearman: comparar puestos</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="2" width="20" height="20" rx="2"/>
                     <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
                     <line x1="14" y1="7" x2="18" y2="7"/>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg><span>Kendall y la nula exacta</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Kendall: contar parejas</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg><span>Empates y relaciones ocultas</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2479,7 +2556,7 @@ local &lt;- function(x0, h = 3) {
             <h2>Cuánto suavizar</h2>
             <div class="gancho"><p>Si dos programas dibujan curvas distintas sobre los mismos datos, ¿cuál de las dos está mal?</p></div>
             <a class="enlace-material" href="../12_ENP_Asociacion_y_suavizado.html" target="_blank" rel="noopener" data-indice="6"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 6. Cuánto suavizar <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">53 / 77</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">57 / 84</span></div>
         </div>
     </div>
 </section>
@@ -2502,7 +2579,7 @@ local &lt;- function(x0, h = 3) {
 </ul></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">54 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">58 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2514,13 +2591,72 @@ local &lt;- function(x0, h = 3) {
                     <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
                     <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
                 </svg></div>
-            <div><div class="antetitulo">Cuánto suavizar</div><h2>Un h chico sigue cada dato; uno grande aplana</h2></div>
+            <div><div class="antetitulo">Cuánto suavizar</div><h2>Un h chico copia el dato; uno enorme da la media general</h2></div>
+        </div>
+        <div class="cuerpo"><table><thead><tr><th>h</th><th>Quién vota</th><th>Promedio local</th></tr></thead><tbody>
+<tr><td>1</td><td>solo x = 1</td><td>3,000</td></tr>
+<tr><td>3</td><td>x = 1, 2 y 3</td><td>4,045</td></tr>
+<tr><td>1000</td><td>todos, casi por igual</td><td>6,200</td></tr>
+</tbody></table></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos, x0 = 1</span></span><span class="num">59 / 84</span></div>
+</section>
+<section class="diapo pregunta">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                    <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                    <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                </svg></div>
+            <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>R9 · Laboratorio</span></div><h2>Con el promedio local y h = 4, ¿hacia dónde se va el extremo izquierdo?</h2></div>
+        </div>
+        <div class="cuerpo"><div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Sube: los vecinos están todos a la derecha y pesan más; 973 g sobre el registro en la semana 24. La recta local, con ese h, nunca se aleja más de 260 g.</p></div></div></div></div>
+        
+    </div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">60 / 84</span></div>
+</section>
+<section class="diapo arriba">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                    <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                    <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                </svg></div>
+            <div><div class="antetitulo">Cuánto suavizar</div><h2>Dejando uno fuera: se predice sin ver el dato</h2></div>
+        </div>
+        <div class="cuerpo"><ul>
+<li>Sin x = 1: (32 + 30)/13 = 4,769 y el error es −1,769</li>
+<li>Atajo: residuo −1,045 dividido por 1 − 9/22</li>
+<li>Da lo mismo: −1,769</li>
+</ul></div>
+        
+    </div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Datos ilustrativos, h = 3</span></span><span class="num">61 / 84</span></div>
+</section>
+<section class="diapo ">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                    <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                    <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                </svg></div>
+            <div><div class="antetitulo">Cuánto suavizar</div><h2>Se repite con cada dato y se promedia</h2></div>
         </div>
         <div class="cuerpo"><div class="caja definicion"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-book"></i>[Validación cruzada dejando uno fuera]</span><div class="caja-cuerpo"><p>Se predice cada dato con un ajuste que no lo incluye y se promedian los errores al cuadrado.</p></div></div>
 <p>No hace falta reajustar n veces: cada residuo se divide por 1 menos el peso que el dato tiene en su propio ajuste.</p></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Wasserman (2006), pp. 69-70</span></span><span class="num">55 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Wasserman (2006), pp. 69-70</span></span><span class="num">62 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2544,7 +2680,7 @@ local &lt;- function(x0, h = 3) {
 sqrt(mean(((y - yhat) / (1 - L))^2))</code></pre></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">56 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">63 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2569,7 +2705,7 @@ sqrt(mean(((y - yhat) / (1 - L))^2))</code></pre></div></div>
 </tbody></table></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Raíz del error cuadrático medio, en gramos; 2000 nacidos</span></span><span class="num">57 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Raíz del error cuadrático medio, en gramos; 2000 nacidos</span></span><span class="num">64 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2590,7 +2726,15 @@ sqrt(mean(((y - yhat) / (1 - L))^2))</code></pre></div></div>
 <div class="cita"><p>La validación cruzada no decide la forma de la curva donde hay pocos datos.</p></div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra de 2000 nacidos</span></span><span class="num">58 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra de 2000 nacidos</span></span><span class="num">65 / 84</span></div>
+</section>
+<section class="diapo idea">
+    <div class="marco">
+        <div class="etq-idea"><span class="punto"><i aria-hidden="true" class="fas fa-compass"></i></span>Idea clave</div>
+        <h2>Por defecto, la recta local</h2>
+        <div class="cuerpo"><p>El ancho, por validación cruzada y mirando las puntas. En el informe: estimador, ancho y programa.</p></div>
+    </div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">66 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2611,7 +2755,7 @@ sqrt(mean(((y - yhat) / (1 - L))^2))</code></pre></div></div>
 </tbody></table></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: R, ayuda de loess y lowess; statsmodels, lowess</span></span><span class="num">59 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: R, ayuda de loess y lowess; statsmodels, lowess</span></span><span class="num">67 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2629,7 +2773,7 @@ sqrt(mean(((y - yhat) / (1 - L))^2))</code></pre></div></div>
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p><code>lowess</code>: 378 g, 336 g por debajo. <code>loess</code> da 663 g y la recta local 729 g.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">60 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">68 / 84</span></div>
 </section>
 <section class="diapo plena">
     
@@ -2646,7 +2790,7 @@ sqrt(mean(((y - yhat) / (1 - L))^2))</code></pre></div></div>
         <div class="cuerpo"><figure class="figura" style="--alto:430px"><div class="grafica" data-fuente="fig-curvas"></div><figcaption>Tres curvas y la media del registro</figcaption></figure></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024. Registro: casillas con 100 casos o más</span></span><span class="num">61 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024. Registro: casillas con 100 casos o más</span></span><span class="num">69 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2658,53 +2802,17 @@ sqrt(mean(((y - yhat) / (1 - L))^2))</code></pre></div></div>
                     <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
                     <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
                 </svg></div>
-            <div><div class="antetitulo">Cuánto suavizar</div><h2>Una sola recta no sigue una relación que se va doblando</h2></div>
+            <div><div class="antetitulo">Cuánto suavizar</div><h2>Todo sale del grado: recta 378 g, parábola 663 g</h2></div>
         </div>
-        <div class="cuerpo"><ul>
-<li>En la semana 24, el vecindario de <code>lowess</code> llega hasta la 39</li>
-<li>La mayor parte del peso está en los prematuros</li>
-<li>La recta que resume ese tramo pasa muy por debajo en el extremo</li>
-<li>Con los mismos vecinos y pesos, una parábola da 663 g</li>
-<li>Sin las iteraciones robustas, el valor en la semana 24 es el mismo</li>
-</ul></div>
+        <div class="cuerpo"><table><thead><tr><th>Curva</th><th>Grado</th><th>Fracción</th><th>Robustas</th><th>g</th></tr></thead><tbody>
+<tr><td><code>lowess</code> de fábrica</td><td>recta</td><td>2/3</td><td>3</td><td>378</td></tr>
+<tr><td>sin robustez</td><td>recta</td><td>2/3</td><td>0</td><td>378</td></tr>
+<tr><td>con parábola</td><td>parábola</td><td>2/3</td><td>0</td><td>663</td></tr>
+<tr><td><code>loess</code> de fábrica</td><td>parábola</td><td>0,75</td><td>0</td><td>663</td></tr>
+</tbody></table></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">62 / 77</span></div>
-</section>
-<section class="diapo ">
-    
-    <div class="marco">
-        <div class="cabecera">
-            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
-                    <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
-                    <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
-                    <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-                </svg></div>
-            <div><div class="antetitulo">Cuánto suavizar</div><h2>Con semanas enteras, el span va a saltos</h2></div>
-        </div>
-        <div class="cuerpo"><div class="caja warn"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-triangle-exclamation"></i>[Antes de tocar el span]</span><div class="caja-cuerpo"><p>Con 0,4 o 0,5, <code>loess</code> con <code>surface = &quot;direct&quot;</code> da la misma curva y avisa de ajuste singular. Con 0,2, <code>loess</code> por omisión falla en estos datos.</p></div></div>
-<p><code>ksmooth</code> mide su ancho de otra manera: fija los cuartiles del kernel en ±0,25 veces su valor.</p></div>
-        
-    </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: R, ayuda de loess y ksmooth</span></span><span class="num">63 / 77</span></div>
-</section>
-<section class="diapo pregunta">
-    
-    <div class="marco">
-        <div class="cabecera">
-            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
-                    <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
-                    <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
-                    <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-                </svg></div>
-            <div><div><span class="chip-ejercicio" style="background:var(--primary)"><i aria-hidden="true" class="fas fa-circle-question"></i>R9 · Laboratorio</span></div><h2>Con el promedio local y h = 4, ¿hacia dónde se va el extremo izquierdo?</h2></div>
-        </div>
-        <div class="cuerpo"><div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Sube: los vecinos están todos a la derecha y pesan más; 973 g sobre el registro en la semana 24. La recta local, con ese h, nunca se aleja más de 260 g.</p></div></div></div></div>
-        
-    </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">64 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, semana 24</span></span><span class="num">70 / 84</span></div>
 </section>
 <section class="diapo arriba">
     
@@ -2725,7 +2833,7 @@ sqrt(mean(((y - yhat) / (1 - L))^2))</code></pre></div></div>
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">65 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">71 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2746,7 +2854,7 @@ cat("Peso esperado:", round(coef(m)[1]), "g\n")</code></pre></div>
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>Interpretación indebida: a las 20 semanas no hay ningún dato. El número solo prolonga la recta de las semanas vecinas.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">66 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">72 / 84</span></div>
 </section>
 <section class="diapo dividida seccion" data-tipo="seccion">
     <div class="marco">
@@ -2759,13 +2867,13 @@ cat("Peso esperado:", round(coef(m)[1]), "g\n")</code></pre></div>
                     <line x1="12" y1="20" x2="12" y2="10"/>
                     <line x1="18" y1="20" x2="18" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="16"/>
-                </svg><span>El coeficiente de Spearman</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Spearman: comparar puestos</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="2" width="20" height="20" rx="2"/>
                     <line x1="6" y1="7" x2="10" y2="7"/><line x1="8" y1="5" x2="8" y2="9"/>
                     <line x1="14" y1="7" x2="18" y2="7"/>
                     <line x1="6" y1="13" x2="10" y2="13"/><line x1="6" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="18" y2="17"/>
                     <line x1="14" y1="13" x2="18" y2="13"/><line x1="16" y1="11" x2="16" y2="15"/>
-                </svg><span>Kendall y la nula exacta</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                </svg><span>Kendall: contar parejas</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     <line x1="3" y1="9" x2="21" y2="9"/><line x1="10" y1="9" x2="10" y2="21"/>
                 </svg><span>Empates y relaciones ocultas</span></div><div class="item-seccion hecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2793,9 +2901,28 @@ cat("Peso esperado:", round(coef(m)[1]), "g\n")</code></pre></div>
             <h2>Incertidumbre y límites</h2>
             <div class="gancho"><p>Una banda estrecha, ¿quiere decir que la curva está cerca de la verdad?</p></div>
             <a class="enlace-material" href="../12_ENP_Asociacion_y_suavizado.html" target="_blank" rel="noopener" data-indice="7"><i aria-hidden="true" class="fas fa-book-open"></i> Leer en el material: 7. Incertidumbre y límites <i aria-hidden="true" class="fas fa-arrow-right"></i></a>
-            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">67 / 77</span></div>
+            <div class="pie" style="left:72px;right:72px"><span></span><span></span><span class="num">73 / 84</span></div>
         </div>
     </div>
+</section>
+<section class="diapo arriba">
+    
+    <div class="marco">
+        <div class="cabecera">
+            <div class="ficha-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg></div>
+            <div><div class="antetitulo">Incertidumbre y límites</div><h2>La banda responde una pregunta y no las otras</h2></div>
+        </div>
+        <div class="cuerpo"><table><thead><tr><th>Pregunta</th><th>¿La responde?</th></tr></thead><tbody>
+<tr><td>¿Cuánto cambiaría la curva con otra muestra?</td><td>Sí</td></tr>
+<tr><td>¿Cuánto se equivoca el método?</td><td>No</td></tr>
+<tr><td>¿Cuánto pesará un bebé concreto?</td><td>No: es de la media</td></tr>
+<tr><td>¿Está toda la curva dentro a la vez?</td><td>No: es punto por punto</td></tr>
+</tbody></table></div>
+        
+    </div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">74 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2820,7 +2947,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">68 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">75 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2838,7 +2965,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
 </ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra de 2000 nacidos</span></span><span class="num">69 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024, muestra de 2000 nacidos</span></span><span class="num">76 / 84</span></div>
 </section>
 <section class="diapo plena">
     
@@ -2852,7 +2979,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
         <div class="cuerpo"><figure class="figura" style="--alto:430px"><div class="grafica" data-fuente="fig-banda"></div><figcaption>Recta local, banda del 95 % y media del registro</figcaption></figure></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024. 10 000 remuestras, h = 1,25</span></span><span class="num">70 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024. 10 000 remuestras, h = 1,25</span></span><span class="num">77 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2871,7 +2998,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
 <div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>No. En la 39 pesa el error sistemático; en la 34 y la 35 fue esta muestra la que salió baja.</p></div></div></div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024</span></span><span class="num">71 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024</span></span><span class="num">78 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2889,7 +3016,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
 </ul></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024</span></span><span class="num">72 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: NCHS 2024</span></span><span class="num">79 / 84</span></div>
 </section>
 <section class="diapo idea">
     <div class="marco">
@@ -2897,7 +3024,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
         <h2>La banda no incluye el error del suavizado</h2>
         <div class="cuerpo"><p>Rodea a la curva promedio que produce el método, no necesariamente a la verdadera. Y es punto por punto.</p></div>
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">73 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">80 / 84</span></div>
 </section>
 <section class="diapo pregunta">
     
@@ -2911,7 +3038,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
         <div class="cuerpo"><div class="paso"><div class="caja respuesta"><span class="caja-etiqueta"><i aria-hidden="true" class="fas fa-check"></i>Respuesta</span><div class="caja-cuerpo"><p>La banda se angosta y el sesgo sigue: depende del ancho y de la curvatura, que no cambiaron.</p></div></div></div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">74 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">81 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2930,7 +3057,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
 <div class="cita"><p>Junto a la curva van siempre los casos.</p></div></div>
         
     </div>
-    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Guía de NCHS 2024, p. 65; R, ayuda de predict.loess</span></span><span class="num">75 / 77</span></div>
+    <div class="pie con-fuente"><span class="sello fuente"><span>Fuente: Guía de NCHS 2024, p. 65; R, ayuda de predict.loess</span></span><span class="num">82 / 84</span></div>
 </section>
 <section class="diapo ">
     
@@ -2949,7 +3076,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
 </div></div>
         
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">76 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">83 / 84</span></div>
 </section>
 <section class="diapo cierre">
     <div class="brillo"></div>
@@ -2969,7 +3096,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
 </ul></div>
         <div class="firma-cierre">Javier Mauricio Sierra</div>
     </div>
-    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">77 / 77</span></div>
+    <div class="pie"><span class="sello">Capítulo 12 · Asociación y suavizado</span><span>Estadística No Paramétrica · USTA</span><span class="num">84 / 84</span></div>
 </section>
         </div>
     </main>
@@ -3018,7 +3145,7 @@ ic &lt;- apply(sim, 1, quantile, c(0.025, 0.975))</code></pre></div></div>
         </div>
     </div>
 
-    <script id="datos-mazo" type="application/json">{"config": {"asignatura": "Estadística No Paramétrica", "numero": "12", "titulo": "Asociación y suavizado", "ra": "RA5", "horas": 4, "stack": [], "institucion": "Universidad Santo Tomás", "sigla": "USTA", "unidad": "Capítulo", "duracion": 220.0, "storageKey": "enp_cap12_suavizado"}, "diapos": [{"titulo": "Portada", "seccion": "", "k": -1, "notas": ""}, {"titulo": "Hoja de ruta", "seccion": "", "k": -1, "notas": ""}, {"titulo": "La recta promete pesos que nadie ha visto. ¿Qué parte de la curva es dato?", "seccion": "", "k": -1, "notas": "<p>Contar la escena: una residente traza una recta y reporta una correlación; la jefa de enfermería mira los extremos. Pedir una respuesta en una línea y guardarla: el cierre vuelve. Transición: de dónde salen los datos.<\/p>"}, {"titulo": "Los datos son de Estados Unidos, no de Colombia", "seccion": "", "k": -1, "notas": "<p>Decirlo una vez y sostenerlo. Este capítulo se estudia sin IA; en el taller el nivel sube. Transición: primero, medir cuánto van juntas dos variables.<\/p>"}, {"titulo": "El coeficiente de Spearman", "seccion": "El coeficiente de Spearman", "k": 0, "notas": ""}, {"titulo": "Dos personas, los mismos cinco pares, dos números distintos", "seccion": "El coeficiente de Spearman", "k": 0, "notas": "<p>Preguntar qué medida usaron. La respuesta es Pearson. Transición: qué mide cada una.<\/p>"}, {"titulo": "Pearson mide rectas; Spearman, el orden", "seccion": "El coeficiente de Spearman", "k": 0, "notas": "<p>Pearson vale 1 o −1 cuando los puntos están sobre una recta. Insistir en «monótona». Transición: el atajo para calcularlo a mano.<\/p>"}, {"titulo": "Sin repetidos hay un atajo con las diferencias de rangos", "seccion": "El coeficiente de Spearman", "k": 0, "notas": "<p>No vale con repetidos: se verá en la sección 3. Transición: cinco nacidos.<\/p>"}, {"titulo": "Cinco nacidos, a mano: la suma de d² es 4", "seccion": "El coeficiente de Spearman", "k": 0, "notas": "<p>Que dicten los rangos antes de mostrar la columna. Transición: comparar con Pearson.<\/p>"}, {"titulo": "Pearson da 0,981 y Spearman 0,80", "seccion": "El coeficiente de Spearman", "k": 0, "notas": "<p>Pearson es alto porque los dos grupos, hacia 30 y 39 semanas, quedan muy separados; Spearman baja por dos parejas en desorden. Transición: la traza.<\/p>"}, {"titulo": "Complete la traza de otros cinco nacidos", "seccion": "El coeficiente de Spearman", "k": 0, "notas": "<p>Dos minutos en el cuaderno; es el R1 del material. Transición: un dato se corrige.<\/p>"}, {"titulo": "El peso de 3500 g se corrige a 6000 g. ¿Qué pasa con las dos medidas?", "seccion": "El coeficiente de Spearman", "k": 0, "notas": "<p>Pedir voto antes de revelar. Transición: 0,80 suena alto; ¿lo es con cinco datos?<\/p>"}, {"titulo": "Kendall y la nula exacta", "seccion": "Kendall y la nula exacta", "k": 1, "notas": ""}, {"titulo": "Kendall cuenta parejas concordantes y discordantes", "seccion": "Kendall y la nula exacta", "k": 1, "notas": "<p>Sin repetidos. Se lee como resta de proporciones de parejas. Transición: contar en los cinco nacidos.<\/p>"}, {"titulo": "Con 10 parejas, ¿cuáles van al revés?", "seccion": "Kendall y la nula exacta", "k": 1, "notas": "<p>Que las enumeren en parejas de estudiantes. Transición: ¿tau menor que Spearman quiere decir menos relación?<\/p>"}, {"titulo": "Tau y Spearman no se comparan entre sí", "seccion": "Kendall y la nula exacta", "k": 1, "notas": "<p>Es el error frecuente en informes. Transición: la pregunta del azar.<\/p>"}, {"titulo": "Si son independientes, los 120 órdenes son igual de probables", "seccion": "Kendall y la nula exacta", "k": 1, "notas": "<p>Es el argumento de permutación del capítulo 2. La nula no depende de la forma de las variables, si son continuas. Transición: la distribución completa.<\/p>"}, {"titulo": "En rosa, los 16 órdenes con |ρ| de 0,80 o más", "seccion": "Kendall y la nula exacta", "k": 1, "notas": "<p>Leer la figura: no es una campana lisa. Preguntar qué proporción son los rosados. Transición: enumerarlos con código.<\/p>"}, {"titulo": "Antes de usar la tabla: qué contrasta y qué supone", "seccion": "Kendall y la nula exacta", "k": 1, "notas": "<p>Es la ficha de la sección 2. Recordar: un individuo no informa sobre otro. Transición: cómo se obtiene el p.<\/p>"}, {"titulo": "El p exacto sale de enumerar", "seccion": "Kendall y la nula exacta", "k": 1, "notas": "<p><code>permutar<\/code> está definida en la sección 2 del material. Ninguno rechaza al 5 %; la prueba que se reporta se escoge antes de mirar. Transición: ¿qué dice SciPy?<\/p>"}, {"titulo": "SciPy entrega 0,1041 para Spearman. ¿Es exacto?", "seccion": "Kendall y la nula exacta", "k": 1, "notas": "<p>kendalltau sí coincide: 0,2333. Regla: leer qué método usó la función. Transición: el orden de los pasos.<\/p>"}, {"titulo": "Ordene el p-valor exacto de Kendall con seis pares", "seccion": "Kendall y la nula exacta", "k": 1, "notas": "<p>Preguntar cuántos órdenes hay con seis pares: 720. Transición: ¿y si hay repetidos?<\/p>"}, {"titulo": "Empates y relaciones ocultas", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": ""}, {"titulo": "Las semanas se anotan enteras y casi todo empata", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>y es el rango del peso: el de 40 semanas es el más liviano. Transición: qué hacen los programas.<\/p>"}, {"titulo": "Con empates, la fórmula corta da −0,25 y Spearman es −0,707", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Con pocos repetidos la diferencia es pequeña; con muchos, Pearson sobre rangos promedio. Conover presenta otra versión, que llama gamma. Transición: las dos versiones con estos datos.<\/p>"}, {"titulo": "Las parejas empatadas salen del denominador de distinta manera", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Conover la llama gamma; la gamma usual excluye también las empatadas en y. Transición: con los números.<\/p>"}, {"titulo": "El mismo dato es −0,63 o −1, según la versión", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>La gamma usual excluye además las parejas empatadas en y. Transición: ¿cuál informe entregaría?<\/p>"}, {"titulo": "¿Cuál de los dos informes entregaría?", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Los programas dan p cercano a 0,16 o 0,18; contando todos los repartos es 0,4. Transición: la cifra que importa.<\/p>"}, {"titulo": "El p exacto es más del doble del aproximado", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Con cinco datos y tantos empates la aproximación no sirve: se enumera o se sortean permutaciones. Transición: ¿y un coeficiente en cero?<\/p>"}, {"titulo": "Los tres coeficientes valen 0 y y queda determinada por x", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Preguntar antes: ¿qué darán Pearson, Spearman y Kendall? Buscan tendencia monótona. Primero se grafica, después se resume. Transición: edad de la madre.<\/p>"}, {"titulo": "Con edad de la madre y peso, Spearman de 0,01. ¿Qué frase se sostiene?", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Ligar con la U. Transición: los 2000 nacidos de verdad.<\/p>"}, {"titulo": "Semanas y peso al nacer", "seccion": "Semanas y peso al nacer", "k": 3, "notas": ""}, {"titulo": "El comité recibe tres cifras para la misma pregunta", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Alguien propone quedarse con la mayor. Recoger argumentos antes de recalcular. Transición: quitar a los prematuros.<\/p>"}, {"titulo": "Sin los 173 prematuros, ¿cuál de las tres cambia más?", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Voto a mano alzada antes de revelar. Transición: la tabla completa.<\/p>"}, {"titulo": "A término, las tres bajan", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Spearman cambia menos: de 0,47 a 0,34. Transición: por qué Kendall está en otra escala.<\/p>"}, {"titulo": "Kendall está en otra escala: el 23 % de las parejas empata en semanas", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Volver a la definición de la sección 3. Transición: con qué precisión se sabe.<\/p>"}, {"titulo": "El intervalo sale de remuestrear nacidos completos", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>El programa del material calcula los tres a la vez. Cada nacido entra con sus semanas y su peso. Transición: redactar la frase.<\/p>"}, {"titulo": "«El peso tiende a ser mayor con más semanas»", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Frase modelo del informe: dirección, coeficiente e intervalo. Transición: lo que esa frase no dice.<\/p>"}, {"titulo": "Asociación no es causa", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Las semanas van con la salud de la madre, el motivo de un parto adelantado y el propio crecimiento. Transición: auditemos a un modelo.<\/p>"}, {"titulo": "«p muy pequeño, muy significativo». ¿Qué le falta?", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>El programa corre; el problema está en lo que informa. Transición: un número no es una curva.<\/p>"}, {"titulo": "Promedio local y recta local", "seccion": "Promedio local y recta local", "k": 4, "notas": ""}, {"titulo": "Hay 19 nacidos de 34 semanas y uno solo de 24", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Preguntar qué harían con la semana 24. Transición: el promedio ponderado.<\/p>"}, {"titulo": "Nadaraya-Watson: un promedio con pesos de cercanía", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>No confundir r(x0) con la r de Pearson. Transición: a mano, en el borde.<\/p>"}, {"titulo": "En x0 = 1, con h = 3, pesan tres datos", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>u = (xi − x0)/3 y el peso es cero si |u| ≥ 1. El 0,75 se cancela. Transición: el dato vale 3.<\/p>"}, {"titulo": "El dato en x = 1 vale 3. ¿Por qué el promedio dice 4,05?", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Es pariente del que se vio con las densidades. Transición: corregirlo con una recta.<\/p>"}, {"titulo": "La recta local ajusta una recta con los mismos pesos", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Wasserman la recomienda como punto de partida. Transición: los números del ejemplo.<\/p>"}, {"titulo": "De la tabla salen cinco sumas", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Que las calculen antes de mostrar la columna de valores. Transición: a la fórmula.<\/p>"}, {"titulo": "En el borde, la recta local da 2,863 y queda junto al dato", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>En el centro los pesos son simétricos, S1 = 0 y coinciden. Transición: en código.<\/p>"}, {"titulo": "En código, la recta local es una regresión ponderada", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>En Python, np.polyfit recibe la raíz del peso. Transición: ahora el otro borde.<\/p>"}, {"titulo": "Otro borde: calcule el promedio local en x0 = 5", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Es la traza del material. Quien termine, que siga con la recta local. Transición: la recta en ese borde.<\/p>"}, {"titulo": "En x0 = 5 la recta local queda más cerca del dato", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>S1 = −18, T1 = −302. Transición: emparejar.<\/p>"}, {"titulo": "¿Qué herramienta atiende cada necesidad?", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Preguntar por qué sobra Pearson. Transición: falta decidir h.<\/p>"}, {"titulo": "Cuánto suavizar", "seccion": "Cuánto suavizar", "k": 5, "notas": ""}, {"titulo": "A las 24 semanas, una función dice 660 g y otra 380 g", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Dejar la pregunta abierta; se responde al final de la sección. Transición: primero, escoger h.<\/p>"}, {"titulo": "Un h chico sigue cada dato; uno grande aplana", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Kernel normal y h en semanas. Transición: los resultados.<\/p>"}, {"titulo": "Se calcula el error para cada h y cada estimador", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>grado = 0 es el promedio local y grado = 1 la recta. Transición: los resultados.<\/p>"}, {"titulo": "La recta local casi no se mueve entre 0,5 y 3 semanas", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>El promedio prefiere el ancho más pequeño y empeora deprisa. La recta cambia 1 g sobre 423. Transición: ¿por qué?<\/p>"}, {"titulo": "1827 de los 2000 nacidos tienen 37 semanas o más", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Es la frase central de la sección. Transición: LOESS.<\/p>"}, {"titulo": "LOESS fija el ancho como una fracción de vecinos", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>loess además interpola entre algunos puntos por omisión. La lowess de statsmodels trae los mismos tres valores que la de R. Transición: predecir.<\/p>"}, {"titulo": "¿Cuál quedará más lejos del registro en la semana 24?", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Voto antes de revelar. Transición: la figura.<\/p>"}, {"titulo": "Las tres curvas se separan en la cola de prematuros", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Antes de la semana 30 y en la 42 la media del registro solo incluye madres que no fumaron. Transición: la explicación.<\/p>"}, {"titulo": "Una sola recta no sigue una relación que se va doblando", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Las dos funciones hacen lo que anuncian: comparar curvas sin igualar grado, fracción y robustez no tiene sentido. Transición: la advertencia sobre el span.<\/p>"}, {"titulo": "Con semanas enteras, el span va a saltos", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Muchos empates hacen que distintas fracciones lleguen a la misma distancia. Transición: al laboratorio.<\/p>"}, {"titulo": "Con el promedio local y h = 4, ¿hacia dónde se va el extremo izquierdo?", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Abrir el laboratorio R9 de la sección 6 del material: predecir, mover h y luego revelar. Transición: auditar una extrapolación.<\/p>"}, {"titulo": "Lo que se escribe junto a la curva", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Responde la pregunta del divisor: ninguna curva está mal por ser distinta; falta decir cómo se hizo. Transición: auditar una extrapolación.<\/p>"}, {"titulo": "¿Qué está mal en «peso esperado a las 20 semanas: 238 g»?", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Los datos van de la 24 a la 42. La lista de errores no tiene «extrapolación»: se escoge el más cercano. Transición: la incertidumbre.<\/p>"}, {"titulo": "Incertidumbre y límites", "seccion": "Incertidumbre y límites", "k": 6, "notas": ""}, {"titulo": "La banda remuestrea nacidos completos", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>h fijo en 1,25, uno de los dos con menor error. Los extremos difieren entre R y Python por el sorteo, sobre todo donde hay pocos datos. Transición: la figura.<\/p>"}, {"titulo": "En la semana 24 el intervalo va de unos 250 a 880 g", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>En la muestra hay 7 nacidos antes de la semana 28. Transición: la figura completa.<\/p>"}, {"titulo": "En tres semanas el registro queda fuera de la banda", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>En la figura casi no se nota: son las semanas 34, 35 y 39. En la 24 hay un solo nacido: la franja va de unos 250 a 880 g. Transición: las cifras.<\/p>"}, {"titulo": "Las semanas 34, 35 y 39 quedan fuera. ¿Es la misma razón?", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Preguntar cómo se podría separar una cosa de la otra: aplicar la misma recta a todo el registro. Transición: esa cuenta.<\/p>"}, {"titulo": "La recta aplicada a todo el registro separa las dos razones", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>La banda describe cuánto cambiaría la curva con otra muestra. Transición: lo que no describe.<\/p>"}, {"titulo": "La banda no incluye el error del suavizado", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Wasserman (2006), p. 89. No promete contener la curva entera. Transición: más datos.<\/p>"}, {"titulo": "Con diez veces más nacidos y el mismo h, ¿qué pasa?", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Ligar con la semana 39. Transición: dónde no usar la curva.<\/p>"}, {"titulo": "Fuera de 24 a 42 no hay nada que promediar", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Las semanas son la estimación obstétrica al momento del parto. Transición: dos sentidos de una palabra.<\/p>"}, {"titulo": "«No paramétrico» tiene dos sentidos", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Ninguno está libre de supuestos: aquí, que la media cambia suavemente y que los casos son intercambiables. Transición: cerrar.<\/p>"}, {"titulo": "Donde hay casos manda el dato; en las puntas, también el método", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Volver a las respuestas del comienzo. El capítulo 13 suaviza con varias variables y describe algo más que la media.<\/p>"}], "secciones": [{"titulo": "El coeficiente de Spearman", "icono": "BarChart", "primera": 4, "diapos": [4, 5, 6, 7, 8, 9, 10, 11]}, {"titulo": "Kendall y la nula exacta", "icono": "Binary", "primera": 12, "diapos": [12, 13, 14, 15, 16, 17, 18, 19, 20, 21]}, {"titulo": "Empates y relaciones ocultas", "icono": "Table", "primera": 22, "diapos": [22, 23, 24, 25, 26, 27, 28, 29, 30]}, {"titulo": "Semanas y peso al nacer", "icono": "Scale", "primera": 31, "diapos": [31, 32, 33, 34, 35, 36, 37, 38, 39]}, {"titulo": "Promedio local y recta local", "icono": "Calculator", "primera": 40, "diapos": [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51]}, {"titulo": "Cuánto suavizar", "icono": "Sliders", "primera": 52, "diapos": [52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65]}, {"titulo": "Incertidumbre y límites", "icono": "Activity", "primera": 66, "diapos": [66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76]}], "iconos": {"BookOpen": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/>\n                    <path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>\n                <\/svg>", "Binary": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2\"/>\n                    <line x1=\"6\" y1=\"7\" x2=\"10\" y2=\"7\"/><line x1=\"8\" y1=\"5\" x2=\"8\" y2=\"9\"/>\n                    <line x1=\"14\" y1=\"7\" x2=\"18\" y2=\"7\"/>\n                    <line x1=\"6\" y1=\"13\" x2=\"10\" y2=\"13\"/><line x1=\"6\" y1=\"17\" x2=\"10\" y2=\"17\"/><line x1=\"14\" y1=\"17\" x2=\"18\" y2=\"17\"/>\n                    <line x1=\"14\" y1=\"13\" x2=\"18\" y2=\"13\"/><line x1=\"16\" y1=\"11\" x2=\"16\" y2=\"15\"/>\n                <\/svg>", "Cpu": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/>\n                    <rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/>\n                    <path d=\"M9 2v2\"/><path d=\"M15 2v2\"/><path d=\"M9 20v2\"/><path d=\"M15 20v2\"/>\n                    <path d=\"M2 9h2\"/><path d=\"M2 15h2\"/><path d=\"M20 9h2\"/><path d=\"M20 15h2\"/>\n                <\/svg>", "Calculator": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/>\n                    <line x1=\"8\" y1=\"6\" x2=\"16\" y2=\"6\"/><line x1=\"8\" y1=\"10\" x2=\"8\" y2=\"14\"/>\n                    <line x1=\"12\" y1=\"10\" x2=\"12\" y2=\"14\"/><line x1=\"16\" y1=\"10\" x2=\"16\" y2=\"14\"/>\n                    <line x1=\"8\" y1=\"18\" x2=\"16\" y2=\"18\"/>\n                <\/svg>", "Award": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"8\" r=\"7\"/>\n                    <polyline points=\"8.21 13.89 7 23 12 20 17 23 15.79 13.88\"/>\n                <\/svg>", "HelpCircle": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"/>\n                    <path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/>\n                    <line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/>\n                <\/svg>", "TrendingUp": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"23 6 13.5 15.5 8.5 10.5 1 18\"/>\n                    <polyline points=\"17 6 23 6 23 12\"/>\n                <\/svg>", "BarChart": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"10\"/>\n                    <line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"4\"/>\n                    <line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"16\"/>\n                <\/svg>", "Activity": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"22 12 18 12 15 21 9 3 6 12 2 12\"/>\n                <\/svg>", "Layers": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/>\n                <\/svg>", "Table": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"10\" y1=\"9\" x2=\"10\" y2=\"21\"/>\n                <\/svg>", "Clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"/>\n                    <polyline points=\"12 6 12 12 16 14\"/>\n                <\/svg>", "Bug": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"8\" y=\"6\" width=\"8\" height=\"14\" rx=\"4\"/>\n                    <path d=\"M8 12H3\"/><path d=\"M21 12h-5\"/><path d=\"M8 17l-4 3\"/><path d=\"M16 17l4 3\"/>\n                    <path d=\"M8 8L5 5\"/><path d=\"M16 8l3-3\"/>\n                <\/svg>", "Scale": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"21\"/>\n                    <line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"6\"/>\n                    <path d=\"M6 6 2 14a4 4 0 0 0 8 0z\"/>\n                    <path d=\"M18 6l-4 8a4 4 0 0 0 8 0z\"/>\n                <\/svg>", "Sliders": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"4\" y1=\"21\" x2=\"4\" y2=\"14\"/><line x1=\"4\" y1=\"10\" x2=\"4\" y2=\"3\"/>\n                    <line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"3\"/>\n                    <line x1=\"20\" y1=\"21\" x2=\"20\" y2=\"16\"/><line x1=\"20\" y1=\"12\" x2=\"20\" y2=\"3\"/>\n                    <line x1=\"1\" y1=\"14\" x2=\"7\" y2=\"14\"/><line x1=\"9\" y1=\"8\" x2=\"15\" y2=\"8\"/><line x1=\"17\" y1=\"16\" x2=\"23\" y2=\"16\"/>\n                <\/svg>", "ChevronLeft": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"15 18 9 12 15 6\"/>\n                <\/svg>", "ChevronRight": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"9 18 15 12 9 6\"/>\n                <\/svg>", "Workflow": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1\"/>\n                    <path d=\"M9 6h3a3 3 0 0 1 3 3v6\"/><path d=\"M6 9v3a3 3 0 0 0 3 3h3\"/>\n                <\/svg>", "ArrowDownUp": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M7 3v18\"/><polyline points=\"3 7 7 3 11 7\"/>\n                    <path d=\"M17 21V3\"/><polyline points=\"13 17 17 21 21 17\"/>\n                <\/svg>", "GitBranch": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"6\" y1=\"3\" x2=\"6\" y2=\"15\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>\n                    <path d=\"M18 9a9 9 0 0 1-9 9\"/>\n                <\/svg>", "Repeat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"17 1 21 5 17 9\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/>\n                    <polyline points=\"7 23 3 19 7 15\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/>\n                <\/svg>", "FileCode": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/>\n                    <polyline points=\"10 12 8 14 10 16\"/><polyline points=\"14 12 16 14 14 16\"/>\n                <\/svg>", "Grid": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"3\" y1=\"15\" x2=\"21\" y2=\"15\"/>\n                    <line x1=\"9\" y1=\"3\" x2=\"9\" y2=\"21\"/><line x1=\"15\" y1=\"3\" x2=\"15\" y2=\"21\"/>\n                <\/svg>", "FunctionSquare": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <path d=\"M9 17c0-4 1-9 3-9\"/><line x1=\"8\" y1=\"12\" x2=\"14\" y2=\"12\"/>\n                <\/svg>"}, "graficas": {"fig-nula": {"data": [{"x": [-1, -0.9, -0.8, -0.7, -0.6, -0.5, -0.4, -0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "y": [1, 4, 3, 6, 7, 6, 4, 10, 6, 10, 6, 10, 6, 10, 4, 6, 7, 6, 3, 4, 1], "type": "bar", "marker": {"color": ["#BE185D", "#BE185D", "#BE185D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#BE185D", "#BE185D", "#BE185D"]}, "hovertemplate": "ρ = %{x}: %{y} de 120<extra><\/extra>"}], "layout": {"margin": {"t": 15, "r": 10, "b": 45, "l": 45}, "separators": ",.", "showlegend": false, "xaxis": {"title": "Spearman con los pesos en ese orden"}, "yaxis": {"title": "Órdenes"}}}, "fig-u": {"data": [{"x": [1, 2, 3, 4, 5], "y": [4, 1, 0, 1, 4], "type": "scatter", "mode": "markers", "marker": {"color": "#3D008D", "size": 13}}], "layout": {"margin": {"t": 15, "r": 10, "b": 45, "l": 45}, "showlegend": false, "separators": ",.", "xaxis": {"title": {"text": "x"}, "dtick": 1, "type": "linear"}, "yaxis": {"title": {"text": "y"}, "type": "linear"}}}, "fig-curvas": {"data": [{"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [729, 773, 845, 980, 1146, 1342, 1554, 1745, 1880, 2021, 2229, 2493, 2772, 3013, 3215, 3386, 3518, 3629, 3737], "type": "scatter", "mode": "lines", "name": "Recta local, h = 1,25", "line": {"color": "#3D008D", "width": 2.5, "dash": "solid"}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [663, 765, 879, 1005, 1142, 1293, 1458, 1638, 1835, 2043, 2260, 2511, 2785, 3021, 3213, 3410, 3504, 3624, 3749], "type": "scatter", "mode": "lines", "name": "loess", "line": {"color": "#BE185D", "width": 2.5, "dash": "dash"}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [378, 563, 749, 935, 1122, 1307, 1489, 1666, 1846, 2042, 2260, 2491, 2742, 2991, 3201, 3392, 3495, 3605, 3718], "type": "scatter", "mode": "lines", "name": "lowess", "line": {"color": "#475569", "width": 2.5, "dash": "dot"}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [714, 796, 892, 1010, 1170, 1307, 1555, 1662, 1862, 2083, 2321, 2587, 2821, 3021, 3223, 3415, 3515, 3638, 3765], "type": "scatter", "mode": "markers", "name": "Media del registro", "marker": {"color": "#0E7490", "size": 8}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [15, -23, -47, -30, -24, 35, -1, 83, 18, -62, -92, -94, -49, -8, -8, -29, 3, -9, -28], "type": "scatter", "mode": "lines", "name": "Recta local, h = 1,25", "line": {"color": "#3D008D", "width": 2.5, "dash": "solid"}, "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [-51, -31, -13, -5, -28, -14, -97, -24, -27, -40, -61, -76, -36, 0, -10, -5, -11, -14, -16], "type": "scatter", "mode": "lines", "name": "loess", "line": {"color": "#BE185D", "width": 2.5, "dash": "dash"}, "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [-336, -233, -143, -75, -48, 0, -66, 4, -16, -41, -61, -96, -79, -30, -22, -23, -20, -33, -47], "type": "scatter", "mode": "lines", "name": "lowess", "line": {"color": "#475569", "width": 2.5, "dash": "dot"}, "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "type": "scatter", "mode": "markers", "name": "Media del registro", "marker": {"color": "#0E7490", "size": 8}, "yaxis": "y2", "showlegend": false}], "layout": {"margin": {"t": 60, "r": 10, "b": 45, "l": 50}, "separators": ",.", "xaxis": {"title": {"text": "Semanas"}, "anchor": "y2", "type": "linear"}, "yaxis": {"title": {"text": "Peso medio (g)"}, "range": [0, 4200], "domain": [0.5, 1], "type": "linear"}, "yaxis2": {"title": {"text": "Menos registro (g)"}, "domain": [0, 0.4], "type": "linear"}, "legend": {"orientation": "h", "y": 1.18, "x": 0}}}, "fig-banda": {"data": [{"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [253, 501, 736, 900, 1002, 1134, 1348, 1590, 1788, 1949, 2160, 2430, 2722, 2974, 3189, 3365, 3490, 3579, 3647], "type": "scatter", "mode": "lines", "line": {"width": 0}, "showlegend": false, "hoverinfo": "skip"}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [882, 843, 931, 1069, 1290, 1569, 1818, 1930, 1968, 2089, 2296, 2557, 2825, 3052, 3241, 3406, 3546, 3681, 3829], "type": "scatter", "mode": "lines", "line": {"width": 0}, "fill": "tonexty", "fillcolor": "rgba(124,58,237,0.22)", "name": "Banda 95 % por punto"}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [729, 773, 845, 980, 1146, 1342, 1554, 1745, 1880, 2021, 2229, 2493, 2772, 3013, 3215, 3386, 3518, 3629, 3737], "type": "scatter", "mode": "lines", "name": "Recta local", "line": {"color": "#3D008D", "width": 2.5, "dash": "solid"}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [714, 796, 892, 1010, 1170, 1307, 1555, 1662, 1862, 2083, 2321, 2587, 2821, 3021, 3223, 3415, 3515, 3638, 3765], "type": "scatter", "mode": "markers", "name": "Media del registro", "marker": {"color": "#0E7490", "size": 8}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [-461, -295, -156, -110, -168, -173, -207, -72, -74, -134, -161, -157, -99, -47, -34, -50, -25, -59, -118], "type": "scatter", "mode": "lines", "line": {"width": 0}, "showlegend": false, "hoverinfo": "skip", "yaxis": "y2"}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [168, 47, 39, 59, 120, 262, 263, 268, 106, 6, -25, -30, 4, 31, 18, -9, 31, 43, 64], "type": "scatter", "mode": "lines", "line": {"width": 0}, "fill": "tonexty", "fillcolor": "rgba(124,58,237,0.22)", "name": "Banda 95 % por punto", "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [15, -23, -47, -30, -24, 35, -1, 83, 18, -62, -92, -94, -49, -8, -8, -29, 3, -9, -28], "type": "scatter", "mode": "lines", "name": "Recta local", "line": {"color": "#3D008D", "width": 2.5, "dash": "solid"}, "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "type": "scatter", "mode": "markers", "name": "Media del registro", "marker": {"color": "#0E7490", "size": 8}, "yaxis": "y2", "showlegend": false}], "layout": {"margin": {"t": 60, "r": 10, "b": 45, "l": 50}, "separators": ",.", "xaxis": {"title": {"text": "Semanas"}, "anchor": "y2", "type": "linear"}, "yaxis": {"title": {"text": "Peso medio (g)"}, "range": [0, 4200], "domain": [0.5, 1], "type": "linear"}, "yaxis2": {"title": {"text": "Menos registro (g)"}, "domain": [0, 0.4], "type": "linear"}, "legend": {"orientation": "h", "y": 1.18, "x": 0}}}}}</script>
+    <script id="datos-mazo" type="application/json">{"config": {"asignatura": "Estadística No Paramétrica", "numero": "12", "titulo": "Asociación y suavizado", "ra": "RA5", "horas": 4, "stack": [], "institucion": "Universidad Santo Tomás", "sigla": "USTA", "unidad": "Capítulo", "duracion": 235.0, "storageKey": "enp_cap12_suavizado"}, "diapos": [{"titulo": "Portada", "seccion": "", "k": -1, "notas": ""}, {"titulo": "Hoja de ruta", "seccion": "", "k": -1, "notas": ""}, {"titulo": "La recta promete pesos que nadie ha visto. ¿Qué parte de la curva es dato?", "seccion": "", "k": -1, "notas": "<p>Contar la escena: una residente traza una recta y reporta una correlación; la jefa de enfermería mira los extremos. Pedir una respuesta en una línea y guardarla: el cierre vuelve. Transición: de dónde salen los datos.<\/p>"}, {"titulo": "Los datos son de Estados Unidos, no de Colombia", "seccion": "", "k": -1, "notas": "<p>Decirlo una vez y sostenerlo. Para estudiar, primero solo y después con tutor; en el taller vale lo que diga el taller. Transición: primero, medir cuánto van juntas dos variables.<\/p>"}, {"titulo": "Spearman: comparar puestos", "seccion": "Spearman: comparar puestos", "k": 0, "notas": ""}, {"titulo": "Dos personas, los mismos cinco pares, dos números distintos", "seccion": "Spearman: comparar puestos", "k": 0, "notas": "<p>Preguntar qué medida usaron. La respuesta es Pearson. Transición: qué mide cada una.<\/p>"}, {"titulo": "Cinco nacidos, a mano: la suma de d² es 4", "seccion": "Spearman: comparar puestos", "k": 0, "notas": "<p>Que dicten los rangos antes de mostrar la columna. Transición: ¿4 es mucho o poco?<\/p>"}, {"titulo": "Filas iguales suman 0; filas al revés, 40", "seccion": "Spearman: comparar puestos", "k": 0, "notas": "<p>Construir la escala con ellos antes de dar nombre. Transición: el nombre.<\/p>"}, {"titulo": "Pearson mide rectas; Spearman, el orden", "seccion": "Spearman: comparar puestos", "k": 0, "notas": "<p>Pearson vale 1 o −1 cuando los puntos están sobre una recta. Insistir en «monótona». Transición: el atajo.<\/p>"}, {"titulo": "Sin repetidos hay un atajo con las diferencias de rangos", "seccion": "Spearman: comparar puestos", "k": 0, "notas": "<p>Con n = 5 es la misma cuenta: 6/120 = 2/40. No vale con repetidos. Transición: comparar con Pearson.<\/p>"}, {"titulo": "Pearson da 0,981 y Spearman 0,80", "seccion": "Spearman: comparar puestos", "k": 0, "notas": "<p>Pearson es alto porque los dos grupos, hacia 30 y 39 semanas, quedan muy separados; Spearman baja por dos parejas en desorden. Transición: la traza.<\/p>"}, {"titulo": "Complete la traza de otros cinco nacidos", "seccion": "Spearman: comparar puestos", "k": 0, "notas": "<p>Dos minutos en el cuaderno; es el R1 del material. Transición: un dato se corrige.<\/p>"}, {"titulo": "El peso de 3500 g se corrige a 6000 g. ¿Qué pasa con las dos medidas?", "seccion": "Spearman: comparar puestos", "k": 0, "notas": "<p>Pedir voto antes de revelar. Transición: 0,80 suena alto; ¿lo es con cinco datos?<\/p>"}, {"titulo": "Kendall: contar parejas", "seccion": "Kendall: contar parejas", "k": 1, "notas": ""}, {"titulo": "Con 10 parejas, ¿cuáles van al revés?", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p>Que las enumeren en parejas de estudiantes. Transición: verlo en una figura.<\/p>"}, {"titulo": "Cada cruce de líneas es una pareja discordante", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p>Dos cruces, dos parejas discordantes. Transición: la fórmula.<\/p>"}, {"titulo": "Kendall resta discordantes de concordantes y divide", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p>Sin repetidos. Se lee como resta de proporciones de parejas. Transición: ¿cuál de los dos coeficientes se informa?<\/p>"}, {"titulo": "Por defecto, Spearman; Kendall para hablar de parejas", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p>Es la elección del curso. Se escoge antes de mirar. Transición: tau menor que Spearman no quiere decir menos relación.<\/p>"}, {"titulo": "Tau y Spearman no se comparan entre sí", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p>Es el error frecuente en informes. Transición: la pregunta del azar.<\/p>"}, {"titulo": "Si son independientes, los 120 órdenes son igual de probables", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p>Es el argumento de permutación del capítulo 2. La nula no depende de la forma de las variables, si son continuas. Transición: la distribución completa.<\/p>"}, {"titulo": "En rosa, los 16 órdenes con |ρ| de 0,80 o más", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p>Leer la figura: no es una campana lisa. Preguntar qué proporción son los rosados. Transición: enumerarlos con código.<\/p>"}, {"titulo": "Antes de usar la tabla: qué contrasta y qué supone", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p>Es la ficha de la sección 2. Recordar: un individuo no informa sobre otro. Transición: cómo se obtiene el p.<\/p>"}, {"titulo": "El p exacto sale de enumerar", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p><code>permutar<\/code> está definida en la sección 2 del material. Si preguntan por el 0,1041 de Python: <code>spearmanr<\/code> aproxima. Ninguno rechaza al 5 %; la prueba que se reporta se escoge antes de mirar. Transición: ¿qué dice SciPy?<\/p>"}, {"titulo": "Ordene el p-valor exacto de Kendall con seis pares", "seccion": "Kendall: contar parejas", "k": 1, "notas": "<p>Preguntar cuántos órdenes hay con seis pares: 720. Transición: ¿y si hay repetidos?<\/p>"}, {"titulo": "Empates y relaciones ocultas", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": ""}, {"titulo": "Las semanas se anotan enteras y casi todo empata", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>y es el rango del peso: el de 40 semanas es el más liviano. De 10 parejas, 6 empatan. Preguntar por cuánto dividir −4. Transición: dos respuestas.<\/p>"}, {"titulo": "R y SciPy dividen por las parejas sin empate en cada variable", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Aquí −4/√40 = −0,632. El atajo de Spearman también falla: da −0,25 y Spearman es −0,707. Transición: las dos divisiones.<\/p>"}, {"titulo": "Hay otra división, y da otro número", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Transición: con los números.<\/p>"}, {"titulo": "El mismo dato es −0,63 o −1, según la versión", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Transición: ¿cuál informe entregaría?<\/p>"}, {"titulo": "¿Cuál de los dos informes entregaría?", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Los programas dan p cercano a 0,16 o 0,18; contando todos los repartos es 0,4. Transición: la cifra que importa.<\/p>"}, {"titulo": "El p exacto es más del doble del aproximado", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Con cinco datos y tantos empates la aproximación no sirve: se enumera o se sortean permutaciones. Transición: ¿y un coeficiente en cero?<\/p>"}, {"titulo": "Los tres coeficientes valen 0 y y queda determinada por x", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Preguntar antes: ¿qué darán Pearson, Spearman y Kendall? Buscan tendencia monótona. Primero se grafica, después se resume. Transición: edad de la madre.<\/p>"}, {"titulo": "Con edad de la madre y peso, Spearman de 0,01. ¿Qué frase se sostiene?", "seccion": "Empates y relaciones ocultas", "k": 2, "notas": "<p>Ligar con la U. Transición: los 2000 nacidos de verdad.<\/p>"}, {"titulo": "Semanas y peso al nacer", "seccion": "Semanas y peso al nacer", "k": 3, "notas": ""}, {"titulo": "El comité recibe tres cifras para la misma pregunta", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Alguien propone quedarse con la mayor. Recoger argumentos antes de recalcular. Transición: quitar a los prematuros.<\/p>"}, {"titulo": "Sin los 173 prematuros, ¿cuál de las tres cambia más?", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Voto a mano alzada antes de revelar. Transición: la tabla completa.<\/p>"}, {"titulo": "A término, las tres bajan", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Spearman cambia menos: de 0,47 a 0,34. Transición: por qué Kendall está en otra escala.<\/p>"}, {"titulo": "Kendall está en otra escala: el 23 % de las parejas empata en semanas", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Volver a la definición de la sección 3. Transición: con qué precisión se sabe.<\/p>"}, {"titulo": "El intervalo sale de remuestrear nacidos completos", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>El programa del material calcula los tres a la vez. Cada nacido entra con sus semanas y su peso. Transición: redactar la frase.<\/p>"}, {"titulo": "«El peso tiende a ser mayor con más semanas»", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Frase modelo del informe: dirección, coeficiente e intervalo. Transición: lo que esa frase no dice.<\/p>"}, {"titulo": "Asociación no es causa", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>Las semanas van con la salud de la madre, el motivo de un parto adelantado y el propio crecimiento. Transición: auditemos a un modelo.<\/p>"}, {"titulo": "«p muy pequeño, muy significativo». ¿Qué le falta?", "seccion": "Semanas y peso al nacer", "k": 3, "notas": "<p>El programa corre; el problema está en lo que informa. Transición: un número no es una curva.<\/p>"}, {"titulo": "Promedio local y recta local", "seccion": "Promedio local y recta local", "k": 4, "notas": ""}, {"titulo": "Hay 19 nacidos de 34 semanas y uno solo de 24", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Preguntar qué harían con la semana 24. Transición: el promedio ponderado.<\/p>"}, {"titulo": "Los tres vecinos de x0 = 1 promedian 4,333", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Que lo calculen. Preguntar quién debería pesar más. Transición: los pesos.<\/p>"}, {"titulo": "En x0 = 1, con h = 3, pesan tres datos", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>u = (xi − x0)/3 y el peso es cero si |u| ≥ 1. El 0,75 se cancela. Transición: el dato vale 3.<\/p>"}, {"titulo": "Nadaraya-Watson: un promedio con pesos de cercanía", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Es lo que acaban de hacer. No confundir r(x0) con la r de Pearson. Transición: el dato vale 3.<\/p>"}, {"titulo": "El dato en x = 1 vale 3. ¿Por qué el promedio dice 4,05?", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Es pariente del que se vio con las densidades. Transición: corregirlo con una recta.<\/p>"}, {"titulo": "El promedio 4,045 corresponde a x = 1,818, no a x = 1", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>(9·1 + 8·2 + 5·3)/22 = 1,818. Una recta por los vecinos, con pendiente 1,445, baja hasta x = 1: 4,045 − 1,445 × 0,818 = 2,863. Transición: el nombre.<\/p>"}, {"titulo": "La recta local ajusta una recta con los mismos pesos", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Wasserman la recomienda como punto de partida. Las sumas dan la misma altura sin calcular la pendiente aparte. Transición: los números.<\/p>"}, {"titulo": "De la tabla salen cinco sumas", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Que las calculen antes de mostrar la columna de valores. Transición: a la fórmula.<\/p>"}, {"titulo": "En el borde, la recta local da 2,863 y queda junto al dato", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>En el centro los pesos son simétricos, S1 = 0 y coinciden. Transición: en código.<\/p>"}, {"titulo": "En código, la recta local es una regresión ponderada", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>En Python, np.polyfit recibe la raíz del peso. Transición: ahora el otro borde.<\/p>"}, {"titulo": "Otro borde: calcule el promedio local en x0 = 5", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Es la traza del material. Quien termine, que siga con la recta local. Transición: la recta en ese borde.<\/p>"}, {"titulo": "En x0 = 5 la recta local queda más cerca del dato", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>S1 = −18, T1 = −302. Transición: emparejar.<\/p>"}, {"titulo": "¿Qué herramienta atiende cada necesidad?", "seccion": "Promedio local y recta local", "k": 4, "notas": "<p>Preguntar por qué sobra Pearson. Transición: falta decidir h.<\/p>"}, {"titulo": "Cuánto suavizar", "seccion": "Cuánto suavizar", "k": 5, "notas": ""}, {"titulo": "A las 24 semanas, una función dice 660 g y otra 380 g", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Dejar la pregunta abierta; se responde al final de la sección. Transición: primero, escoger h.<\/p>"}, {"titulo": "Un h chico copia el dato; uno enorme da la media general", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Que predigan las dos puntas antes de mostrarlas. Transición: con los 2000 nacidos.<\/p>"}, {"titulo": "Con el promedio local y h = 4, ¿hacia dónde se va el extremo izquierdo?", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Abrir el laboratorio R9 de la sección 6 del material: predecir, mover h y luego revelar. Transición: escoger h sin registro.<\/p>"}, {"titulo": "Dejando uno fuera: se predice sin ver el dato", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Que hagan la primera cuenta. Transición: la definición.<\/p>"}, {"titulo": "Se repite con cada dato y se promedia", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Kernel normal y h en semanas. Transición: los resultados.<\/p>"}, {"titulo": "Se calcula el error para cada h y cada estimador", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>grado = 0 es el promedio local y grado = 1 la recta. Transición: los resultados.<\/p>"}, {"titulo": "La recta local casi no se mueve entre 0,5 y 3 semanas", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>El promedio prefiere el ancho más pequeño y empeora deprisa. La recta cambia 1 g sobre 423. Transición: ¿por qué?<\/p>"}, {"titulo": "1827 de los 2000 nacidos tienen 37 semanas o más", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Es la frase central de la sección. Transición: LOESS.<\/p>"}, {"titulo": "Por defecto, la recta local", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>El promedio local sirve para entender la idea, pero se desvía en los extremos. Transición: fijar cuántos vecinos.<\/p>"}, {"titulo": "LOESS fija el ancho como una fracción de vecinos", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Con 0,6 y cinco datos, cada punto escucha a sus 3 más cercanos. Las rarezas de cada programa están plegadas en el material. Transición: predecir.<\/p>"}, {"titulo": "¿Cuál quedará más lejos del registro en la semana 24?", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Voto antes de revelar. Transición: la figura.<\/p>"}, {"titulo": "Las tres curvas se separan en la cola de prematuros", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Antes de la semana 30 y en la 42 la media del registro solo incluye madres que no fumaron. Transición: la explicación.<\/p>"}, {"titulo": "Todo sale del grado: recta 378 g, parábola 663 g", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Con 2/3 o 0,75 el vecino más lejano está en la semana 39. Una sola recta no sigue una curva que se dobla. Los dos tercios son un ancho muy grande: no contradice la elección de la recta local. Transición: qué escribir.<\/p>"}, {"titulo": "Lo que se escribe junto a la curva", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Responde la pregunta del divisor: ninguna curva está mal por ser distinta; falta decir cómo se hizo. Transición: auditar una extrapolación.<\/p>"}, {"titulo": "¿Qué está mal en «peso esperado a las 20 semanas: 238 g»?", "seccion": "Cuánto suavizar", "k": 5, "notas": "<p>Los datos van de la 24 a la 42. La lista de errores no tiene «extrapolación»: se escoge el más cercano. Transición: la incertidumbre.<\/p>"}, {"titulo": "Incertidumbre y límites", "seccion": "Incertidumbre y límites", "k": 6, "notas": ""}, {"titulo": "La banda responde una pregunta y no las otras", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>En la semana 39 la banda mide unos 40 g; el error al predecir un nacido es de unos 423 g. Transición: cómo se calcula.<\/p>"}, {"titulo": "La banda remuestrea nacidos completos", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>h fijo en 1,25, uno de los dos con menor error. Los extremos difieren entre R y Python por el sorteo, sobre todo donde hay pocos datos. Transición: la figura.<\/p>"}, {"titulo": "En la semana 24 el intervalo va de unos 250 a 880 g", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>En la muestra hay 7 nacidos antes de la semana 28. Transición: la figura completa.<\/p>"}, {"titulo": "En tres semanas el registro queda fuera de la banda", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>En la figura casi no se nota: son las semanas 34, 35 y 39. En la 24 hay un solo nacido: la franja va de unos 250 a 880 g. Transición: las cifras.<\/p>"}, {"titulo": "Las semanas 34, 35 y 39 quedan fuera. ¿Es la misma razón?", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Preguntar cómo se podría separar una cosa de la otra: aplicar la misma recta a todo el registro. Transición: esa cuenta.<\/p>"}, {"titulo": "La recta aplicada a todo el registro separa las dos razones", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>La banda describe cuánto cambiaría la curva con otra muestra. Transición: lo que no describe.<\/p>"}, {"titulo": "La banda no incluye el error del suavizado", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Wasserman (2006), p. 89. No promete contener la curva entera. Transición: más datos.<\/p>"}, {"titulo": "Con diez veces más nacidos y el mismo h, ¿qué pasa?", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Ligar con la semana 39. Transición: dónde no usar la curva.<\/p>"}, {"titulo": "Fuera de 24 a 42 no hay nada que promediar", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Las semanas son la estimación obstétrica al momento del parto. Transición: dos sentidos de una palabra.<\/p>"}, {"titulo": "«No paramétrico» tiene dos sentidos", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Ninguno está libre de supuestos: aquí, que la media cambia suavemente y que los casos son intercambiables. Transición: cerrar.<\/p>"}, {"titulo": "Donde hay casos manda el dato; en las puntas, también el método", "seccion": "Incertidumbre y límites", "k": 6, "notas": "<p>Volver a las respuestas del comienzo. El capítulo 13 suaviza con varias variables y describe algo más que la media.<\/p>"}], "secciones": [{"titulo": "Spearman: comparar puestos", "icono": "BarChart", "primera": 4, "diapos": [4, 5, 6, 7, 8, 9, 10, 11, 12]}, {"titulo": "Kendall: contar parejas", "icono": "Binary", "primera": 13, "diapos": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]}, {"titulo": "Empates y relaciones ocultas", "icono": "Table", "primera": 24, "diapos": [24, 25, 26, 27, 28, 29, 30, 31, 32]}, {"titulo": "Semanas y peso al nacer", "icono": "Scale", "primera": 33, "diapos": [33, 34, 35, 36, 37, 38, 39, 40, 41]}, {"titulo": "Promedio local y recta local", "icono": "Calculator", "primera": 42, "diapos": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]}, {"titulo": "Cuánto suavizar", "icono": "Sliders", "primera": 56, "diapos": [56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71]}, {"titulo": "Incertidumbre y límites", "icono": "Activity", "primera": 72, "diapos": [72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83]}], "iconos": {"BookOpen": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/>\n                    <path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>\n                <\/svg>", "Binary": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2\"/>\n                    <line x1=\"6\" y1=\"7\" x2=\"10\" y2=\"7\"/><line x1=\"8\" y1=\"5\" x2=\"8\" y2=\"9\"/>\n                    <line x1=\"14\" y1=\"7\" x2=\"18\" y2=\"7\"/>\n                    <line x1=\"6\" y1=\"13\" x2=\"10\" y2=\"13\"/><line x1=\"6\" y1=\"17\" x2=\"10\" y2=\"17\"/><line x1=\"14\" y1=\"17\" x2=\"18\" y2=\"17\"/>\n                    <line x1=\"14\" y1=\"13\" x2=\"18\" y2=\"13\"/><line x1=\"16\" y1=\"11\" x2=\"16\" y2=\"15\"/>\n                <\/svg>", "Cpu": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/>\n                    <rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/>\n                    <path d=\"M9 2v2\"/><path d=\"M15 2v2\"/><path d=\"M9 20v2\"/><path d=\"M15 20v2\"/>\n                    <path d=\"M2 9h2\"/><path d=\"M2 15h2\"/><path d=\"M20 9h2\"/><path d=\"M20 15h2\"/>\n                <\/svg>", "Calculator": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/>\n                    <line x1=\"8\" y1=\"6\" x2=\"16\" y2=\"6\"/><line x1=\"8\" y1=\"10\" x2=\"8\" y2=\"14\"/>\n                    <line x1=\"12\" y1=\"10\" x2=\"12\" y2=\"14\"/><line x1=\"16\" y1=\"10\" x2=\"16\" y2=\"14\"/>\n                    <line x1=\"8\" y1=\"18\" x2=\"16\" y2=\"18\"/>\n                <\/svg>", "Award": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"8\" r=\"7\"/>\n                    <polyline points=\"8.21 13.89 7 23 12 20 17 23 15.79 13.88\"/>\n                <\/svg>", "HelpCircle": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"/>\n                    <path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/>\n                    <line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/>\n                <\/svg>", "TrendingUp": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"23 6 13.5 15.5 8.5 10.5 1 18\"/>\n                    <polyline points=\"17 6 23 6 23 12\"/>\n                <\/svg>", "BarChart": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"10\"/>\n                    <line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"4\"/>\n                    <line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"16\"/>\n                <\/svg>", "Activity": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"22 12 18 12 15 21 9 3 6 12 2 12\"/>\n                <\/svg>", "Layers": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/>\n                <\/svg>", "Table": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"10\" y1=\"9\" x2=\"10\" y2=\"21\"/>\n                <\/svg>", "Clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"/>\n                    <polyline points=\"12 6 12 12 16 14\"/>\n                <\/svg>", "Bug": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"8\" y=\"6\" width=\"8\" height=\"14\" rx=\"4\"/>\n                    <path d=\"M8 12H3\"/><path d=\"M21 12h-5\"/><path d=\"M8 17l-4 3\"/><path d=\"M16 17l4 3\"/>\n                    <path d=\"M8 8L5 5\"/><path d=\"M16 8l3-3\"/>\n                <\/svg>", "Scale": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"21\"/>\n                    <line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"6\"/>\n                    <path d=\"M6 6 2 14a4 4 0 0 0 8 0z\"/>\n                    <path d=\"M18 6l-4 8a4 4 0 0 0 8 0z\"/>\n                <\/svg>", "Sliders": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"4\" y1=\"21\" x2=\"4\" y2=\"14\"/><line x1=\"4\" y1=\"10\" x2=\"4\" y2=\"3\"/>\n                    <line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"3\"/>\n                    <line x1=\"20\" y1=\"21\" x2=\"20\" y2=\"16\"/><line x1=\"20\" y1=\"12\" x2=\"20\" y2=\"3\"/>\n                    <line x1=\"1\" y1=\"14\" x2=\"7\" y2=\"14\"/><line x1=\"9\" y1=\"8\" x2=\"15\" y2=\"8\"/><line x1=\"17\" y1=\"16\" x2=\"23\" y2=\"16\"/>\n                <\/svg>", "ChevronLeft": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"15 18 9 12 15 6\"/>\n                <\/svg>", "ChevronRight": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"9 18 15 12 9 6\"/>\n                <\/svg>", "Workflow": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"15\" y=\"15\" width=\"6\" height=\"6\" rx=\"1\"/>\n                    <path d=\"M9 6h3a3 3 0 0 1 3 3v6\"/><path d=\"M6 9v3a3 3 0 0 0 3 3h3\"/>\n                <\/svg>", "ArrowDownUp": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M7 3v18\"/><polyline points=\"3 7 7 3 11 7\"/>\n                    <path d=\"M17 21V3\"/><polyline points=\"13 17 17 21 21 17\"/>\n                <\/svg>", "GitBranch": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <line x1=\"6\" y1=\"3\" x2=\"6\" y2=\"15\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>\n                    <path d=\"M18 9a9 9 0 0 1-9 9\"/>\n                <\/svg>", "Repeat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <polyline points=\"17 1 21 5 17 9\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/>\n                    <polyline points=\"7 23 3 19 7 15\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/>\n                <\/svg>", "FileCode": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/>\n                    <polyline points=\"10 12 8 14 10 16\"/><polyline points=\"14 12 16 14 14 16\"/>\n                <\/svg>", "Grid": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"3\" y1=\"15\" x2=\"21\" y2=\"15\"/>\n                    <line x1=\"9\" y1=\"3\" x2=\"9\" y2=\"21\"/><line x1=\"15\" y1=\"3\" x2=\"15\" y2=\"21\"/>\n                <\/svg>", "FunctionSquare": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                    <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>\n                    <path d=\"M9 17c0-4 1-9 3-9\"/><line x1=\"8\" y1=\"12\" x2=\"14\" y2=\"12\"/>\n                <\/svg>"}, "graficas": {"fig-puestos": {"data": [{"x": [0, 1], "y": [1, 2], "type": "scatter", "mode": "lines+markers", "hoverinfo": "skip", "line": {"color": "#BE185D", "width": 3}, "marker": {"size": 11}}, {"x": [0, 1], "y": [2, 1], "type": "scatter", "mode": "lines+markers", "hoverinfo": "skip", "line": {"color": "#BE185D", "width": 3}, "marker": {"size": 11}}, {"x": [0, 1], "y": [3, 4], "type": "scatter", "mode": "lines+markers", "hoverinfo": "skip", "line": {"color": "#3D008D", "width": 3}, "marker": {"size": 11}}, {"x": [0, 1], "y": [4, 3], "type": "scatter", "mode": "lines+markers", "hoverinfo": "skip", "line": {"color": "#3D008D", "width": 3}, "marker": {"size": 11}}, {"x": [0, 1], "y": [5, 5], "type": "scatter", "mode": "lines+markers", "hoverinfo": "skip", "line": {"color": "#0E7490", "width": 3}, "marker": {"size": 11}}], "layout": {"margin": {"t": 15, "r": 20, "b": 35, "l": 55}, "showlegend": false, "xaxis": {"tickvals": [0, 1], "ticktext": ["Semanas", "Peso"], "range": [-0.15, 1.15]}, "yaxis": {"title": "Rango", "dtick": 1, "range": [0.5, 5.5]}}}, "fig-nula": {"data": [{"x": [-1, -0.9, -0.8, -0.7, -0.6, -0.5, -0.4, -0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "y": [1, 4, 3, 6, 7, 6, 4, 10, 6, 10, 6, 10, 6, 10, 4, 6, 7, 6, 3, 4, 1], "type": "bar", "marker": {"color": ["#BE185D", "#BE185D", "#BE185D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#3D008D", "#BE185D", "#BE185D", "#BE185D"]}, "hovertemplate": "ρ = %{x}: %{y} de 120<extra><\/extra>"}], "layout": {"margin": {"t": 15, "r": 10, "b": 45, "l": 45}, "separators": ",.", "showlegend": false, "xaxis": {"title": "Spearman con los pesos en ese orden"}, "yaxis": {"title": "Órdenes"}}}, "fig-u": {"data": [{"x": [1, 2, 3, 4, 5], "y": [4, 1, 0, 1, 4], "type": "scatter", "mode": "markers", "marker": {"color": "#3D008D", "size": 13}}], "layout": {"margin": {"t": 15, "r": 10, "b": 45, "l": 45}, "showlegend": false, "separators": ",.", "xaxis": {"title": "x", "dtick": 1}, "yaxis": {"title": "y"}}}, "fig-vecinos": {"data": [{"x": [1, 2, 3, 4, 5], "y": [3, 4, 6, 9, 9], "type": "scatter", "mode": "markers", "name": "Datos", "marker": {"color": "#0F172A", "size": 11}}, {"x": [1, 3], "y": [4.045454545454546, 4.045454545454546], "type": "scatter", "mode": "lines", "name": "Promedio local 4,045", "line": {"color": "#BE185D", "width": 3, "dash": "dash"}}, {"x": [1, 3], "y": [2.863013698630137, 5.7534246575342465], "type": "scatter", "mode": "lines", "name": "Recta local", "line": {"color": "#3D008D", "width": 3}}, {"x": [1, 1, 1.8181818181818181], "y": [4.045454545454546, 2.863013698630137, 4.045454545454546], "type": "scatter", "mode": "markers", "showlegend": false, "marker": {"color": ["#BE185D", "#3D008D", "#0E7490"], "size": 13, "symbol": "diamond"}, "hoverinfo": "skip"}], "layout": {"margin": {"t": 40, "r": 10, "b": 45, "l": 45}, "separators": ",.", "legend": {"orientation": "h", "y": 1.15}, "xaxis": {"title": "x", "dtick": 1}, "yaxis": {"title": "y"}}}, "fig-curvas": {"data": [{"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [729, 773, 845, 980, 1146, 1342, 1554, 1745, 1880, 2021, 2229, 2493, 2772, 3013, 3215, 3386, 3518, 3629, 3737], "type": "scatter", "mode": "lines", "name": "Recta local, h = 1,25", "line": {"color": "#3D008D", "width": 2.5, "dash": "solid"}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [663, 765, 879, 1005, 1142, 1293, 1458, 1638, 1835, 2043, 2260, 2511, 2785, 3021, 3213, 3410, 3504, 3624, 3749], "type": "scatter", "mode": "lines", "name": "loess", "line": {"color": "#BE185D", "width": 2.5, "dash": "dash"}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [378, 563, 749, 935, 1122, 1307, 1489, 1666, 1846, 2042, 2260, 2491, 2742, 2991, 3201, 3392, 3495, 3605, 3718], "type": "scatter", "mode": "lines", "name": "lowess", "line": {"color": "#475569", "width": 2.5, "dash": "dot"}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [714, 796, 892, 1010, 1170, 1307, 1555, 1662, 1862, 2083, 2321, 2587, 2821, 3021, 3223, 3415, 3515, 3638, 3765], "type": "scatter", "mode": "markers", "name": "Media del registro", "marker": {"color": "#0E7490", "size": 8}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [15, -23, -47, -30, -24, 35, -1, 83, 18, -62, -92, -94, -49, -8, -8, -29, 3, -9, -28], "type": "scatter", "mode": "lines", "name": "Recta local, h = 1,25", "line": {"color": "#3D008D", "width": 2.5, "dash": "solid"}, "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [-51, -31, -13, -5, -28, -14, -97, -24, -27, -40, -61, -76, -36, 0, -10, -5, -11, -14, -16], "type": "scatter", "mode": "lines", "name": "loess", "line": {"color": "#BE185D", "width": 2.5, "dash": "dash"}, "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [-336, -233, -143, -75, -48, 0, -66, 4, -16, -41, -61, -96, -79, -30, -22, -23, -20, -33, -47], "type": "scatter", "mode": "lines", "name": "lowess", "line": {"color": "#475569", "width": 2.5, "dash": "dot"}, "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "type": "scatter", "mode": "markers", "name": "Media del registro", "marker": {"color": "#0E7490", "size": 8}, "yaxis": "y2", "showlegend": false}], "layout": {"margin": {"t": 60, "r": 10, "b": 45, "l": 50}, "separators": ",.", "xaxis": {"title": "Semanas", "anchor": "y2"}, "yaxis": {"title": "Peso medio (g)", "range": [0, 4200], "domain": [0.5, 1]}, "yaxis2": {"title": "Menos registro (g)", "domain": [0, 0.4]}, "legend": {"orientation": "h", "y": 1.03, "yanchor": "bottom"}}}, "fig-banda": {"data": [{"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [253, 501, 736, 900, 1002, 1134, 1348, 1590, 1788, 1949, 2160, 2430, 2722, 2974, 3189, 3365, 3490, 3579, 3647], "type": "scatter", "mode": "lines", "line": {"width": 0}, "showlegend": false, "hoverinfo": "skip"}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [882, 843, 931, 1069, 1290, 1569, 1818, 1930, 1968, 2089, 2296, 2557, 2825, 3052, 3241, 3406, 3546, 3681, 3829], "type": "scatter", "mode": "lines", "line": {"width": 0}, "fill": "tonexty", "fillcolor": "rgba(124,58,237,0.22)", "name": "Banda 95 % por punto"}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [729, 773, 845, 980, 1146, 1342, 1554, 1745, 1880, 2021, 2229, 2493, 2772, 3013, 3215, 3386, 3518, 3629, 3737], "type": "scatter", "mode": "lines", "name": "Recta local", "line": {"color": "#3D008D", "width": 2.5, "dash": "solid"}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [714, 796, 892, 1010, 1170, 1307, 1555, 1662, 1862, 2083, 2321, 2587, 2821, 3021, 3223, 3415, 3515, 3638, 3765], "type": "scatter", "mode": "markers", "name": "Media del registro", "marker": {"color": "#0E7490", "size": 8}}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [-461, -295, -156, -110, -168, -173, -207, -72, -74, -134, -161, -157, -99, -47, -34, -50, -25, -59, -118], "type": "scatter", "mode": "lines", "line": {"width": 0}, "showlegend": false, "hoverinfo": "skip", "yaxis": "y2"}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [168, 47, 39, 59, 120, 262, 263, 268, 106, 6, -25, -30, 4, 31, 18, -9, 31, 43, 64], "type": "scatter", "mode": "lines", "line": {"width": 0}, "fill": "tonexty", "fillcolor": "rgba(124,58,237,0.22)", "name": "Banda 95 % por punto", "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [15, -23, -47, -30, -24, 35, -1, 83, 18, -62, -92, -94, -49, -8, -8, -29, 3, -9, -28], "type": "scatter", "mode": "lines", "name": "Recta local", "line": {"color": "#3D008D", "width": 2.5, "dash": "solid"}, "yaxis": "y2", "showlegend": false}, {"x": [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "y": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "type": "scatter", "mode": "markers", "name": "Media del registro", "marker": {"color": "#0E7490", "size": 8}, "yaxis": "y2", "showlegend": false}], "layout": {"margin": {"t": 60, "r": 10, "b": 45, "l": 50}, "separators": ",.", "xaxis": {"title": "Semanas", "anchor": "y2"}, "yaxis": {"title": "Peso medio (g)", "range": [0, 4200], "domain": [0.5, 1]}, "yaxis2": {"title": "Menos registro (g)", "domain": [0, 0.4]}, "legend": {"orientation": "h", "y": 1.03, "yanchor": "bottom"}}}}}</script>
 
     <script>
     (() => {

@@ -8,7 +8,7 @@
   loc: ""
   tema: "Nacimientos de EE. UU. 2024"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "datos/MANIFIESTO.md y archivo público"
     por: "Claude"
   extracto_sha256: "f8b722b16150f0e92101482f605734eebf8d2c83bc8f9c200dc222c61f4f5909"
@@ -19,7 +19,7 @@
   loc: "diccionario, variable PESO_NAC"
   tema: "Peso por intervalos en el DANE"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "diccionario DDI del catálogo 878"
     por: "Claude"
   extracto_sha256: "65c085af8eb31dabac46404f9cff89975ac264532e10f66b36277ac10dc8ce2a"
@@ -30,7 +30,7 @@
   loc: "p. 240"
   tema: "Supuestos del ji-cuadrado de ajuste"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "f721f9ddcaaa56ad780e72eb1220f1ff2f505d63d97d013246d7c3e1d669d9d5"
@@ -41,7 +41,7 @@
   loc: "p. 241"
   tema: "Esperados pequeños"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "d9ae4efb26aec363a543956eaa62a12839687267c6ad45372b6c1f812badb5c2"
@@ -52,7 +52,7 @@
   loc: "p. 35"
   tema: "Aportes por categoría"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local"
     por: "Claude"
   extracto_sha256: "732b772da1e9b1117430ed4dfbe8fd67312b7f6a0fd16094690dca0440af281a"
@@ -63,7 +63,7 @@
   loc: "pp. 34-35"
   tema: "Grados de libertad con parámetros estimados"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local (continúa en p. 35)"
     por: "Claude"
   extracto_sha256: "7f550d354c740a5f0393fa3001d7eaf589ae9920a5d77ab7c7b586955da2ca35"
@@ -74,7 +74,7 @@
   loc: "p. 243"
   tema: "Estimación apropiada"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "19adabce97df14b1f307ace3ea06b13ed160c27c3ec40f5d88df1bd2d52d613e"
@@ -85,7 +85,7 @@
   loc: "p. 431"
   tema: "Nombres de T+ y T-"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "f3a8bc2cb2e7d8e122588bb548291172c7b8bc01171eaaefa3c5130e9a70918f"
@@ -96,7 +96,7 @@
   loc: "p. 428"
   tema: "Banda de confianza de KS"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "bc81cd4f13092a039247a32dbaec56c21065d0b21be31a568766359c39791393"
@@ -107,7 +107,7 @@
   loc: "p. 432"
   tema: "Discreta: conservadora"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "aff9fb90d1fe66b0665346df644fcc4710f66f13c242c6cb8d18af6d8692174b"
@@ -118,7 +118,7 @@
   loc: "ks.test, sec. Details"
   tema: "Cuándo ks.test es exacto"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "14c92e17e49a49b569babc8d3fe47eea19fc69b54f42b48db048b41e059a3950"
@@ -129,7 +129,7 @@
   loc: "pp. 430-432"
   tema: "Ficha KS una muestra"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "551c834d05d8c9ea36b043a17904cf01dd835a11ff0ba980c5f8f26b63bcc215"
@@ -140,7 +140,7 @@
   loc: ""
   tema: "Pesos de la muestra"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "datos/MANIFIESTO.md"
     por: "Claude"
   extracto_sha256: "8835817bb280784535172df9124505cf637c524078888a2067b4120da5fe7eb6"
@@ -151,7 +151,7 @@
   loc: "p. 442"
   tema: "Conservadora con parámetros estimados"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "7672ef1c1802e6de56de7e428cff00199f5eb8a372313ecf98bbca3b645ba231"
@@ -162,7 +162,7 @@
   loc: "p. 443"
   tema: "Mismo estadístico, otra tabla"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "9bb5ea8dccb08ff58dbb8444a813cc3d4a5faed23271acf8b03a832325c8c7da"
@@ -173,7 +173,7 @@
   loc: "lillie.test, sec. Note"
   tema: "ks.test no sirve para la nula compuesta"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de nortest 1.0-4"
     por: "Claude"
   extracto_sha256: "24edc742231fe08c3616acf5d62f8c8f858fdec72b8ddde8428e8a9d3e7a2897"
@@ -184,7 +184,7 @@
   loc: "p. 444"
   tema: "Nula de Lilliefors por simulación"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "737c5c90011a4475b6b2a9cbb52f5a2bead94838fa11e8501cc3a74ef1616813"
@@ -195,7 +195,7 @@
   loc: "ad.test, sec. Note"
   tema: "AD y las colas"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de nortest 1.0-4"
     por: "Claude"
   extracto_sha256: "acc64527ab86bb7926dc28dc82ddec18fb1d69096dcd6495ee332493b4ea8929"
@@ -206,7 +206,7 @@
   loc: "p. 450"
   tema: "Shapiro-Wilk"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "PDF local (imagen de la página impresa)"
     por: "Claude"
   extracto_sha256: "bb289fe350ddf55f91fa720c7c2f7332ee0587c4fdc4515234723b75a0123a5d"
@@ -217,7 +217,7 @@
   loc: "anderson, sec. Parameters"
   tema: "anderson en SciPy 1.18.1"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "docstring de SciPy 1.18.1"
     por: "Claude"
   extracto_sha256: "22080edcef9d723eab19ac46c5f04c3fdd22af35056be18af190cad8708ff2f8"
@@ -228,7 +228,7 @@
   loc: "p. 65"
   tema: "Libras y onzas"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "texto local de la guía"
     por: "Claude"
   extracto_sha256: "0667ed8d6782b4b652cb71c641d449d1c9b1844446a69ca08e8109b7f87e274b"
@@ -239,7 +239,7 @@
   loc: "ks.test, sec. Details"
   tema: "Redondeo y KS"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "938c5dc2b407b2e0cb87bf410d5dcfcb16fb3f88909604a9cde377d37b7473c8"
@@ -250,7 +250,7 @@
   loc: "shapiro.test, sec. Arguments"
   tema: "Límites de shapiro.test"
   leido:
-    fecha: "2026-12-28"
+    fecha: "2026-12-27"
     medio: "ayuda de R 4.6.2"
     por: "Claude"
   extracto_sha256: "ed4e20bd500f9b4ceb0f4079afa61fedfc44371d8cedd47fc346d0c8f54483cf"

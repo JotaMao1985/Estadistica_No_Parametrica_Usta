@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3448,6 +3607,35 @@ De los nacidos vivos, el \`{python} texto\` % se registró
 como masculino.`,
         };
 
+        const COD_MIN = {
+            r: `---
+title: "Mi primer informe"
+format:
+  html:
+    embed-resources: true
+---
+
+\`\`\`{r}
+pesos <- c(2.9, 3.1, 3.4, 3.8)   # kilogramos, ilustrativos
+\`\`\`
+
+El peso medio fue de \`r mean(pesos)\` kg.`,
+            python: `---
+title: "Mi primer informe"
+format:
+  html:
+    embed-resources: true
+jupyter: python3
+---
+
+\`\`\`{python}
+pesos = [2.9, 3.1, 3.4, 3.8]     # kilogramos, ilustrativos
+media = f"{sum(pesos) / len(pesos):.1f}"
+\`\`\`
+
+El peso medio fue de \`{python} media\` kg.`,
+        };
+
         const COD_PEGADA = {
             r: `pct <- function(archivo) {                      # % de cesáreas por régimen
   d <- read.csv(archivo)
@@ -3485,6 +3673,23 @@ print(f"Calculado con 25 departamentos: {ahora['contributivo']:.1f} %")
 #> En el contributivo nació por cesárea el 56,7 %.
 #> Calculado con el país: 56.7 %
 #> Calculado con 25 departamentos: 56.8 %`,
+        };
+
+        const COD_SEMILLA_MIN = {
+            r: `set.seed(2027)                     # fija el punto de partida
+cat(sprintf("%.4f", runif(3)), "\\n")   # tres números al azar entre 0 y 1
+set.seed(2027)                     # el mismo punto de partida
+cat(sprintf("%.4f", runif(3)), "\\n")
+#> 0.1749 0.3995 0.2439
+#> 0.1749 0.3995 0.2439`,
+            python: `import numpy as np
+
+g = np.random.default_rng(2027)                  # fija el punto de partida
+print(*[f"{v:.4f}" for v in g.random(3)])        # tres números al azar entre 0 y 1
+g = np.random.default_rng(2027)                  # el mismo punto de partida
+print(*[f"{v:.4f}" for v in g.random(3)])
+#> 0.0080 0.3859 0.0825
+#> 0.0080 0.3859 0.0825`,
         };
 
         const COD_SEMILLAS = {
@@ -3576,6 +3781,35 @@ print("primera semilla que «da»:", np.argmax(p < 0.05) + 1, "| primera que «n
 #> primera semilla que «da»: 2 | primera que «no da»: 1`,
         };
 
+        const COD_IC = {
+            r: `a <- c(13, 16, 25, 26, 27, 28, 30, 32, 33, 38)
+b <- c(20, 24, 27, 32, 33, 40, 40, 42, 44, 46)
+grupos <- combn(20, 10)
+p <- function(d) {                        # permutación exacta tras restar d a B
+  z <- c(a, b - d); s <- colSums(matrix(z[grupos], 10))
+  mean(abs(2 * s - sum(z)) >= abs(2 * sum(z[1:10]) - sum(z)) - 1e-9)
+}
+d <- c(seq(-0.5, 0.5, 0.05), seq(15, 16.5, 0.05))   # solo cerca de los dos extremos
+no_rechazados <- d[sapply(d, p) > 0.05]
+cat("IC 95 %:", min(no_rechazados), "a", max(no_rechazados), "\\n")
+#> IC 95 %: 0.2 a 15.8`,
+            python: `from itertools import combinations
+import numpy as np
+
+a = np.array([13, 16, 25, 26, 27, 28, 30, 32, 33, 38.])
+b = np.array([20, 24, 27, 32, 33, 40, 40, 42, 44, 46.])
+grupos = np.array(list(combinations(range(20), 10)))
+
+def p(d):                                 # permutación exacta tras restar d a B
+    z = np.r_[a, b - d]; s = z[grupos].sum(1)
+    return np.mean(np.abs(2 * s - z.sum()) >= abs(2 * z[:10].sum() - z.sum()) - 1e-9)
+
+d = np.r_[np.arange(-10, 11), np.arange(300, 331)] * 0.05   # solo cerca de los dos extremos
+no_rechazados = [x for x in d if p(x) > 0.05]
+print(f"IC 95 %: {min(no_rechazados):.1f} a {max(no_rechazados):.1f}")
+#> IC 95 %: 0.2 a 15.8`,
+        };
+
         const COD_VERSIONES = {
             r: `Sys.setenv(RENV_PATHS_ROOT = file.path(tempdir(), "cache"))   # no toca la caché suya
 p <- file.path(tempdir(), "proyecto"); dir.create(p)
@@ -3613,7 +3847,7 @@ print("scipy depende de:", [r for r in requires("scipy") if "extra" not in r])
 Sys.setenv(GIT_CONFIG_GLOBAL = "/dev/null", GIT_CONFIG_NOSYSTEM = "1", LC_ALL = "C",
            GIT_AUTHOR_NAME = "Equipo", GIT_AUTHOR_EMAIL = "equipo@ejemplo.test",
            GIT_COMMITTER_NAME = "Equipo", GIT_COMMITTER_EMAIL = "equipo@ejemplo.test")
-p <- tempfile("proyecto"); dir.create(p); setwd(p)
+p <- tempfile("proyecto"); dir.create(p); antes <- setwd(p)   # trabajar en la carpeta de juguete
 git <- function(...) {
   s <- system2("git", shQuote(c(...)), stdout = TRUE)
   if (length(s)) cat(s, sep = "\\n")
@@ -3633,6 +3867,7 @@ git("commit", "--quiet", "-m", "Quita la clave")
 cat("--- log\\n"); git("log", "--format=%s")              # 5. la historia
 cat("--- archivos hoy\\n"); git("ls-files")
 cat("--- y en el commit anterior\\n"); git("show", "HEAD~1:clave.txt")
+setwd(antes)                                             # volver a su carpeta
 #> --- status
 #> ?? clave.txt
 #> ?? plan.md
@@ -3807,6 +4042,34 @@ print(f"mediana (arriba/abajo): p = {p_exacto((z > np.median(z)).astype(float)):
                     texto no aparece en ningún programa. Este capítulo cierra el curso y acompaña el proyecto.
                 </Motivacion>
 
+                <RutaEsencial clase={6} autonomas={7}
+                    llevarse={[
+                        'Las cifras del informe las escribe el programa, y el documento debe compilar en otro computador.',
+                        'Queda por escrito lo que otra persona no puede adivinar: la semilla, las versiones, la historia de la carpeta, el plan y lo que hizo la IA.',
+                        'Un resultado se redacta con su efecto, su incertidumbre y lo que no permite concluir. Y quien lo firma lo sabe explicar.',
+                    ]}
+                    primera="las secciones 1 a 6, sin abrir lo plegado. Prepare antes su computador (recuadro de la sección 1) y haga en su computador los dos ejemplos cortos: el primer .qmd (sección 1) y la carpeta de práctica de git (sección 3)."
+                    minutos="sección 1 (35 minutos), sección 2 (30), sección 3 (35), sección 4 (30), sección 5 (20) y sección 6 (15). Quedan 15 para preguntas. Son 3 horas; las otras 3 son las sustentaciones de los equipos."
+                    despues="el cuestionario, el taller y su proyecto. Los plegables, cuando le toque usar lo que explican."
+                />
+
+                <Cuadernos num="16" />
+
+                <h3>Para entregar el proyecto</h3>
+                <TablaResultados
+                    titulo="Qué es indispensable y qué puede esperar"
+                    columnas={['Tema', 'Indispensable', 'Opcional']}
+                    filas={[
+                        { celdas: ['Informe', 'Un .qmd que compila y escribe sus cifras', 'PDF o Word en lugar de HTML'] },
+                        { celdas: ['Azar y versiones', 'Semilla, y versiones con renv, conda o algo equivalente', 'Docker, exportación completa de conda'] },
+                        { celdas: ['Carpeta', 'Datos sin modificar y git con aportes de cada integrante', 'Caché de Quarto'] },
+                        { celdas: ['Decisiones', 'plan.md antes de calcular y bitacora_ia.md', ''] },
+                        { celdas: ['Entrega', 'Que otro equipo la compile, y la defensa', ''] },
+                        { celdas: ['Límites del informe', 'Máximo 8 páginas, al menos dos clases de métodos y declaración de IA', ''] },
+                    ]}
+                    nota="Las condiciones completas están en la guía del proyecto."
+                />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Escribir un informe en el que las cifras salgan del código.</li>
@@ -3820,7 +4083,8 @@ print(f"mediana (arriba/abajo): p = {p_exacto((z > np.median(z)).astype(float)):
                 <Box type="ok" label="Dos cosas para tener a mano">
                     <a className="underline" href="../proyecto/guia.html">La guía del proyecto</a>, con entregas y criterios,
                     y <a className="underline" href="../proyecto/plantilla.zip" download>la plantilla de la carpeta</a>, con un
-                    informe modelo que ya compila. La entrega 1 es en la semana 8, antes de llegar a este capítulo.
+                    informe modelo que ya compila. La entrega 1 es en la semana 8, antes de llegar a este capítulo:
+                    para escoger y revisar sus datos, lea <a className="underline" href="../proyecto/datos.html">Consiga sus datos</a>.
                 </Box>
 
                 <h3>El camino</h3>
@@ -3833,29 +4097,20 @@ print(f"mediana (arriba/abajo): p = {p_exacto((z > np.median(z)).astype(float)):
                     { title: 'Defensa', desc: 'Explicar lo hecho' },
                 ]} />
 
-                <Box type="info" label="Cómo repartir el tiempo">
-                    El capítulo tiene 6 horas: 3 de clase y 3 de sustentaciones. En clase son 180 minutos:
-                    sección 1 (35), sección 2 (30), sección 3 (35), sección 4 (30), sección 5 (20) y sección 6 (15).
-                    Quedan 15 minutos para preguntas. Como trabajo independiente: lo marcado
-                    «Para la casa», el cuestionario y el proyecto. Las otras 3 horas son las sustentaciones
-                    de los equipos.
-                </Box>
-
-                <Box type="warn" label="Qué se comprobó y dónde">
-                    Las salidas de este capítulo son de una corrida en un computador con macOS, R 4.6.2,
-                    Python 3.12, Quarto 1.10.19, git 2.54, renv 1.2.4 y conda 24.3. Los experimentos se
-                    hicieron en carpetas temporales. En otra versión o en otro sistema algún detalle puede
-                    cambiar: por eso conviene que los repita en el suyo.
-                </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA. El nivel permitido en el informe del proyecto lo fija el docente; la defensa es sin IA." />
-
                 <Box type="info" label="Qué se necesita de antes">
                     Del capítulo 1, los niveles de uso de IA. Del capítulo 2, la permutación y su p-valor de
                     Montecarlo. Del capítulo 3, el bootstrap. Del capítulo 4, los rangos con signo. El resto
                     del curso aparece en la sección 4.
                 </Box>
+
+                <Plegable tipo="programa" titulo="con qué versiones se comprobó este capítulo">
+                    <p>
+                        Las salidas de este capítulo son de una corrida en un computador con macOS, R 4.6.2,
+                        Python 3.12, Quarto 1.10.19, git 2.54, renv 1.2.4 y conda 24.3. Los experimentos se
+                        hicieron en carpetas temporales. En otra versión o en otro sistema algún detalle puede
+                        cambiar: por eso conviene que los repita en el suyo.
+                    </p>
+                </Plegable>
             </>
         );
 
@@ -3866,9 +4121,10 @@ print(f"mediana (arriba/abajo): p = {p_exacto((z > np.median(z)).astype(float)):
             <>
                 <Motivacion icon="fa-laptop-file"
                     gancho="¿Por qué un programa que funcionó ayer en su computador falla hoy en otro?">
-                    Un equipo entrega un cuaderno que «corre perfecto». Quien lo descarga lo compila y
-                    aparece un error: falta un objeto. El objeto existía en la sesión del autor, creado en
-                    la consola una tarde y nunca escrito en el archivo.
+                    <span className="inline-code">Error: objeto 'corte' no encontrado</span>. Es lo primero
+                    que ve quien descarga el informe de un equipo que aseguraba que «corre perfecto». El
+                    objeto existía en la sesión del autor, creado en la consola una tarde y nunca escrito en
+                    el archivo.
                 </Motivacion>
 
                 <h3>Dos palabras que se cruzan</h3>
@@ -3881,39 +4137,20 @@ print(f"mediana (arriba/abajo): p = {p_exacto((z > np.median(z)).astype(float)):
                     conclusión sea cierta: un error escrito en el código se reproduce igual de bien.
                 </p>
 
-                <h3>La cifra la escribe el programa</h3>
+                <h3>La cifra que quedó vieja</h3>
                 <p>
-                    <Termino def="Herramienta que ejecuta el código de un documento de texto y produce un informe en HTML, PDF o Word.">Quarto</Termino> lee
-                    un archivo <span className="inline-code">.qmd</span>, ejecuta sus bloques y arma el
-                    informe. Con código de R usa un motor llamado knitr; con Python, uno llamado
-                    Jupyter <Cita k="quarto2026" loc="Execution Options, motor" />. Estos dos archivos
-                    mínimos se compilaron y ambos dieron 51,3 %:
-                </p>
-                <CodeTabs titulo="Un .qmd mínimo con una cifra en línea" bloques={QMD_MINIMO}
-                    nota="Las rutas, como datos/sexo_2024.csv, se buscan desde la carpeta donde está el .qmd." />
-                <p>
-                    <Termino def="Ejecutar el documento de principio a fin y producir el informe.">Compilar</Termino> se
-                    puede hacer de dos maneras. En RStudio, con el botón <strong>Render</strong>. O en una terminal, la
-                    ventana donde se escriben órdenes (en RStudio es la pestaña <em>Terminal</em>), situada en la carpeta
-                    del proyecto: <span className="inline-code">quarto render archivo.qmd</span>. Si responde
-                    «command not found», Quarto no está en la ruta del sistema: use el botón o instálelo desde quarto.org.
-                </p>
-                <p>
-                    La parte importante es la última frase. {'`r ...`'} y {'`{python} ...`'} son <Termino def="Código dentro de una frase: al compilar, se reemplaza por su resultado.">código en línea</Termino> <Cita k="quarto2026" loc="Inline Code" />:
-                    nadie teclea el 51,3. La opción <span className="inline-code">embed-resources</span> mete
-                    estilos e imágenes dentro del HTML, que así viaja en un solo
-                    archivo <Cita k="quarto2026" loc="HTML Basics, Self Contained" />. Al compilar aquí, sin
-                    esa opción aparecieron el HTML y una carpeta al lado; con ella, solo el HTML, de unos
-                    1 160 KB.
-                </p>
-                <p>
-                    Compare con una cifra tecleada. El equipo había calculado el porcentaje de cesáreas del
+                    Un equipo había calculado el porcentaje de cesáreas del
                     régimen contributivo en todo el país y lo escribió a mano. Después decidió usar solo los
                     25 departamentos con casos suficientes en los tres regímenes. El programa se actualizó;
                     la frase, no. Datos: <Cita k="dane2024" loc="microdatos, agregados propios" />. Fuente:
                     Departamento Administrativo Nacional de Estadística: www.dane.gov.co.
                 </p>
-                <CodeTabs titulo="Una cifra pegada que queda vieja" bloques={COD_PEGADA} />
+                <p>
+                    Sin el programa, el caso cabe en dos renglones: en el texto dice 56,7 y el cálculo de
+                    hoy da 56,8. Quien lee solo ve el texto. El programa siguiente hace las dos cuentas:
+                </p>
+                <CodeTabs titulo="Una cifra pegada que queda vieja" bloques={COD_PEGADA}
+                    nota="El signo # abre un comentario. Las salidas van tras #>, con punto decimal." />
                 <p>
                     Una décima parece poco. Basta para que quien revisa no pueda saber cuál de las dos
                     frases describe el análisis. Conectar cada afirmación con el resultado que la
@@ -3921,77 +4158,92 @@ print(f"mediana (arriba/abajo): p = {p_exacto((z > np.median(z)).astype(float)):
                     que evitar los pasos manuales <Cita k="sandve2013" loc="reglas 2 y 9" />.
                 </p>
 
+                <Box type="info" label="Prepare su computador, antes de clase">
+                    <ul style={{ marginBottom: 0 }}>
+                        <li><strong>Quarto</strong> viene con RStudio. Se comprueba compilando el primer ejemplo, abajo. Para Python hace falta además el paquete jupyter.</li>
+                        <li><strong>La terminal</strong> es la ventana donde se escriben órdenes. Para abrirla en una carpeta, en RStudio: panel <em>Files</em>, entre a la carpeta, y en <em>More</em> escoja <em>Open New Terminal Here</em>.</li>
+                        <li><strong>git</strong>: escriba en la terminal <span className="inline-code">git --version</span>. Si no responde con un número, instálelo desde git-scm.com.</li>
+                        <li><strong>Un archivo nuevo</strong> como <span className="inline-code">plan.md</span>: en RStudio, <em>File</em>, <em>New File</em>, <em>Text File</em>, y guárdelo con ese nombre en la carpeta.</li>
+                    </ul>
+                </Box>
+
+                <h3>La cifra la escribe el programa</h3>
+                <p>
+                    El remedio es no teclear cifras. <Termino def="Herramienta que ejecuta el código de un documento de texto y produce un informe en HTML, PDF o Word.">Quarto</Termino> lee
+                    un archivo <span className="inline-code">.qmd</span> (texto con bloques de código),
+                    ejecuta los bloques y arma el informe. Sígalo con este, que no necesita ningún archivo de datos:
+                </p>
+                <ol>
+                    <li>En RStudio, cree un archivo nuevo, copie el texto de abajo y guárdelo como <span className="inline-code">prueba.qmd</span>.</li>
+                    <li>Antes de compilar, calcule a mano la media de 2,9; 3,1; 3,4 y 3,8.</li>
+                    <li>Pulse <strong>Render</strong>. La frase final debe decir 3.3 kg.</li>
+                    <li>Cambie 3,8 por 4,2, sin tocar la frase, y compile otra vez: dirá 3.4 kg.</li>
+                </ol>
+                <CodeTabs titulo="Su primer .qmd" bloques={COD_MIN}
+                    nota="Las tres comillas invertidas abren y cierran un bloque de código. Las líneas entre --- son el encabezado." />
+                <p>
+                    La última frase es lo nuevo. {'`r ...`'} y {'`{python} ...`'} son <Termino def="Código dentro de una frase: al compilar, se reemplaza por su resultado.">código en línea</Termino> <Cita k="quarto2026" loc="Inline Code" />:
+                    nadie teclea el 3.3. Con datos de verdad es igual, solo que el bloque lee un archivo.
+                    Estos dos se compilaron y ambos dieron 51,3 %:
+                </p>
+                <CodeTabs titulo="Un .qmd mínimo con una cifra en línea" bloques={QMD_MINIMO}
+                    nota="Las rutas, como datos/sexo_2024.csv, se buscan desde la carpeta donde está el .qmd." />
+                <Ejercicio tipo="R2">
+                    <MCQ
+                        pregunta="En prueba.qmd usted añade a mano la frase «El mayor peso fue 3,8 kg», cambia el 3,8 del bloque por 4,2 y compila. ¿Qué muestra el documento?"
+                        opciones={[
+                            { texto: 'La media nueva y el máximo nuevo', correcta: false, justificacion: 'La frase tecleada es texto: nadie la recalcula.' },
+                            { texto: 'La media nueva y el máximo viejo', correcta: true, justificacion: 'La media sale del código en línea; el máximo se tecleó y se quedó.' },
+                            { texto: 'La media vieja y el máximo viejo', correcta: false, justificacion: 'El código en línea se calcula de nuevo en cada compilación.' },
+                            { texto: 'Un error por la frase desactualizada', correcta: false, justificacion: 'Quarto no revisa lo que usted escribió como texto: compila sin avisar.' },
+                        ]}
+                    />
+                </Ejercicio>
+
+                <p>
+                    <Termino def="Ejecutar el documento de principio a fin y producir el informe.">Compilar</Termino> se
+                    puede hacer con el botón <strong>Render</strong> de RStudio o, en una terminal situada en
+                    la carpeta del archivo, con <span className="inline-code">quarto render archivo.qmd</span>.
+                </p>
+                <Plegable tipo="programa" titulo="instalar, compilar desde la terminal y qué hace embed-resources">
+                    <p>
+                        La terminal es la ventana donde se escriben órdenes (en RStudio es la
+                        pestaña <em>Terminal</em>). Si responde «command not found», Quarto no está en la ruta
+                        del sistema: use el botón o instálelo desde quarto.org. Con código de R usa un motor
+                        llamado knitr; con Python, uno llamado
+                        Jupyter <Cita k="quarto2026" loc="Execution Options, motor" />.
+                    </p>
+                    <p>
+                        La opción <span className="inline-code">embed-resources</span> mete
+                        estilos e imágenes dentro del HTML, que así viaja en un solo
+                        archivo <Cita k="quarto2026" loc="HTML Basics, Self Contained" />. Al compilar aquí, sin
+                        esa opción aparecieron el HTML y una carpeta al lado; con ella, solo el HTML, de unos
+                        1 160 KB.
+                    </p>
+                </Plegable>
+
                 <h3>El objeto fantasma</h3>
                 <p>
                     En la consola, o en un cuaderno, lo que se ejecutó queda en memoria aunque la línea se
                     borre o las celdas se corran en otro orden. Ese <Termino def="Objetos y ajustes que siguen en memoria y que el archivo ya no explica.">estado oculto</Termino> confunde
                     el análisis <Cita k="rule2019" loc="introducción" />. Aquí el objeto
                     <span className="inline-code"> corte</span> existe en la sesión, pero no está escrito en
-                    el documento:
+                    el documento. La sesión es la memoria de R mientras está abierto; el documento es el
+                    archivo guardado:
                 </p>
                 <CodeBlock title="Falla al compilar" lang="shell" code={`# En la sesión, donde alguien definió corte antes:
 Rscript -e 'corte <- 3.2; pesos <- c(2.9, 3.1, 3.4, 3.8); sum(pesos < corte)'
 #> [1] 2
+# Rscript -e ejecuta en la terminal la línea entre comillas
 # En f.qmd solo están pesos y sum(pesos < corte):
 quarto render f.qmd
 #> Error:
 #> ! objeto 'corte' no encontrado`} />
                 <p>
-                    El error es una buena noticia: apareció. Con knitr, cada compilación de esta prueba usó
-                    un proceso nuevo de R (dos números de proceso distintos). Con Python hay un matiz.
-                    Cuando se compila desde una terminal, Quarto deja vivo el <Termino def="El proceso de Python que ejecuta las celdas y conserva en memoria lo que se ha corrido.">kernel</Termino> de
-                    Jupyter para que la siguiente compilación sea rápida; por defecto, 300 segundos. Según la documentación, no lo
-                    hace al compilar sin terminal ni en la compilación por lotes de un proyecto, ni por defecto en
-                    Windows <Cita k="quarto2026" loc="Python, Kernel Daemon" />. Al probarlo aquí, un proyecto de cuatro
-                    archivos usó procesos nuevos, pero uno de dos o tres conservó el anterior. El experimento:
-                    se compila un documento que pide imprimir con dos decimales, se borra esa línea y se
-                    vuelve a compilar.
+                    El error es una buena noticia: apareció. Peor es cuando no aparece y la cifra sale de
+                    algo que ya no está escrito. Sígalo a mano con tres celdas de un cuaderno (un programa
+                    por trozos que se corren uno a uno):
                 </p>
-                <CodeBlock title="Antes y después de borrar" lang="shell" code={`# k.qmd imprime el número del proceso y los valores 1/3 y 2/3
-quarto render k.qmd                        # con np.set_printoptions(precision=2)
-#>     46166 [0.33 0.67]
-quarto render k.qmd                        # la línea ya se borró
-#>     46166 [0.33 0.67]
-quarto render k.qmd --no-execute-daemon    # con la línea
-#>     46299 [0.33 0.67]
-quarto render k.qmd --no-execute-daemon    # la línea ya se borró
-#>     46355 [0.33333333 0.66666667]`} />
-                <p>
-                    En el primer par el número del proceso se repite y el ajuste borrado sigue actuando: el
-                    informe dice algo que su código ya no dice. Con
-                    <span className="inline-code"> --no-execute-daemon</span> el proceso es nuevo. En esta prueba las variables no pasaron de una compilación a la otra, pero el ajuste de
-                    NumPy sí. Si entrega un cuaderno <span className="inline-code">.ipynb</span>, compile con <span className="inline-code">--execute</span>:
-                    sin esa opción Quarto muestra las salidas guardadas y no corre nada. Antes de entregar, reinicie y corra todo <Cita k="rule2019" loc="regla 7" />.
-                </p>
-
-                <Ejercicio tipo="R2">
-                    <MCQ
-                        pregunta="La caché guarda el resultado de un bloque para no repetirlo. Un bloque con caché lee un archivo de datos; usted cambia el archivo y no el código. ¿Qué cree que muestra la siguiente compilación?"
-                        opciones={[
-                            { texto: 'La cifra que se había calculado con el archivo anterior', correcta: true, justificacion: 'La caché mira el código del bloque; el archivo pudo cambiar sin que ella lo note.' },
-                            { texto: 'La cifra nueva, ya que el archivo se vuelve a leer al compilar', correcta: false, justificacion: 'El bloque no se vuelve a ejecutar, así que no lee nada.' },
-                            { texto: 'Un error que avisa que el dato ya no es el mismo', correcta: false, justificacion: 'No hay aviso: la compilación termina bien y con la cifra vieja.' },
-                            { texto: 'Una celda vacía hasta que se borre la carpeta', correcta: false, justificacion: 'Se muestra el resultado guardado, no un vacío.' },
-                        ]}
-                    />
-                </Ejercicio>
-
-                <Box type="warn" label="La caché también recuerda">
-                    <p>
-                        Con <span className="inline-code">cache: true</span>, Quarto guarda resultados para no
-                        repetir cálculos. La caché se invalida cuando cambia el código del bloque, no cuando
-                        cambia un archivo que ese bloque lee <Cita k="quarto2026" loc="Code Execution, cache" />. En R tampoco se
-                        entera de que cambió otro bloque en caché del que depende, salvo que se declare
-                        con <span className="inline-code">dependson</span>.
-                    </p>
-                    <CodeBlock title="Cifra vieja en caché" lang="shell" code={`# c.qmd lee x.csv (2, 4, 9) y escribe su media
-#> Media: 5
-# se cambia el 9 por 90 en x.csv y se compila otra vez
-#> Media: 5
-quarto render c.qmd --cache-refresh
-#> Media: 32`} />
-                </Box>
-
                 <TablaTraza
                     titulo="R1 · Tres celdas, cuatro ejecuciones"
                     enunciado="Un cuaderno tiene tres celdas. En la sesión se corrieron en el orden 1, 3, 2 y 3. Complete la suma de datos y el valor de total después de cada ejecución."
@@ -4031,6 +4283,78 @@ total = datos.sum(); datos = datos * 2`,
                     </p>}>
                     <p>Calcule total tras «reiniciar y correr todo» antes de abrir la solución.</p>
                 </Reto>
+                <Box type="ok" label="Lo indispensable">
+                    <p>
+                        Antes de entregar, reinicie y corra todo <Cita k="rule2019" loc="regla 7" />, o compile
+                        el <span className="inline-code">.qmd</span>. Con Python desde una terminal, además, el
+                        proceso puede quedar vivo entre dos compilaciones y conservar un ajuste que usted ya
+                        borró: <span className="inline-code">--no-execute-daemon</span> abre uno nuevo.
+                    </p>
+                </Box>
+
+                <Plegable tipo="programa" titulo="el proceso de Python que queda vivo y los cuadernos .ipynb">
+                <p>
+                        Con knitr, cada compilación de esta prueba usó
+                        un proceso nuevo de R (dos números de proceso distintos). Con Python hay un matiz.
+                    Cuando se compila desde una terminal, Quarto deja vivo el <Termino def="El proceso de Python que ejecuta las celdas y conserva en memoria lo que se ha corrido.">kernel</Termino> de
+                    Jupyter para que la siguiente compilación sea rápida; por defecto, 300 segundos. Según la documentación, no lo
+                    hace al compilar sin terminal ni en la compilación por lotes de un proyecto, ni por defecto en
+                    Windows <Cita k="quarto2026" loc="Python, Kernel Daemon" />. Al probarlo aquí, un proyecto de cuatro
+                    archivos usó procesos nuevos, pero uno de dos o tres conservó el anterior. El experimento:
+                    se compila un documento que pide imprimir con dos decimales, se borra esa línea y se
+                    vuelve a compilar.
+                </p>
+                <CodeBlock title="Antes y después de borrar" lang="shell" code={`# k.qmd imprime el número del proceso y los valores 1/3 y 2/3
+quarto render k.qmd                        # con np.set_printoptions(precision=2)
+#>     46166 [0.33 0.67]
+quarto render k.qmd                        # la línea ya se borró
+#>     46166 [0.33 0.67]
+quarto render k.qmd --no-execute-daemon    # con la línea
+#>     46299 [0.33 0.67]
+quarto render k.qmd --no-execute-daemon    # la línea ya se borró
+#>     46355 [0.33333333 0.66666667]`} />
+                <p>
+                    En el primer par el número del proceso se repite y el ajuste borrado sigue actuando: el
+                    informe dice algo que su código ya no dice. Con
+                    <span className="inline-code"> --no-execute-daemon</span> el proceso es nuevo. En esta prueba las variables no pasaron de una compilación a la otra, pero el ajuste de
+                    NumPy sí. Si entrega un cuaderno <span className="inline-code">.ipynb</span>, compile con <span className="inline-code">--execute</span>:
+                    sin esa opción Quarto muestra las salidas guardadas y no corre nada.
+                </p>
+                </Plegable>
+
+                <Plegable tipo="programa" titulo="la caché de Quarto, que es opcional">
+                    <p>
+                        La caché no hace falta para el proyecto. Si un cálculo tarda y la activa, pruebe
+                        primero qué espera de ella:
+                    </p>
+                <Ejercicio tipo="R2">
+                    <MCQ
+                        pregunta="La caché guarda el resultado de un bloque para no repetirlo. Un bloque con caché lee un archivo de datos; usted cambia el archivo y no el código. ¿Qué cree que muestra la siguiente compilación?"
+                        opciones={[
+                            { texto: 'La cifra que se había calculado con el archivo anterior', correcta: true, justificacion: 'La caché mira el código del bloque; el archivo pudo cambiar sin que ella lo note.' },
+                            { texto: 'La cifra nueva, ya que el archivo se vuelve a leer al compilar', correcta: false, justificacion: 'El bloque no se vuelve a ejecutar, así que no lee nada.' },
+                            { texto: 'Un error que avisa que el dato ya no es el mismo', correcta: false, justificacion: 'No hay aviso: la compilación termina bien y con la cifra vieja.' },
+                            { texto: 'Una celda vacía hasta que se borre la carpeta', correcta: false, justificacion: 'Se muestra el resultado guardado, no un vacío.' },
+                        ]}
+                    />
+                </Ejercicio>
+
+                <Box type="warn" label="La caché también recuerda">
+                    <p>
+                        Con <span className="inline-code">cache: true</span>, Quarto guarda resultados para no
+                        repetir cálculos. La caché se invalida cuando cambia el código del bloque, no cuando
+                        cambia un archivo que ese bloque lee <Cita k="quarto2026" loc="Code Execution, cache" />. En R tampoco se
+                        entera de que cambió otro bloque en caché del que depende, salvo que se declare
+                        con <span className="inline-code">dependson</span>.
+                    </p>
+                    <CodeBlock title="Cifra vieja en caché" lang="shell" code={`# c.qmd lee x.csv (2, 4, 9) y escribe su media
+#> Media: 5
+# se cambia el 9 por 90 en x.csv y se compila otra vez
+#> Media: 5
+quarto render c.qmd --cache-refresh
+#> Media: 32`} />
+                </Box>
+                </Plegable>
             </>
         );
 
@@ -4056,14 +4380,21 @@ total = datos.sum(); datos = datos * 2`,
             <>
                 <Motivacion icon="fa-dice"
                     gancho="Si cambia la semilla y cambia la conclusión, ¿cuál informa?">
-                    Una analista obtiene p = 0,052 con una prueba de permutación. Cambia la semilla y
-                    aparece 0,047. No ha tocado los datos. La tentación de quedarse con la segunda es
-                    grande, y casi nadie lo notaría.
+                    Veinte datos, una prueba de permutación y la semilla 2027: el programa de R da
+                    p = 0,047 y el de Python, p = 0,052. Los datos son los mismos. A un lado de 0,05 y al
+                    otro, la tentación de quedarse con el primero es grande, y casi nadie lo notaría.
                 </Motivacion>
 
                 <h3>La misma semilla no es el mismo azar</h3>
                 <p>
-                    Una <Termino def="Número que fija el punto de partida de un generador de números aleatorios: con la misma semilla, el mismo generador y las mismas llamadas salen los mismos números.">semilla</Termino> solo
+                    Imagine que el generador tiene ya escrita su lista de números: 0,17; 0,40; 0,24… y los
+                    reparte en ese orden a quien se los pida. La <Termino def="Número que fija el punto de partida de un generador de números aleatorios: con la misma semilla, el mismo generador y las mismas llamadas salen los mismos números.">semilla</Termino> escoge
+                    la lista. Sin ella, cada corrida usa otra. Con ella, se repite:
+                </p>
+                <CodeTabs titulo="Lo indispensable: fijar la semilla antes de sortear" bloques={COD_SEMILLA_MIN}
+                    nota="runif(3) en R y random(3) en NumPy piden tres números entre 0 y 1. R y Python no comparten lista: cada uno repite la suya." />
+                <p>
+                    Pero la semilla solo
                     fija los números si no cambian el generador, la función que los usa y el orden de las
                     llamadas. Regístrela junto al resultado <Cita k="sandve2013" loc="regla 6" />.
                 </p>
@@ -4079,6 +4410,7 @@ total = datos.sum(); datos = datos * 2`,
                     />
                 </Ejercicio>
 
+                <Plegable tipo="programa" titulo="muestreo antiguo, dos interfaces de NumPy y el orden de las llamadas">
                 <CodeTabs titulo="Una semilla, varias respuestas" bloques={COD_SEMILLAS}
                     nota="R avisa al usar el muestreo antiguo. Las dos pestañas usan la semilla 2027." />
                 <p>
@@ -4092,23 +4424,15 @@ total = datos.sum(); datos = datos * 2`,
                     salida muestra además que el número pertenece al turno, no al nombre de la
                     variable: quien llama primero se lleva el primero.
                 </p>
+                </Plegable>
 
                 <h3>Cuánto depende de la semilla</h3>
                 <p>
                     Dos grupos ilustrativos de 10 casos, con medias que difieren en 8 unidades. Aquí se
-                    pueden enumerar los 184 756 repartos, así que hay un p exacto: 0,0486, bilateral. El
-                    programa lo compara con mil pruebas de Montecarlo de 999 réplicas, una por semilla,
-                    con p = (b + 1)/(M + 1), como en el capítulo 2.
+                    pueden enumerar los 184 756 repartos, así que hay un p exacto: 0,0486, bilateral. Se
+                    compara con mil pruebas de Montecarlo (sorteando M repartos en vez de todos) de 999 réplicas, una por semilla,
+                    con p = (b + 1)/(M + 1), como en el capítulo 2. Primero haga tres a mano.
                 </p>
-                <CodeTabs titulo="Mil semillas sobre los mismos datos" bloques={COD_MC} />
-                <p>
-                    Cerca de la mitad de las semillas dan p &lt; 0,05 y la otra mitad no. La semilla 1 dice
-                    que no y la 2 dice que sí. Buscar la semilla que conviene es escoger el resultado. La
-                    salida honesta es, en este orden: el p exacto si se puede calcular; si no, muchas más
-                    réplicas; y en cualquier caso el tamaño del efecto con su incertidumbre, porque un p de
-                    0,047 y uno de 0,052 dicen casi lo mismo de los datos.
-                </p>
-
                 <TablaTraza
                     titulo="R1 · De los conteos al p"
                     enunciado="b es el número de repartos al azar al menos tan extremos como el observado, de los M que se sortearon. Complete p = (b + 1)/(M + 1) con cuatro decimales y punto decimal."
@@ -4163,6 +4487,19 @@ total = datos.sum(); datos = datos * 2`,
                     <p>Anote su respuesta antes de abrir la solución.</p>
                 </Reto>
 
+                <p>
+                    El programa hace esa cuenta para las mil semillas, sin modelo:
+                </p>
+                <CodeTabs titulo="Mil semillas sobre los mismos datos" bloques={COD_MC}
+                    nota="combn y combinations listan todos los repartos; pbinom y binom.cdf dan la binomial. R y Python sortean con generadores distintos, así que sus p de Montecarlo difieren." />
+                <p>
+                    En las dos pestañas, cerca de la mitad de las semillas da p &lt; 0,05 y la otra mitad no. La semilla 1 dice
+                    que no y la 2 dice que sí. Buscar la semilla que conviene es escoger el resultado. La
+                    salida honesta es, en este orden: el p exacto si se puede calcular; si no, muchas más
+                    réplicas; y en cualquier caso el tamaño del efecto con su incertidumbre, porque un p de
+                    0,047 y uno de 0,052 dicen casi lo mismo de los datos.
+                </p>
+
                 <Ejercicio tipo="R7">
                     <Reto titulo="R7 · Qué escribir"
                         solucion={<p>
@@ -4173,38 +4510,65 @@ total = datos.sum(); datos = datos * 2`,
                         </p>}>
                         <p>
                             En R, la semilla 2027 da 0,047; en Python, 0,052. El p exacto es 0,0486. La diferencia de
-                            medias, B menos A, es 8, y los desplazamientos que esa prueba no rechaza al 5 % van de 0,2 a 15,8.
+                            medias, B menos A, es 8. Su intervalo del 95 % va de 0,2 a 15,8: son las cantidades que,
+                            restadas a todos los datos de B, dejan un p de la permutación de al menos 0,05.
                             Escriba
                             las dos frases del informe y diga qué no escribiría.
                         </p>
                     </Reto>
                 </Ejercicio>
+                <Plegable tipo="programa" titulo="de dónde sale el intervalo de 0,2 a 15,8">
+                    <p>Se prueban muchos desplazamientos y se conservan los que no se rechazan:</p>
+                    <CodeTabs titulo="Intervalo por inversión de la permutación" bloques={COD_IC}
+                        nota="La rejilla avanza de 0,05 en 0,05. d es la cantidad que se resta a los datos de B." />
+                </Plegable>
 
                 <h3>Las versiones</h3>
                 <p>
-                    La semilla no sirve de mucho si otra persona instala otras versiones. Registrarlas es
+                    La semilla no sirve de mucho si otra persona instala otras versiones, o no instala algo.
+                    Quien descarga su carpeta en un computador sin uno de sus paquetes ve esto:
+                </p>
+                <CodeBlock title="Falta un paquete" lang="shell" code={`# en R, con un programa que dice library(coin)
+#> Error in library(coin) : there is no package called 'coin'
+# en Python, con import scikit_posthocs donde no está instalado
+#> ModuleNotFoundError: No module named 'scikit_posthocs'`} />
+                <p>
+                    Y si instala «lo último», puede obtener otra cifra o un error nuevo. Por eso registrarlas es
                     otra regla básica <Cita k="sandve2013" loc="regla 3" />. En R, <Termino def="Paquete de R que da a cada proyecto su propia biblioteca de paquetes y un archivo con las versiones.">renv</Termino> las
                     escribe en <span className="inline-code">renv.lock</span>: la versión de R, los repositorios y un
                     registro por cada paquete que usa el proyecto <Cita k="renv2025" loc="Infrastructure" />.
                 </p>
+                <CodeBlock title="En su proyecto, con R" lang="r" code={`install.packages("renv")   # una vez en su computador
+renv::init()        # una vez por proyecto, al empezar
+renv::snapshot()    # cada vez que agregue un paquete
+renv::restore()     # quien descarga la carpeta: instala esas versiones`} />
+                <p>
+                    Un límite que conviene saber: renv registra la versión de R pero no la
+                    instala, y no cubre todo lo que hace falta para reproducir <Cita k="renv2025" loc="Caveats" />.
+                </p>
+                <h3>Lo mismo en Python</h3>
+                <p>
+                    En Python, un <Termino def="Una instalación de Python con sus propios paquetes, separada de la del resto del computador.">entorno virtual</Termino> no se copia de un computador a otro ni se guarda en git:
+                    se vuelve a crear a partir de una lista <Cita k="python2026venv" loc="introducción" />. Con
+                    conda la lista es <span className="inline-code">environment.yml</span>. Escriba a mano en
+                    ella lo que instaló con pip y pruébela en una máquina limpia.
+                </p>
+                <CodeBlock title="En su proyecto, con conda" lang="shell" code={`conda env export --from-history > environment.yml    # y agregue a mano lo instalado con pip
+conda env create -f environment.yml                  # quien descarga la carpeta`} />
+
+                <Plegable tipo="programa" titulo="qué anota renv y qué es una dependencia">
                 <CodeTabs titulo="Qué versiones quedan anotadas" bloques={COD_VERSIONES}
                     nota="En R, renv::snapshot en una carpeta temporal; en Python, una consulta de lo instalado." />
                 <p>
                     El proyecto solo pide <span className="inline-code">coin</span> y renv anota 15 paquetes:
-                    los demás son <Termino def="Paquetes que otro paquete necesita para funcionar. No es la dependencia estadística entre casos.">dependencias</Termino> suyas. Lo que renv no hace: registra la versión de R pero no la
-                    instala, y no cubre todo lo que hace falta para reproducir <Cita k="renv2025" loc="Caveats" />.
-                    También advierte que mantener estable la máquina es un problema aparte, para el que
-                    nombra Docker como una opción <Cita k="renv2025" loc="Caveats" />. </p>
-                <CodeBlock title="En su proyecto, con R" lang="r" code={`renv::init()        # una vez, al empezar
-renv::snapshot()    # cada vez que agregue un paquete
-renv::restore()     # quien descarga la carpeta: instala esas versiones`} />
-                <h3>Para la casa: lo mismo en Python</h3>
-                <p>
-                    En Python, un <Termino def="Una instalación de Python con sus propios paquetes, separada de la del resto del computador.">entorno virtual</Termino> no se copia de un computador a otro ni se guarda en git:
-                    se vuelve a crear a partir de una lista <Cita k="python2026venv" loc="introducción" />. Con
-                    conda la lista es <span className="inline-code">environment.yml</span>, y la forma de
-                    exportarla cambia lo que guarda:
+                    los demás son <Termino def="Paquetes que otro paquete necesita para funcionar. No es la dependencia estadística entre casos.">dependencias</Termino> suyas.
                 </p>
+                <p>
+                    La documentación advierte que mantener estable la máquina es un problema aparte, y para eso
+                    nombra Docker como una opción <Cita k="renv2025" loc="Caveats" />.
+                </p>
+                </Plegable>
+                <Plegable tipo="programa" titulo="las dos exportaciones de conda y por qué ninguna basta sola">
                 <CodeBlock title="conda" lang="shell" code={`conda env export -n no-parametrica --from-history
 #> dependencies:
 #>   - numpy[version='>=2.0']
@@ -4228,8 +4592,7 @@ conda env export -n no-parametrica
                     para una plataforma. Ninguna de las dos basta sola: conviene guardar la corta para
                     recrear y la completa como registro, y probar la corta en una máquina limpia.
                 </p>
-                <CodeBlock title="En su proyecto, con conda" lang="shell" code={`conda env export --from-history > environment.yml    # y agregue a mano lo instalado con pip
-conda env create -f environment.yml                  # quien descarga la carpeta`} />
+                </Plegable>
             </>
         );
 
@@ -4247,6 +4610,15 @@ conda env create -f environment.yml                  # quien descarga la carpeta
 
                 <h3>Una carpeta que se explica sola</h3>
                 <p>
+                    Sin un sistema, la carpeta termina así:
+                </p>
+                <CodeBlock title="Tres finales" lang="text" code={`informe_final.qmd
+informe_final2.qmd
+informe_final_ahora_si.qmd
+datos (copia).csv`} />
+                <p>
+                    Nadie sabe cuál produjo la figura entregada ni qué cambió entre uno y otro. Se arregla con
+                    dos cosas: un lugar fijo para cada archivo y una historia de los cambios.
                     Cada proyecto va en su propia carpeta; los datos originales se conservan sin
                     modificar; los datos, los resultados y el código van aparte <Cita k="wilson2017" loc="recomendaciones 1a y 4a a 4d" />.
                     Una forma concreta:
@@ -4287,7 +4659,26 @@ quarto render codigo/informe.qmd
                     cinco órdenes: <span className="inline-code">init</span>, <span className="inline-code">status</span>,
                     <span className="inline-code"> add</span>, <span className="inline-code">commit</span> y
                     <span className="inline-code"> log</span>. Con <Termino def="Una carpeta junto con toda su historia de git.">repositorio</Termino> se
-                    nombra la carpeta con su historia. La primera vez, en su computador:
+                    nombra la carpeta con su historia. Practique primero en una carpeta vacía llamada
+                    <span className="inline-code"> practica</span>, con una terminal abierta en ella:
+                </p>
+                <CodeBlock title="Para seguir: cinco órdenes en una carpeta de práctica" lang="shell" code={`git init -b main                        # empieza la historia; main es el nombre de su línea principal
+# cree el archivo plan.md con una línea y guárdelo
+git status --short
+#> ?? plan.md                           (?? = git todavía no lo sigue)
+git add plan.md                         # escoger
+git commit -m "Plan antes de calcular"  # guardar la foto
+# agregue otra línea a plan.md y guárdelo
+git status --short
+#>  M plan.md                           (M = modificado)
+git add plan.md
+git commit -m "Agrega la prueba"
+git log --format=%s                     # leer la historia
+#> Agrega la prueba
+#> Plan antes de calcular`} />
+                <p>
+                    La primera vez en un computador, git pide que usted se identifique. Después, en la carpeta de
+                    su proyecto:
                 </p>
                 <CodeBlock title="Para empezar con git" lang="shell" code={`git --version                                  # si no responde, instálelo desde git-scm.com
 git config --global user.name "Su Nombre"      # sin esto, commit se detiene:
@@ -4295,7 +4686,8 @@ git config --global user.email "su@correo"     #   Please tell me who you are
 cd ruta/a/proyecto
 git init -b main                               # una sola vez por proyecto
 git status -uall                               # lea la lista antes de agregar
-git add .gitignore LEAME.md plan.md codigo     # escoja; no agregue todo a ciegas
+git add .gitignore LEAME.md plan.md _quarto.yml codigo datos bitacora_ia.md   # escoja
+# cuando exista, agregue también renv.lock o environment.yml
 git commit -m "Plan antes de calcular"
 git log --oneline`} />
                 <p>
@@ -4307,14 +4699,18 @@ git push -u origin main
 git clone URL                  # los demás, una vez
 git pull                       # antes de empezar a trabajar
 git push                       # después de cada commit`} />
+                <h3>Borrar no borra la historia</h3>
                 <p>
-                    El programa que sigue ejecuta las cinco órdenes en un repositorio de juguete y usa además
-                    <span className="inline-code"> rm</span>, <span className="inline-code">ls-files</span> y <span className="inline-code">show</span> para la demostración.
+                    Lo que git guarda, lo conserva. Con una clave falsa, en un repositorio de juguete:
                 </p>
-                <CodeTabs titulo="Guardar, borrar y encontrar lo borrado" bloques={COD_GIT}
-                    nota="La clave es ficticia. Mientras corren, los programas no usan su configuración de git. En R, reinicie la sesión después." />
+                <CodeBlock title="La clave sigue ahí" lang="shell" code={`git add plan.md clave.txt
+git commit -m "Plan antes de calcular"
+git rm clave.txt                        # se «borra»
+git commit -m "Quita la clave"
+git show HEAD~1:clave.txt               # el archivo, un commit atrás
+#> TOKEN=abc123-ficticio`} />
                 <p>
-                    La última orden recupera la clave aunque ya no esté entre los archivos.
+                    <span className="inline-code">git show HEAD~1:clave.txt</span> muestra el archivo tal como estaba un commit atrás: la clave se recupera aunque ya no esté.
                     <span className="inline-code"> git rm</span> quita el archivo de hoy en adelante, también de
                     su disco (con <span className="inline-code">--cached</span> lo conserva), y
                     <span className="inline-code"> .gitignore</span> evita que se agregue por descuido un
@@ -4322,6 +4718,14 @@ git push                       # después de cada commit`} />
                     clave llegó a un repositorio compartido, dela por conocida: anúlela en el servicio que
                     la emitió y pida ayuda para limpiar la historia.
                 </p>
+                <Plegable tipo="programa" titulo="la demostración completa, que se ejecuta sola">
+                <p>
+                    El programa que sigue ejecuta las cinco órdenes en un repositorio de juguete y usa además
+                    <span className="inline-code"> rm</span>, <span className="inline-code">ls-files</span> y <span className="inline-code">show</span> para la demostración.
+                </p>
+                <CodeTabs titulo="Guardar, borrar y encontrar lo borrado" bloques={COD_GIT}
+                    nota="La clave es ficticia. system2 y subprocess.run ejecutan desde el programa las órdenes de la terminal, sin usar su configuración de git. En R, reinicie la sesión después." />
+                </Plegable>
                 <Box type="warn" label="Qué no se sube nunca">
                     Datos personales, microdatos con condiciones de uso, contraseñas y claves. En este curso
                     los microdatos de nacimientos se quedan fuera del repositorio y solo se publican agregados con
@@ -4425,6 +4829,12 @@ __pycache__/`} />
                 </p>
                 <CodeTabs titulo="El análisis completo" bloques={COD_INFORME}
                     nota="Agregados de nacidos y cesáreas por departamento y régimen, 2024." />
+                <p>
+                    Cómo leer la salida. IC es intervalo de confianza. Hodges-Lehmann es la mediana de los
+                    promedios de dos en dos de las diferencias (capítulo 6). <span className="inline-code">6e-08</span> es
+                    0,00000006. V = 325 es la suma de los rangos de las diferencias positivas (capítulo 4); SciPy
+                    informa la menor de las dos sumas, que aquí es 0 porque no hay negativas: es el mismo resultado.
+                </p>
 
                 <Box type="info" label="1 · Pregunta y contexto">
                     Una secretaría de salud pregunta si, dentro de un mismo departamento, el porcentaje de
@@ -4435,7 +4845,7 @@ __pycache__/`} />
                     Departamento Administrativo Nacional de Estadística: www.dane.gov.co. La unidad es el
                     departamento, con dos porcentajes emparejados. Entran los 25 con 100 nacidos o más en
                     cada casilla. La conclusión se refiere a esos 25: no son una muestra de
-                    otros. Los porcentajes son de razón y su diferencia se mide en puntos. Los agregados dejan fuera
+                    otros. En Límites se dice qué supone entonces el intervalo. Los porcentajes son de razón y su diferencia se mide en puntos. Los agregados dejan fuera
                     los partos instrumentados, los otros regímenes y los registros sin esos datos.
                 </Box>
                 <Box type="info" label="3 · Método, y qué se decidió antes">
@@ -4468,6 +4878,25 @@ __pycache__/`} />
                     comprobar que los dos renglones son el mismo departamento. Las cifras las ejecutamos y
                     respondemos por ellas». La sección 5 muestra esa comprobación.
                 </Box>
+
+                <h3>La frase del resultado: una mala y una buena</h3>
+                <p>
+                    Las dos salen de la misma salida del programa. Lea la mala y anote qué le falta antes de
+                    seguir.
+                </p>
+                <Box type="warn" label="Mala">
+                    «El resultado fue significativo (p &lt; 0,05): el régimen contributivo aumenta las cesáreas.»
+                </Box>
+                <Box type="ok" label="Buena">
+                    «En los 25 departamentos analizados, el porcentaje de cesáreas fue mayor en el contributivo
+                    que en el subsidiado: la mediana de las diferencias fue de 11,1 puntos (intervalo del 95 %:
+                    8,8 a 16,6). Es un registro y no permite decir que el régimen cause la diferencia.»
+                </Box>
+                <p>
+                    La mala no dice cuánto, ni con qué incertidumbre, ni de quiénes habla, y afirma una causa. La
+                    buena trae, en orden, <strong>a quiénes</strong> se refiere, <strong>cuánto</strong> con su unidad,
+                    <strong> la incertidumbre</strong> y <strong>lo que no se puede concluir</strong>. Use ese orden en su informe.
+                </p>
 
                 <Ejercicio tipo="R7">
                     <Reto titulo="R7 · Lea el intervalo en voz alta"
@@ -4556,6 +4985,13 @@ __pycache__/`} />
                     ]}
                 />
 
+                <h3>Primero solo, después con tutor</h3>
+                <p>
+                    Es la regla del curso. Antes de abrir un asistente, escriba su respuesta: qué prueba usaría
+                    y por qué. Después pregunte y compare. Sin ese paso no tiene con qué juzgar lo que recibe, y
+                    en la defensa estará solo.
+                </p>
+
                 <h3>La bitácora: qué se pidió y cómo se comprobó</h3>
                 <p>
                     La guía del proyecto pide <span className="inline-code">bitacora_ia.md</span> con la
@@ -4563,7 +4999,7 @@ __pycache__/`} />
                     que habría podido fallar. Este es un caso ejecutado:
                 </p>
                 <CodeTabs titulo="Comprobar una propuesta del asistente" bloques={COD_IA}
-                    nota="Las dos lecturas rechazan al 5 %. Lo que está mal en la primera es el diseño." />
+                    nota="Las dos lecturas rechazan al 5 %. Lo que está mal en la primera es el diseño. En la primera R y Python difieren (0,0066 y 0,0074): con 25 datos por grupo, R calcula el p exacto y SciPy, si no se le pide, una aproximación." />
                 <TablaResultados
                     titulo="La fila de la bitácora"
                     subtitulo="Ejemplo ilustrativo"
@@ -4589,6 +5025,11 @@ __pycache__/`} />
                 />
 
                 <h3>La declaración</h3>
+                <p>
+                    Va al final del informe y son pocas frases: <strong>qué</strong> hizo la IA y con qué
+                    nivel, <strong>qué</strong> aceptó o rechazó usted, <strong>cómo</strong> lo comprobó y quién
+                    responde. El detalle queda en la bitácora. Si no usó IA, escríbalo.
+                </p>
                 <Comparador
                     titulo="R4 · Dos declaraciones de uso de IA"
                     lang="text"
@@ -4672,7 +5113,8 @@ Respondemos por todo el informe.` }}
                     datos, partes del informe, carpeta y criterios. Tres puntos suelen olvidarse:
                 </p>
                 <ul>
-                    <li>Los datos son reales, con permiso de uso conocido, y no repiten los del curso.</li>
+                    <li>Los datos son reales, con permiso de uso conocido, y no repiten los del curso
+                        (<a className="underline" href="../proyecto/datos.html">Consiga sus datos</a> explica dónde buscarlos y qué revisar).</li>
                     <li>El informe tiene máximo 8 páginas al imprimirlo, sin contar el código, y usa al menos dos clases
                         de métodos, por ejemplo un contraste y un intervalo por remuestreo.</li>
                     <li>Antes de entregar, otro equipo descarga la carpeta, sigue las instrucciones y anota qué falló.</li>
@@ -4681,7 +5123,8 @@ Respondemos por todo el informe.` }}
                 <h3>Una pregunta, dos respuestas</h3>
                 <p>
                     En la defensa cualquier integrante debe poder explicar cualquier parte, ejecutar algo, cambiar un
-                    supuesto o hacer una cuenta corta a mano, sin asistencia de IA. Con el informe modelo, el docente
+                    supuesto o hacer una cuenta corta a mano, sin asistencia de IA. Aquí se cierra la regla del
+                    curso: la IA pudo ser su tutor mientras estudiaba, pero responde usted. Con el informe modelo, el docente
                     pregunta: «¿qué pasa si las diferencias no son simétricas?».
                 </p>
                 <TablaResultados
@@ -4759,7 +5202,7 @@ Respondemos por todo el informe.` }}
                         pregunta: 'Un cuaderno funciona en la sesión y falla al compilar con «objeto no encontrado». ¿Cuál es la causa más probable?',
                         justificacion: 'La sesión conserva objetos que el documento no define.',
                         opciones: [
-                            { texto: 'El bloque que lo crea tiene la opción de caché activa', correcta: false },
+                            { texto: 'El archivo de datos cambió desde la compilación anterior', correcta: false },
                             { texto: 'La semilla se fijó después de crear los objetos', correcta: false },
                             { texto: 'El objeto se creó fuera del archivo que se compila', correcta: true },
                             { texto: 'El formato de salida pedido no admite ese objeto', correcta: false },
@@ -4816,7 +5259,7 @@ Respondemos por todo el informe.` }}
                         ],
                     },
                     {
-                        pregunta: 'Según las recomendaciones usadas por analogía, ¿puede un asistente de IA figurar como autor?',
+                        pregunta: 'El ICMJE, un comité de revistas médicas cuyas reglas tomamos prestadas, ¿admite que un asistente de IA sea autor?',
                         justificacion: 'La autoría implica responder por el trabajo, y eso recae en personas.',
                         opciones: [
                             { texto: 'Sí, cuando escribió la mayor parte del código', correcta: false },
@@ -4836,6 +5279,27 @@ Respondemos por todo el informe.` }}
                         ],
                     },
                 ]} />
+
+                <EstudieConIA
+                    antes="compile su primer .qmd (sección 1), haga la traza de los tres p (sección 2) y escriba su propia frase de resultado antes de mirar la buena (sección 4). Anote qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio pruebas de permutación por Montecarlo. Sorteé M = 999 repartos al azar y b = 46 fueron al menos tan extremos como el observado; con otra semilla, b = 51. Calcule los dos p-valores, explíqueme por qué se suma 1 arriba y abajo y termine con una pregunta para ver si entendí.',
+                            compruebe: '0,047 y 0,052 (traza de la sección 2). Si le da 0,046 y 0,051, dividió b entre M y dejó por fuera el reparto observado.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Voy a defender un análisis de 25 diferencias pareadas con rangos con signo de Wilcoxon. Hágame cinco preguntas de sustentación, de una en una: supuestos, qué pasa si fallan, cómo leer el intervalo y qué no se puede concluir. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'contraste con la tabla «La misma pregunta, contestada de dos maneras» de la sección 6. Si le acepta que la prueba no tiene supuestos, está mal: supone simetría de las diferencias bajo la nula.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta frase de resultado: [pegue su frase]. Señale qué le falta o qué afirma de más, sin reescribirla: a quiénes se refiere, cuánto y en qué unidad, con qué incertidumbre y si dice algo de una causa o de un caso concreto.',
+                            compruebe: 'compárela con la frase buena de la sección 4 (11,1 puntos; 8,8 a 16,6). La crítica puede dejar pasar una causa escondida en palabras como «aumenta», «produce» o «por efecto de»: búsquelas usted.',
+                        },
+                    ]}
+                />
 
                 <h3>Lo que queda del curso</h3>
                 <ul>
@@ -4982,7 +5446,7 @@ Respondemos por todo el informe.` }}
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

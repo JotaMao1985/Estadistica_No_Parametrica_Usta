@@ -16,7 +16,7 @@ stopifnot(file.exists("../datos/apgar_gestacion_2024.csv"))
 ::: {.callout-important}
 ## Uso de IA
 
-Puede usar un modelo de lenguaje en las partes 1 a 4, si registra cada intercambio en la bitácora (parte 6). La auditoría de la parte 5 la hace usted, sin asistencia.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: es lo que usted entrega. Puede usar un modelo de lenguaje en las partes 1 a 4, si registra cada intercambio en la bitácora (parte 6) y responde por cada cifra. La auditoría de la parte 5 la hace usted, sin asistencia.
 :::
 
 ::: {.callout-note}

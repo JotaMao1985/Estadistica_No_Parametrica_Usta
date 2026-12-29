@@ -18,7 +18,7 @@ stopifnot(file.exists("../datos/consultas_departamento_2024.csv"),
 ::: {.callout-important}
 ## Uso de IA
 
-Puede usar un modelo de lenguaje en las partes 1 a 6, si registra cada intercambio en la bitácora (parte 8). La auditoría de la parte 7 la hace usted, sin asistencia.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: lo que entrega es suyo. En las partes 1 a 6 puede usar un modelo de lenguaje, si registra cada intercambio en la bitácora (parte 8) y comprueba lo que devuelva. La auditoría de la parte 7 la hace usted, sin asistencia.
 :::
 
 ::: {.callout-note}
@@ -122,7 +122,7 @@ La misma semilla da sorteos distintos en R y en Python. No es un error.
 
 ## La cuenta a mano
 
-**3.1** Tome los dos primeros departamentos de `mios`. Calcule **a mano** el z de Dunn: necesita los rangos promedio en el ordenamiento de las 280 madres y la corrección por empates. Los conteos para la corrección puede obtenerlos con código; la fórmula, no.
+**3.1** Tome los dos primeros departamentos de `mios`. Calcule **a mano** el z de Dunn: necesita los rangos promedio en el ordenamiento de las 280 madres y la corrección por empates. La fórmula está en la sección 4 del capítulo, en el plegable «la fórmula cuando hay datos repetidos». Los conteos para la corrección puede obtenerlos con código; la cuenta final, no. Escriba en una frase qué significa el denominador.
 
 **3.2** Con sus p-valores de Dunn ordenados, escriba los límites de Holm y de BH posición por posición, hasta donde haga falta para decidir. Señale dónde se detiene Holm, cuál es el `k` de BH y cuánto vale el factor de BY para su familia.
 
@@ -180,9 +180,9 @@ mi_tabla = tabla.loc[rng.choice(np.sort(tabla.index.to_numpy()), 12, replace=Fal
 ```
 :::
 
-**6.1** Calcule los rangos promedio dentro del departamento y, **a mano**, la diferencia crítica de Nemenyi al 5 %. El cuantil del rango estudentizado para tres tratamientos es 3,314.
+**6.1** Calcule los rangos promedio dentro del departamento y, **a mano**, la diferencia crítica de Nemenyi al 5 %. El multiplicador para tres tratamientos es 2,343 (el cuantil del rango estudentizado, 3,314, dividido entre √2). Explique por qué es mayor que 1,96.
 
-**6.2** Declare las parejas con su diferencia crítica y compruébelo con una función. Escriba qué exige la función a la matriz de entrada.
+**6.2** Declare las parejas con su diferencia crítica y compruébelo con una función. Escriba qué exige la función a la matriz de entrada; búsquelo en su ayuda o probando.
 
 **6.3** Repita las tres parejas con la prueba del signo y ajuste con Holm. Para cada pareja informe en cuántos departamentos el primero es mayor y la mediana de las diferencias, en puntos.
 

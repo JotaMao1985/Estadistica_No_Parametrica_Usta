@@ -3,13 +3,13 @@ modulo: ../../15_ENP_Prediccion_conforme.html
 salida: ../15_ENP_Prediccion_conforme.html
 agenda: si
 asignatura: Estadística No Paramétrica
-duracion: 220
+duracion: 225
 ---
 
 <!--
-  Capítulo 15 · Predicción conforme. Los 220 minutos que la portada marca «en clase»:
-  secciones 1 (25 min), 2 (45), 3 (40), 4 (55), 5 (35) y 6 (20); quedan 20 para preguntas.
-  Fuera: lo marcado «Para la casa» (definiciones de cuantil, casos en racimos, clasificación,
+  Capítulo 15 · Predicción conforme. Los 225 minutos que la portada marca «en clase»:
+  secciones 1 (25 min), 2 (50), 3 (35), 4 (55), 5 (40) y 6 (20); quedan 15 para preguntas.
+  Fuera: lo plegado (las librerías, los cuantiles, la simulación de hospitales, clasificación,
   jackknife+ y conformalInference) y el cuestionario.
 
   El arco:
@@ -62,6 +62,18 @@ La regla que sostiene todo: el modelo se ajusta y se elige sin mirar «calibra»
 
 ???
 Caso conductor: una niña que nacerá en la semana 39. El registro da la media con error de pocos gramos, pero no es lo que se preguntó. Transición: la receta clásica.
+
+## Cien veces más datos encogen un intervalo y no el otro {.arriba fuente="Datos ilustrativos: media 3 300 g, desviación 400 g, 90 %"}
+
+| Nacimientos | Para la media | Para una niña más |
+|---:|---|---|
+| 100 | 3 234 a 3 366 g (±66) | 2 639 a 3 961 g (±661) |
+| 10 000 | 3 293 a 3 307 g (±7) | 2 642 a 3 958 g (±658) |
+
+A la familia le interesa la última columna.
+
+???
+La media es 3 300 ± 1,645 × 400/√n; un caso, 3 300 ± 1,645 × 400 × √(1 + 1/n). Hacer la cuenta con n = 100 en el tablero. Transición: la receta.
 
 ## La receta clásica suma la variación del caso nuevo
 
@@ -124,15 +136,19 @@ Decirlo de entrada evita vender el método. Transición: de dónde sale ese supu
 
 > Con cuatro errores anotados y uno por llegar, ¿se puede decir algo exacto?
 
-## Cuatro casos probados y un quinto por llegar {.arriba}
+## Nueve errores anotados y un bebé que nace mañana {.arriba fuente="Datos ilustrativos"}
 
-- El modelo ya está ajustado
-- Se probó en cuatro casos que no vio y se anotó cuánto falló
-- Mañana llega un quinto
-- No se sabe qué distribución tienen los errores, y con cuatro datos no hay cómo averiguarlo
+Errores absolutos, en gramos, ya ordenados:
+
+**60 · 110 · 150 · 210 · 260 · 330 · 400 · 520 · 700**
+
+- No se sabe qué distribución tienen
+- Con nueve no hay cómo averiguarlo
+
+> ¿Qué se puede decir, de forma exacta, sobre el error que falta?
 
 ???
-Dejar la pregunta abierta. Transición: dos definiciones.
+Dejar la pregunta abierta y recoger apuestas. Transición: dos definiciones.
 
 ## Un puntaje dice qué tan mal predijo el modelo
 
@@ -146,6 +162,41 @@ Los casos se pueden barajar sin que cambie su distribución conjunta: nada hace 
 
 ???
 Es la idea del capítulo 2: todos los repartos igual de probables. Como el modelo se fijó sin mirar estos casos, se les aplica la misma regla: si los casos son intercambiables, sus puntajes también. Transición: antes de demostrar, enumerar.
+
+## Nueve errores dejan diez huecos: el nuevo cae en uno {.arriba fuente="Datos ilustrativos"}
+
+**1** · 60 · **2** · 110 · **3** · 150 · **4** · 210 · **5** · 260 · **6** · 330 · **7** · 400 · **8** · 520 · **9** · 700 · **10**
+
+- Diez tarjetas: los nueve errores y el que falta
+- «El de mañana» es solo el que quedó de último
+- Si son intercambiables, cualquiera de las diez pudo ser la suya
+- Cada puesto: probabilidad 1/10, con 10 = n + 1
+
+???
+Hacerlo con diez papeles en una bolsa. Se supone que no hay empates. Transición: elegir el umbral.
+
+## Con q = 520 g, el octavo error, ¿qué probabilidad hay de cubrir al nuevo? {.pregunta etiqueta="Predecir" fuente="Datos ilustrativos"}
+
+::: respuesta
+Cubre si cae en los huecos 1 a 8: 8 de 10, 80 %.
+:::
+
+???
+Cubierto: su peso queda entre la predicción menos 520 g y la predicción más 520 g. Transición: los otros umbrales.
+
+## El umbral se escoge contando huecos {fuente="Datos ilustrativos"}
+
+| Umbral q | Huecos que cubre | Probabilidad |
+|---|---|---:|
+| 7.º, 400 g | 1 a 7 | 70 % |
+| 8.º, 520 g | 1 a 8 | 80 % |
+| 9.º, 700 g | 1 a 9 | 90 % |
+| Para 95 % haría falta un 10.º | no existe | sin límites |
+
+> Se cuenta sobre diez. Para 75 %, 0,75 × 9 = 6,75 señala el 7.º, que solo cubre 7 de 10.
+
+???
+La probabilidad vale antes de ver los números, no para un q ya calculado: eso es la sección 5. Transición: comprobarlo con cinco.
 
 ## Puntajes 7, 12, 25, 30 y 41: si el nuevo es el 41 y k = 4, ¿queda cubierto? {.pregunta etiqueta="R1 · Traza" fuente="Datos ilustrativos"}
 
@@ -357,7 +408,7 @@ punto, iv = mapie.predict_interval(p)
 ```
 
 ???
-`wf` es el mismo GAM metido en un workflow; `Modelo` es una envoltura con forma de scikit-learn. Los bloques completos están en la sección 3. Transición: comparar las cifras.
+`wf` es el mismo GAM metido en un workflow; `Modelo` es una envoltura con forma de scikit-learn. Los niveles por defecto son 0,95 en probably y 0,9 en MAPIE: decirlos siempre. Transición: comparar las cifras.
 
 ## R y Python difieren en el modelo, no en el método
 
@@ -412,25 +463,7 @@ Un peso muy por debajo de lo predicho cuenta como un puntaje pequeño. Transici�
 > El signo está bien puesto cuando la pregunta tiene un solo lado.
 
 ???
-Útil si solo preocupa un peso bajo. Transición: las librerías se separan cuando hay muy pocos casos.
-
-## Con 9 casos el puesto existe, pero MAPIE se detiene {fuente="Kuhn et al. (2025) y MAPIE developers (2026), código"}
-
-| Casos al 90 % | Puesto | probably | MAPIE 1.6.0 |
-|---:|---:|---|---|
-| 8 | 9 | `NA` | error |
-| 9 | 9 | −9 a 9 | error |
-| 10 | 10 | −10 a 10 | −10 a 10 |
-
-???
-Modelo que predice siempre cero y puntajes 1 a n. MAPIE exige n ≥ 1/α; con allow_infinite_bounds=True entrega −9 a 9. Los niveles por defecto son 0,95 en probably y 0,9 en MAPIE: decirlos siempre. Transición: cuántos casos conviene reunir.
-
-## La promesa es un promedio; con pocos casos, una calibración varía mucho {.plena fuente="Beta(k, n + 1 − k), sin empates; casos independientes"}
-
-![Cobertura de una calibración según su tamaño, al 90 %](../recursos/cap15/fig-beta.json){alto=420}
-
-???
-La barra es el rango de nueve de cada diez calibraciones. Laboratorio R9 de la sección 3 para mover nivel y n en vivo. Se retoma en la sección 5. Transición: el promedio esconde otra cosa.
+Útil si solo preocupa un peso bajo. Transición: el promedio esconde algo.
 
 # Marginal y condicional {seccion=sec4}
 
@@ -442,6 +475,17 @@ Ella solo ve prematuros.
 
 ???
 Preguntar qué le prometerían. Guardar las respuestas. Transición: dos promesas.
+
+## Un 90 % en total puede ser un 40 % en un grupo {.arriba fuente="Datos ilustrativos"}
+
+| Grupo | Nacimientos | Aciertos | Cobertura |
+|---|---:|---:|---:|
+| A término | 90 | 86 | 95,6 % |
+| Prematuros | 10 | 4 | 40,0 % |
+| Todos | 100 | 90 | 90,0 % |
+
+???
+Como los prematuros son pocos, casi no mueven el promedio. Preguntar qué le prometerían a una madre de prematuro. Transición: las dos palabras.
 
 ## La conforme garantiza la cobertura marginal, no la condicional {columnas=1:1 fuente="Angelopoulos y Bates (2023), p. 13"}
 
@@ -558,6 +602,24 @@ qg <- puesto(r[(k$semanas < 37) == cal])
 ???
 `cal` toma TRUE y FALSE. En Python: 758,7 g (93,5 %) y 660,2 g (90,8 %). Los prematuros ganan una garantía que un solo umbral no daba, aunque su cobertura observada ya era cercana al 90 %. Transición: ¿y un intervalo que cambie de ancho?
 
+## Si la dispersión cambia poco a poco, ¿dónde se cortan los grupos? {.gancho etiqueta="La pregunta"}
+
+Un solo q queda ancho donde los pesos varían poco y corto donde varían mucho.
+
+???
+La regresión cuantil ya cambia de ancho, pero sin garantía. Transición: medir su error de otra manera.
+
+## El puntaje dice cuánto se sale el peso del intervalo {.arriba fuente="Datos ilustrativos: intervalo de 2 800 a 3 900 g"}
+
+| Peso observado | Dónde queda | Puntaje |
+|---:|---|---:|
+| 3 000 g | dentro, a 200 g del borde | −200 |
+| 2 600 g | 200 g por debajo | 200 |
+| 4 050 g | 150 g por encima | 150 |
+
+???
+Los puntajes se ordenan y se toma el puesto k: ese es Q. Con Q = 150 el intervalo queda de 2 650 a 4 050. Transición: la fórmula.
+
 ## Remedio 2: conformar una regresión cuantil {fuente="Romano et al. (2019), pp. 5-6"}
 
 $$E_i=\max\{\hat q_{0{,}05}(x_i)-y_i,\; y_i-\hat q_{0{,}95}(x_i)\}$$
@@ -608,7 +670,18 @@ Perfil: niña, madre de 30 años con IMC de 26,4, sin tabaco ni hipertensión, c
 > Que el ancho se adapte no asegura cobertura en un grupo.
 
 ???
-Ahí el intervalo es el más angosto, unos 820 g, y el intervalo de confianza de la cobertura va de 53,7 a 85,4 %. «Entrena» tiene solo 38 casos así; no se averiguó por qué quedó corto. Con MAPIE y corrección asimétrica: 91,0 % y 1 355,4 g. Transición: repaso por encargos.
+Ahí el intervalo es el más angosto en promedio, unos 820 g (643 g de la 24 a la 32 y 1 196 g en la 33), y el intervalo de confianza de la cobertura va de 53,7 a 85,4 %. «Entrena» tiene solo 38 casos así; no se averiguó por qué quedó corto. Con MAPIE y corrección asimétrica: 91,0 % y 1 355,4 g. Transición: repaso por encargos.
+
+## Por defecto, predicción ± q; lo demás, por una razón dicha antes {.arriba}
+
+| Situación | Qué se usa |
+|---|---|
+| Por defecto | Conforme dividida, error absoluto |
+| La dispersión cambia mucho en «entrena» | Regresión cuantil conformada |
+| Hay que prometer dentro de un grupo | Un q por grupo (al 90 %, 9 casos o más) |
+
+???
+Se decide antes de mirar «calibra» y «prueba». Con estos nacimientos se entrega ± 672 g: la cuantil conformada no ganó. Transición: repaso.
 
 ## Empareje cada problema con su respuesta. Sobra una {.pregunta etiqueta="R6 · Emparejar"}
 
@@ -721,6 +794,13 @@ No. Cabe en la variación: con 100 casos, 9 de cada 10 calibraciones quedan entr
 
 ???
 La garantía es un promedio. Transición: de dónde salen esas cifras.
+
+## La promesa es un promedio; con pocos casos, una calibración varía mucho {.plena fuente="Beta(k, n + 1 − k), sin empates; casos independientes"}
+
+![Cobertura de una calibración según su tamaño, al 90 %](../recursos/cap15/fig-beta.json){alto=420}
+
+???
+La barra es el rango de nueve de cada diez calibraciones. Laboratorio R9 de la sección 5 para mover nivel y n en vivo. Transición: esas barras tienen fórmula.
 
 ## La cobertura de una calibración sigue una distribución Beta {fuente="Angelopoulos y Bates (2023), p. 14"}
 

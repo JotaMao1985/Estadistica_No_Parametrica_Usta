@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3386,6 +3449,102 @@
                 </span>
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
+        );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
         );
         /* === NP-CORE FIN === */
 
@@ -4010,6 +4169,17 @@ for otro in (q_recto, q_gam):
 #> diferencia 0.07, IC 95 %: -0.66 a 0.81`,
         };
 
+        // La traza R1 va aquí, después de COD_IC: `cuadernos.py` asigna el código escrito
+        // dentro de un ejercicio al último COD_ definido y sobrescribía COD_IC.
+        const COD_TRAZA = {
+            r: `t <- -2:2
+h <- pmax(t, 0)
+3.0 + 0.2 * t + 0.1 * h`,
+            python: `t = np.arange(-2, 3)
+h = np.maximum(t, 0)
+3.0 + 0.2 * t + 0.1 * h`,
+        };
+
         /* ============================================================
            PORTADA
         ============================================================ */
@@ -4022,9 +4192,22 @@ for otro in (q_recto, q_gam):
                     coeficientes responde a medias el primero y no responde el segundo.
                 </Motivacion>
 
+                <RutaEsencial clase={5} autonomas={6}
+                    llevarse={[
+                        'Una curva se puede armar con piezas. Para que no persiga el ruido, se cobra un precio por cada quiebre: λ dice qué tan caro sale.',
+                        'Un GAM suma una curva por variable. Cada curva dice cuánto sube o baja el resultado respecto del promedio.',
+                        'Un percentil se obtiene cobrando distinto los errores de cada lado. Con las semanas o sin ellas responde preguntas distintas.',
+                    ]}
+                    primera="secciones 1, 2, 3, 5 y 6. De la 4, el tamaño de la base. De la 7, la revisión en datos nuevos. Lo que está plegado puede esperar."
+                    minutos="secciones 1 (35 minutos), 2 (50), 3 (45), 4 (20), 5 (35), 6 (55) y 7 (30). Quedan 30 para preguntas."
+                    despues="el cuestionario, lo marcado «Para la casa» y los plegables que le interesen. Los programas que leen la muestra se ejecutan en su computador."
+                />
+
+                <Cuadernos num="13" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
-                    <li>Construir un spline con su base y calcular a mano el efecto de la penalización.</li>
+                    <li>Construir un spline con piezas y calcular a mano el efecto de la penalización.</li>
                     <li>Explicar qué miden los grados de libertad efectivos.</li>
                     <li>Ajustar un GAM, leer una curva parcial con su banda y revisar el tamaño de la base.</li>
                     <li>Calcular la pérdida pinball y ajustar una regresión cuantil.</li>
@@ -4035,19 +4218,13 @@ for otro in (q_recto, q_gam):
                 <h3>El camino</h3>
                 <Pipeline steps={[
                     { title: 'Spline', desc: 'Tramos unidos y una base' },
-                    { title: 'Penalización', desc: 'λ y grados de libertad' },
+                    { title: 'Penalización', desc: 'El precio de doblarse' },
                     { title: 'GAM', desc: 'Una curva por variable' },
                     { title: 'Revisión', desc: 'Base, criterio y bandas' },
                     { title: 'Pinball', desc: 'El cuantil como respuesta' },
                     { title: 'Cuantiles', desc: 'Dos preguntas distintas' },
                     { title: 'Evaluación', desc: 'Cruces, cobertura y redacción' },
                 ]} />
-
-                <Box type="info" label="Cómo repartir las 5 horas">
-                    En clase, 270 minutos: sección 1 (35), sección 2 (40), sección 3 (45), sección 4 (30),
-                    sección 5 (30), sección 6 (55) y sección 7 (35). Quedan 30 minutos para preguntas. Como
-                    trabajo independiente: lo marcado «Para la casa» y el cuestionario.
-                </Box>
 
                 <Box type="warn" label="Los nacimientos son de Estados Unidos, no de Colombia">
                     El capítulo usa nacimientos de 2024 en Estados Unidos, de un solo bebé y de madres
@@ -4065,9 +4242,6 @@ for otro in (q_recto, q_gam):
                     está en el repositorio público: se entrega por el aula. Las tablas resumidas del registro
                     sirven de contraste.
                 </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio para elegir un modelo y leer su salida. En el taller el nivel sube." />
 
                 <Box type="info" label="Qué se necesita de antes">
                     La regresión lineal. Del capítulo 3, el bootstrap. Del capítulo 12, el suavizado local
@@ -4114,39 +4288,36 @@ for otro in (q_recto, q_gam):
                         saltos en las uniones, y nadie cree que un bebé salte de peso al cumplir 38 semanas.
                     </Motivacion>
 
-                    <h3>Tramos unidos</h3>
+                    <h3>Cinco semanas, a mano</h3>
                     <p>
-                        Un <Termino def="Polinomio por tramos cuyos pedazos se unen sin saltos; los puntos de unión se llaman nodos.">spline</Termino> es
-                        un polinomio por tramos. Los puntos donde cambia de polinomio se llaman nodos. El más
-                        usado es el cúbico: en cada tramo es un polinomio de grado tres, y en los nodos
-                        coinciden la curva y sus dos primeras derivadas <Cita k="wasserman2006" loc="p. 81" />.
+                        Cinco pesos medios ilustrativos, de la semana 36 a la 40: 2,6; 2,9; 3,2; 3,3 y 3,4 kg. Hasta la 38
+                        el peso sube 0,3 kg por semana. Desde ahí sube 0,1. Una sola recta no puede hacer las dos
+                        cosas. Dos rectas que se encuentren en la semana 38, sí.
                     </p>
                     <p>
-                        El caso más simple es el lineal con un nodo en la semana 38. Se escribe con tres columnas:
-                        una constante, las semanas centradas <em>t</em> = semanas − 38 y una pieza que vale
-                        cero antes del nodo y <em>t</em> después.
+                        Hay una manera cómoda de escribirlas. Se empieza en 3,2 kg con pendiente 0,3 y, al pasar
+                        la semana 38, se corrige la pendiente en −0,2. Esa corrección es el <strong>quiebre</strong>.
+                        En la semana 40 la cuenta es 3,2 + 0,3 × 2 − 0,2 × 2 = 3,4. En la 36 no hay corrección:
+                        3,2 + 0,3 × (−2) = 2,6.
+                    </p>
+                    <p>
+                        En general, con las semanas centradas, <em>t</em> = semanas − 38, y una pieza que vale
+                        cero antes de la semana 38 y <em>t</em> después:
                     </p>
                     <Eq>{'$$f(t)=\\beta_0+\\beta_1 t+b\\,(t)_+,\\qquad (t)_+=\\max(t,0)$$'}</Eq>
                     <p>
-                        Antes del nodo la pendiente es β₁; después es β₁ + <em>b</em>. El coeficiente <em>b</em> es
-                        el quiebre. Como la pieza vale cero en el nodo, la curva no salta. Las tres columnas son
-                        la <Termino def="Conjunto de funciones cuya combinación lineal produce todas las curvas de la familia.">base</Termino> del
-                        spline: con la base fijada, ajustar es una regresión lineal ordinaria.
+                        Antes la pendiente es β₁; después es β₁ + <em>b</em>. Como la pieza vale cero en la semana
+                        38, la curva no salta. Las tres columnas (la constante, <em>t</em> y la pieza) son
+                        la <Termino def="Conjunto de funciones cuya combinación lineal produce todas las curvas de la familia.">base</Termino>.
+                        Con la base fijada, ajustar la curva es una regresión lineal ordinaria.
                     </p>
                     <CodeTabs titulo="Cinco semanas, a mano y en código" bloques={COD_BASE}
                         nota="Datos ilustrativos. La recta deja residuos; con el quiebre, tres coeficientes reproducen los cinco puntos." />
 
                     <TablaTraza
                         titulo="R1 · Evalúe el spline"
-                        enunciado="Otra curva de la misma familia tiene β₀ = 3,0, β₁ = 0,2 y b = 0,1. Complete la pieza (t)+ y el valor de la curva. Escriba los decimales con punto."
-                        codigo={{
-                            r: `t <- -2:2
-h <- pmax(t, 0)
-3.0 + 0.2 * t + 0.1 * h`,
-                            python: `t = np.arange(-2, 3)
-h = np.maximum(t, 0)
-3.0 + 0.2 * t + 0.1 * h`,
-                        }}
+                        enunciado="Otra curva de la misma familia tiene β₀ = 3,0, β₁ = 0,2 y b = 0,1. Complete la pieza (t)+ y el valor de la curva."
+                        codigo={COD_TRAZA}
                         columnas={[
                             { clave: 's', titulo: 'Semana' },
                             { clave: 't', titulo: 't' },
@@ -4154,19 +4325,27 @@ h = np.maximum(t, 0)
                             { clave: 'f', titulo: 'f(t)' },
                         ]}
                         filas={[
-                            { s: '36', t: '-2', h: '0', f: '2.6' },
-                            { s: '37', t: '-1', h: '0', f: '2.8' },
-                            { s: '38', t: '0', h: '0', f: '3.0' },
-                            { s: '39', t: '1', h: '1', f: '3.3' },
-                            { s: '40', t: '2', h: '2', f: '3.6' },
+                            { s: '36', t: '-2', h: '0', f: '2,6' },
+                            { s: '37', t: '-1', h: '0', f: '2,8' },
+                            { s: '38', t: '0', h: '0', f: '3,0' },
+                            { s: '39', t: '1', h: '1', f: '3,3' },
+                            { s: '40', t: '2', h: '2', f: '3,6' },
                         ]}
                         ocultas={['h', 'f']}
                         pista="La tercera columna solo se enciende a la derecha del nodo."
                     />
 
-                    <h3>Otra base para las mismas curvas</h3>
+                    <h3>Lo que se acaba de construir: un spline</h3>
                     <p>
-                        Para splines cúbicos se usa en el cálculo la base de <em>B-splines</em>: cada función es
+                        Un <Termino def="Polinomio por tramos cuyos pedazos se unen sin saltos; los puntos de unión se llaman nodos.">spline</Termino> es
+                        un polinomio por tramos. Los puntos donde cambia de polinomio se llaman nodos: arriba
+                        hubo uno, en la semana 38, y los tramos eran rectas. El más
+                        usado es el cúbico: en cada tramo es un polinomio de grado tres, y en los nodos
+                        coinciden la curva y sus dos primeras derivadas <Cita k="wasserman2006" loc="p. 81" />. En
+                        la práctica, no se ven saltos ni esquinas.
+                    </p>
+                    <p>
+                        Para splines cúbicos las piezas son otras, los <em>B-splines</em>. Tienen forma de campana y cada una es
                         distinta de cero solo en un trozo pequeño del rango, lo que acelera las
                         cuentas <Cita k="wasserman2006" loc="p. 83" />.
                     </p>
@@ -4216,43 +4395,55 @@ h = np.maximum(t, 0)
 
                     <h3>El precio de doblarse</h3>
                     <p>
-                        En lugar de minimizar solo la suma de cuadrados, se le suma un castigo a la
-                        rugosidad, con un peso <em>λ</em> que regula el equilibrio
-                        entre ajuste y suavidad <Cita k="wasserman2006" loc="p. 81" />:
+                        Vuelva a los cinco pesos. Con un quiebre de −0,2 la curva pasa por todos los puntos: error cero.
+                        Con quiebre 0 queda una recta, y la suma de cuadrados de los residuos es 0,028. ¿Vale la
+                        pena doblarse por tan poco? Con cinco datos, un quiebre así puede ser puro ruido.
                     </p>
-                    <Eq>{'$$\\sum_i \\big(y_i-r(x_i)\\big)^2+\\lambda\\,J(r),\\qquad J(r)=\\int r\'\'(x)^2\\,dx$$'}</Eq>
                     <p>
-                        Con <em>λ</em> = 0 la curva persigue los datos; cuando <em>λ</em> crece sin límite, se
-                        convierte en la recta de mínimos cuadrados <Cita k="wasserman2006" loc="p. 81" />. Con una
-                        base <em>B</em>, el castigo se escribe como una matriz Ω y la solución es
-                        directa <Cita k="wasserman2006" loc="p. 84" />:
+                        Para decidir se cobra una multa por doblarse: <em>λ</em> por el quiebre al cuadrado. Se escoge
+                        la curva con menor costo total, que es error más multa. El cuadrado hace que dé igual
+                        doblarse hacia arriba o hacia abajo, y que un quiebre grande salga mucho más caro que
+                        uno pequeño.
                     </p>
-                    <Eq>{'$$\\hat\\beta=(B^\\top B+\\lambda\\,\\Omega)^{-1}B^\\top y,\\qquad L=B\\,(B^\\top B+\\lambda\\,\\Omega)^{-1}B^\\top$$'}</Eq>
+                    <TablaResultados
+                        titulo="Error más multa, para tres curvas"
+                        subtitulo="Costo total = suma de cuadrados + λ · quiebre². Datos ilustrativos."
+                        columnas={['Quiebre', 'Error', 'Total con λ = 0', 'Total con λ = 0,7', 'Total con λ = 7']}
+                        filas={[
+                            { celdas: ['0 (recta)', '0,028', '0,028', '0,028', { v: '0,028', lee: 'De las tres, la más barata con λ = 7: no paga multa.' }] },
+                            { celdas: ['−0,1', '0,007', '0,007', { v: '0,014', lee: '0,007 de error más 0,7 × 0,01 = 0,007 de multa. La más barata con λ = 0,7.' }, '0,077'] },
+                            { celdas: ['−0,2 (pasa por los puntos)', '0', { v: '0', lee: 'Sin multa gana la que más se acerca a los datos.' }, '0,028', '0,280'] },
+                        ]}
+                        nota="Para cada quiebre, la constante y la pendiente son las que dejan el menor error."
+                    />
                     <p>
-                        Los valores ajustados son <em>Ly</em>. La traza de <em>L</em>, la suma de su diagonal, se
-                        llama <Termino def="Traza de la matriz que convierte los datos observados en valores ajustados. Mide cuánta flexibilidad usa la curva.">grados de libertad efectivos</Termino> <Cita k="wasserman2006" loc="p. 84" />.
-                        En adelante, «gle».
+                        Si doblarse es gratis, gana la que persigue los datos. Si es muy caro, gana la recta. En medio,
+                        la curva se dobla solo lo que el ajuste justifica. Falta probar los demás
+                        valores del quiebre <em>b</em>, y no solo esos tres (el nodo sigue siendo uno, en la semana 38). El más barato es
+                    </p>
+                    <Eq>{'$$b_\\lambda=-0{,}2\\times\\frac{0{,}70}{0{,}70+\\lambda}$$'}</Eq>
+                    <p>
+                        El −0,2 es lo que piden los datos y la fracción es la parte que sobrevive a la multa. Con <em>λ</em> = 0,7 sobrevive la mitad.
+                    </p>
+                    <p>
+                        El 0,70 sale de la pieza (0, 0, 0, 1, 2). Se le resta la recta que más se le parece y sobran 0,4; −0,1;
+                        −0,6; −0,1 y 0,4. Esos sobrantes, al cuadrado y sumados, dan 0,70. Es la parte del quiebre que una recta
+                        no puede imitar: cuanto mayor sea, más pesan los datos frente a la multa. El resto de la cuenta está
+                        plegado más abajo.
                     </p>
 
-                    <h3>Todo a la vista, con un solo quiebre</h3>
+                    <h3>Cuánta flexibilidad se usó</h3>
                     <p>
-                        En el ejemplo de cinco semanas se castiga solo el quiebre: Ω es una matriz de ceros con un
-                        uno en la posición de <em>b</em>, así que el castigo es λb². Llame <em>h*</em> a lo que queda de la columna <em>h</em> después de
-                        restarle su propia recta de mínimos cuadrados, 0,6 + 0,5·<em>t</em>: la parte del quiebre que
-                        una recta no puede imitar.
+                        Una recta gasta dos coeficientes. La curva quebrada, sin multa, tres. ¿Y la que solo
+                        conserva la mitad del quiebre? Gasta dos y medio:
                     </p>
-                    <Derivacion
-                        titulo="El quiebre penalizado"
-                        pasos={[
-                            { eq: <Eq>{'$$h=(0,0,0,1,2),\\quad h^*=(0{,}4;\\,-0{,}1;\\,-0{,}6;\\,-0{,}1;\\,0{,}4)$$'}</Eq>, porque: 'h* es lo que queda de h después de quitarle su propia recta, 0,6 + 0,5t. Es la parte que la recta no puede imitar.' },
-                            { eq: <Eq>{'$$\\sum h^{*2}=0{,}70,\\qquad \\sum h^*y=-0{,}14$$'}</Eq>, porque: 'Se multiplica cada h* por el peso de su semana: 0,4·2,6 − 0,1·2,9 − 0,6·3,2 − 0,1·3,3 + 0,4·3,4.' },
-                            { eq: <Eq>{'$$b_\\lambda=\\frac{-0{,}14}{0{,}70+\\lambda}$$'}</Eq>, porque: 'Sin penalización, b = −0,2. La penalización agranda el denominador y lo acerca a cero.' },
-                            { eq: <Eq>{'$$\\text{gle}=2+\\frac{0{,}70}{0{,}70+\\lambda}$$'}</Eq>, porque: 'La constante y la pendiente no se castigan: aportan 1 cada una. El quiebre aporta una fracción.' },
-                        ]}
-                        cierre="Con λ = 0,7 el quiebre queda en la mitad, −0,1, y la curva usa 2,5 grados de libertad. Con λ enorme quedan 2: los de una recta."
-                    />
-                    <CodeTabs titulo="La misma cuenta con matrices" bloques={COD_PEN}
-                        nota="SCR es la suma de cuadrados de los residuos." />
+                    <Eq>{'$$\\text{gle}=2+\\frac{0{,}70}{0{,}70+\\lambda}$$'}</Eq>
+                    <p>
+                        Son los <Termino def="Cuántos coeficientes libres gasta en realidad una curva penalizada: los que no pagan multa cuentan 1 y los que pagan, la fracción que sobrevive.">grados de libertad efectivos</Termino>,
+                        en adelante «gle». Lo que no se castiga cuenta completo y lo castigado, la fracción que
+                        conserva. Dicen qué tan flexible quedó la curva; no dicen si es buena ni si la
+                        variable importa.
+                    </p>
                     <Laboratorio
                         titulo="R9 · Suba la penalización"
                         id="lab-lambda"
@@ -4275,26 +4466,78 @@ h = np.maximum(t, 0)
                     />
 
                     <Reto titulo="Compare con su lectura"
-                        solucion={<p>Con λ = 14 el quiebre es −0,14/14,7 = −0,010. El numerador no depende de λ, así que ningún valor finito lo anula: solo se acerca a cero.</p>}>
+                        solucion={<p>Con λ = 14 sobrevive 0,70/14,7, cerca del 5 %, y el quiebre es −0,2 × 0,048 = −0,010. La fracción nunca es cero, así que ningún valor finito de λ lo anula: solo se acerca.</p>}>
                         <p>Escriba sus respuestas antes de abrir la solución.</p>
                     </Reto>
                     <Ejercicio tipo="R7">
                         <Reto titulo="R7 · Calcule sin el laboratorio"
-                            solucion={<p>b = −0,14 / (0,70 + 2,10) = −0,05 y gle = 2 + 0,70 / 2,80 = 2,25. Queda la cuarta parte del quiebre y la cuarta parte de su grado de libertad.</p>}>
+                            solucion={<p>La fracción es 0,70 / (0,70 + 2,10) = 0,25. Entonces b = −0,2 × 0,25 = −0,05 y gle = 2 + 0,25 = 2,25. Queda la cuarta parte del quiebre y la cuarta parte de su grado de libertad.</p>}>
                             <p>Con λ = 2,1, calcule el quiebre y los grados de libertad. Diga con palabras cuánto queda del quiebre original.</p>
                         </Reto>
                     </Ejercicio>
 
+                    <Plegable titulo="de dónde sale el 0,70 y la misma cuenta con matrices">
+                        <p>
+                            Con una
+                            base <em>B</em>, el castigo se escribe como una matriz Ω y la solución es
+                            directa <Cita k="wasserman2006" loc="p. 84" />:
+                        </p>
+                        <Eq>{'$$\\hat\\beta=(B^\\top B+\\lambda\\,\\Omega)^{-1}B^\\top y,\\qquad L=B\\,(B^\\top B+\\lambda\\,\\Omega)^{-1}B^\\top$$'}</Eq>
+                        <p>
+                            Los valores ajustados son <em>Ly</em>. La traza de <em>L</em>, la suma de su diagonal, es
+                            la definición general de los grados de libertad efectivos <Cita k="wasserman2006" loc="p. 84" />.
+                        </p>
+                        <p>
+                            En el ejemplo de cinco semanas Ω es una matriz de ceros con un
+                            uno en la posición de <em>b</em>, así que el castigo es λb². Llame <em>h</em> a la pieza (t)+ y <em>h*</em> a lo que queda de ella después de
+                            restarle su propia recta de mínimos cuadrados, 0,6 + 0,5·<em>t</em>: la parte del quiebre que
+                            una recta no puede imitar.
+                        </p>
+                    <Derivacion
+                        titulo="El quiebre penalizado"
+                        pasos={[
+                            { eq: <Eq>{'$$h=(0,0,0,1,2),\\quad h^*=(0{,}4;\\,-0{,}1;\\,-0{,}6;\\,-0{,}1;\\,0{,}4)$$'}</Eq>, porque: 'h* es lo que queda de h después de quitarle su propia recta, 0,6 + 0,5t. Es la parte que la recta no puede imitar.' },
+                            { eq: <Eq>{'$$\\sum h^{*2}=0{,}70,\\qquad \\sum h^*y=-0{,}14$$'}</Eq>, porque: 'Se multiplica cada h* por el peso de su semana: 0,4·2,6 − 0,1·2,9 − 0,6·3,2 − 0,1·3,3 + 0,4·3,4.' },
+                            { eq: <Eq>{'$$b_\\lambda=\\frac{-0{,}14}{0{,}70+\\lambda}$$'}</Eq>, porque: 'Sin penalización, b = −0,2. La penalización agranda el denominador y lo acerca a cero.' },
+                            { eq: <Eq>{'$$\\text{gle}=2+\\frac{0{,}70}{0{,}70+\\lambda}$$'}</Eq>, porque: 'La constante y la pendiente no se castigan: aportan 1 cada una. El quiebre aporta una fracción.' },
+                        ]}
+                        cierre="Con λ = 0,7 el quiebre queda en la mitad, −0,1, y la curva usa 2,5 grados de libertad. Con λ enorme quedan 2: los de una recta."
+                    />
+                    <CodeTabs titulo="La misma cuenta con matrices" bloques={COD_PEN}
+                        nota="SCR es la suma de cuadrados de los residuos." />
+                    </Plegable>
+
+                    <h3>De un quiebre a una curva lisa</h3>
+                    <p>
+                        En una curva lisa no hay un quiebre sino muchos, tan pequeños que no se ven: la pendiente
+                        cambia en cada punto. Cuánto cambia lo mide la segunda derivada. La multa es la misma idea: se suman
+                        esos cambios al cuadrado a lo largo de toda la curva. A la suma de cuadrados
+                        se le suma un castigo a la
+                        rugosidad, con un peso <em>λ</em> que regula el equilibrio
+                        entre ajuste y suavidad <Cita k="wasserman2006" loc="p. 81" />:
+                    </p>
+                    <Eq>{'$$\\sum_i \\big(y_i-r(x_i)\\big)^2+\\lambda\\,J(r),\\qquad J(r)=\\int r\'\'(x)^2\\,dx$$'}</Eq>
+                    <p>
+                        Con <em>λ</em> = 0 la curva persigue los datos; cuando <em>λ</em> crece sin límite, se
+                        convierte en la recta de mínimos cuadrados <Cita k="wasserman2006" loc="p. 81" />: es la
+                        única que no paga, porque su pendiente nunca cambia.
+                    </p>
+
                     <h3>Con los nacimientos</h3>
                     <p>
-                        Ahora la base de doce B-splines. El castigo recae sobre las segundas diferencias de
-                        coeficientes vecinos, es decir, sobre cuánto cambia la diferencia entre un coeficiente y el siguiente. Una base de B-splines con un castigo
+                        Ahora la base de doce B-splines. En vez de calcular la integral se usa una versión práctica de la
+                        misma multa: se cobra por las segundas diferencias de los coeficientes, es decir, por cuánto cambia la
+                        diferencia entre un coeficiente y el siguiente. Si esa diferencia no cambia, la curva es una recta y no
+                        paga. Es la multa del programa y de la figura de esta sección. Una base de B-splines con un castigo
                         discreto sobre los coeficientes se conoce como <em>P-spline</em> <Cita k="mgcv2025" loc="smooth.construct.ps.smooth.spec, sec. Description" />.
                         Con nodos a igual distancia, también por fuera de los datos, un <em>λ</em> enorme lleva a la recta.
-                        Para escoger <em>λ</em> se puede usar validación cruzada o su versión generalizada,
-                        GCV <Cita k="wasserman2006" loc="p. 84" />.
                     </p>
-                    <CodeTabs titulo="Un P-spline, del principio al fin" bloques={COD_PS} />
+                    <p>
+                        Falta escoger <em>λ</em>. El error en los mismos datos no sirve de guía: siempre prefiere <em>λ</em> = 0.
+                        Sirve preguntar qué curva predice mejor un caso que no vio, que es lo que hace la validación
+                        cruzada, o su versión generalizada, GCV <Cita k="wasserman2006" loc="p. 84" />, que
+                        se calcula sin repetir el ajuste.
+                    </p>
                     <ChartFrame id="fig-lambda" height="chart-h-520" fuente={{ k: 'nchs2024' }}
                         caption="Tres penalizaciones con la misma base y los mismos 2 000 casos. Los puntos son la media del registro en cada semana. Abajo, cada curva menos esa media." />
                     <p>
@@ -4303,6 +4546,7 @@ h = np.maximum(t, 0)
                         que escogió GCV, sin ver el registro, es 10. Antes de la semana 32 las tres curvas
                         discrepan mucho: allí casi no hay datos y manda la penalización.
                     </p>
+                    <CodeTabs titulo="Un P-spline, del principio al fin" bloques={COD_PS} />
                 </>
             );
         };
@@ -4361,22 +4605,40 @@ h = np.maximum(t, 0)
                         Lo que este modelo no tiene son interacciones: la curva de las semanas es la misma para
                         quien fuma y para quien no.
                     </p>
-                    <Box type="info" label="Para la casa: cómo se ajusta">
+
+                    <p>
+                        En la salida, <em>F</em> compara cada curva con no poner ninguna: cuanto mayor, más se aparta de cero
+                        para el ruido que hay. En el programa, REML es el modo de escoger <em>λ</em>: se basa en la
+                        verosimilitud y no en la validación cruzada de la sección 2.
+                    </p>
+                    <CodeTabs titulo="El GAM del peso al nacer" bloques={COD_GAM}
+                        nota="mgcv 1.9-4 y statsmodels 0.15.0. Los p-valores son aproximados." />
+
+                    <Plegable titulo="cómo se ajustan varias curvas a la vez">
+                        <p>
                         El algoritmo clásico, <em>backfitting</em>, suaviza por turnos: toma lo que las demás curvas no
                         explican y lo suaviza sobre su variable, hasta que nada cambia <Cita k="wasserman2006" loc="p. 103" />.
                         La función <span className="inline-code">gam</span> resuelve en cambio un solo problema
                         penalizado, con un <em>λ</em> por curva.
-                    </Box>
-
-                    <CodeTabs titulo="El GAM del peso al nacer" bloques={COD_GAM}
-                        nota="mgcv 1.9-4 y statsmodels 0.15.0. Las dos librerías usan bases y criterios distintos (sección 4)." />
+                        </p>
+                    </Plegable>
 
                     <h3>Cómo se lee</h3>
                     <p>
-                        Las semanas usan 4,35 grados de libertad: su efecto está lejos de ser una recta. La
-                        edad usa 1,00: la penalización la dejó en una línea. El índice de masa corporal (IMC) usa
+                        Aquí los gle se cuentan por curva. En la sección 2 una recta gastaba dos: la constante y la pendiente.
+                        En el GAM la constante es <em>α</em>, se cuenta aparte y es una sola para todo el modelo. A cada
+                        curva le queda la pendiente, así que una recta gasta uno.
+                    </p>
+                    <p>
+                        Las semanas usan 4,35 gle: su curva está lejos de ser una recta. La
+                        edad usa 1,00, solo la pendiente: la penalización la dejó en una línea. El índice de masa corporal (IMC) usa
                         2,27. Los p-valores de los términos suaves son aproximados y no consideran que <em>λ</em> también
                         se estimó; pueden quedar algo bajos <Cita k="mgcv2025" loc="summary.gam, sec. Details" />.
+                    </p>
+                    <p>
+                        En Python las semanas dan 3,27 gle y no 4,35. No es un error: statsmodels parte aquí de otra base y
+                        escoge <em>λ</em> con otro criterio, entre pocos valores. El coeficiente de «fuma» casi no cambia:
+                        −188 g frente a −186.
                     </p>
                     <ChartFrame id="fig-s-sem" height="chart-h-320" fuente={{ k: 'nchs2024' }}
                         caption="Curva parcial de las semanas, con banda de ±1,96 errores estándar. Su eje vertical es unas diez veces mayor que el de las dos siguientes." />
@@ -4475,9 +4737,7 @@ con lo demás fijo."` }, nota: '' }}
                     En <span className="inline-code">s(x, k = …)</span>, <em>k</em> fija el tamaño de la base y por tanto
                     el máximo de flexibilidad: <em>k</em> − 1 grados de libertad. No hace falta acertarlo; basta con que
                     sobre, porque la penalización decide cuánto se usa <Cita k="mgcv2025" loc="choose.k, sec. Description" />.
-                    Las semanas vienen enteras y solo hay 19 valores distintos en la muestra: con <em>k</em> = 20,
-                    <span className="inline-code"> gam</span> se detiene con el error «A term has fewer unique
-                    covariate combinations than specified maximum degrees of freedom».
+                    En términos de la sección 2: se ponen quiebres de más y la multa quita los que no se justifican.
                 </p>
                 <p>
                     <span className="inline-code">k.check</span> (lo llama <span className="inline-code">gam.check</span>) compara
@@ -4493,17 +4753,29 @@ con lo demás fijo."` }, nota: '' }}
 
                 <h3>El criterio para λ</h3>
                 <p>
+                    También el modo de escoger <em>λ</em> es una decisión. Con uno de los criterios las semanas quedan en 4,35
+                    gle y con otro, en 3,95. Por eso el criterio se declara en el informe.
+                </p>
+                <Plegable tipo="programa" titulo="qué criterio usa cada librería y por qué no dan lo mismo">
+                <p>
                     En mgcv 1.9-4, <span className="inline-code">gam</span> usa GCV si no se dice otra
                     cosa; aquí se pidió REML, una forma de verosimilitud
                     restringida <Cita k="mgcv2025" loc="gam, sec. Arguments, method" />. Con GCV las semanas quedan
-                    en 3,95 gle en vez de 4,35. El criterio es parte del modelo y se declara.
+                    en 3,95 gle en vez de 4,35.
                 </p>
-                <Box type="info" label="Por qué Python no da las mismas cifras">
+                    <p>
+                        <strong>Demasiada base.</strong> Las semanas vienen enteras y solo hay 19 valores distintos en la muestra: con <em>k</em> = 20,
+                        <span className="inline-code"> gam</span> se detiene con el error «A term has fewer unique
+                        covariate combinations than specified maximum degrees of freedom».
+                    </p>
+                    <p>
+                        <strong>Por qué Python no da las mismas cifras.</strong>{' '}
                     <span className="inline-code">GLMGam</span> usa aquí otra base (B-splines con nodos a igual
                     distancia), otro criterio (GCV) y una rejilla gruesa de penalizaciones. Los gle de las
                     semanas quedan en 3,27 y no en 4,35; el coeficiente del tabaco casi no cambia: −188 g frente
                     a −186. La rejilla explica cerca de 0,4 de esa diferencia. Además, las dos librerías extrapolan sin avisar fuera del rango de ajuste; statsmodels solo se detiene si el valor sale de los nodos externos, que están bastante más allá. En «prueba» hay un IMC apenas fuera del rango.
-                </Box>
+                    </p>
+                </Plegable>
 
                 <DetectaError
                     titulo="R3 · Audita a la IA: la edad de la madre"
@@ -4537,24 +4809,55 @@ con lo demás fijo."` }, nota: '' }}
             <>
                 <Motivacion icon="fa-weight-scale"
                     gancho="¿Qué hay que minimizar para que la respuesta sea un percentil y no un promedio?">
-                    Pediatría no pregunta por el bebé promedio. Pregunta por el que está entre el 10 % más
-                    liviano. La media se obtiene haciendo mínima la suma de errores al cuadrado, que trata
-                    igual pasarse y quedarse corto. Para buscar un punto que deje pocos casos por debajo,
-                    los dos errores no pueden costar lo mismo.
+                    En el registro, las niñas nacidas a las 40 semanas de madres que no fumaron pesaron en
+                    promedio 3 455 g. Una de cada diez pesó cerca de 2 977 g o menos. El segundo número es el
+                    que mira pediatría, y ningún modelo de la media lo entrega. La media sale de minimizar
+                    errores al cuadrado, que tratan igual pasarse y quedarse corto. Un percentil necesita otra
+                    regla de cobro.
                 </Motivacion>
 
-                <h3>Una pérdida inclinada</h3>
+                <h3>Cinco pesos y dos multas</h3>
                 <p>
-                    Sea τ (tau; nada que ver con la de Kendall del capítulo 12) la fracción de casos que se quiere dejar por debajo, un número entre 0 y 1: para el percentil 10, τ = 0,1. Se propone un valor <em>q</em>. Cada dato que queda por encima cuesta τ por cada unidad de
-                    distancia; cada dato que queda por debajo cuesta 1 − τ. Se llama
+                    Cinco bebés pesan 2,6; 2,9; 3,2; 3,4 y 3,9 kg (datos ilustrativos). Hay que escoger un peso <em>q</em> que
+                    deje cerca del 30 % por debajo. Se cobra así: por cada bebé que pese <strong>más</strong> que <em>q</em>,
+                    0,3 por kilo de distancia; por cada uno que pese <strong>menos</strong>, 0,7 por kilo. Gana el <em>q</em> que
+                    pague menos.
+                </p>
+                <p>
+                    Con <em>q</em> = 2,9, por encima quedan distancias de 0,3, 0,5 y 1,0, que suman 1,8 y cuestan
+                    0,3 × 1,8 = 0,54. Por debajo queda una de 0,3, que cuesta 0,7 × 0,3 = 0,21. Total, 0,75.
+                </p>
+                <TablaResultados
+                    titulo="Lo que paga cada valor de q"
+                    subtitulo="Multas de 0,3 hacia arriba y 0,7 hacia abajo"
+                    columnas={['q (kg)', 'Los de arriba', 'Los de abajo', 'Total', 'Datos por debajo']}
+                    filas={[
+                        { celdas: ['2,6', '0,90', '0', '0,90', '0 de 5'] },
+                        { celdas: ['2,9', '0,54', '0,21', { v: '0,75', lee: 'El mínimo. Deja un dato por debajo y el siguiente ya es q.' }, '1 de 5'] },
+                        { celdas: ['3,2', '0,27', '0,63', '0,90', '2 de 5'] },
+                    ]}
+                />
+                <p>
+                    <strong>Por qué sale un percentil.</strong> Suba <em>q</em> un poco. Cada dato de arriba queda más cerca y ahorra 0,3;
+                    cada dato de abajo queda más lejos y cuesta 0,7 más. Conviene seguir subiendo mientras el
+                    ahorro gane, y las dos fuerzas se igualan cuando hay 7 datos arriba por cada 3 abajo. Es
+                    decir, cuando el 30 % queda por debajo. Con multas iguales el equilibrio pide tantos arriba
+                    como abajo: la mediana. Con cinco datos no se puede dejar exactamente el 30 %, y el mínimo cae en el
+                    segundo.
+                </p>
+
+                <h3>La fórmula</h3>
+                <p>
+                    Se llama τ (tau; nada que ver con la de Kendall del capítulo 12) a la fracción que se quiere
+                    dejar por debajo: arriba, 0,3; para el percentil 10, 0,1. Cada dato por encima de <em>q</em> cuesta τ por unidad de
+                    distancia y cada dato por debajo, 1 − τ. Es la
                     <Termino def="Pérdida que cobra τ por cada unidad que el dato queda por encima del valor propuesto y 1 − τ por cada unidad que queda por debajo."> pérdida pinball</Termino>:
                 </p>
                 <Eq>{'$$\\rho_\\tau(u)=\\begin{cases}\\tau\\,u & u\\ge 0\\\\ (\\tau-1)\\,u & u<0\\end{cases}\\qquad u=y-q$$'}</Eq>
                 <p>
-                    Con cinco pesos (2,6; 2,9; 3,2; 3,4; 3,9 kg) y τ = 0,3, en <em>q</em> = 2,9 la cuenta es:
-                    por encima quedan 0,3, 0,5 y 1,0, que suman 1,8 y cuestan 0,3 × 1,8 = 0,54; por debajo
-                    queda 0,3, que cuesta 0,7 × 0,3 = 0,21. Total, 0,75.
+                    Una regla para no confundirse: para un percentil bajo, el error caro es dejar un dato por debajo.
                 </p>
+                <Plegable titulo="la cuenta exacta del equilibrio">
                 <p>
                     Las cuentas que siguen miden cuánto cambia la pérdida total cuando <em>q</em> sube una unidad sin
                     cruzar ningún dato: cada dato que queda abajo suma 1 − τ y cada dato que queda arriba resta τ.
@@ -4568,12 +4871,14 @@ con lo demás fijo."` }, nota: '' }}
                     ]}
                     cierre="Si nτ es entero, la pérdida es plana entre dos datos y cualquier valor del tramo sirve: el mínimo no es único."
                 />
+                </Plegable>
+
                 <CodeTabs titulo="La pérdida en cada dato" bloques={COD_PIN}
                     nota="Las funciones de cuantil interpolan por defecto entre datos (2,96); el mínimo de la pérdida es 2,9." />
 
                 <TablaTraza
                     titulo="R1 · Otro percentil, otros pesos"
-                    enunciado="Los pesos son 2,4; 3,0; 3,1; 3,6 y 4,3 kg, y τ = 0,7. Complete el costo de arriba, el de abajo y el total. Use punto decimal y dos decimales."
+                    enunciado="Los pesos son 2,4; 3,0; 3,1; 3,6 y 4,3 kg, y τ = 0,7. Complete el costo de arriba, el de abajo y el total. Use dos decimales."
                     codigo={{
                         r: `peso <- c(2.4, 3.0, 3.1, 3.6, 4.3)
 for (q in c(3.0, 3.1, 3.6)) print(c(sum(0.7 * pmax(peso - q, 0)), sum(0.3 * pmax(q - peso, 0))))`,
@@ -4588,9 +4893,9 @@ for q in (3.0, 3.1, 3.6):
                         { clave: 't', titulo: 'Total' },
                     ]}
                     filas={[
-                        { q: '3.0', a: '1.40', b: '0.18', t: '1.58' },
-                        { q: '3.1', a: '1.19', b: '0.24', t: '1.43' },
-                        { q: '3.6', a: '0.49', b: '0.69', t: '1.18' },
+                        { q: '3,0', a: '1,40', b: '0,18', t: '1,58' },
+                        { q: '3,1', a: '1,19', b: '0,24', t: '1,43' },
+                        { q: '3,6', a: '0,49', b: '0,69', t: '1,18' },
                     ]}
                     ocultas={['a', 'b', 't']}
                     pista="Sume primero las distancias de cada lado y solo después multiplique."
@@ -4680,20 +4985,27 @@ for q in (3.0, 3.1, 3.6):
                     <h3>El cuantil como función de las variables</h3>
                     <p>
                         La <Termino def="Modelo que describe un cuantil de la respuesta como función de las variables, ajustado con la pérdida pinball.">regresión cuantil</Termino> cambia
-                        el número <em>q</em> por una función de las variables y minimiza la suma de pérdidas
-                        pinball. Cada τ se ajusta por separado y tiene sus propios coeficientes. Las semanas
+                        el número <em>q</em> por una función de las variables y minimiza la misma multa de la sección
+                        5. En vez de un solo <em>q</em> para todos, cada nacimiento tiene el suyo, según sus semanas, su sexo y lo
+                        demás. Cada τ se ajusta por separado y tiene sus propios coeficientes. Las semanas
                         pueden entrar con una base spline: tres grados de polinomio y nodos en 37 y 39, donde se
                         concentran los datos. Aquí no hay penalización; la flexibilidad la fija la base.
                     </p>
                     <CodeTabs titulo="El tabaco en tres percentiles" bloques={COD_QR}
-                        nota="Las dos librerías dan los mismos coeficientes en p10 y p50; en p90 difieren en 1,2 g porque statsmodels se detiene en su tope de 1 000 iteraciones antes de llegar al mínimo, y lo avisa. Con más iteraciones también da −68,2." />
+                        nota="«ee» es error estándar: «ee boot» sale del bootstrap y «ee nid», de la fórmula que quantreg usa por defecto. Las dos librerías dan los mismos coeficientes en p10 y p50; en p90 difieren en 1,2 g porque statsmodels se detiene en su tope de 1 000 iteraciones antes de llegar al mínimo, y lo avisa. Con más iteraciones también da −68,2." />
                     <p>
                         El coeficiente de «fuma» es −268 g en p10 (IC 95 % bootstrap: −426 a −109), −229 g en p50
                         (−391 a −67) y −68 g en p90 (−352 a 215). Es la diferencia en ese percentil entre quienes fumaron y quienes no, a
                         igualdad de lo demás. No dice que un bebé concreto habría pesado 268 g más.
                     </p>
 
-                    <h3>Tres errores estándar para el mismo número</h3>
+                    <p>
+                        Los intervalos salen de un bootstrap de casos, como en el capítulo 3: se vuelve a ajustar el modelo en
+                        muestras con reemplazo. Son anchos porque solo hay 39 fumadoras. Las librerías ofrecen
+                        además fórmulas directas, y no todas son de fiar aquí: en una simulación con estas variables, el
+                        intervalo del 95 % que quantreg da por defecto contuvo el valor verdadero 77,5 % de las veces.
+                    </p>
+                    <Plegable tipo="programa" titulo="tres errores estándar para el mismo número">
                     <p>
                         Con más de 1 000 casos, <span className="inline-code">summary</span> de quantreg usa por
                         defecto el método «nid», que supone que, para valores de τ cercanos, los cuantiles son lineales
@@ -4715,9 +5027,9 @@ for q in (3.0, 3.1, 3.6):
                         nota="La simulación toma los residuos con reemplazo, así que la dispersión es la misma en todos los casos. Vale para este diseño, con pocas fumadoras; con 20 % de fumadoras, «nid» sube a 92 %."
                     />
                     <p>
-                        En este capítulo se informa el bootstrap, que quedó cerca del 95 % y se puede usar en los dos lenguajes. Los intervalos son anchos, porque solo
-                        hay 39 fumadoras: en p10 va de −426 a −109 g.
+                        Por eso en este capítulo se informa el bootstrap, que quedó cerca del 95 % y se puede usar en los dos lenguajes.
                     </p>
+                    </Plegable>
 
                     <h3>Las curvas</h3>
                     <ChartFrame id="fig-cuantiles" height="chart-h-440" fuente={{ k: 'nchs2024' }}
@@ -4730,7 +5042,8 @@ for q in (3.0, 3.1, 3.6):
 
                     <h3>Dos preguntas</h3>
                     <p>
-                        Se ajusta el percentil 10 sin las semanas y con ellas.
+                        ¿Entre qué bebés se compara? Si las semanas están en el modelo, entre nacidos en la misma
+                        semana. Si no están, entre todos. Se ajusta el percentil 10 de las dos maneras.
                     </p>
                     <CodeTabs titulo="El tabaco, sin y con las semanas" bloques={COD_DOS}
                         nota="Python usa 200 remuestreos y R, 2 000." />
@@ -4738,12 +5051,18 @@ for q in (3.0, 3.1, 3.6):
                         Sin semanas, −713 g; con semanas, −268 g. En la muestra, 5 de las 39 fumadoras (12,8 %)
                         tuvieron parto antes de la semana 37, frente al 8,6 % del resto. En la tabla resumida del registro, con una casilla por cada combinación de semana, sexo y tabaco, son 13,5 % y 8,3 %. Sin semanas, el coeficiente mezcla dos cosas: nacer antes y
                         pesar menos para la semana. Con semanas, deja fuera la primera. Si el tabaco acorta el
-                        embarazo, parte de lo que le interesa a la secretaria se pierde al «controlar» las
+                        embarazo, parte de lo que le interesa a la secretaría de salud se pierde al «controlar» las
                         semanas; estos datos observados no permiten decidirlo.
                     </p>
                     <p>
-                        El intervalo sin semanas llega casi al cero: en R va de −1 386 a −41 g y en Python, de −1 429 a 3 g; la diferencia es el azar del remuestreo. Tomado de los percentiles del mismo bootstrap iría de −919 a 56 g. Además es muy frágil: basta quitar uno de tres partos prematuros de fumadoras para que −713 pase a cerca de −210 g, porque el percentil 10 de 39 personas lo deciden unos pocos datos. Sin prematuros en ninguno de los dos grupos queda en −153 g. No es una base firme.
+                        El intervalo sin semanas es enorme, de −1 386 a −41 g en R. El percentil 10 de 39
+                        personas lo deciden unos pocos datos, así que −713 no es una base firme.
                     </p>
+                    <Plegable titulo="qué tan frágil es el −713">
+                    <p>
+                        El intervalo sin semanas llega casi al cero: en R va de −1 386 a −41 g y en Python, de −1 429 a 3 g; la diferencia es el azar del remuestreo. Tomado de los percentiles del mismo bootstrap iría de −919 a 56 g. Además es muy frágil: basta quitar uno de tres partos prematuros de fumadoras para que −713 pase a cerca de −210 g. Sin prematuros en ninguno de los dos grupos queda en −153 g.
+                    </p>
+                    </Plegable>
 
                     <h3>El registro pone a prueba el patrón</h3>
                     <p>
@@ -4757,9 +5076,9 @@ for q in (3.0, 3.1, 3.6):
                     <p>
                         A término (semanas 37 a 41) la diferencia es parecida en los tres percentiles, entre −128 y −147 g: se
                         parece a un desplazamiento. No se ve que el percentil 90 se salve. Antes de la semana 34 hay pocas fumadoras, entre 280 y 861 por semana, y los
-                        intervalos son anchos: 10 de los 12 contienen el cero. Ahí no se ve la brecha que hay a término,
-                        aunque tampoco se puede dar por nula. Un solo coeficiente para todas las semanas esconde esa
-                        diferencia. El registro no está ajustado por edad ni IMC, así que la comparación orienta y
+                        intervalos son anchos. Son 12 (cuatro semanas, de la 30 a la 33, por tres percentiles) y 10 contienen el cero. Ahí no se ve la brecha que hay a término,
+                        aunque tampoco se puede dar por nula. Un solo coeficiente para todas las semanas, como el −268, esconde que
+                        la brecha se ve a término y no antes de la 34. El registro no está ajustado por edad ni IMC, así que la comparación orienta y
                         no cierra el asunto.
                     </p>
 
@@ -4828,8 +5147,15 @@ for q in (3.0, 3.1, 3.6):
                 <p>
                     Con los 2 000 casos de «prueba» se calculan la pérdida pinball media, para comparar
                     modelos, y la proporción que queda bajo la curva, la
-                    <Termino def="Proporción de casos nuevos que queda por debajo del percentil estimado."> cobertura</Termino>.
+                    <Termino def="Proporción de casos nuevos que queda por debajo del percentil estimado."> cobertura en datos nuevos</Termino>.
                 </p>
+                <Box type="warn" label="Dos usos de «cobertura»">
+                    Hasta ahora era la de un <strong>intervalo de confianza</strong>: en cuántas muestras repetidas el
+                    intervalo contiene el valor verdadero (capítulo 3). Aquí es la de una <strong>predicción</strong>:
+                    cuántos nacimientos nuevos caen donde el modelo dijo. La primera habla de un parámetro, que nunca se ve, y se estudia con
+                    simulación. La segunda habla de casos y se cuenta en datos nuevos. El capítulo 15 trata de la
+                    segunda.
+                </Box>
                 <CodeTabs titulo="Recta contra spline, y cruces" bloques={COD_EVAL}
                     nota="Grupos de semanas: menos de 37, 37 y 38, 39, 40 o más. La cuenta de cruces difiere en dos casos entre librerías porque el mínimo no siempre es único." />
                 <p>
@@ -4847,7 +5173,13 @@ for q in (3.0, 3.1, 3.6):
                     silencio.
                 </p>
 
-                <h3>¿Y el GAM con un error normal?</h3>
+                <p>
+                    La regresión cuantil se justifica cuando la dispersión o la forma cambian con las variables, o
+                    cuando no se quiere suponerlas; no gana por principio. En el percentil 10, estos datos no la separan
+                    de un atajo: tomar la media que da el GAM y restarle 1,28 desviaciones, como si los pesos se repartieran
+                    alrededor de ella en forma de campana. Es el GAM con error normal.
+                </p>
+                <Plegable titulo="la comparación con un GAM de error normal">
                 <p>
                     Otra vía: tomar la media del GAM y restarle 1,28 desviaciones residuales. Supone errores
                     normales y con la misma dispersión en todas partes. Se compara caso a caso con la regresión
@@ -4857,9 +5189,9 @@ for q in (3.0, 3.1, 3.6):
                     nota="La primera diferencia es recta menos spline; la segunda, GAM normal menos spline. El GAM de Python es el de la sección 4." />
                 <p>
                     La pérdida pinball es 66,54 g con la recta, 66,41 g con el spline y 66,46 g con el GAM de error normal. Recta menos spline da 0,14 g (IC 95 %: −0,53 a 0,80); GAM menos spline, 0,05 g (IC 95 %: −0,72 a 0,78). Los dos intervalos incluyen el cero: en p10 estos datos no separan los tres métodos. El GAM normal deja 8,5 % por debajo y el spline, 9,7 %, con un intervalo de 8,4 a
-                    11,0 %. La regresión cuantil se justifica cuando la dispersión o la forma cambian con las
-                    variables, o cuando no se quiere suponerlas; no gana por principio.
+                    11,0 %.
                 </p>
+                </Plegable>
 
                 <DetectaError
                     titulo="R3 · Audita a la IA: pequeño para la edad"
@@ -4932,10 +5264,10 @@ for q in (3.0, 3.1, 3.6):
             <>
                 <Motivacion icon="fa-award"
                     gancho="Ante un encargo nuevo, ¿qué se pregunta antes de escoger el modelo?">
-                    Alguien pide «un modelo del peso» y espera una cifra. Antes de ajustar nada conviene
-                    saber si interesa el promedio o una cola, qué se conocerá cuando se use, si la forma
-                    puede no ser recta y con qué datos se va a comprobar. Con esas respuestas la herramienta
-                    casi se elige sola.
+                    Un informe dice: «fumar resta 713 g a igual edad gestacional». El programa corrió, el 713
+                    está bien calculado y la frase es falsa, porque al modelo le faltaban las semanas. El
+                    error no estaba en el código: nadie preguntó primero si interesaba el promedio o una cola, entre
+                    quiénes se comparaba y con qué datos se iba a comprobar.
                 </Motivacion>
 
                 <Quiz titulo="Cuestionario del capítulo 13" preguntas={[
@@ -4963,7 +5295,7 @@ for q in (3.0, 3.1, 3.6):
                         pregunta: 'En el ejemplo de cinco semanas, gle = 2,5. ¿Qué significa?',
                         justificacion: 'La constante y la pendiente cuentan 1 cada una y el quiebre, penalizado, la mitad.',
                         opciones: [
-                            { texto: 'El quiebre usa la mitad de su flexibilidad', correcta: true },
+                            { texto: 'El quiebre cuenta como medio grado de libertad', correcta: true },
                             { texto: 'La pendiente y el quiebre cuentan a medias', correcta: false },
                             { texto: 'La penalización λ vale 2,5 en ese ajuste', correcta: false },
                             { texto: 'La curva explica la mitad de lo que explica una recta', correcta: false },
@@ -4983,7 +5315,7 @@ for q in (3.0, 3.1, 3.6):
                         pregunta: '¿Qué se concluye de un p-valor aproximado de 0,06 para la curva de la edad?',
                         justificacion: 'La muestra no permite afirmar el patrón, y tampoco su ausencia.',
                         opciones: [
-                            { texto: 'No se descarta bien que la curva sea cero', correcta: true },
+                            { texto: 'No se descarta que la curva sea cero', correcta: true },
                             { texto: 'Hay un 6 % de probabilidad de que no influya', correcta: false },
                             { texto: 'La curva se aparta de una recta, pero apenas', correcta: false },
                             { texto: 'La edad explica cerca del 6 % del peso', correcta: false },
@@ -5010,7 +5342,7 @@ for q in (3.0, 3.1, 3.6):
                         ],
                     },
                     {
-                        pregunta: 'La cobertura total de un percentil 10 es 10,0 %. ¿Qué falta revisar?',
+                        pregunta: 'En datos nuevos, el 10,0 % quedó bajo el percentil 10 estimado. ¿Qué falta revisar?',
                         justificacion: 'El total puede salir de excesos en un grupo compensados por faltas en otro.',
                         opciones: [
                             { texto: 'La cobertura dentro de grupos como los prematuros', correcta: true },
@@ -5041,11 +5373,32 @@ for q in (3.0, 3.1, 3.6):
                     },
                 ]} />
 
+                <EstudieConIA
+                    antes="resuelva la traza de los pesos (sección 5) y use el laboratorio de la penalización (sección 2). Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio regresión cuantil por primera vez. Con los pesos 2,6; 2,9; 3,2; 3,4 y 3,9 kg y τ = 0,3, calcule la pérdida pinball total en q = 2,6, q = 2,9 y q = 3,2. Muestre cada cuenta, explíqueme con palabras por qué el mínimo está donde está y termine con una pregunta para ver si entendí.',
+                            compruebe: 'los totales son 0,90; 0,75 y 0,90 (tabla de la sección 5). Si le da 2,10; 1,35 y 0,90, invirtió las multas: con τ = 0,3 el dato que queda por encima paga 0,3 y el de abajo, 0,7.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre qué hace la penalización en un spline: qué se castiga, qué pasa cuando λ es 0 y cuando es enorme, y qué miden los grados de libertad efectivos. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'use el laboratorio de la sección 2: con λ = 0 hay 3 grados de libertad; con λ = 0,7, 2,5; con λ enorme quedan 2, los de una recta. Si le dice que la curva acaba en una constante, no es este caso: aquí la pendiente no se castiga.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta interpretación de un coeficiente de una regresión cuantil en el percentil 10: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise la cifra, el intervalo, entre quiénes se compara, y si dice algo de un caso concreto o de una causa.',
+                            compruebe: 'compárela con la solución del reto R7 de la sección 7. Si la crítica dice que un bebé concreto pesaría esa cantidad menos, es ella la que se equivoca: el coeficiente compara percentiles de dos grupos.',
+                        },
+                    ]}
+                />
+
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
-                    <li>Un spline es una regresión sobre una base. La penalización decide cuánta flexibilidad se usa y los gle la miden.</li>
+                    <li>Un spline es una regresión sobre una base. La penalización cobra por doblarse y los gle miden cuánta flexibilidad quedó.</li>
                     <li>Un GAM suma una curva por variable. Las curvas están centradas y no traen interacciones que no se pongan.</li>
-                    <li>La regresión cuantil minimiza la pérdida pinball. Cada percentil tiene sus coeficientes.</li>
+                    <li>Un percentil sale de cobrar distinto los errores de cada lado. La regresión cuantil lo hace con variables, y cada percentil tiene sus coeficientes.</li>
                     <li>El percentil con las semanas y sin ellas responden preguntas distintas.</li>
                     <li>Se comprueba en datos nuevos, por grupos, y se revisan los cruces.</li>
                 </ul>
@@ -5173,7 +5526,7 @@ for q in (3.0, 3.1, 3.6):
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

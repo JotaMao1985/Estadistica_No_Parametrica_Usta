@@ -40,8 +40,18 @@ PREGUNTA = {
     16: "¿Obtendrá otra persona las mismas cifras dentro de un año?",
 }
 TITULO = {15: "Predicción conforme", 16: "Informe reproducible y defensa"}
+COLAB = "https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/"
 
 e, faltan = html.escape, []
+
+
+def cuaderno(n, lenguaje, nombre):
+    """Botón que abre en Colab el cuaderno publicado; el archivo local debe existir."""
+    ruta = f"cuadernos/ENP-{n:02d}-{lenguaje}.ipynb"
+    if not (RAIZ / ruta).exists():
+        faltan.append(ruta)
+    return (f'<a class="acc" href="{COLAB}{ruta}" target="_blank" rel="noopener" '
+            f'aria-label="Abrir en Colab el cuaderno de {nombre} del capítulo {n}">Colab · {nombre}</a>')
 
 
 def enlace(ruta, texto, clase="acc", extra=""):
@@ -54,24 +64,27 @@ def tarjeta(n):
     arch = sorted(MAT.glob(f"{n:02d}_ENP_*.html"))
     if not arch:
         return (f'<article class="cap pendiente"><div class="cap-top"><span class="numero">{n}</span>'
-                f'<h3>{e(TITULO[n])}</h3></div><p>{e(PREGUNTA[n])}</p><p class="acciones">En preparación</p></article>'), 0
+                f'<h3>{e(TITULO[n])}</h3></div><p>{e(PREGUNTA[n])}</p><p class="acciones">En preparación</p></article>'), 0, 0
     t = arch[0].read_text(encoding="utf8")
+    solo = int(re.findall(r"\bautonomas=\{(\d+)\}", t)[-1])
     t = t[t.rindex("const CONFIG = {"):]
     campo = lambda k: re.search(rf"\b{k}:\s*'(.*?)',", t)[1]
     h = int(re.search(r"\bhoras:\s*(\d+)", t)[1])
     a = [enlace(f"Material html/{arch[0].name}", "Estudiar", "acc fuerte", f' aria-label="Estudiar el capítulo {n}"')]
     a.append(enlace(f"Material html/diapositivas/{arch[0].name}", "Diapositivas", extra=f' aria-label="Diapositivas del capítulo {n}"'))
     a.append(enlace(f"talleres/ENP-{n:02d}.qmd", "Taller", extra=f' download aria-label="Descargar el taller {n}"'))
+    a += [cuaderno(n, "r", "R"), cuaderno(n, "python", "Python")]
     return (f'<article class="cap"><div class="cap-top"><span class="numero">{n}</span><h3>{e(campo("titulo"))}</h3></div>'
             f'<p class="preg">{e(PREGUNTA[n])}</p><p>{e(campo("subtitulo"))}.</p>'
-            f'<p class="meta">{h} h{" y 2 de parcial" if n == 9 else ""} · {e(campo("ra"))}</p><p class="acciones">{"".join(a)}</p></article>'), h
+            f'<p class="meta">{h} h de clase{" y 2 de parcial" if n == 9 else ""} + {solo} h por su cuenta · {e(campo("ra"))}</p><p class="acciones">{"".join(a)}</p></article>'), h, solo
 
 
-total, cuerpo = 0, []
+total, propias, cuerpo = 0, 0, []
 for nombre, i, j in UNIDADES:
     ts = [tarjeta(n) for n in range(i, j + 1)]
     h = sum(x[1] for x in ts)
     total += h
+    propias += sum(x[2] for x in ts)
     cuerpo.append(f'<section><h2>{e(nombre)}</h2><div class="rejilla">{"".join(x[0] for x in ts)}</div></section>')
 
 CSS = """
@@ -107,7 +120,7 @@ pagina = f"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Material de estudio de Estadística No Paramétrica, Universidad Santo Tomás: capítulos, diapositivas y talleres en R y Python.">
+<meta name="description" content="Material de estudio de Estadística No Paramétrica, Universidad Santo Tomás: capítulos, diapositivas, cuadernos y talleres en R y Python.">
 <title>Estadística No Paramétrica · Universidad Santo Tomás</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,11 +135,11 @@ pagina = f"""<!DOCTYPE html>
 </div></header>
 <main class="cont">
 <div class="guia"><h2>Cómo usar el material</h2><ul>
-<li>Siga los capítulos en orden: cada uno usa lo del anterior. Su avance se guarda en este navegador.</li>
-<li>Para ejecutar los programas hacen falta los paquetes del curso. En R: <code>Rscript entorno/instalar.R</code>. En Python: <code>conda env create -f entorno/environment.yml</code>.</li>
-<li>Los talleres se descargan como documentos de Quarto. Los del 11 al 15 usan una muestra que no es pública: el docente la entrega por el aula.</li>
-<li>El curso termina con un proyecto en equipo. Lea {enlace("proyecto/guia.html", "la guía", "")} antes de la semana 8, cuando se entregan la pregunta y los datos; {enlace("proyecto/plantilla.zip", "la plantilla de la carpeta", "", " download")} ya compila.</li>
-<li>El nivel de uso de IA permitido lo dice cada actividad. Si no está escrito, pregunte antes de usarla.</li>
+<li><strong>Empiece por el capítulo 1 y siga en orden:</strong> cada uno usa lo del anterior. La portada de cada capítulo dice qué leer la primera vez, qué puede esperar y cuánto tiempo toma. Su avance se guarda en este navegador.</li>
+<li><strong>No tiene que instalar nada para empezar.</strong> Los botones «Colab» abren los programas del capítulo en el navegador, en R o en Python; piden una cuenta de Google.</li>
+<li><strong>Primero solo, luego tutor.</strong> Intente cada ejercicio sin ayuda. Después puede pedirle a un asistente de IA que le explique o le pregunte, y comprobar lo que diga: al final de cada capítulo hay peticiones listas para copiar. En talleres y evaluaciones vale el nivel de uso de IA que diga cada uno; si no está escrito, pregunte antes.</li>
+<li><strong>El curso termina con un proyecto en equipo.</strong> Lea {enlace("proyecto/guia.html", "la guía", "")} antes de la semana 8, cuando se entregan la pregunta y los datos. Si no sabe por dónde empezar, {enlace("proyecto/datos.html", "Consiga sus datos", "")} explica dónde buscarlos y cómo saber si los puede usar. {enlace("proyecto/plantilla.zip", "La plantilla de la carpeta", "", " download")} ya compila.</li>
+<li><strong>Para los talleres sí se instala.</strong> Se descargan como documentos de Quarto. En R: <code>Rscript entorno/instalar.R</code>. En Python: <code>conda env create -f entorno/environment.yml</code>. Los del 11 al 15 usan una muestra que no es pública: el docente la entrega por el aula.</li>
 </ul></div>
 {"".join(cuerpo)}
 </main>
@@ -138,6 +151,6 @@ pagina = f"""<!DOCTYPE html>
 </html>
 """
 (RAIZ / "index.html").write_text(pagina, encoding="utf8")
-print(f"index.html: {len(pagina) // 1000} KB, {total} h")
+print(f"index.html: {len(pagina) // 1000} KB, {total} h de clase y {propias} por su cuenta")
 if faltan:
     print("enlaces que no existen:", *faltan, sep="\n  "); sys.exit(1)

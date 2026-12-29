@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3612,6 +3771,7 @@ for (par in list(c(1, 2), c(2, 3), c(1, 3))) {
 #> contributivo - subsidiado: mediana 11.1, de 3.1 a 27.0; positiva en 25 de 25
 #> subsidiado - no asegurado: mediana 7.7, de -4.8 a 16.7; positiva en 21 de 25
 #> contributivo - no asegurado: mediana 18.1, de 5.9 a 35.9; positiva en 25 de 25
+# W = Q / (b (k - 1)): al quitar uno quedan b = 24 y el divisor es 48
 sin_uno <- sapply(1:25, function(i) friedman.test(pct[-i, ])$statistic / 48)
 cat(sprintf("W al quitar un departamento: de %.3f a %.3f\\n", min(sin_uno), max(sin_uno)))
 #> W al quitar un departamento: de 0.861 a 0.891`,
@@ -3656,6 +3816,7 @@ for i, j in [(0, 1), (1, 2), (0, 2)]:
 #> contributivo - subsidiado: mediana 11.1, de 3.1 a 27.0; positiva en 25 de 25
 #> subsidiado - no asegurado: mediana 7.7, de -4.8 a 16.7; positiva en 21 de 25
 #> contributivo - no asegurado: mediana 18.1, de 5.9 a 35.9; positiva en 25 de 25
+# W = Q / (b (k - 1)): al quitar uno quedan b = 24 y el divisor es 48
 sin_uno = [friedmanchisquare(*np.delete(pct, i, 0).T).statistic / 48 for i in range(25)]
 print(f"W al quitar un departamento: de {min(sin_uno):.3f} a {max(sin_uno):.3f}")
 #> W al quitar un departamento: de 0.861 a 0.891`,
@@ -4094,10 +4255,23 @@ np.cumsum(r @ [1, 2, 3])`,
                     que interesa ocurre dentro de cada departamento.
                 </Motivacion>
 
+                <RutaEsencial clase={4} autonomas={5}
+                    llevarse={[
+                        'Si cada lugar o persona aporta una medida a cada tratamiento, la comparación se hace dentro de él. Así las diferencias entre lugares no tapan la pregunta.',
+                        'Friedman ordena cada fila y suma los rangos por columna. Su p-valor cuenta cuántas tablas, reordenando cada fila, llegan tan lejos. La W de Kendall dice de 0 a 1 cuánto coinciden las filas.',
+                        'Si el orden de los tratamientos se anunció antes de ver los datos, se usa Page. Si la respuesta es sí o no, la Q de Cochran.',
+                    ]}
+                    primera="secciones 1 a 5, en orden, y las dos auditorías de la sección 6. Lo que está plegado puede esperar."
+                    minutos="secciones 1 (30 minutos), 2 (75), 3 (35), 4 (45), 5 (30) y 6 (15). Quedan 10 para preguntas."
+                    despues="los retos, el cuestionario, el bloque «Estudie con IA» y los plegables que le interesen."
+                />
+
+                <Cuadernos num="08" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Reconocer un diseño en bloques y explicar por qué no se analiza como grupos independientes.</li>
-                    <li>Calcular a mano el estadístico de Friedman, con empates, y construir su distribución nula.</li>
+                    <li>Calcular a mano el estadístico de Friedman, con empates, y contar su distribución nula.</li>
                     <li>Usar la prueba de Page cuando el orden de los tratamientos se fija antes de mirar los datos.</li>
                     <li>Aplicar la Q de Cochran a respuestas de sí o no y relacionarla con la prueba de McNemar.</li>
                     <li>Informar el efecto y decir qué significa el p-valor cuando los bloques no son una muestra.</li>
@@ -4112,15 +4286,6 @@ np.cumsum(r @ [1, 2, 3])`,
                     { title: 'Cochran', desc: 'Respuesta binaria' },
                     { title: 'Auditoría', desc: 'Errores de una IA' },
                 ]} />
-
-                <Box type="info" label="Cómo repartir las 4 horas (240 minutos)">
-                    En clase: sección 1 (25 min), sección 2 (65), sección 3 (35), sección 4 (45),
-                    sección 5 (30) y sección 6 (20). Quedan 20 minutos para preguntas y la portada.
-                    Para la casa: los apartados que lo dicen en su título y el cuestionario.
-                </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio con el que después se audita lo que ella escribe. En el taller el nivel sube." />
 
                 <Box type="info" label="Qué se necesita de antes">
                     Los rangos medios (capítulo 1), la idea de permutar etiquetas (capítulo 2) y las
@@ -4144,12 +4309,51 @@ np.cumsum(r @ [1, 2, 3])`,
         const Seccion1 = () => (
             <>
                 <Motivacion icon="fa-motorcycle"
-                    gancho="Si una aplicación es la más lenta en los tres barrios, ¿por qué una prueba puede no notarlo?">
-                    Alguien pide el mismo domicilio con tres aplicaciones desde tres barrios y anota
-                    los minutos. En el Norte todo llega rápido y en el Sur todo tarda. En los tres
-                    barrios, la aplicación A llega primero, B después y C al final. Un colega junta
-                    los nueve tiempos, aplica Kruskal-Wallis y concluye que no ve nada.
+                    gancho="¿Cómo puede una prueba no ver un orden que se repite en los tres barrios?">
+                    Nueve tiempos de entrega, en minutos, de tres aplicaciones (A, B y C) pedidas desde
+                    tres barrios. En el Norte fueron 12, 15 y 18; en el Centro, 31, 33 y 40; en el Sur,
+                    52, 58 y 61. La aplicación A llegó primero en los tres. Sin embargo,
+                    Kruskal-Wallis con los tres grupos da <em>p</em> = 0,67.
                 </Motivacion>
+
+                <h3>Primero, mire la tabla</h3>
+                <p>
+                    Baje por una columna: los tiempos de A van de 12 a 52 minutos. Cambiar de barrio
+                    mueve el tiempo unos 40 minutos. Recorra una fila: dentro de un barrio, entre A y C
+                    hay entre 6 y 9 minutos. El barrio pesa mucho más que la aplicación.
+                </p>
+                <p>
+                    Kruskal-Wallis, del capítulo 7, da rangos a los nueve tiempos juntos. La otra manera
+                    es dar rangos de 1 a 3 dentro de cada barrio. Compare las dos:
+                </p>
+                <TablaResultados
+                    titulo="Rangos de los nueve tiempos juntos"
+                    columnas={['Barrio', 'A', 'B', 'C']}
+                    filas={[
+                        { celdas: ['Norte', '1', '2', '3'] },
+                        { celdas: ['Centro', '4', '5', '6'] },
+                        { celdas: ['Sur', '7', '8', '9'] },
+                        { celdas: ['Suma', '12', '15', '18'] },
+                    ]}
+                    nota="Cada columna tiene un valor bajo, uno medio y uno alto. Las sumas quedan cerca."
+                />
+                <Fuente ilustrativo />
+                <TablaResultados
+                    titulo="Rangos dentro de cada barrio"
+                    columnas={['Barrio', 'A', 'B', 'C']}
+                    filas={[
+                        { celdas: ['Norte', '1', '2', '3'] },
+                        { celdas: ['Centro', '1', '2', '3'] },
+                        { celdas: ['Sur', '1', '2', '3'] },
+                        { celdas: ['Suma', '3', '6', '9'] },
+                    ]}
+                    nota="Las sumas quedan tan separadas como pueden quedar con tres barrios."
+                />
+                <Fuente ilustrativo />
+                <p>
+                    En la primera tabla, casi todo lo que muestran los rangos es el barrio. En la segunda
+                    el barrio desapareció, porque cada fila se compara consigo misma. Eso es lo que se gana.
+                </p>
 
                 <h3>Bloque y tratamiento</h3>
                 <p>
@@ -4157,22 +4361,21 @@ np.cumsum(r @ [1, 2, 3])`,
                     observaciones que se parecen entre sí. Aquí el bloque es el barrio. Lo que se quiere
                     comparar, la aplicación, se llama <strong>tratamiento</strong>. Con <em>b</em> bloques
                     y <em>k</em> tratamientos, y una observación en cada cruce, se tiene una tabla
-                    de <em>b</em> filas y <em>k</em> columnas.
+                    de <em>b</em> filas y <em>k</em> columnas. En los barrios, <em>b</em> = 3 y <em>k</em> = 3.
                 </p>
                 <p>
-                    La prueba de Friedman pide que los <em>b</em> bloques sean independientes entre sí y
+                    La prueba que ordena dentro de cada fila es la de Friedman. Pide que
+                    los <em>b</em> bloques sean independientes entre sí y
                     que las observaciones de cada bloque se puedan ordenar <Cita k="conover1999" loc="p. 369" />.
                     No pide que las observaciones de un mismo bloque sean independientes: se espera que
                     se parezcan.
                 </p>
+                <p>
+                    El programa entrega un estadístico para cada prueba: <em>H</em> para Kruskal-Wallis,
+                    como en el capítulo 7, y <em>Q</em> para Friedman. La sección 2 construye <em>Q</em>.
+                </p>
                 <CodeTabs titulo="Los mismos nueve tiempos, dos análisis" bloques={COD_BLOQUE}
                     nota="Datos ilustrativos: minutos de entrega." />
-                <p>
-                    Kruskal-Wallis ordena los nueve tiempos juntos. Allí manda el barrio, porque los
-                    tiempos del Sur superan a todos los del Norte. Friedman ordena cada fila por
-                    separado y solo pregunta cuál quedó primera, segunda y tercera dentro del barrio.
-                    El efecto del barrio desaparece.
-                </p>
                 <Box type="danger" label="El error central">
                     Analizar bloques como grupos independientes viola el supuesto de independencia
                     entre grupos. Es el mismo error de tratar datos pareados como dos muestras, que
@@ -4247,32 +4450,76 @@ np.cumsum(r @ [1, 2, 3])`,
                     si, dentro de cada barrio, los nombres de las aplicaciones fueran intercambiables.
                 </Motivacion>
 
-                <h3>El estadístico</h3>
+                <h3>Sumar rangos y medir cuánto se apartan</h3>
                 <p>
                     Dentro de cada bloque se asignan rangos de 1 a <em>k</em>. Luego se suman por
-                    columna: <em>R<sub>j</sub></em> es la suma del tratamiento <em>j</em>. Si ningún
-                    tratamiento tendiera a quedar arriba, todas las sumas rondarían
-                    <em> b(k + 1)/2</em>. Friedman mide cuánto se apartan:
+                    columna: <em>R<sub>j</sub></em> es la suma del tratamiento <em>j</em>. En los barrios
+                    las sumas son 3, 6 y 9.
                 </p>
-                <Eq>{'$$Q=\\frac{12}{bk(k+1)}\\sum_{j=1}^{k}\\left(R_j-\\frac{b(k+1)}{2}\\right)^2$$'}</Eq>
                 <p>
-                    Conover llama <em>T</em><sub>1</sub> a este estadístico <Cita k="conover1999" loc="p. 370" />;
-                    R y Python lo presentan como ji-cuadrado de Friedman. En los barrios las sumas son
-                    3, 6 y 9, el centro es 6 y <em>Q</em> = (12/36)(9 + 0 + 9) = 6.
+                    ¿Qué se esperaría si ninguna aplicación tendiera a llegar antes? Cada fila reparte
+                    1 + 2 + 3 = 6 puntos, así que las tres filas reparten 18. Repartidos por igual, cada
+                    columna tendría 6. En general ese centro es <em>b</em>(<em>k</em> + 1)/2. Las
+                    sumas se apartan de él en −3, 0 y 3. Al elevar al cuadrado y sumar queda
+                    <em> S</em> = 9 + 0 + 9 = 18.
                 </p>
 
-                <h3>La nula exacta: permutar dentro de cada bloque</h3>
+                <h3>¿18 es mucho? Cuente a mano</h3>
                 <p>
                     La hipótesis nula dice que, dentro de cada bloque, todos los órdenes de los
                     tratamientos son igualmente probables <Cita k="conover1999" loc="p. 370" />. Con tres
-                    tratamientos hay 3! = 6 órdenes por bloque. Con tres bloques, 6 × 6 × 6 = 216
-                    tablas. Los rangos nunca cambian de fila.
+                    tratamientos hay seis órdenes por bloque: 123, 132, 213, 231, 312 y 321.
                 </p>
+                <p>
+                    Empiece con solo dos bloques. Puede suponer que el primero salió 123, porque cambiar
+                    los nombres de las columnas no cambia <em>S</em>. Quedan seis casos para el segundo,
+                    con centro 4:
+                </p>
+                <TablaResultados
+                    titulo="Dos bloques: el primero es 123"
+                    columnas={['Segundo bloque', 'Sumas', 'S']}
+                    filas={[
+                        { celdas: ['123', '2, 4, 6', '8'] },
+                        { celdas: ['132', '2, 5, 5', '6'] },
+                        { celdas: ['213', '3, 3, 6', '6'] },
+                        { celdas: ['231', '3, 5, 4', '2'] },
+                        { celdas: ['312', '4, 3, 5', '2'] },
+                        { celdas: ['321', '4, 4, 4', '0'] },
+                    ]}
+                />
+                <Fuente propia />
+                <p>
+                    Solo un caso de seis llega al máximo. Con dos bloques, el p-valor más pequeño posible
+                    es 1/6 = 0,167: ni el acuerdo perfecto permite rechazar al 5 %.
+                </p>
+                <p>
+                    Con los tres barrios, el máximo <em>S</em> = 18 sale solo si las tres filas tienen el
+                    mismo orden. La segunda fila repite el de la primera en 1 de 6 casos, y la tercera
+                    también. Entonces <em>p</em> = 1/6 × 1/6 = 1/36 = 0,028. Son 6 de las
+                    6 × 6 × 6 = 216 tablas posibles. Los rangos nunca cambian de fila.
+                </p>
+
+                <h3>El estadístico Q</h3>
+                <p>
+                    Friedman multiplica <em>S</em> por una constante que depende solo del tamaño de la
+                    tabla. Con esa escala, el resultado se puede comparar con una ji-cuadrado cuando hay
+                    muchos bloques:
+                </p>
+                <Eq>{'$$\\begin{gathered}Q=\\frac{12}{bk(k+1)}\\,S\\\\S=\\sum_{j=1}^{k}\\left(R_j-\\frac{b(k+1)}{2}\\right)^2\\end{gathered}$$'}</Eq>
+                <p>
+                    En los barrios, <em>Q</em> = (12/36) · 18 = 6. Conover
+                    llama <em>T</em><sub>1</sub> a este estadístico <Cita k="conover1999" loc="p. 370" />;
+                    R y Python lo presentan como ji-cuadrado de Friedman. La constante no cambia cuáles
+                    tablas son más extremas: contar con <em>S</em> o con <em>Q</em> da el mismo p-valor.
+                </p>
+
+                <h3>La misma cuenta, con el programa</h3>
                 <CodeTabs titulo="Las 216 tablas, una por una" bloques={COD_NULA} />
                 <p>
-                    Solo 6 de las 216 tablas llegan a <em>Q</em> = 6: las que tienen el mismo orden en
-                    las tres filas. Los programas, en cambio, comparan <em>Q</em> con una ji-cuadrado
-                    de <em>k</em> − 1 grados de libertad. Con pocos bloques las dos cifras se separan:
+                    El programa halla los mismos 6 de 216. En cambio, <code>friedman.test</code> y
+                    <code> friedmanchisquare</code> no cuentan tablas: comparan <em>Q</em> con una
+                    ji-cuadrado de <em>k</em> − 1 grados de libertad (gl). Por eso en la sección 1
+                    salió <em>p</em> = 0,050 y no 0,028. Con pocos bloques las dos cifras se separan:
                 </p>
                 <TablaResultados
                     titulo="Probabilidad de un Q igual o mayor, con k = 3 y b = 3"
@@ -4291,14 +4538,15 @@ np.cumsum(r @ [1, 2, 3])`,
                 <Box type="warn" label="La aproximación puede fallar en los dos sentidos">
                     No es ni siempre conservadora ni siempre optimista. La documentación de SciPy
                     advierte que su p-valor solo es confiable con muestras grandes: pide más de 10
-                    sujetos y más de 6 muestras repetidas <Cita k="scipy2026" loc="friedmanchisquare, sec. Notes" />.
+                    sujetos (aquí, bloques) y más de 6 muestras repetidas (tratamientos) <Cita k="scipy2026" loc="friedmanchisquare, sec. Notes" />.
                     Con tablas pequeñas, enumere o permute.
                 </Box>
 
                 <h3>Empates dentro del bloque</h3>
                 <p>
-                    Dos valores iguales en una fila reciben su rango medio. Eso reduce la
-                    variación posible de las sumas, y para compensarlo <em>Q</em> se divide por un factor
+                    Dos valores iguales en una fila reciben su rango medio, como en el capítulo 1. Una
+                    fila empatada separa menos las columnas, así que las sumas varían menos. Para
+                    compensarlo, <em>Q</em> se divide por un número
                     menor que uno, que la agranda. Si
                     <em> t</em> es el tamaño de cada grupo de empatados dentro de un bloque:
                 </p>
@@ -4309,7 +4557,7 @@ np.cumsum(r @ [1, 2, 3])`,
                     (40, 38, 47), (15, 15, 19) y (33, 36, 35), los rangos son (1, 2, 3), (2, 1, 3),
                     (1,5, 1,5, 3) y (1, 3, 2). Las sumas dan 5,5, 7,5 y 11, y el centro es 8:
                 </p>
-                <Eq>{'$$Q=\\tfrac{12}{48}\\,(6{,}25+0{,}25+9)=3{,}875,\\qquad Q_c=\\frac{3{,}875}{1-6/96}=4{,}133$$'}</Eq>
+                <Eq>{'$$\\begin{gathered}Q=\\tfrac{12}{48}\\,(6{,}25+0{,}25+9)=3{,}875\\\\Q_c=\\frac{3{,}875}{1-6/96}=4{,}133\\end{gathered}$$'}</Eq>
                 <p>
                     Hay un solo empate, de <em>t</em> = 2: aporta 2³ − 2 = 6, y el denominador es
                     4 · 3 · 8 = 96. <code>friedman.test</code> y <code>friedmanchisquare</code> hacen
@@ -4341,14 +4589,17 @@ np.cumsum(r @ [1, 2, 3])`,
 
                 <h3>Cuánto coinciden los bloques: la W de Kendall</h3>
                 <p>
-                    El <em>Q</em> crece con el número de bloques, así que no sirve como tamaño del
-                    efecto. Al dividirlo por su máximo queda el coeficiente de concordancia de
+                    Copie dos veces la tabla de los barrios: el orden es el mismo, pero con seis
+                    bloques <em>Q</em> pasa de 6 a 12. <em>Q</em> crece con el número de bloques, así que
+                    no sirve como tamaño del efecto. Su máximo es <em>b</em>(<em>k</em> − 1). Al
+                    dividirlo por ese máximo queda el coeficiente de concordancia de
                     Kendall <Cita k="conover1999" loc="p. 382" />, que no es la tau del capítulo 7:
                 </p>
                 <Eq>{'$$W=\\frac{Q}{b(k-1)}$$'}</Eq>
                 <p>
                     Vale 1 cuando todos los bloques ordenan igual los tratamientos, sin empates, y 0
-                    cuando las sumas de rangos son iguales. Mide el acuerdo en el orden. No dice por
+                    cuando las sumas de rangos son iguales. En los barrios, <em>W</em> = 6/(3 · 2) = 1.
+                    Mide el acuerdo en el orden. No dice por
                     cuántos minutos, puntos o pesos difieren: eso se informa aparte, con las
                     diferencias dentro de cada bloque.
                 </p>
@@ -4357,35 +4608,44 @@ np.cumsum(r @ [1, 2, 3])`,
                 <p>
                     Friedman extiende la prueba del signo, no la de rangos con
                     signo <Cita k="conover1999" loc="p. 367" />. Con <em>k</em> = 2 cada fila solo dice
-                    cuál valor fue mayor.
+                    cuál valor fue mayor. Ocho personas, antes y después: una sube, cinco bajan y dos
+                    quedan igual. Sin los dos empates quedan <em>b</em> = 6 bloques. En cinco, «antes» recibe
+                    el rango 2; en uno, el 1. Las sumas son 11 y 7, con centro 9,
+                    así que <em>S</em> = 4 + 4 = 8 y <em>Q</em> = 12 · 8/(6 · 2 · 3) = 2,67. Es lo mismo
+                    que (1 − 5)²/6: los que suben menos los que bajan, al cuadrado, entre los bloques útiles. Es la prueba
+                    del signo del capítulo 1, calculada con la curva normal en vez de contar.
                 </p>
+                <Plegable titulo="por qué coinciden, en tres pasos">
                 <Derivacion
                     titulo="De Friedman a los signos, sin empates"
                     pasos={[
                         {
-                            eq: <Eq>{'$$R_1=b+S,\\qquad R_2=2b-S$$'}</Eq>,
-                            porque: 'S es el número de bloques donde gana la primera columna: allí recibe rango 2, y en los demás rango 1.',
+                            eq: <Eq>{'$$\\begin{gathered}R_1=b+G\\\\R_2=2b-G\\end{gathered}$$'}</Eq>,
+                            porque: 'G es el número de bloques donde gana la primera columna: allí recibe rango 2, y en los demás rango 1.',
                         },
                         {
-                            eq: <Eq>{'$$Q=\\frac{12}{6b}\\left[\\left(S-\\tfrac{b}{2}\\right)^2+\\left(\\tfrac{b}{2}-S\\right)^2\\right]$$'}</Eq>,
+                            eq: <Eq>{'$$Q=\\frac{12}{6b}\\left[\\left(G-\\tfrac{b}{2}\\right)^2+\\left(\\tfrac{b}{2}-G\\right)^2\\right]$$'}</Eq>,
                             porque: 'Se reemplazan las sumas y el centro, que es 3b/2.',
                         },
                         {
-                            eq: <Eq>{'$$Q=\\frac{(2S-b)^2}{b}$$'}</Eq>,
-                            porque: '2S − b es la diferencia entre bloques que suben y que bajan. Es el cuadrado de la z del signo, sin corrección de continuidad.',
+                            eq: <Eq>{'$$Q=\\frac{(2G-b)^2}{b}$$'}</Eq>,
+                            porque: '2G − b es la diferencia entre bloques que suben y que bajan. Es el cuadrado del estadístico z de la prueba del signo con la aproximación normal, sin corrección de continuidad.',
                         },
                     ]}
                     cierre="Con empates, la corrección deja fuera los bloques empatados, igual que la prueba del signo."
                 />
+                </Plegable>
                 <CodeTabs titulo="Ocho personas, antes y después" bloques={COD_DOS}
                     nota="Datos ilustrativos." />
                 <p>
-                    El p-valor de Friedman es el aproximado; el exacto del signo es 0,22, más del doble.
+                    En Python no sale la línea de Friedman, porque <code>friedmanchisquare</code> pide
+                    tres columnas o más. El 0,10 es aproximado; el exacto del signo es 0,22, más del doble,
+                    y es el que se informa con tan pocos datos.
                     La prueba de rangos con signo (capítulo 4) usa además el tamaño de las diferencias y
                     no es la misma prueba.
                 </p>
 
-                <h3>Para la casa: dos refinamientos</h3>
+                <Plegable titulo="dos refinamientos: la F de Conover y la prueba de Quade">
                 <p>
                     Conover advierte que la ji-cuadrado a veces aproxima mal y recomienda el
                     estadístico <em>T</em><sub>2</sub> = (<em>b</em> − 1)<em>Q</em> / (<em>b</em>(<em>k</em> − 1) − <em>Q</em>),
@@ -4399,6 +4659,7 @@ np.cumsum(r @ [1, 2, 3])`,
                     mínimo, y da más peso a los bloques donde es mayor <Cita k="conover1999" loc="p. 373" />.
                     En R es <code>quade.test</code>.
                 </p>
+                </Plegable>
 
                 <FichaPrueba
                     prueba="Friedman"
@@ -4468,10 +4729,21 @@ np.cumsum(r @ [1, 2, 3])`,
                         cada régimen un tratamiento. La respuesta es el porcentaje de nacidos
                         por cesárea.
                     </p>
+                    <h3>Un bloque, a mano</h3>
+                    <p>
+                        En Antioquia hubo cesárea en 11 053 de 24 224 nacidos del contributivo (45,6 %),
+                        en 8964 de 23 473 del subsidiado (38,2 %) y en 654 de 1645 no asegurados
+                        (39,8 %). Dentro del bloque, los rangos son 3, 1 y 2: el mayor porcentaje recibe
+                        el 3. La prueba repite esto en los 25 departamentos y suma por columna.
+                    </p>
                     <ChartFrame id="fig-cesareas" height="chart-h-440" fuente={{ k: 'dane2024' }}
                         caption="Porcentaje de cesáreas por departamento y régimen, 2024. Toque un punto para ver de cuántos nacidos sale." />
 
                     <h3>La prueba y el efecto</h3>
+                    <p>
+                        En la salida, <code>4.0e-10</code> quiere decir 4 × 10⁻¹⁰ y «gl», grados de
+                        libertad.
+                    </p>
                     <CodeTabs titulo="Friedman, W y diferencias dentro del departamento" bloques={COD_CESAREAS}
                         nota="Los conteos son los del archivo agregado del curso, escritos aquí para que el bloque corra solo." />
                     <p>
@@ -4481,7 +4753,7 @@ np.cumsum(r @ [1, 2, 3])`,
                         <em> W</em> = 0,87 dice que el orden se repite mucho. La mediana de la diferencia
                         entre contributivo y no asegurado es de 18 puntos, con un mínimo de 6 y un máximo
                         de 36. Quitar cualquier departamento deja <em>W</em> entre 0,86 y 0,89. El filtro
-                        tampoco cambia la lectura: con los 32 departamentos donde hay algún no asegurado,
+                        tampoco cambia la lectura: con los 32 departamentos donde hay algún no asegurado (contando a Bogotá, todos menos San Andrés),
                         el contributivo sigue siendo el más alto en todos, y <em>W</em> baja a 0,81.
                     </p>
 
@@ -4493,26 +4765,32 @@ np.cumsum(r @ [1, 2, 3])`,
                         responde otra pregunta: si dentro de cada departamento las tres etiquetas fueran
                         intercambiables, ¿qué tan raro sería un orden tan repetido?
                     </p>
-                    <CodeTabs titulo="Para la casa: el p-valor exacto de esa pregunta" bloques={COD_EXACTO_DPTO} plegable={true} />
+                    <p>
+                        La respuesta es: rarísimo. El <em>p</em> = 4 × 10⁻¹⁰ dice que un orden así no
+                        sale de un sorteo de etiquetas. No dice por qué ocurre.
+                    </p>
+                    <Plegable titulo="el p-valor exacto de esa pregunta">
+                    <CodeTabs titulo="Las tablas, contadas bloque por bloque" bloques={COD_EXACTO_DPTO} />
                     <p>
                         La enumeración da 9,5 × 10⁻¹⁵ y la ji-cuadrado, 4 × 10⁻¹⁰. Tan lejos en la cola
-                        las dos cifras difieren mucho en proporción, pero ambas dicen lo mismo: ese orden
-                        no sale de un sorteo de etiquetas. No dicen por qué ocurre.
+                        las dos cifras difieren mucho en proporción, pero ambas dicen lo mismo.
                     </p>
+                    </Plegable>
 
                     <h3>Las casillas no son del mismo tamaño</h3>
                     <p>
                         Los porcentajes salen de entre 100 y 37 923 nacidos. Friedman no usa esos tamaños:
                         un departamento pequeño cuenta igual que Bogotá, y una diferencia de medio punto
-                        vale lo mismo que una de veinte. Conviene mirar las cuatro inversiones:
+                        vale lo mismo que una de veinte. Por eso conviene mirar aparte las cuatro
+                        inversiones, los departamentos donde el no asegurado supera al subsidiado:
+                        Antioquia, Cauca, Risaralda y Vichada. En los cuatro, el intervalo aproximado del
+                        95 % para la diferencia incluye el cero: son compatibles con la variación propia
+                        de un conteo. Eso no prueba que las dos proporciones sean iguales.
                     </p>
+                    <Plegable titulo="los cuatro intervalos, uno por uno">
                     <CodeTabs titulo="Los cuatro departamentos que rompen el orden" bloques={COD_CASILLAS}
                         nota="Intervalo aproximado del 95 % para la diferencia de dos proporciones. Trata los nacidos como realizaciones de una proporción estable, que es un supuesto." />
-                    <p>
-                        En los cuatro, el intervalo incluye el cero: esas inversiones son compatibles con
-                        la variación propia de un conteo. Que el intervalo incluya el cero no prueba que
-                        las dos proporciones sean iguales.
-                    </p>
+                    </Plegable>
                     <Box type="warn" label="Nada de causas">
                         La decisión de hacer una cesárea depende de la edad, los antecedentes, el
                         embarazo, la institución disponible y la preferencia, entre otras cosas. La
@@ -4606,39 +4884,68 @@ de cesáreas (W = 0,87)."`,
                         mismo resultado si los niveles estuvieran en cualquier otro orden.
                     </Motivacion>
 
-                    <h3>La L de Page</h3>
+                    <h3>La pregunta que Friedman no contesta</h3>
                     <p>
-                        La prueba de Page es para bloques con una alternativa ordenada: compara los
-                        rangos de cada bloque con el orden que predice la hipótesis. Cuando no hay
+                        Cuatro pacientes reciben dosis baja, media y alta, y antes de medir se prevé que
+                        la respuesta crece con la dosis. Las filas son (12, 15, 19), (20, 27, 24),
+                        (8, 11, 14) y (31, 29, 36). Los datos son ilustrativos. Los rangos por fila son
+                        (1, 2, 3), (1, 3, 2), (1, 2, 3) y (2, 1, 3), y las sumas por columna, 5, 8 y 11.
+                    </p>
+                    <p>
+                        Friedman solo mira cuánto se separan esas sumas. Si fueran 11, 8 y 5, justo al
+                        revés de lo previsto, daría el mismo <em>Q</em>. Hace falta una cifra que sea
+                        grande solo cuando las sumas crecen en el orden anunciado.
+                    </p>
+
+                    <h3>La L de Page, a mano</h3>
+                    <p>
+                        Se multiplica cada suma por su puesto previsto (1, 2, 3) y se suma:
+                        <em> L</em> = 1 · 5 + 2 · 8 + 3 · 11 = 54. Las sumas grandes en las columnas que
+                        debían ser altas inflan <em>L</em>. Si no hubiera tendencia, cada suma rondaría 8
+                        y <em>L</em> rondaría 8 · (1 + 2 + 3) = 48. Lo máximo posible es 56.
+                    </p>
+                    <p>
+                        ¿54 es mucho? Se cuenta como en Friedman. Cada paciente aporta a <em>L</em> según
+                        su orden: 14 si es 123; 13 si es 132 o 213; 11 si es 231 o 312; 10 si es 321. Para
+                        llegar a 54 solo se pueden perder 2 puntos frente al máximo de 56. Un paciente pierde
+                        0, 1, 3 o 4 puntos, nunca 2 exactos:
+                    </p>
+                    <ul>
+                        <li>Los cuatro en 123: 1 tabla.</li>
+                        <li>Un paciente pierde 1 punto: 4 pacientes por 2 órdenes, 8 tablas.</li>
+                        <li>Dos pacientes pierden 1 punto cada uno: 6 parejas por 2 × 2 órdenes, 24 tablas.</li>
+                    </ul>
+                    <p>
+                        Son 1 + 8 + 24 = 33 de las 6⁴ = 1296 tablas. El p-valor exacto es
+                        33/1296 = 0,0255, de una cola: solo los <em>L</em> grandes apoyan la predicción.
+                    </p>
+
+                    <h3>Con más bloques</h3>
+                    <p>
+                        La suma que se acaba de hacer, con <em>k</em> tratamientos, es
+                    </p>
+                    <Eq>{'$$L=\\sum_{j=1}^{k}j\\,R_j$$'}</Eq>
+                    <p>
+                        Para no contar tablas, se compara <em>L</em> con su media bajo la nula en unidades
+                        de desviación típica:
+                    </p>
+                    <Eq>{'$$z=\\frac{L-bk(k+1)^2/4}{\\sqrt{bk^2(k+1)(k^2-1)/144}}$$'}</Eq>
+                    <p>
+                        Con <em>b</em> = 4 y <em>k</em> = 3, la media es 48 y la varianza, 8. Entonces
+                        <em> z</em> = 6/√8 = 2,12.
+                    </p>
+                    <p>
+                        La prueba de Page es para bloques con una alternativa ordenada. Cuando no hay
                         empates, su estadístico es una función creciente de la correlación de Spearman
                         media con ese orden <Cita k="conover1999" loc="p. 380" />. La correlación de Spearman
                         es la correlación usual calculada sobre los rangos: en cada bloque vale 1 si siguen
-                        exactamente el orden previsto y −1 si van al revés. Se suman los rangos por
-                        columna, se multiplican por el puesto previsto y se suman los productos:
+                        exactamente el orden previsto y −1 si van al revés. Es la versión en bloques de la
+                        idea de Jonckheere-Terpstra del capítulo 7.
                     </p>
-                    <Eq>{'$$L=\\sum_{j=1}^{k}j\\,R_j$$'}</Eq>
-                    <Eq>{'$$z=\\frac{L-bk(k+1)^2/4}{\\sqrt{bk^2(k+1)(k^2-1)/144}}$$'}</Eq>
-                    <p>
-                        El orden se fija <strong>antes</strong> de mirar los datos. Si se elige el orden
-                        que mejor se ve y después se corre Page, el p-valor ya no significa lo que dice.
-                        La prueba es de una cola: solo los <em>L</em> grandes apoyan la predicción. Es la
-                        versión en bloques de la idea de Jonckheere-Terpstra del capítulo 7.
-                    </p>
-
-                    <h3>A mano, con cuatro pacientes</h3>
-                    <p>
-                        Cuatro pacientes reciben dosis baja, media y alta, y se prevé que la respuesta
-                        crece con la dosis. Las filas son (12, 15, 19), (20, 27, 24), (8, 11, 14) y
-                        (31, 29, 36). Los datos son ilustrativos. Los rangos por fila son (1, 2, 3),
-                        (1, 3, 2), (1, 2, 3) y (2, 1, 3), y las sumas por columna, 5, 8 y 11. Entonces
-                        <em> L</em> = 1 · 5 + 2 · 8 + 3 · 11 = 54. También se puede calcular fila por fila
-                        (14, 13, 14 y 13) y sumar: da lo mismo.
-                    </p>
-                        <p>
-                        Con <em>b</em> = 4 y <em>k</em> = 3, la media de <em>L</em> bajo la nula es 48 y la
-                        varianza, 8. Entonces <em>z</em> = 6/√8 = 2,12. De las 6⁴ = 1296 tablas posibles,
-                        33 llegan a <em>L</em> = 54: el p exacto es 0,0255.
-                    </p>
+                    <Box type="warn" label="El orden se fija antes de mirar">
+                        Si se elige el orden que mejor se ve y después se corre Page, el p-valor ya no
+                        significa lo que dice.
+                    </Box>
 
                 <TablaTraza
                             titulo="R1 · Arme la L bloque por bloque"
@@ -4663,9 +4970,20 @@ de cesáreas (W = 0,87)."`,
                 <CodeTabs titulo="Friedman y Page sobre los mismos datos" bloques={COD_PAGE_MINI}
                         nota="Datos ilustrativos. pageTest es del paquete PMCMRplus." />
                     <p>
-                        Friedman, que no sabe del orden previsto, se queda en 0,11. Page da cifras cercanas y distintas
-                        según cómo se calcule:
+                        Friedman, que no sabe del orden previsto, se queda en 0,11. Page da cerca de 0,026.
+                        No da exactamente 0,0255 porque <code>pageTest</code> no cuenta tablas: usa
+                        la <em>z</em> y le resta 1/2 a la distancia (corrección de continuidad), de modo que
+                        <em> z</em> = 5,5/√8 = 1,945. SciPy, con <code>method="exact"</code>, sí cuenta y da 0,0255.
+                        Su otra línea, <code>asymptotic</code> (0,0169), usa la <em>z</em> = 2,12 sin restar
+                        nada. Con pocos bloques, informe la exacta.
                     </p>
+                    <Box type="danger" label="Antes de usar la función">
+                        En <code>pageTest</code>, de R, la alternativa por defecto es la de dos
+                        colas <Cita k="pohlert2026" loc="pageTest, sec. Arguments" />: escriba
+                        siempre <code>alternative = "greater"</code>. En R y en Python, ponga las columnas
+                        en el orden previsto.
+                    </Box>
+                    <Plegable tipo="programa" titulo="cuatro p-valores para L = 54 y un error de pageTest">
                     <TablaResultados
                         titulo="El p-valor de una cola para L = 54"
                         columnas={['Cálculo', 'p', 'Qué hace']}
@@ -4675,16 +4993,9 @@ de cesáreas (W = 0,87)."`,
                             { celdas: ['DescTools', '0,0255', 'PageTest: exacto, de una cola'] },
                             { celdas: ['PMCMRplus, greater', '0,0259', 'Normal con corrección de continuidad'] },
                         ]}
-                        nota="SciPy 1.18.1, DescTools 0.99.60 y PMCMRplus 1.9.13. Sin indicar método, SciPy elige entre exacto y asintótico según el tamaño de la tabla."
+                        nota="SciPy 1.18.1, DescTools 0.99.60 y PMCMRplus 1.9.13. Sin indicar método, SciPy elige entre exacto y asintótico según el tamaño de la tabla. En page_trend_test el orden también se puede declarar con predicted_ranks."
                     />
                     <Fuente propia />
-                    <Box type="danger" label="Dos cosas que cambian la conclusión">
-                        En <code>pageTest</code>, la alternativa por defecto es la de dos
-                        colas <Cita k="pohlert2026" loc="pageTest, sec. Arguments" />: hay que
-                        escribir <code>alternative = "greater"</code>. Y en las dos funciones el orden
-                        previsto es el de las columnas. En <code>page_trend_test</code> se puede declarar
-                        también con <code>predicted_ranks</code>.
-                    </Box>
                     <CodeTabs titulo="Qué pasa si los datos van al revés de lo previsto" bloques={COD_PAGE_REVES} />
                     <p>
                         La de una cola da 0,99: los datos contradicen la predicción. A dos colas, el p-valor
@@ -4700,17 +5011,33 @@ de cesáreas (W = 0,87)."`,
                         quedar mayor que el verdadero y el asintótico tiende a ser menor que el
                         exacto <Cita k="scipy2026" loc="page_trend_test, sec. Notes" />.
                     </p>
+                    <MCQ
+                        pregunta="En pageTest no se escribe alternative. ¿Qué p-valor se obtiene?"
+                        opciones={[
+                            { texto: 'Uno de cola superior', correcta: false },
+                            { texto: 'Uno de cola inferior', correcta: false },
+                            { texto: 'Uno de dos colas', correcta: true, justificacion: 'El valor por defecto es two.sided, que también rechaza cuando los datos van al revés.' },
+                            { texto: 'Uno exacto de una cola', correcta: false },
+                        ]}
+                    />
+                    </Plegable>
 
                     <h3>El caso: controles prenatales y educación</h3>
                     <p>
                         Nacidos en 2024 por departamento de residencia y nivel educativo de la madre, y
                         cuántos venían de un embarazo con ocho consultas
-                        o más <Cita k="dane2024" />. La OMS recomienda al menos ocho contactos
+                        o más <Cita k="dane2024" />. Los cinco niveles son primaria o menos, secundaria, media,
+                        técnica o tecnológica y profesional o más. La OMS recomienda al menos ocho contactos
                         prenatales <Cita k="oms2016" loc="comunicado" />. Entran los 27 departamentos con 100 nacidos o más
                         en los cinco niveles.
                     </p>
                     <ChartFrame id="fig-controles" height="chart-h-360" fuente={{ k: 'dane2024' }}
                         caption="Una línea por departamento; la línea gruesa es la mediana de los 27." />
+                    <p>
+                        El máximo de <em>L</em> es 27 × 55, porque cada departamento aporta a lo sumo
+                        1 + 4 + 9 + 16 + 25 = 55. El programa de Python no imprime <em>z</em>: pide el
+                        p-valor exacto y solo comprueba que es diminuto.
+                    </p>
                     <CodeTabs titulo="Page, efecto y comparación con Friedman" bloques={COD_CONTROLES} />
                     <p>
                         <em>L</em> = 1475 de un máximo de 1485, y 22 de los 27 departamentos siguen el
@@ -4720,13 +5047,19 @@ de cesáreas (W = 0,87)."`,
                         deja la correlación media entre 0,96 y 0,98.
                     </p>
                     <p>
-                        El p-valor exacto, que en SciPy se pide con <code>method="exact"</code>, es menor que
-                        10⁻⁴⁰. Las aproximaciones normales de las dos funciones dan cerca de 10⁻²³. En un informe basta «p &lt; 0,0001».
+                        La salida no imprime el p-valor, que con <em>z</em> = 9,99 es muchísimo menor
+                        que 0,0001. En un informe basta «p &lt; 0,0001».
                         Friedman también da un p-valor diminuto. Con datos así de claros las dos llegan a lo
                         mismo, pero Page contesta la pregunta que se hizo: si el porcentaje <em>sube</em> con
                         el nivel. Friedman solo dice que los niveles no se ordenan al azar. Otra vez, los
                         departamentos no son una muestra y el nivel educativo no se asigna por sorteo.
                     </p>
+                    <Plegable tipo="programa" titulo="el p-valor exacto y el aproximado, muy lejos en la cola">
+                    <p>
+                        El p-valor exacto, que en SciPy se pide con <code>method="exact"</code>, es menor que
+                        10⁻⁴⁰. Las aproximaciones normales de las dos funciones dan cerca de 10⁻²³.
+                    </p>
+                    </Plegable>
                     <FichaPrueba
                         prueba="Page"
                         responde="¿Los tratamientos siguen, dentro de los bloques, el orden previsto?"
@@ -4737,7 +5070,7 @@ de cesáreas (W = 0,87)."`,
                         estadistico={'$$L=\\sum_j j\\,R_j$$'}
                         r='PMCMRplus::pageTest(tabla, alternative = "greater")'
                         python="scipy.stats.page_trend_test(tabla)"
-                        defectos="pageTest usa dos colas y normal con continuidad, mal aplicada si L queda bajo la media. page_trend_test usa una cola y elige exacto o asintótico."
+                        defectos="pageTest usa dos colas y normal con continuidad. page_trend_test usa una cola y elige exacto o asintótico."
                         efecto="Spearman media con el orden previsto y diferencia entre extremos."
                         k="conover1999" loc="pp. 380-381"
                     />
@@ -4772,11 +5105,28 @@ de cesáreas (W = 0,87)."`,
 
                 <h3>Bloques con ceros y unos</h3>
                 <p>
-                    La Q de Cochran es para <em>c</em> tratamientos aplicados a los mismos bloques con
-                    respuesta de éxito o fracaso. Aquí el bloque es la imagen. La versión de libro
+                    Aquí el bloque es la imagen y el tratamiento, el programa. Cada casilla es 1 (acertó)
+                    o 0 (falló). Ordenar dentro de la fila casi solo produce empates. Si A y B aciertan y
+                    C falla, los rangos son 2,5, 2,5 y 1. Si los tres aciertan, son 2, 2 y 2: esa imagen
+                    no distingue entre programas.
+                </p>
+                <p>
+                    Para este caso está la Q de Cochran: <em>c</em> tratamientos aplicados a los mismos
+                    bloques con respuesta de éxito o fracaso. La versión de libro
                     supone que los bloques se eligieron al azar de la población de bloques
-                    posibles <Cita k="conover1999" loc="p. 251" />. Con <em>C<sub>j</sub></em> éxitos en la
-                    columna <em>j</em>, <em>R<sub>i</sub></em> en la fila <em>i</em> y <em>N</em> en total:
+                    posibles <Cita k="conover1999" loc="p. 251" />. Solo necesita contar éxitos.
+                </p>
+                <p>
+                    Cambian dos letras. El número de tratamientos, que era <em>k</em>, aquí
+                    es <em>c</em>. Y <em>R<sub>i</sub></em> ya no es una suma de rangos: son los éxitos de
+                    la fila <em>i</em>. Además, <em>C<sub>j</sub></em> son los éxitos de la
+                    columna <em>j</em> y <em>N</em>, el total.
+                </p>
+                <p>
+                    La idea es la de Friedman: medir cuánto se apartan las columnas. Si los programas
+                    fueran iguales, los <em>N</em> = 29 aciertos de las 16 imágenes se repartirían parejo,
+                    unos 29/3 = 9,7 por programa. <em>Q</em> crece cuando los totales 12, 11 y 6 se alejan
+                    de esa cifra. La fórmula es:
                 </p>
                 <Eq>{'$$Q=\\frac{(c-1)\\left(c\\sum_j C_j^2-N^2\\right)}{cN-\\sum_i R_i^2}$$'}</Eq>
                 <TablaResultados
@@ -4796,6 +5146,11 @@ de cesáreas (W = 0,87)."`,
                     filas dan 6 · 9 + 4 · 4 + 2 · 1 + 1 · 1 = 73. Entonces
                     <em> Q</em> = 2(3 · 301 − 29²)/(3 · 29 − 73) = 124/14 = 8,857.
                 </p>
+                <p>
+                    El numerador, 124, es la distancia de las columnas a 9,7, al cuadrado. El denominador,
+                    14, solo recibe algo de las filas con aciertos y fallos: una fila de tres unos o de tres
+                    ceros suma cero.
+                </p>
                 <CodeTabs titulo="Tres clasificadores, 16 imágenes" bloques={COD_COCHRAN}
                     nota="Datos ilustrativos." />
                 <p>
@@ -4804,33 +5159,38 @@ de cesáreas (W = 0,87)."`,
                     en Python, con <code>cochrans_q</code>. Y los nueve bloques donde los tres aciertan o los tres
                     fallan no aportan nada: quitarlos no cambia <em>Q</em>.
                 </p>
-                <Box type="warn" label="Cuidado con los nombres en R">
+                <Plegable tipo="programa" titulo="en R, cochranTest es otra prueba">
                     <code>cochranTest</code> de PMCMRplus es otra prueba de Cochran: busca una varianza
                     atípica <Cita k="pohlert2026" loc="cochranTest, sec. Description" />. Para la Q basta
                     <code> friedman.test</code> sobre la matriz de ceros y unos.
-                </Box>
+                </Plegable>
                 <p>
-                    Los programas usan la ji-cuadrado con <em>c</em> − 1 grados de libertad. Con siete
-                    bloques útiles se puede enumerar:
+                    Los programas usan la ji-cuadrado con <em>c</em> − 1 grados de libertad, y aquí da
+                    0,0119. Contando las tablas, como en Friedman, sale 0,0110. Aquí están cerca; con otra
+                    tabla pequeña pueden no estarlo.
                 </p>
-                <CodeTabs titulo="Para la casa: la nula exacta de la Q" bloques={COD_COCHRAN_EXACTO} plegable={true} />
+                <Plegable titulo="la nula exacta de la Q">
                 <p>
-                    El exacto es 0,0110 y el aproximado, 0,0119. Aquí están cerca; con otra tabla pequeña
-                    pueden no estarlo.
+                    Con siete bloques útiles se puede enumerar:
                 </p>
+                <CodeTabs titulo="Las 2187 tablas" bloques={COD_COCHRAN_EXACTO} />
+                </Plegable>
 
                 <h3>Con dos columnas es McNemar</h3>
                 <p>
-                    La prueba de McNemar compara dos respuestas de sí o no sobre los mismos casos. Solo
-                    mira los casos en que difieren: <em>n</em><sub>10</sub>, donde acierta la primera y
-                    falla la segunda, y <em>n</em><sub>01</sub>, al revés. Su estadístico es
-                    (<em>n</em><sub>10</sub> − <em>n</em><sub>01</sub>)²/(<em>n</em><sub>10</sub> + <em>n</em><sub>01</sub>), y su
-                    versión exacta es la prueba del signo del capítulo 1 sobre esos casos. Entre A y C hay 6
-                    y 0, y el estadístico vale 6.
+                    Compare solo A y C sobre las 16 imágenes: en 6 aciertan los dos, en 4 ninguno, en 6
+                    solo A y en 0 solo C. Las imágenes donde coinciden no dicen cuál es mejor. La prueba
+                    de McNemar mira las otras: <em>n</em><sub>10</sub>, donde acierta la primera y falla la
+                    segunda, y <em>n</em><sub>01</sub>, al revés. Su estadístico es
+                    (<em>n</em><sub>10</sub> − <em>n</em><sub>01</sub>)²/(<em>n</em><sub>10</sub> + <em>n</em><sub>01</sub>),
+                    aquí (6 − 0)²/6 = 6. Su versión exacta es la prueba del signo del capítulo 1 sobre
+                    esos casos.
                 </p>
                 <p>
                     Con <em>c</em> = 2, la Q de Cochran es idéntica al estadístico de McNemar sin
-                    corrección de continuidad <Cita k="conover1999" loc="p. 255" />. 
+                    corrección de continuidad <Cita k="conover1999" loc="p. 255" />. Con tan pocas
+                    imágenes en desacuerdo, informe la binomial exacta, 0,031. Las funciones traen
+                    opciones distintas por defecto:
                 </p>
                 <CodeTabs titulo="A contra C: tres p-valores" bloques={COD_MCNEMAR}
                     nota="En statsmodels, mcnemar usa por defecto la binomial exacta; en R, mcnemar.test corrige por continuidad." />
@@ -4910,7 +5270,7 @@ de cesáreas (W = 0,87)."`,
                     lineaCorrecta={{ r: 5, python: 7 }}
                     tipos={TIPOS_ERROR_NP}
                     tipoCorrecto={IDX_ERROR.prueba}
-                    explicacion="La tabla entró al revés: la prueba compara los 25 departamentos usando los tres regímenes como bloques. En R sobra la transposición; en Python se escribe friedmanchisquare(*tabla.values.T)."
+                    explicacion="El tipo es prueba inadecuada al diseño: Friedman sí trata las columnas como relacionadas, pero aquí las columnas quedaron mal puestas. La tabla entró al revés: la prueba compara los 25 departamentos usando los tres regímenes como bloques. En R sobra la transposición; en Python se escribe friedmanchisquare(*tabla.values.T)."
                     impacto="Sale Q = 67,4 con 24 grados de libertad y p = 5,4 × 10⁻⁶. Lo correcto es Q = 43,3 con 2. Mire siempre los grados de libertad: deben ser el número de tratamientos menos uno."
                 />
 
@@ -4960,7 +5320,7 @@ de cesáreas (W = 0,87)."`,
                             </p>
                         </>}>
                         <p>
-                            Ocho personas anotan minutos antes y después (los datos de la sección 2): Friedman da 0,10, la prueba del signo
+                            Suponga que los datos de la sección 2 son los minutos de ocho personas, antes y después: Friedman da 0,10, la prueba del signo
                             exacta 0,22 y la de rangos con signo 0,06. Un colega quiere reportar la última
                             «porque es la menor». ¿Cómo debería decidirse?
                         </p>
@@ -5024,13 +5384,13 @@ de cesáreas (W = 0,87)."`,
                         ],
                     },
                     {
-                        pregunta: 'En pageTest no se escribe alternative. ¿Qué p-valor se obtiene?',
-                        justificacion: 'El valor por defecto es two.sided, que también rechaza cuando los datos van al revés.',
+                        pregunta: 'Con 2 bloques y 3 tratamientos, los dos bloques dan el mismo orden. ¿Cuál es el p-valor exacto de Friedman?',
+                        justificacion: 'El segundo bloque repite el orden del primero en 1 de 6 casos.',
                         opciones: [
-                            { texto: 'Uno de cola superior', correcta: false },
-                            { texto: 'Uno de dos colas', correcta: true },
-                            { texto: 'Uno de cola inferior', correcta: false },
-                            { texto: 'Uno exacto de una cola', correcta: false },
+                            { texto: 'Uno en 36, cerca de 0,028', correcta: false },
+                            { texto: 'Uno en 6, cerca de 0,167', correcta: true },
+                            { texto: 'Uno en 2, igual a 0,500', correcta: false },
+                            { texto: 'Uno en 216, cerca de 0,005', correcta: false },
                         ],
                     },
                     {
@@ -5054,7 +5414,7 @@ de cesáreas (W = 0,87)."`,
                         ],
                     },
                     {
-                        pregunta: 'Con 3 bloques y Q = 6, la ji-cuadrado da 0,050 y la enumeración 0,028. ¿Cuál se informa?',
+                        pregunta: 'Con 3 bloques, 3 tratamientos y Q = 6, la ji-cuadrado da 0,050 y la enumeración 0,028. ¿Cuál se informa?',
                         justificacion: 'La enumeración es la distribución nula; la ji-cuadrado es solo una aproximación a ella.',
                         opciones: [
                             { texto: 'La de la enumeración', correcta: true },
@@ -5084,6 +5444,27 @@ de cesáreas (W = 0,87)."`,
                         ],
                     },
                 ]} />
+
+                <EstudieConIA
+                    antes="resuelva las dos trazas (secciones 2 y 4) y mueva el laboratorio de la sección 1. Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio la prueba de Friedman por primera vez. Con 2 bloques y 3 tratamientos sin empates, explíqueme cómo se cuenta a mano la distribución nula y cuál es el p-valor exacto si los dos bloques ordenan igual. Termine con una pregunta para ver si entendí.',
+                            compruebe: 'el p-valor es 1/6 = 0,167 y coincide con la tabla «Dos bloques» de la sección 2. El error probable es responder 0,135, que es la ji-cuadrado y no la cuenta exacta.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Descríbame, de uno en uno, cinco estudios con bloques y pregúnteme si corresponde Friedman, Page o la Q de Cochran. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'use el emparejamiento de la sección 5 y la sección 4. Si le acepta Page con un orden escogido después de ver los datos, el error es de la IA.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí este párrafo sobre un diseño en bloques: [pegue su párrafo]. Señale qué le falta o qué está mal, sin reescribirlo. Revise el bloque, la prueba, el tamaño del efecto, la diferencia en las unidades originales y hasta dónde llega la conclusión.',
+                            compruebe: 'compare con «Qué significa aquí el p-valor» y «Nada de causas», en la sección 3. La IA puede dejar pasar una frase que afirme una causa o que generalice a bloques que no se sortearon.',
+                        },
+                    ]}
+                />
 
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
@@ -5216,7 +5597,7 @@ de cesáreas (W = 0,87)."`,
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

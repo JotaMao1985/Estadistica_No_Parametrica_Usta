@@ -17,6 +17,8 @@ stopifnot(file.exists("../datos/peso_eeuu_2024.csv"))
 ## Uso de IA
 
 Puede usar un modelo de lenguaje en las partes 1 a 6, si registra cada intercambio en la bitácora (parte 8). La auditoría de la parte 7 la hace usted, sin asistencia.
+
+Estudiar no es lo mismo que entregar. Las peticiones de «Estudie con IA» del capítulo sirven para entender, antes de este taller. Lo que entregue aquí se rige por las reglas de arriba: las respuestas, los cálculos a mano y las conclusiones son suyos.
 :::
 
 ::: {.callout-note}

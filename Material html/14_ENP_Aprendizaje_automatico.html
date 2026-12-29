@@ -90,7 +90,7 @@
 
         code,
         pre {
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .np-gradient {
@@ -166,13 +166,30 @@
             outline-offset: 2px;
         }
 
+        /* Quien pide menos movimiento en su sistema no ve animaciones ni
+           transiciones, tampoco las de Tailwind o las escritas en `style`.
+           Duran casi nada en vez de `none` para que el estado final quede
+           puesto y los eventos de fin sigan ocurriendo. */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                transition-delay: 0s !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
         .inline-code {
             background: #F1F5F9;
             color: #0F172A;
             padding: 0.1rem 0.4rem;
             border-radius: 4px;
             font-size: 0.88em;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
         }
 
         .chart-h-320 {
@@ -306,6 +323,13 @@
             outline: none;
         }
 
+        /* La pista mide 6 px y el botón 18: el contorno se separa para rodear
+           los dos. Sin él, con teclado no se sabe qué control se mueve. */
+        .np-range:focus-visible {
+            outline: 2px solid #3D008D;
+            outline-offset: 9px;
+        }
+
         .np-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -388,7 +412,7 @@
             padding: 1.5rem;
             margin: 0;
             overflow-x: auto;
-            font-family: 'Fira Code', monospace;
+            font-family: 'Fira Code', monospace; font-variant-ligatures: none;
             font-size: 0.875rem;
             line-height: 1.625;
             max-height: 30rem;
@@ -464,6 +488,29 @@
 
         /* === NP-CORE INICIO — no editar a mano: se genera con ensamblar.py === */
         const { useState, useEffect, useRef, useMemo } = React;
+
+        /* Flechas, Inicio y Fin en un grupo de pestañas o de opciones: mueven el
+           foco y eligen. Al grupo se entra con un solo Tab, así que solo el
+           elegido lleva `tabIndex={0}`. Arriba y abajo se atienden solo en
+           `radiogroup`; en las pestañas siguen desplazando la página. Con Alt,
+           Ctrl o Cmd no se toca nada: son atajos del navegador. */
+        const moverConFlechas = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            const grupo = e.currentTarget, vertical = grupo.getAttribute('role') === 'radiogroup';
+            const botones = [...grupo.querySelectorAll('[role="tab"], [role="radio"]')];
+            const i = botones.indexOf(document.activeElement), n = botones.length;
+            if (i < 0) return;
+            let k;
+            if (e.key === 'ArrowRight' || (vertical && e.key === 'ArrowDown')) k = (i + 1) % n;
+            else if (e.key === 'ArrowLeft' || (vertical && e.key === 'ArrowUp')) k = (i - 1 + n) % n;
+            else if (e.key === 'Home') k = 0;
+            else if (e.key === 'End') k = n - 1;
+            else return;
+            e.preventDefault();
+            if (k === i) return;
+            botones[k].focus();
+            botones[k].click();
+        };
 
         /* ============================================================
            AJUSTE DE ANCHO DE LAS FÓRMULAS
@@ -1150,11 +1197,16 @@
             const btnRef = useRef(null);
             const popRef = useRef(null);
             const closeTimer = useRef(null);
+            const idDef = React.useId();
 
             const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
             const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 150); };
             const openNow = () => { cancelClose(); setOpen(true); };
             useEffect(() => cancelClose, []);
+            // Con teclado se abre al llegar y se cierra al salir. El clic también
+            // da foco, pero ese caso ya lo atiende `onClick`.
+            const alEnfocar = (e) => { if (e.currentTarget.matches(':focus-visible')) openNow(); };
+            const alSalir = () => { if (!(popRef.current && popRef.current.matches(':hover'))) scheduleClose(); };
 
             const place = () => {
                 if (!btnRef.current) return;
@@ -1181,6 +1233,8 @@
                     if (btnRef.current && btnRef.current.contains(e.target)) return;
                     setOpen(false);
                 };
+                const onTecla = (e) => { if (e.key === 'Escape') { cancelClose(); setOpen(false); } };
+                document.addEventListener('keydown', onTecla);
                 window.addEventListener('scroll', reflow, true);
                 window.addEventListener('resize', reflow);
                 document.addEventListener('mousedown', onDoc);
@@ -1188,18 +1242,20 @@
                     window.removeEventListener('scroll', reflow, true);
                     window.removeEventListener('resize', reflow);
                     document.removeEventListener('mousedown', onDoc);
+                    document.removeEventListener('keydown', onTecla);
                 };
             }, [open]);
 
             return (
                 <span className="inline-block">
                     <button ref={btnRef} type="button" onClick={openNow} onMouseEnter={openNow} onMouseLeave={scheduleClose}
+                        onFocus={alEnfocar} onBlur={alSalir} aria-describedby={open && pos ? idDef : undefined}
                         className="text-primary font-semibold cursor-help bg-primary/5 hover:bg-primary/10 rounded px-1 transition-colors"
                         style={{ borderBottom: '1px dotted #3D008D' }} title="Ver definición rápida">
                         {children}<i className="fas fa-circle-info text-[0.6em] align-super ml-0.5 text-secondary"></i>
                     </button>
                     {open && pos && ReactDOM.createPortal(
-                        <span ref={popRef} role="tooltip"
+                        <span ref={popRef} role="tooltip" id={idDef}
                             onMouseEnter={cancelClose} onMouseLeave={scheduleClose}
                             className="block rounded-lg bg-white shadow-2xl border border-primary/30 p-3 text-[0.8rem] font-normal text-gray-700 leading-snug animate-fade-in text-left"
                             style={{ position: 'fixed', left: pos.left, top: pos.top == null ? 'auto' : pos.top, bottom: pos.bottom == null ? 'auto' : pos.bottom, width: pos.width, zIndex: 200 }}>
@@ -1439,6 +1495,7 @@
             };
             const [lang, setLang] = useState(elegirInicial);
             const ref = useRef(null);
+            const idTabs = React.useId();
 
             // Solo el estado propio. Escribir la preferencia NO avisa a las
             // demás instancias: son independientes a propósito.
@@ -1457,12 +1514,14 @@
                             <i className="fas fa-code text-secondary"></i>{titulo}
                         </div>
                     )}
-                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo">
+                    <div className="flex flex-wrap gap-1 items-end" role="tablist" aria-label="Lenguaje del ejemplo"
+                        onKeyDown={moverConFlechas}>
                         {disponibles.map(l => {
                             const m = LANG_META[l];
                             const esActivo = activo === l;
                             return (
-                                <button key={l} role="tab" aria-selected={esActivo} onClick={() => cambiar(l)}
+                                <button key={l} role="tab" aria-selected={esActivo} id={`${idTabs}-${l}`}
+                                    aria-controls={`${idTabs}-panel`} tabIndex={esActivo ? 0 : -1} onClick={() => cambiar(l)}
                                     className={`np-tab ${esActivo ? 'activa' : ''}`}>
                                     <i className={m.icon}></i>
                                     <span className="hidden sm:inline">{m.label}</span>
@@ -1474,7 +1533,8 @@
                             <i className="fas fa-bookmark mr-1"></i>solo este bloque · se recuerda su preferencia
                         </span>
                     </div>
-                    <div key={activo} className="animate-fade-in">
+                    <div key={activo} className="animate-fade-in" role="tabpanel" id={`${idTabs}-panel`}
+                        aria-labelledby={`${idTabs}-${activo}`}>
                         <CodeBlock code={bloques[activo]} lang={activo} conPestanas plegable={plegable} />
                     </div>
                     {nota && <p className="text-xs text-gray-500 italic -mt-2 mb-4 px-1">{nota}</p>}
@@ -1530,12 +1590,15 @@
         const SelectorLenguaje = ({ disponibles, activo, onCambiar }) => {
             if (!disponibles || disponibles.length < 2) return null;
             const cambiar = (l) => onCambiar && onCambiar(l);
+            // Opciones y no pestañas: no hay un panel que se cambie, el lenguaje
+            // afecta a partes sueltas de todo el ejercicio.
             return (
-                <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Lenguaje del ejercicio">
+                <div className="flex flex-wrap gap-1 mb-2" role="radiogroup" aria-label="Lenguaje del ejercicio"
+                    onKeyDown={moverConFlechas}>
                     {disponibles.map(l => {
                         const m = LANG_META[l], act = activo === l;
                         return (
-                            <button key={l} role="tab" aria-selected={act} onClick={() => cambiar(l)}
+                            <button key={l} type="button" role="radio" aria-checked={act} tabIndex={act ? 0 : -1} onClick={() => cambiar(l)}
                                 className={`px-2.5 py-1 text-[0.72rem] font-semibold rounded-full transition-colors flex items-center gap-1.5 border ${act ? 'text-white np-gradient border-transparent shadow-sm' : 'text-gray-500 border-gray-200 hover:text-primary hover:border-primary/40'}`}>
                                 <i className={`${m.icon} text-[0.7rem]`}></i>{m.corto}
                             </button>
@@ -1753,7 +1816,7 @@
                             <thead>
                                 <tr>
                                     {columnas.map(c => (
-                                        <th key={c.clave} className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
+                                        <th key={c.clave} scope="col" className="bg-primary/10 text-primary text-left px-3 py-2 border border-gray-200 font-semibold sm:whitespace-nowrap">
                                             {c.titulo}
                                         </th>
                                     ))}
@@ -2407,7 +2470,7 @@
 
             return (
                 <div ref={ref} className="my-6 rounded-2xl border p-4 bg-white shadow-sm" style={{ borderColor: '#3D008D22' }}>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="text-white p-2 rounded-lg np-gradient"><i className="fas fa-square-root-variable"></i></span>
                         <h4 className="text-base font-bold text-navy min-w-0 flex-1" style={{ margin: 0, minWidth: '9rem' }}>{titulo}</h4>
                         <button onClick={todos}
@@ -2509,7 +2572,7 @@
                                     style={{ background: '#F5F0FB', color: '#3D008D', minWidth: '3.25rem' }}>
                                     {p.simbolo}
                                 </span>
-                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: '13rem' }}>
+                                <span className="flex-1 text-[0.9rem] text-gray-700 leading-relaxed" style={{ minWidth: 'min(13rem, 100%)' }}>
                                     {p.que}
                                 </span>
                                 {p.vale && (
@@ -2560,7 +2623,7 @@
                             <thead>
                                 <tr style={{ background: '#001A4D' }}>
                                     {columnas.map((c, i) => (
-                                        <th key={i} className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
+                                        <th key={i} scope="col" className="text-white text-left px-3 py-2 text-[0.78rem] font-semibold sm:whitespace-nowrap">{c}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -2864,7 +2927,7 @@
                     ['Si un grupo tiende a valores mayores que el otro', { prueba: 'Mann-Whitney-Wilcoxon', cap: 5, porque: 'Compara el orden conjunto. Hablar de medianas exige un supuesto más.' }],
                     ['Una diferencia en la media u otro estadístico elegido', { prueba: 'Prueba de permutación', cap: 2, porque: 'La distribución nula se construye con el estadístico que usted fije antes de mirar.' }],
                     ['Cualquier diferencia entre las dos distribuciones', { prueba: 'Kolmogorov-Smirnov de dos muestras', cap: 5, porque: 'Mira la mayor distancia entre las dos distribuciones empíricas.' }],
-                    ['Una diferencia en la dispersión', { prueba: 'Ansari-Bradley o Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden.' }],
+                    ['Una diferencia en la dispersión', { prueba: 'Fligner-Killeen', cap: 5, porque: 'La escala es otra familia de pruebas; las de localización no la responden. Ansari-Bradley sirve si los dos centros coinciden.' }],
                     ['Una diferencia entre proporciones, en una tabla de 2 × 2', { prueba: 'Prueba exacta de Fisher', cap: 2, porque: 'No depende de una aproximación para muestras grandes.' }],
                 ],
             },
@@ -2873,14 +2936,14 @@
                 ramas: [
                     ['Una sola: los grupos son independientes', 'kindep'],
                     ['Todas: hay bloques o medidas repetidas', 'kbloques'],
-                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Dunn si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm.' }],
+                    ['Ya hice la prueba global y quiero saber cuáles difieren', { prueba: 'Mann-Whitney por pares si son grupos independientes; Nemenyi si son bloques', cap: 9, porque: 'Son varias comparaciones a la vez: el p-valor se ajusta, por ejemplo con Holm. Dunn sirve si el informe conserva los rangos de Kruskal-Wallis; Nemenyi ya trae su ajuste.' }],
                 ],
             },
             kindep: {
                 pregunta: '¿Los grupos tienen un orden previsto antes de ver los datos?',
                 ramas: [
                     ['Sí, por ejemplo dosis crecientes', { prueba: 'Jonckheere-Terpstra', cap: 7, porque: 'Concentra la potencia en la tendencia que se planteó de antemano.' }],
-                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (Dunn, con control de multiplicidad).' }],
+                    ['No', { prueba: 'Kruskal-Wallis', cap: 7, porque: 'Dice que algún grupo difiere, no cuál: eso es del capítulo 9 (parejas, con control de multiplicidad).' }],
                 ],
             },
             kbloques: {
@@ -2895,8 +2958,8 @@
                 pregunta: '¿De qué tipo son las dos variables?',
                 ramas: [
                     ['Categóricas, en una tabla de conteos', { prueba: 'Ji-cuadrado de independencia, o Fisher con conteos pequeños', cap: 2, porque: 'La pregunta es si la distribución de una cambia con la otra.' }],
-                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman o Kendall', cap: 12, porque: 'Miden concordancia en el orden, no linealidad.' }],
-                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado: kernel o LOESS', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
+                    ['Al menos ordinales, y busco una relación monótona', { prueba: 'Spearman', cap: 12, porque: 'Mide concordancia en el orden, no linealidad. Kendall si quiere hablar de parejas de casos.' }],
+                    ['Numéricas, y quiero la forma de la relación', { prueba: 'Suavizado con recta local', cap: 12, porque: 'Aquí ya no se contrasta: se estima una función. Con varias variables, un GAM (capítulo 13).' }],
                 ],
             },
             predecir: {
@@ -2912,7 +2975,7 @@
                 pregunta: '¿Los parámetros de esa distribución están fijados sin usar estos datos?',
                 ramas: [
                     ['Sí, por completo', { prueba: 'Kolmogorov-Smirnov de una muestra o Anderson-Darling', cap: 11, porque: 'Con la distribución totalmente especificada, la nula tabulada es válida.' }],
-                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Shapiro-Wilk o Lilliefors', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir.' }],
+                    ['No: los estimé con la misma muestra, y es la normal', { prueba: 'Gráfico Q-Q y Shapiro-Wilk', cap: 11, porque: 'Estimar los parámetros cambia la distribución nula; KS sin corregir deja de servir. Anderson-Darling si de antemano le preocupan las colas.' }],
                     ['Los datos son categorías con frecuencias esperadas', { prueba: 'Ji-cuadrado de bondad de ajuste', cap: 11, porque: 'Compara conteos observados y esperados.' }],
                 ],
             },
@@ -3387,6 +3450,102 @@
                 <div className="text-gray-700 leading-relaxed text-[0.95rem]">{children}</div>
             </div>
         );
+
+        /* ============================================================
+           APRENDER POR CAPAS — ruta esencial, plegables y estudio con IA
+           `RutaEsencial` va en la portada; `Plegable` guarda el detalle que
+           una primera lectura puede saltarse; `EstudieConIA` va en el cierre.
+           El contenido de un `Plegable` SIEMPRE está montado (es un <details>):
+           lo encuentran el buscador de la página y los comprobadores.
+        ============================================================ */
+        const RutaEsencial = ({ llevarse, primera, minutos, despues, clase, autonomas }) => (
+            <div className="my-6 rounded-2xl border border-primary/20 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="np-gradient text-white p-2 rounded-lg"><i className="fas fa-route"></i></span>
+                    <h3 className="text-lg font-bold text-primary min-w-0 flex-1" style={{ margin: 0, minWidth: '12rem' }}>Su ruta en este capítulo</h3>
+                    <span className="text-[0.75rem] font-semibold text-navy rounded-full px-3 py-1" style={{ background: '#F5F0FA' }}>
+                        <i className="fas fa-clock mr-1"></i>{`${clase} h de clase + ${autonomas} h por su cuenta`}
+                    </span>
+                </div>
+                <p className="text-[0.92rem] font-semibold text-navy" style={{ margin: '0 0 0.25rem' }}>Si solo se lleva tres ideas</p>
+                <ol className="text-[0.92rem] text-gray-700">{llevarse.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <p className="text-[0.92rem] text-gray-700"><strong>Primera lectura:</strong> {primera}</p>
+                {minutos && <p className="text-[0.92rem] text-gray-700"><strong>En clase:</strong> {minutos}</p>}
+                <p className="text-[0.92rem] text-gray-700" style={{ marginBottom: 0 }}><strong>Después:</strong> {despues}</p>
+            </div>
+        );
+
+        /* Botones a los cuadernos que genera `cuadernos.py`. Colab los lee del
+           repositorio público: funcionan cuando el cuaderno está publicado. */
+        const Cuadernos = ({ num }) => (
+            <div className="my-6 rounded-xl border border-gray-200 bg-white p-4">
+                <p className="text-[0.92rem] text-gray-700" style={{ marginTop: 0 }}>
+                    <strong>Sin instalar nada:</strong> los programas del capítulo, listos para ejecutar y cambiar en
+                    Google Colab. Pide una cuenta de Google.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    {[['r', 'R'], ['python', 'Python']].map(([l, nombre]) => (
+                        <span key={l} className="inline-flex flex-wrap items-center gap-2">
+                            <a href={`https://colab.research.google.com/github/JotaMao1985/Estadistica_No_Parametrica_Usta/blob/main/cuadernos/ENP-${num}-${l}.ipynb`}
+                                target="_blank" rel="noopener noreferrer"
+                                className="np-gradient text-white text-sm font-semibold rounded-full px-4 py-2" style={{ color: '#FFFFFF', textDecoration: 'none' }}>{/* contraste-ok: sobre el degradado */}
+                                <i className="fas fa-play mr-2"></i>Abrir en Colab · {nombre}
+                            </a>
+                            <a href={`../cuadernos/ENP-${num}-${l}.ipynb`} download className="text-[0.8rem] underline text-primary" aria-label={`Descargar el cuaderno en ${nombre}`}>descargar</a>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const Plegable = ({ titulo, tipo = 'detalle', children }) => {
+            const ref = useRef(null);
+            const [abierto, setAbierto] = useState(false);
+            // Dentro de un <details> cerrado las fórmulas miden cero: se ajustan al abrir.
+            useTypeset(ref, [abierto]);
+            const programa = tipo === 'programa';
+            return (
+                <details ref={ref} className="my-5 rounded-xl border border-gray-200 bg-white" onToggle={e => { if (e.target === ref.current) setAbierto(ref.current.open); }}>
+                    <summary className="cursor-pointer px-4 py-3 font-semibold text-navy hover:bg-gray-50 rounded-xl text-[0.95rem]">
+                        <i className={`fas ${programa ? 'fa-code' : 'fa-magnifying-glass-plus'} text-secondary mx-2`}></i>
+                        {programa ? 'Para profundizar en el programa: ' : 'Para profundizar: '}{titulo}
+                    </summary>
+                    <div className="px-2 sm:px-4 pb-4 border-t border-gray-100">{children}</div>
+                </details>
+            );
+        };
+
+        const PeticionIA = ({ titulo, texto, compruebe }) => {
+            const [copiado, setCopiado] = useState(false);
+            const copiar = () => {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(texto).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 1800); }).catch(() => { });
+            };
+            return (
+                <div className="rounded-xl border border-gray-200 bg-white p-4 mb-3">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[0.92rem] font-bold text-navy min-w-0 flex-1">{titulo}</span>
+                        <button onClick={copiar} className="text-xs font-bold px-3 py-1.5 rounded-full text-white np-gradient hover:opacity-90" aria-label={`Copiar la petición: ${titulo}`}>
+                            <i className={`fas ${copiado ? 'fa-check' : 'fa-copy'} mr-1`}></i>{copiado ? 'Copiada' : 'Copiar'}
+                        </button>
+                    </div>
+                    <p className="text-[0.88rem] text-gray-700 rounded-lg px-3 py-2" style={{ background: '#F8FAFC', margin: '0 0 0.6rem' }}>«{texto}»</p>
+                    <p className="text-[0.88rem] text-gray-700" style={{ margin: 0 }}><i className="fas fa-check-double text-teal mr-2"></i><strong>Compruebe:</strong> {compruebe}</p>
+                </div>
+            );
+        };
+
+        const EstudieConIA = ({ antes, peticiones }) => (
+            <section className="my-8 rounded-2xl border-2 p-5" style={{ borderColor: '#0E749055', background: '#F0F9FB' }}>
+                <h3 style={{ marginTop: 0 }}><i className="fas fa-comments text-teal mr-2"></i>Estudie con IA: primero solo, después con tutor</h3>
+                <p><strong>Antes de preguntar:</strong> {antes}</p>
+                <p>Después copie una petición en el asistente que use. Pídale explicaciones, no respuestas para entregar. Puede equivocarse con seguridad: por eso cada petición trae su comprobación.</p>
+                {peticiones.map((p, i) => <PeticionIA key={i} {...p} />)}
+                <p className="text-[0.85rem] text-gray-600" style={{ marginBottom: 0 }}>
+                    Esta ayuda es para estudiar. En talleres y evaluaciones vale lo que diga cada uno. No pegue datos personales ni filas de tablas privadas.
+                </p>
+            </section>
+        );
         /* === NP-CORE FIN === */
 
         /* ============================================================
@@ -3559,6 +3718,48 @@ for corte in (35.5, 37, 38.5, 39.5, 40.5):
 #> corte 38.5: medias 2.63 y 3.43  SCR 0.453
 #> corte 39.5: medias 2.80 y 3.50  SCR 0.760
 #> corte 40.5: medias 2.92 y 3.60  SCR 1.028`,
+        };
+
+        const COD_BOSQUEMANO = {
+            r: `semanas <- c(35, 36, 38, 39, 40, 41)
+peso    <- c(2.2, 2.6, 3.1, 3.3, 3.4, 3.6)    # kg, datos ilustrativos
+scr <- function(z) sum((z - mean(z))^2)
+remuestras <- c("ABCDFF", "BCCDFF", "ABCCEF")  # tres remuestras escritas, sin azar
+prediccion <- numeric(3)
+for (j in 1:3) {
+  i <- match(strsplit(remuestras[j], "")[[1]], LETTERS)
+  s <- semanas[i]; y <- peso[i]
+  cortes <- c(35.5, 37, 38.5, 39.5, 40.5)
+  cortes <- cortes[sapply(cortes, function(k) any(s < k) && any(s > k))]
+  corte <- cortes[which.min(sapply(cortes, function(k) scr(y[s < k]) + scr(y[s > k])))]
+  prediccion[j] <- if (38 < corte) mean(y[s < corte]) else mean(y[s > corte])
+  cat(sprintf("%s: corte %.1f, predice %.3f kg a las 38 semanas\\n",
+              remuestras[j], corte, prediccion[j]))
+}
+cat(sprintf("Promedio de los tres: %.3f kg\\n", mean(prediccion)))
+#> ABCDFF: corte 37.0, predice 3.400 kg a las 38 semanas
+#> BCCDFF: corte 38.5, predice 2.933 kg a las 38 semanas
+#> ABCCEF: corte 37.0, predice 3.300 kg a las 38 semanas
+#> Promedio de los tres: 3.211 kg`,
+            python: `import numpy as np
+
+semanas = np.array([35, 36, 38, 39, 40, 41])
+peso    = np.array([2.2, 2.6, 3.1, 3.3, 3.4, 3.6])   # kg, datos ilustrativos
+scr = lambda z: np.sum((z - z.mean()) ** 2)
+remuestras = ["ABCDFF", "BCCDFF", "ABCCEF"]          # tres remuestras escritas, sin azar
+prediccion = []
+for letras in remuestras:
+    i = ["ABCDEF".index(c) for c in letras]
+    s, y = semanas[i], peso[i]
+    cortes = [k for k in (35.5, 37, 38.5, 39.5, 40.5) if (s < k).any() and (s > k).any()]
+    corte = min(cortes, key=lambda k: scr(y[s < k]) + scr(y[s > k]))
+    prediccion.append(y[s < corte].mean() if 38 < corte else y[s > corte].mean())
+    print(f"{letras}: corte {corte:.1f}, predice {prediccion[-1]:.3f} kg a las 38 semanas")
+print(f"Promedio de los tres: {np.mean(prediccion):.3f} kg")
+#> ABCDFF: corte 37.0, predice 3.400 kg a las 38 semanas
+#> BCCDFF: corte 38.5, predice 2.933 kg a las 38 semanas
+#> ABCCEF: corte 37.0, predice 3.300 kg a las 38 semanas
+#> Promedio de los tres: 3.211 kg`,
         };
 
         const COD_BOSQUE = {
@@ -3851,7 +4052,6 @@ otra <- function(z) { z$semanas_b <- z$semanas + (seq_len(nrow(z)) - 1) %% 3 - 1
 e <- otra(e); p <- otra(p)
 
 ajusta <- function(f, k) ranger(f, e, num.trees = 500, mtry = k, min.bucket = 20,  # k = todas
-                            
                              seed = 2027, num.threads = 2)
 recm <- function(m, z) sqrt(mean((z$peso - predict(m, z, num.threads = 2)$predictions)^2))
 importancia <- function(m, columnas, veces = 30) {
@@ -3927,6 +4127,19 @@ print(f"Con la segunda medición: semanas {importancia(dos, [0]):.1f}, "
                     con el cambio y qué pierde a cambio.
                 </Motivacion>
 
+                <RutaEsencial clase={3} autonomas={3}
+                    llevarse={[
+                        'Un árbol predice con preguntas de sí o no, y escoge cada corte porque es el que más baja el error.',
+                        'Un bosque promedia árboles hechos con remuestras. Un boosting los pone en fila, cada uno sobre lo que aún falta explicar.',
+                        'Con unos casos se ajusta, con otros se escoge y con otros se mide una sola vez. La cifra que se puede creer es la última.',
+                    ]}
+                    primera="las seis secciones, en orden. Lo que está plegado puede esperar."
+                    minutos="secciones 1 (20 minutos), 2 (45), 3 (25), 4 (35), 5 (15) y 6 (25). Quedan 15 para preguntas."
+                    despues="los retos, el cuestionario, los cuadernos y los plegables que le interesen. El nivel es de exposición: se espera que entienda qué hace cada método y cómo se evalúa, no que lo programe de cero."
+                />
+
+                <Cuadernos num="14" />
+
                 <h3>Qué va a poder hacer</h3>
                 <ul>
                     <li>Calcular a mano una predicción por vecinos y un corte de un árbol.</li>
@@ -3947,12 +4160,6 @@ print(f"Con la segunda medición: semanas {importancia(dos, [0]):.1f}, "
                     { title: 'Lectura', desc: 'Importancia y costo' },
                 ]} />
 
-                <Box type="info" label="Cómo repartir las 3 horas">
-                    En clase, 165 minutos: sección 1 (35), sección 2 (30), sección 3 (20), sección 4 (35), sección 5 (20) y sección 6 (25). Quedan 15 minutos para preguntas. Como trabajo
-                    independiente: lo marcado «Para la casa» y el cuestionario. El nivel es de exposición:
-                    se espera que entienda qué hace cada método y cómo se evalúa, no que lo programe de cero.
-                </Box>
-
                 <Box type="warn" label="Los nacimientos son de Estados Unidos, no de Colombia">
                     El capítulo usa nacimientos de 2024 en Estados Unidos, de un solo bebé y de madres
                     residentes <Cita k="nchs2024" />. La razón es la escala: en los microdatos del DANE el
@@ -3965,16 +4172,13 @@ print(f"Con la segunda medición: semanas {importancia(dos, [0]):.1f}, "
                 <Box type="info" label="Dos muestras, dos papeles">
                     <p>
                         «Entrena» son 2 000 nacimientos con los que se ajusta y se decide todo.
-                        «Prueba» son otros 2 000 que solo sirven para medir al final. Son las mismas dos
+                        «Prueba» son otros 2 000 que solo sirven para medir al final (la sección 4 explica por qué). Son las mismas dos
                         partes del capítulo 13. La respuesta es el peso y las siete variables de entrada son
                         semanas, edad de la madre, índice de masa corporal (IMC), sexo, fuma, hipertensión y
                         primer hijo. El archivo <span className="inline-code">muestra_nacimientos_eeuu.csv</span> no
                         está en el repositorio público: se entrega por el aula.
                     </p>
                 </Box>
-
-                <NivelIA nivel={CONFIG.nivelIA}
-                    nota="Este capítulo se estudia sin asistencia de IA: construye el criterio para juzgar lo que un asistente proponga. En el taller el nivel sube." />
 
                 <Box type="info" label="Qué se necesita de antes">
                     Del capítulo 2, la idea de barajar. Del capítulo 3, el bootstrap. Del capítulo 12, el
@@ -4061,21 +4265,46 @@ np.sqrt(ds**2 + di**2)`,
 
                 <h3>Cuántos vecinos: validación cruzada</h3>
                 <p>
-                    Con <em>k</em> = 1 la predicción copia un caso suelto y persigue el ruido. Con <em>k</em> igual
-                    a toda la muestra se predice siempre la media. El número <em>k</em> es
-                    un <Termino def="Ajuste de un método que se fija antes de estimar, como k en los vecinos o la profundidad de un árbol.">hiperparámetro</Termino> y
-                    hay que escogerlo. No sirve el error sobre los mismos datos, que premia la copia. Se usa
-                    la <Termino def="Se parte la muestra de ajuste en grupos; cada grupo se predice con un modelo ajustado sin él y se juntan los errores.">validación cruzada</Termino>:
-                    el método se ajusta sin un grupo de casos, predice ese grupo y se repite con los demás.
-                    Cada grupo se llama <em>pliegue</em>. El caso extremo, un caso por pliegue, se conoce como
-                    «dejar uno fuera» <Cita k="wasserman2006" loc="p. 69" />. Aquí son 10 pliegues, asignados
-                    por el orden del archivo para que R y Python usen los mismos.
+                    Hay que escoger <em>k</em>. Estos seis nacimientos ilustrativos acompañan el resto del capítulo;
+                    aquí la única variable son las semanas.
+                </p>
+                <TablaResultados
+                    titulo="Seis nacimientos"
+                    columnas={['Caso', 'A', 'B', 'C', 'D', 'E', 'F']}
+                    filas={[
+                        { celdas: ['Semanas', '35', '36', '38', '39', '40', '41'] },
+                        { celdas: ['Peso (kg)', '2,2', '2,6', '3,1', '3,3', '3,4', '3,6'] },
+                        { celdas: ['1 vecino, sin mirarse', '2,6', '2,2', '3,3', '3,1', '3,3', '3,4'] },
+                        { celdas: ['5 vecinos, sin mirarse', '3,20', '3,12', '3,02', '2,98', '2,96', '2,92'] },
+                    ]}
+                    nota="Datos ilustrativos. Si dos vecinos empatan, se toma el que está antes."
+                />
+                <p>
+                    Con <em>k</em> = 1, si cada caso puede ser su propio vecino, el error sobre estos mismos datos es
+                    cero: se copió la respuesta. Eso no dice nada de un nacimiento nuevo. Para imitar uno nuevo,
+                    se predice cada caso <strong>sin él</strong>: A toma el peso de B, B el de A, y así. Son las
+                    filas «sin mirarse».
                 </p>
                 <p>
-                    El error se resume con la <Termino def="Se elevan al cuadrado los errores, se promedian y se saca la raíz. Queda en las unidades de la respuesta, aquí gramos.">raíz del error cuadrático medio</Termino> (RECM).
-                    La escala también entra en la validación: la media y la desviación se calculan sin el
-                    pliegue que se va a predecir. Cuando dos casos quedan a la misma distancia, los programas
-                    de abajo toman primero el que aparece antes en el archivo.
+                    El error se resume con la <Termino def="Se elevan al cuadrado los errores, se promedian y se saca la raíz. Queda en las unidades de la respuesta.">raíz del error cuadrático medio</Termino> (RECM). Se
+                    divide por el número de casos, y no por N − 1: aquí no se estima una varianza, se promedia
+                    cuánto se erró. Con 1 vecino da 0,27 kg. Con los 5 vecinos (la media de los demás) da 0,58 kg.
+                    Gana <em>k</em> = 1 <em>en estos seis casos</em>.
+                </p>
+                <p>
+                    Esto es <Termino def="Se parte la muestra de ajuste en grupos; cada grupo se predice con un modelo ajustado sin él y se juntan los errores.">validación cruzada</Termino>:
+                    el método se ajusta sin un grupo de casos, predice ese grupo y se repite con los demás. Cada
+                    grupo se llama <em>pliegue</em>. El ejemplo tiene un caso por pliegue, lo que se conoce como
+                    «dejar uno fuera» <Cita k="wasserman2006" loc="p. 69" />. Con los 2 000 nacimientos se usan 10
+                    pliegues, asignados por el orden del archivo para que R y Python usen los mismos. A un ajuste
+                    como <em>k</em>, que se fija antes de predecir, se le llama <Termino def="Ajuste de un método que se fija antes de estimar, como k en los vecinos o la profundidad de un árbol.">hiperparámetro</Termino>.
+                    Con <em>k</em> = 1 se copia el ruido; con <em>k</em> igual a toda la muestra se predice siempre la media.
+                </p>
+                <p>
+                    La escala también entra en la validación: la media y la desviación se calculan sin el pliegue
+                    que se va a predecir. Cuando dos casos quedan a la misma distancia, los programas toman primero
+                    el que aparece antes en el archivo. En el programa, <span className="inline-code">ks</span> es la
+                    lista de valores de <em>k</em> que se prueban.
                 </p>
                 <CodeTabs titulo="RECM por validación cruzada según k" bloques={COD_KNN}
                     nota="Siete valores de k: 1, 5, 10, 20, 40, 120 y 400." />
@@ -4107,11 +4336,13 @@ np.sqrt(ds**2 + di**2)`,
                     <p>Anote sus dos respuestas antes de abrir la solución.</p>
                 </Reto>
 
-                <Box type="info" label="Para la casa: muchas variables">
-                    Los vecinos dejan de estar cerca cuando crece el número de variables. El error de los
-                    estimadores que promedian localmente pide una muestra que crece de forma exponencial con
-                    la dimensión: es la maldición de la dimensión <Cita k="wasserman2006" loc="p. 58" />.
-                </Box>
+                <Plegable titulo="qué pasa con muchas variables">
+                    <p>
+                        Los vecinos dejan de estar cerca cuando crece el número de variables. El error de los
+                        estimadores que promedian localmente pide una muestra que crece de forma exponencial con
+                        la dimensión: es la maldición de la dimensión <Cita k="wasserman2006" loc="p. 58" />.
+                    </p>
+                </Plegable>
 
                 <Ejercicio tipo="R2">
                     <MCQ
@@ -4153,26 +4384,65 @@ np.sqrt(ds**2 + di**2)`,
                         annotations: ZONAS.map(z => ({ x: (z[0] + z[1]) / 2, y: (z[2] + z[3]) / 2, text: `<b>${dec(z[4] / 1000, 2)}</b>`, textangle: z[1] - z[0] < (angosto ? 2.5 : 1.5) ? -90 : 0, showarrow: false, font: { size: angosto ? 12 : 14, color: parte(z[4]) > 0.55 ? '#FFFFFF' /* contraste-ok: sobre morado, 5,9:1 o más */ : '#0F172A' } })),
                     };
                 }, []);
+            usePlotly('fig-bosque',
+                () => {
+                    const x = [34.5, 37, 38.5, 41.5];
+                    const paso = (y, name, color, width, dash) => ({ x, y, type: 'scatter', mode: 'lines', name, line: { shape: 'hv', color, width, dash } });
+                    return [
+                        paso([2.4, 3.4, 3.4, 3.4], 'Árbol 1', ROSA, 2, 'dot'),
+                        paso([2.933, 2.933, 3.5, 3.5], 'Árbol 2', TEAL, 2, 'dash'),
+                        paso([2.4, 3.3, 3.3, 3.3], 'Árbol 3', GRIS, 2, 'dashdot'),
+                        paso([2.578, 3.211, 3.4, 3.4], 'Promedio', MORADO, 5, 'solid'),
+                    ];
+                },
+                () => ({ margin: { t: 10, r: 10, b: 90, l: 50 }, separators: ', ', legend: { orientation: 'h', y: -0.3 }, xaxis: { title: 'Semanas de gestación' }, yaxis: { title: 'Peso predicho (kg)' } }), []);
             return (
             <>
                 <Motivacion icon="fa-tree"
-                    gancho="¿Se puede predecir con una lista de preguntas de sí o no?">
-                    En una sala de partos nadie calcula distancias entre siete variables. Se preguntan cosas
-                    en orden: ¿nació antes de la semana 37?, ¿y antes de la 34? Un árbol de regresión es
-                    exactamente eso, con las preguntas escogidas por los datos.
+                    gancho="¿Cuánto baja el error con una sola pregunta de sí o no?">
+                    Seis recién nacidos pesan 2,2; 2,6; 3,1; 3,3; 3,4 y 3,6 kg. Si a todos se les predice la
+                    media, la suma de los errores al cuadrado es 1,413. Si antes se pregunta «¿nació antes de la
+                    semana 37?» y se predice una media en cada lado, baja a 0,210. Un árbol de regresión escoge
+                    así sus preguntas.
                 </Motivacion>
 
-                <h3>Un corte a la vez</h3>
+                <h3>Un corte, a mano</h3>
                 <p>
-                    Un <Termino def="Modelo que divide los casos con preguntas sucesivas y predice en cada grupo final la media de sus respuestas.">árbol de regresión</Termino> parte
-                    los casos en dos según una variable y un punto de corte, y predice en cada lado la media.
-                    Se escogen la variable y el corte que dejan la menor suma de cuadrados de los residuos
-                    (SCR), y se repite dentro de cada grupo <Cita k="wasserman2006" loc="p. 108" />. Un grupo
-                    que ya no se divide es una <em>hoja</em>. La <em>profundidad</em> es el número máximo de
-                    preguntas desde el inicio hasta una hoja.
+                    <strong>Sin preguntar nada.</strong> La mejor predicción única es la media, 3,033 kg. Cada error
+                    es el peso menos esa media. Se elevan al cuadrado y se suman: es la <em>suma de cuadrados de
+                    los residuos</em> (SCR; un residuo es lo observado menos lo predicho). Da 1,413. A diferencia
+                    de la RECM, la SCR no se divide ni se le saca raíz; para comparar cortes sobre los mismos
+                    casos no hace falta.
+                </p>
+                <p>
+                    <strong>Con la pregunta «¿antes de la semana 37?».</strong> A la izquierda quedan A y B (2,2 y
+                    2,6): media 2,4 y SCR 0,2² + 0,2² = 0,08. A la derecha quedan C a F (3,1; 3,3; 3,4 y 3,6):
+                    media 3,35 y SCR 0,25² + 0,05² + 0,05² + 0,25² = 0,13. En total, 0,21. El error bajó de 1,413
+                    a 0,210: un 85 % menos.
+                </p>
+                <p>Se hace la misma cuenta con cada corte posible y se comparan.</p>
+                <TablaResultados
+                    titulo="Los cinco cortes posibles"
+                    columnas={['Corte (semanas)', 'Media izquierda', 'Media derecha', 'SCR', 'Cuánto baja']}
+                    filas={[
+                        { celdas: ['35,5', '2,20', '3,20', '0,580', '0,833'] },
+                        { celdas: ['37', '2,40', '3,35', '0,210', '1,203'] },
+                        { celdas: ['38,5', '2,63', '3,43', '0,453', '0,960'] },
+                        { celdas: ['39,5', '2,80', '3,50', '0,760', '0,653'] },
+                        { celdas: ['40,5', '2,92', '3,60', '1,028', '0,385'] },
+                    ]}
+                    nota="Datos ilustrativos. «Cuánto baja» es 1,413 menos la SCR del corte."
+                />
+                <p>
+                    Gana el corte en 37. La regla es esa: un <Termino def="Modelo que divide los casos con preguntas sucesivas y predice en cada grupo final la media de sus respuestas.">árbol de regresión</Termino> escoge
+                    la variable y el punto de corte que dejan la menor suma de cuadrados de los residuos, y repite
+                    la búsqueda dentro de cada grupo <Cita k="wasserman2006" loc="p. 108" />. Aquí, en la derecha
+                    (C a F), un segundo corte en 39,5 bajaría su SCR de 0,13 a 0,04. Un grupo que ya no se divide
+                    es una <em>hoja</em>. La <em>profundidad</em> es el número máximo de preguntas desde el inicio
+                    hasta una hoja.
                 </p>
                 <CodeTabs titulo="Buscar el primer corte" bloques={COD_ARBOLMANO}
-                    nota="Con una sola variable basta probar los puntos medios entre semanas observadas. El menor SCR está en 37 (0,210); el segundo, en 38,5 (0,453)." />
+                    nota="El programa hace la tabla anterior. Con una sola variable basta probar los puntos medios entre semanas observadas." />
 
                 <TablaTraza
                     titulo="R1 · Otros pesos, mismo método"
@@ -4227,19 +4497,111 @@ np.sqrt(ds**2 + di**2)`,
 
                 <h3>Del árbol al bosque</h3>
                 <p>
-                    Un árbol es inestable: unos pocos casos distintos pueden cambiar el primer corte y con él
-                    todo lo demás. Un <Termino def="Promedio de muchos árboles, cada uno crecido sobre una muestra bootstrap y con una selección al azar de variables en cada corte.">bosque aleatorio</Termino> crece
-                    muchos árboles y promedia sus predicciones. Introduce azar dos veces. Cada árbol se ajusta sobre una muestra bootstrap (capítulo 3): 2 000 casos sacados
-                    con reemplazo. Y en cada corte solo puede elegir entre algunas variables tomadas al azar.
-                    Ese número se llama <em>mtry</em>. Así una variable muy fuerte no encabeza todos los árboles.
+                    Un árbol es inestable: unos pocos casos distintos pueden cambiar el corte y con él todo lo
+                    demás. Se ve con el bootstrap del capítulo 3, que imita otra muestra sacando casos de la propia
+                    muestra con reemplazo. Aquí hay tres remuestras de los seis nacimientos, escritas a mano para
+                    que usted pueda seguirlas. A cada una se le ajusta un árbol de un solo corte.
+                </p>
+                <TablaResultados
+                    titulo="Tres árboles de tres remuestras"
+                    columnas={['Remuestra (casos)', 'Quedan fuera', 'Corte', 'Predice a 38 semanas', 'Predice a 40']}
+                    filas={[
+                        { celdas: ['A B C D F F', 'E', '37', '3,400', '3,4'] },
+                        { celdas: ['B C C D F F', 'A, E', '38,5', '2,933', '3,5'] },
+                        { celdas: ['A B C C E F', 'D', '37', '3,300', '3,3'] },
+                        { celdas: ['Promedio de los tres', '', '', '3,211', '3,4'] },
+                    ]}
+                    nota="Datos ilustrativos. F F quiere decir que el caso F salió dos veces."
+                />
+                <p>
+                    Para un nacimiento de 38 semanas los tres árboles dicen 3,40; 2,93 y 3,30 kg. Basta que cambien
+                    unos casos para que un árbol corte en 38,5 en vez de 37. El{' '}
+                    <Termino def="Promedio de muchos árboles, cada uno crecido sobre una muestra bootstrap y con una selección al azar de variables en cada corte.">bosque aleatorio</Termino> no escoge
+                    ninguno: predice con el promedio, 3,21 kg.
+                </p>
+                <ChartFrame id="fig-bosque" height="chart-h-320" fuente={{ ilustrativo: true }}
+                    caption="Tres árboles de un corte, ajustados a tres remuestras, y su promedio (línea gruesa). El promedio tiene tres escalones y cada árbol, dos." />
+
+                <h4>Por qué ayuda promediar</h4>
+                <p>
+                    Suponga que el bebé de 38 semanas pesa 3,1 kg. Los tres árboles yerran +0,30; −0,17 y +0,20 kg.
+                    El promedio de sus errores al cuadrado es 0,053. El promedio de los tres árboles yerra 0,11 kg,
+                    que al cuadrado es 0,012. La diferencia, 0,040 (con las cifras sin redondear), es justo la
+                    varianza de los tres errores, dividiendo por 3.
                 </p>
                 <p>
-                    Los casos que no salieron en la muestra de un árbol quedan <em>fuera de la bolsa</em>.
-                    Predecir cada caso solo con los árboles que no lo vieron da una medida del error sin
-                    apartar datos.
+                    No es casualidad. Es la identidad de Probabilidad «media de los cuadrados = cuadrado de la media
+                    + varianza». Por eso el error al cuadrado del promedio nunca supera al promedio de los errores al
+                    cuadrado, y gana tanto como los árboles <strong>difieran entre sí</strong>. Tres árboles idénticos
+                    no ganarían nada. Ojo: no dice que el bosque gane a cualquier árbol. Si todos fallan hacia el
+                    mismo lado, el promedio también falla.
+                </p>
+                <p>
+                    De ahí las dos fuentes de azar de un bosque. La primera, una remuestra bootstrap por árbol
+                    (2 000 casos con reemplazo, de los 2 000). La segunda: en cada corte, el árbol solo puede elegir
+                    entre algunas variables tomadas al azar. Ese número se llama <em>mtry</em>. Sin ese sorteo, una
+                    variable muy fuerte encabezaría casi todos los árboles y se parecerían demasiado.
+                </p>
+                <Plegable titulo="cuánto puede ganar un promedio de árboles parecidos">
+                    <p>
+                        Si cada árbol tiene varianza σ² y dos árboles cualesquiera tienen correlación ρ (el número
+                        entre −1 y 1 que dice cuánto se mueven juntos), la varianza del promedio de B árboles es
+                    </p>
+                    <Eq>{'$$\\operatorname{Var}(\\bar T)=\\rho\\,\\sigma^2+\\frac{1-\\rho}{B}\\,\\sigma^2$$'}</Eq>
+                    <p>
+                        Sale de la varianza de una suma: hay B varianzas y B(B − 1) covarianzas, y todo se divide
+                        por B². Con 500 árboles y σ² = 1 da 0,501 si ρ = 0,5 y 0,102 si ρ = 0,1. Más árboles solo
+                        reducen el segundo término. El primero se baja haciendo que se parezcan menos, con la
+                        remuestra y el sorteo de variables.
+                    </p>
+                </Plegable>
+                <CodeTabs titulo="Los tres árboles, en código" bloques={COD_BOSQUEMANO}
+                    nota="Las remuestras están escritas y no sorteadas. Un bosque las sortea." />
+
+                <h4>Los casos fuera de la bolsa</h4>
+                <p>
+                    Cada remuestra deja casos por fuera. Quedan <em>fuera de la bolsa</em> de ese árbol, y para él
+                    son casos nuevos. El caso E (40 semanas, 3,4 kg) no salió en las dos primeras remuestras: su
+                    predicción fuera de la bolsa es el promedio de esos dos árboles, (3,4 + 3,5)/2 = 3,45 kg. Con
+                    muchos árboles, cada caso queda fuera en cerca del 37 % de ellos, porque la probabilidad de no
+                    salir en 2 000 extracciones es (1 − 1/2000)²⁰⁰⁰ = 0,368. Predecir así cada caso da una medida del
+                    error sin apartar datos.
+                </p>
+
+                <h3>Con los nacimientos</h3>
+                <p>
+                    Con 2 000 casos hay que escoger dos cosas del bosque: cuántas variables se sortean en cada corte
+                    (mtry) y cuántos casos como mínimo quedan en una hoja. Se probaron 15 combinaciones por
+                    validación cruzada en «entrena», todas con 500 árboles:
+                </p>
+                <TablaResultados
+                    titulo="RECM por validación cruzada del bosque (g, salida de R)"
+                    columnas={['mtry', 'Hoja 1', 'Hoja 5', 'Hoja 20', 'Hoja 50', 'Hoja 100']}
+                    filas={[
+                        { celdas: ['2 variables', '427,2', '428,6', '438,3', '450,3', '463,6'] },
+                        { celdas: ['4 variables', '436,7', '427,6', '424,0', '430,2', '442,9'] },
+                        { celdas: ['7 (todas)', '447,1', '434,5', '423,3', '424,5', '439,4'] },
+                    ]}
+                />
+                <p>
+                    Ganó mtry = 7 con hojas de 20 casos, por poco frente a mtry = 4. Con mtry = 7 entran las siete
+                    variables en cada corte, así que <strong>no hay sorteo</strong>: este bosque promedia árboles de
+                    remuestras y nada más. El sorteo sigue siendo lo que distingue al bosque aleatorio, pero es un
+                    ajuste que se escoge, y aquí no convino.
+                </p>
+                <p>
+                    En el programa, <span className="inline-code">rpart</span> ajusta un árbol y <span className="inline-code">ranger</span> un
+                    bosque en R; en Python, <span className="inline-code">DecisionTreeRegressor</span> y <span className="inline-code">RandomForestRegressor</span>.
+                    El árbol usa la profundidad 5 y el bosque, los ajustes que ganaron.
                 </p>
                 <CodeTabs titulo="Un árbol y un bosque en «entrena»" bloques={COD_BOSQUE}
-                    nota="Se escogieron por validación cruzada mtry = 7 y hojas de 20 casos o más, entre 15 combinaciones." />
+                    nota="«RECM fuera de la bolsa» es el error en gramos, medido con los casos que cada árbol no vio." />
+                <p>
+                    Con los mismos ajustes, R da 76 hojas por árbol y Python, 48. La razón es cómo se cuenta el
+                    mínimo de 20: si un caso salió repetido en la remuestra, ranger cuenta cada repetición y
+                    scikit-learn lo cuenta una vez. El error fuera de la bolsa casi coincide: 424 g y 423 g.
+                </p>
+                <Plegable tipo="programa" titulo="las opciones del código, una por una">
                 <TablaResultados
                     titulo="Las opciones que aparecen en el código"
                     columnas={['Qué fija', 'En R', 'En Python']}
@@ -4255,7 +4617,10 @@ np.sqrt(ds**2 + di**2)`,
                     ]}
                     nota="En rpart, cp = 0 evita que se descarten cortes por aportar poco y xval = 0 omite su validación cruzada interna."
                 />
-                <Box type="warn" label="Para la casa: «por defecto» no es el mismo bosque">
+                    <p>Al repetir las filas a mano, scikit-learn también da 76 hojas.</p>
+                </Plegable>
+                <Plegable tipo="programa" titulo="por qué «por defecto» no es el mismo bosque">
+                <Box type="warn" label="«Por defecto» no es el mismo bosque">
                     <p>
                         En ranger, mtry vale por defecto la raíz del número de variables, redondeada hacia
                         abajo (aquí 2) <Cita k="ranger2026" loc="ranger, sec. Arguments, mtry" />. En
@@ -4273,10 +4638,7 @@ np.sqrt(ds**2 + di**2)`,
                         y varias de las nuestras son de sí o no y se agotan pronto.
                     </p>
                 </Box>
-                <p>
-                    Con los ajustes escogidos, R da 76 hojas por árbol y Python, 48. La razón es cómo se cuenta el mínimo de 20: si un caso salió repetido en la remuestra, ranger cuenta cada repetición y scikit-learn lo cuenta una vez. Al repetir las filas a mano, scikit-learn también da 76. El error
-                    fuera de la bolsa casi coincide: 424 g y 423 g.
-                </p>
+                </Plegable>
 
                 <Ejercicio tipo="R2">
                     <MCQ
@@ -4305,23 +4667,42 @@ np.sqrt(ds**2 + di**2)`,
                     qué se equivocó y corrige un poco, y así cientos de veces.
                 </Motivacion>
 
-                <h3>Rondas sobre los residuos</h3>
+                <h3>Dos rondas a mano</h3>
                 <p>
-                    El <Termino def="Suma de muchos árboles pequeños ajustados uno tras otro, cada uno a lo que falta por explicar.">boosting</Termino> parte
-                    de la media. En cada ronda calcula los residuos (lo observado menos lo ajustado), ajusta
-                    un árbol pequeño a esos residuos y suma solo una fracción de él. Esa fracción es
-                    la <em>tasa de aprendizaje</em>. Un árbol de un solo corte se llama <em>tocón</em>.
+                    Con los seis nacimientos, se empieza prediciendo la media, 3,033 kg, para todos. El residuo es
+                    lo que falta por explicar. En la ronda 1 se ajusta un árbol de un solo corte, no a los pesos,
+                    sino a los <strong>residuos</strong>. Gana el corte en 37: a la izquierda el árbol dice −0,633
+                    y a la derecha +0,317, que son las medias de los residuos de cada lado. De esa corrección se
+                    suma solo la mitad. La ronda 2 repite lo mismo con los residuos que quedaron.
                 </p>
-                <Derivacion
-                    titulo="Dos rondas con tocones y tasa 0,5"
-                    pasos={[
-                        { eq: <Eq>{'$$F_0=\\bar y=3{,}033$$'}</Eq>, porque: 'Los pesos son los del primer ejemplo del árbol: 2,2; 2,6; 3,1; 3,3; 3,4 y 3,6 kg.' },
-                        { eq: <Eq>{'$$\\text{corte }37:\\; \\text{hojas }-0{,}633\\text{ y }0{,}317$$'}</Eq>, porque: 'Son las medias de los residuos a cada lado del corte.' },
-                        { eq: <Eq>{'$$F_1=F_0+0{,}5\\times\\text{hoja}:\\;2{,}717\\text{ o }3{,}192$$'}</Eq>, porque: 'Solo se suma la mitad de la corrección.' },
-                        { eq: <Eq>{'$$\\text{corte }38{,}5:\\; \\text{hojas }-0{,}242\\text{ y }0{,}242$$'}</Eq>, porque: 'Con los residuos nuevos gana otro corte.' },
+                <TablaResultados
+                    titulo="Dos rondas con árboles de un corte, sumando la mitad de cada uno"
+                    columnas={['', 'A', 'B', 'C', 'D', 'E', 'F']}
+                    filas={[
+                        { celdas: ['Peso observado', '2,2', '2,6', '3,1', '3,3', '3,4', '3,6'] },
+                        { celdas: ['Inicio: la media', '3,033', '3,033', '3,033', '3,033', '3,033', '3,033'] },
+                        { celdas: ['Residuo 1', '−0,833', '−0,433', '0,067', '0,267', '0,367', '0,567'] },
+                        { celdas: ['Árbol 1 (corte 37)', '−0,633', '−0,633', '0,317', '0,317', '0,317', '0,317'] },
+                        { celdas: ['Ajuste 1 = media + mitad', '2,717', '2,717', '3,192', '3,192', '3,192', '3,192'] },
+                        { celdas: ['Residuo 2', '−0,517', '−0,117', '−0,092', '0,108', '0,208', '0,408'] },
+                        { celdas: ['Árbol 2 (corte 38,5)', '−0,242', '−0,242', '−0,242', '0,242', '0,242', '0,242'] },
+                        { celdas: ['Ajuste 2', '2,596', '2,596', '3,071', '3,312', '3,312', '3,312'] },
                     ]}
-                    cierre="La suma de cuadrados de los residuos pasa de 1,41 a 0,51 y luego a 0,25."
+                    nota="Kilogramos. Datos ilustrativos."
                 />
+                <p>
+                    La SCR pasa de 1,413 a 0,511 y luego a 0,248. Esto es
+                    el <Termino def="Suma de muchos árboles pequeños ajustados uno tras otro, cada uno a lo que falta por explicar.">boosting</Termino>.
+                    La fracción que se suma es la <em>tasa de aprendizaje</em>, ν (la letra griega «nu»), y un árbol
+                    de un solo corte se llama <em>tocón</em>. En cada ronda <em>m</em>:
+                </p>
+                <Eq>{'$$F_m(x)=F_{m-1}(x)+\\nu\\times\\text{árbol}_m(x),\\qquad F_0=\\bar y$$'}</Eq>
+                <p>
+                    ¿Por qué no sumar el árbol entero? Con ν = 1 la primera ronda sería el árbol de la sección 2
+                    (SCR 0,210): un salto grande, que confía todo en un corte. Con ν pequeña se avanza de a poco, y
+                    otros árboles alcanzan a corregir. A cambio se necesitan más rondas: con las mismas rondas, una
+                    tasa más baja deja el modelo más lejos de los datos de ajuste.
+                </p>
                 <CodeTabs titulo="Tres rondas en código" bloques={COD_BOOSTMANO}
                     nota="Datos ilustrativos." />
                 <Ejercicio tipo="R7">
@@ -4337,22 +4718,39 @@ np.sqrt(ds**2 + di**2)`,
                     </Reto>
                 </Ejercicio>
 
-                <h3>Con los nacimientos</h3>
+                <h3>Boosting con los nacimientos</h3>
                 <p>
-                    Los modelos de boosting se ajustan con xgboost en R y con <span className="inline-code">HistGradientBoostingRegressor</span> en
-                    Python. La tasa de aprendizaje es <span className="inline-code">eta</span> <Cita k="xgboost2026" loc="xgb.params, sec. eta" /> o <span className="inline-code">learning_rate</span>;
-                    las rondas, <span className="inline-code">nrounds</span> o <span className="inline-code">max_iter</span>.
-                    En R, <span className="inline-code">reg:squarederror</span> pide error cuadrático
-                    y <span className="inline-code">base_score</span> fija el punto de partida. En
-                    Python, <span className="inline-code">early_stopping=False</span> hace que se corran todas las rondas pedidas.
+                    Hay que escoger tres cosas: la tasa, la profundidad de cada árbol y el número de rondas. En R se
+                    usa xgboost y en Python, <span className="inline-code">HistGradientBoostingRegressor</span>. La
+                    tabla trae el error por validación cruzada en «entrena», con tasa 0,3 (salida de R).
+                </p>
+                <TablaResultados
+                    titulo="Más rondas no siempre ayuda"
+                    columnas={['Cada árbol', '30 rondas', '100 rondas', '300 rondas']}
+                    filas={[
+                        { celdas: ['1 corte (tocón)', '414 g', '411 g', '412 g'] },
+                        { celdas: ['3 niveles', '419 g', '431 g', '452 g'] },
+                    ]}
+                />
+                <p>
+                    Con árboles de tres niveles, pasadas 30 rondas el error sube: el modelo corrige cosas que solo
+                    eran ruido de los casos de ajuste. Eso es{' '}
+                    <Termino def="Un modelo se ajusta tanto a los datos de ajuste que predice peor los nuevos.">sobreajuste</Termino>.
+                    Entre 36 combinaciones de tasa, profundidad y rondas, la validación cruzada escogió en los dos
+                    lenguajes tasa 0,3, profundidad 1 y 100 rondas. Con esos ajustes R da 411 g y Python, 414 g:
+                    son implementaciones distintas y aquí no se aisló qué opción lo explica.
                 </p>
                 <CodeTabs titulo="Profundidad y número de rondas" bloques={COD_BOOST} />
-                <p>
-                    Con árboles de tres niveles, más rondas empeoran el error: en R pasa de 419 g con 30 rondas a 431 con 100 y 452 con 300. El modelo empieza a memorizar. Con tocones se queda entre 411 y 414 g.
-                    Eso es <Termino def="Un modelo se ajusta tanto a los datos de ajuste que predice peor los nuevos.">sobreajuste</Termino>.
-                    Entre 36 combinaciones de tasa, profundidad y rondas, la validación cruzada escogió en
-                    los dos lenguajes tasa 0,3, profundidad 1 y 100 rondas. Con esos ajustes R da 411 g y Python, 414 g; son implementaciones distintas y aquí no se aisló qué opción lo explica.
-                </p>
+                <Plegable tipo="programa" titulo="cómo se llaman las opciones en cada paquete">
+                    <p>
+                        La tasa de aprendizaje es <span className="inline-code">eta</span> <Cita k="xgboost2026" loc="xgb.params, sec. eta" /> o <span className="inline-code">learning_rate</span>;
+                        las rondas, <span className="inline-code">nrounds</span> o <span className="inline-code">max_iter</span>.
+                        En R, <span className="inline-code">reg:squarederror</span> pide error cuadrático
+                        y <span className="inline-code">base_score</span> fija el punto de partida. En
+                        Python, <span className="inline-code">early_stopping=False</span> hace que se corran todas las rondas pedidas.{' '}
+                        <span className="inline-code">nthread</span> es el número de procesadores.
+                    </p>
+                </Plegable>
                 <Box type="info" label="Un boosting de tocones es un modelo aditivo">
                     Cada tocón mira una sola variable. Al sumarlos queda una función por variable, sin interacciones (ninguna variable cambia el efecto de otra): la misma estructura del modelo
                     aditivo <Cita k="wasserman2006" loc="p. 103" />, con curvas en escalones en vez de suaves.
@@ -4407,21 +4805,44 @@ np.sqrt(ds**2 + di**2)`,
             return (
                 <>
                     <Motivacion icon="fa-scale-balanced"
-                        gancho="¿Qué diferencia entre dos modelos es más que la suerte de los casos que tocaron?">
-                        Ya hay seis candidatos. Lo tentador es probarlos todos en «prueba», volver a mover
-                        ajustes, probar otra vez y publicar el menor número. Ese número ya no dice cómo le irá
-                        al modelo con el próximo nacimiento.
+                        gancho="De tres cifras de error para el mismo método, ¿cuál se puede creer?">
+                        Vecinos con <em>k</em> = 1 yerra 70 g medido sobre los mismos casos con que se ajustó, 588 g
+                        por validación cruzada y 568 g en 2 000 nacimientos que no se usaron. La primera cifra
+                        parece la mejor y es la única que no sirve.
                     </Motivacion>
 
-                    <h3>El protocolo</h3>
+                    <h3>Tres grupos de casos, tres papeles</h3>
+                    <TablaResultados
+                        titulo="Para qué sirve cada uno"
+                        columnas={['Casos', 'Para qué', 'En este capítulo']}
+                        filas={[
+                            { celdas: ['Entrenamiento', 'Ajustar el modelo', '«entrena», sin el pliegue que toca'] },
+                            { celdas: ['Validación', 'Escoger entre ajustes: k, profundidad, rondas', 'el pliegue que toca, dentro de «entrena»'] },
+                            { celdas: ['Prueba', 'Medir una sola vez, al final', '«prueba», 2 000 nacimientos'] },
+                        ]}
+                    />
+                    <TablaResultados
+                        titulo="La misma familia de métodos, tres mediciones (RECM en g, R)"
+                        columnas={['Vecinos', 'Mismos datos de ajuste', 'Validación cruzada', 'Prueba']}
+                        filas={[
+                            { celdas: ['k = 1', '70,2', '588,3', '567,5'] },
+                            { celdas: ['k = 20', '419,2', '442,7', '423,6'] },
+                        ]}
+                    />
+                    <p>
+                        La primera columna premia copiar. La segunda sirve para escoger: entre estos dos, señala{' '}
+                        <em>k</em> = 20. Pero si se prueban muchos ajustes y se informa el menor, esa cifra sale
+                        optimista, porque el ganador lo es en parte por suerte en esos casos. La que se puede creer
+                        como error en casos nuevos es la de «prueba», siempre que no haya servido para escoger nada.
+                        Las dos últimas columnas no coinciden porque son casos distintos.
+                    </p>
                     <p>
                         Hay <Termino def="Uso, al ajustar o escoger un modelo, de información de los casos con que luego se le evalúa.">fuga de información</Termino> cuando
-                        algo de los casos de evaluación entra en las decisiones. Se evita separando con qué casos se
-                        decide y con cuáles se mide, y respetando un orden.
+                        algo de los casos de evaluación entra en las decisiones. Se evita respetando un orden.
                     </p>
                     <Box type="warn" label="«Prueba» no está intacta">
                         El capítulo 13 ya comparó percentiles en estos 2 000 casos. Las cifras describen bien
-                        cómo se portan los modelos aquí, pero no son las de una primera mirada. La parte
+                        cómo se portan los modelos aquí, pero no son las de una primera mirada. Cuánto de más optimistas salen no se puede saber. Ayuda que la validación cruzada en «entrena», que no toca esos casos, ordene los siete modelos igual, con el GAM primero. La parte
                         de la muestra llamada «calibra», otros 2 000 casos, no se usa aquí: queda para el capítulo 15.
                     </Box>
                     <OrdenaPasos
@@ -4456,6 +4877,20 @@ np.sqrt(ds**2 + di**2)`,
                         la suerte de los casos de prueba, con los modelos ya ajustados. No recoge cuánto
                         cambiarían con otra muestra de ajuste.
                     </p>
+                    <p>Con cuatro casos ilustrativos se ve qué se remuestrea. Cada caso tiene un error con el modelo A y otro con el B, en gramos.</p>
+                    <TablaResultados
+                        titulo="Una remuestra de casos completos"
+                        columnas={['Casos', 'Errores de A', 'Errores de B', 'RECM de B − RECM de A']}
+                        filas={[
+                            { celdas: ['1, 2, 3, 4', '100, −300, 200, −400', '150, −250, 300, −450', '33,3'] },
+                            { celdas: ['1, 1, 3, 4', '100, 100, 200, −400', '150, 150, 300, −450', '56,0'] },
+                        ]}
+                        nota="Datos ilustrativos."
+                    />
+                    <p>
+                        La segunda fila es una remuestra: el caso 1 salió dos veces y el 2 no salió. Se repite miles de
+                        veces y los percentiles 2,5 y 97,5 de las diferencias forman el intervalo (percentil, capítulo 3).
+                    </p>
                     <Comparador
                         titulo="R4 · Dos informes de la misma comparación"
                         enunciado="El GAM da 396,6 g y el boosting 398,1 g. La diferencia es 1,5 g, con IC 95 % de −0,6 a 3,6 g."
@@ -4473,8 +4908,14 @@ np.sqrt(ds**2 + di**2)`,
                         ]}
                     />
 
+                    <p>
+                        En el programa, <span className="inline-code">lm</span> es el modelo lineal y los demás nombres son los
+                        de este capítulo y el 13. R y Python difieren en décimas en los límites de los intervalos,
+                        sobre todo porque cada uno sortea sus remuestras; en el GAM y el boosting, además, cambia la
+                        implementación.
+                    </p>
                     <CodeTabs titulo="Seis modelos y la media, en «prueba»" bloques={COD_COMP}
-                        nota="El GAM es el del capítulo 13: en R con mgcv y REML; en Python con statsmodels, que recorta a lo observado en el ajuste el único IMC fuera de rango." />
+                        nota="Compara los siete modelos. El GAM es el del capítulo 13: en R con mgcv y REML (el criterio que escoge cuánto suavizar); en Python con statsmodels, que recorta a lo observado en el ajuste el único IMC fuera de rango." />
                     <TablaResultados
                         titulo="Validación en «entrena» y evaluación en «prueba» (R)"
                         columnas={['Modelo', 'RECM validación', 'RECM prueba', 'Diferencia con el GAM, IC 95 %']}
@@ -4512,20 +4953,45 @@ np.sqrt(ds**2 + di**2)`,
                     decir cómo se reparten los pesos de los casos parecidos.
                 </Motivacion>
 
-                <h3>Bosque de cuantiles</h3>
+                <h3>Bosque de cuantiles, a mano</h3>
                 <p>
-                    Para un caso nuevo, cada árbol señala una hoja. Los casos de ajuste que comparten hoja con
-                    él reciben una <Termino def="Fracción que dice cuánto cuenta cada caso de ajuste en la predicción de un caso nuevo; todas suman 1.">ponderación</Termino>, repartida por igual dentro de la hoja y promediada entre árboles. El percentil 10 es el primer peso al nacer en el que la ponderación acumulada llega a 0,10. ranger ofrece esta idea, de
-                    Meinshausen, con <span className="inline-code">quantreg = TRUE</span> <Cita k="ranger2026" loc="predict.ranger, sec. Details" />.
+                    Un bosque de dos árboles y los seis nacimientos (A a F: 2,2; 2,6; 3,1; 3,3; 3,4 y 3,6 kg). Para un
+                    bebé nuevo, la hoja del primer árbol trae A, B y C, y la del segundo, B, C, D y E. En la primera
+                    cada caso cuenta 1/3 y en la segunda 1/4. Se promedian los dos árboles: A cuenta (1/3 + 0)/2 = 0,167;
+                    B y C, (1/3 + 1/4)/2 = 0,292; D y E, (0 + 1/4)/2 = 0,125; F, nada.
                 </p>
+                <TablaResultados
+                    titulo="Ponderaciones, con los casos ordenados por peso"
+                    columnas={['Caso', 'A', 'B', 'C', 'D', 'E', 'F']}
+                    filas={[
+                        { celdas: ['Ponderación', '0,167', '0,292', '0,292', '0,125', '0,125', '0'] },
+                        { celdas: ['Acumulada', '0,167', '0,458', '0,750', '0,875', '1', '1'] },
+                    ]}
+                    nota="Datos ilustrativos."
+                />
+                <p>
+                    La mediana es el primer peso con acumulada de 0,50 o más: C, 3,1 kg. El percentil 10 pide 0,10: ya
+                    lo cumple A, 2,2 kg. El mismo bosque sirve para cualquier percentil.
+                </p>
+                <p>
+                    En general: para un caso nuevo, cada árbol señala una hoja. Los casos de ajuste que comparten hoja con
+                    él reciben una <Termino def="Fracción que dice cuánto cuenta cada caso de ajuste en la predicción de un caso nuevo; todas suman 1.">ponderación</Termino>, repartida por igual dentro de la hoja y promediada entre árboles. El percentil 10 es el primer peso al nacer en el que la ponderación acumulada llega a 0,10. ranger ofrece esta idea, de
+                    Meinshausen (2006), su autor, con <span className="inline-code">quantreg = TRUE</span> <Cita k="ranger2026" loc="predict.ranger, sec. Details" />.
+                </p>
+                <p>
+                    Con los nacimientos, R usa <span className="inline-code">ranger</span> y en Python las ponderaciones se
+                    calculan en el programa, porque scikit-learn no trae un bosque de cuantiles. Las dos cifras difieren
+                    un poco (9,1 % y 9,2 %) sobre todo porque los árboles de cada programa son distintos. Además, para ahorrar memoria, ranger no usa todas las ponderaciones: con todas, da 9,0 %, casi lo mismo.
+                </p>
+                <Plegable tipo="programa" titulo="qué guarda ranger y por qué hay dos semillas">
                 <p>
                     Para ahorrar memoria, ranger no usa todas las ponderaciones: guarda un solo valor al azar por hoja y árbol <Cita k="ranger2026" loc="ranger, código de la función, versión 0.18.0" />, sorteado con el
                     generador de R. Por eso el programa fija <span className="inline-code">set.seed</span> además
                     de <span className="inline-code">seed</span>: sin él, las cifras cambian de una corrida a otra.
-                    scikit-learn no trae un bosque de cuantiles; en Python se calculan las ponderaciones completas.
                 </p>
+                </Plegable>
                 <CodeTabs titulo="Percentil 10 y su cobertura" bloques={COD_CUANT}
-                    nota="La cobertura es la proporción de casos que queda bajo el percentil estimado. Los grupos son de menos de 37 semanas, 37 y 38, 39, y 40 o más." />
+                    nota="La cobertura es la proporción de casos que queda bajo el percentil estimado; «p10» es el percentil 10 y su intervalo, el binomial exacto. Los grupos son de menos de 37 semanas, 37 y 38, 39, y 40 o más." />
                 <p>
                     En «prueba» quedan 9,1 % de los casos por debajo del percentil estimado (IC 95 %: 7,9 a 10,4). Por grupos va
                     de 7,1 % a 10,5 % en R; en los 168 prematuros, R y Python dan 7,1 % y 6,5 %. La pérdida pinball media
@@ -4563,7 +5029,7 @@ np.sqrt(ds**2 + di**2)`,
                         Con hojas de 1 caso la validación da 14,8 % y los datos de ajuste, 0,0 %: cada caso
                         pesa tanto en su propia predicción que nunca queda por debajo. La menor pinball es la
                         de 20 casos, con 10,5 % de cobertura en validación y {dec(COB_AJ[2], 1)} % en ajuste.
-                        Con hojas de 50 a 200 la cobertura total queda cerca del 10 %, pero la pinball sube. Con hojas de 200 los prematuros reciben casi el mismo percentil, tengan menos de 34 semanas o de 34 a 36 (medianas de unos 1 970 g en los dos casos), y más del 20 % de ellos queda debajo. La cobertura total no lo muestra.
+                        Con hojas de 50 a 200 la cobertura total queda cerca del 10 %, pero la pinball sube. Con hojas de 200 los prematuros reciben casi el mismo percentil, tengan menos de 34 semanas o de 34 a 36 (la mediana de los percentiles asignados es de unos 1 970 g en ambos grupos), y más del 20 % de ellos queda debajo. La cobertura total no lo muestra.
                     </p>}>
                     <p>Anote sus tres respuestas antes de abrir la solución.</p>
                 </Reto>
@@ -4642,12 +5108,28 @@ np.sqrt(ds**2 + di**2)`,
 
                     <h3>Barajar y volver a medir</h3>
                     <p>
+                        Tome el árbol de la sección 2: menos de 37 semanas, 2,40 kg; 37 o más, 3,35 kg. En los seis
+                        nacimientos su RECM es 0,187 kg. Ahora se revuelven las semanas entre los casos, dejando
+                        quietos los pesos: A a F quedan con 40, 39, 38, 36, 41 y 35 semanas. El mismo árbol, sin
+                        reajustar, predice con esas semanas falsas y su RECM sube a 0,837 kg. Subió 0,650 kg: esa es
+                        la importancia de las semanas. Barajar el sexo no cambiaría nada, porque el árbol nunca
+                        pregunta por él.
+                    </p>
+                    <p>
                         La <Termino def="Cuánto aumenta el error del modelo, ya ajustado, al barajar los valores de una variable entre los casos.">importancia por permutación</Termino> baraja
                         una columna entre los casos, como en el capítulo 2, y mide cuánto sube el
                         error <Cita k="sklearn2026" loc="permutation_importance, descripción" />. Aquí se hace a
-                        mano en «prueba», con 30 barajadas, para que R y Python midan lo mismo. No es una
-                        prueba de hipótesis: no entrega un p-valor.
+                        mano en «prueba», con 30 barajadas cuyo resultado se promedia, para que R y Python midan lo
+                        mismo. No es una prueba de hipótesis: no entrega un p-valor.
                     </p>
+                    <Box type="warn" label="Una importancia no es una causa">
+                        <p>
+                            Dice cuánto se apoya <em>este modelo</em>, en <em>estos casos</em>, en una columna para
+                            predecir. No dice que cambiar la variable cambie el peso, ni de cuántos gramos es su
+                            efecto, ni qué pasaría con otro modelo. Una variable puede quedar en cero y tener un
+                            efecto claro, como se verá con el tabaco.
+                        </p>
+                    </Box>
                     <p>
                         Para ver qué pasa con variables asociadas se agrega una segunda medición de la
                         gestación, inventada para este ejemplo, que difiere de la primera en −1, 0 o
@@ -4670,7 +5152,7 @@ np.sqrt(ds**2 + di**2)`,
                         tipos={TIPOS_ERROR_NP}
                         tipoCorrecto={IDX_ERROR.interpretacion}
                         explicacion="La cifra está bien: este bosque no usa la variable. La conclusión habla del mundo y no del modelo."
-                        impacto="En el capítulo 13, el peso medio con tabaco fue unos 186 g menor a igualdad de lo demás, y el registro muestra cerca de 145 g a término. Nada de eso lo ve la importancia."
+                        impacto="En el capítulo 13, el peso medio con tabaco fue unos 186 g menor a igualdad de lo demás, y en el registro completo de 2024, sin modelo, el percentil 10 a término es cerca de 145 g menor en los hijos de fumadoras. Nada de eso lo ve la importancia."
                     />
 
                     <p>
@@ -4686,12 +5168,17 @@ np.sqrt(ds**2 + di**2)`,
                                 { texto: 'La precisión medida no se tendrá en esa consulta', correcta: true, justificacion: 'En la semana 20 no se sabe cuándo será el parto: habría que ajustar y evaluar un modelo sin esa variable.' },
                                 { texto: 'El modelo sirve igual, porque ya quedó ajustado', correcta: false, justificacion: 'Pide un dato que en la consulta no existe.' },
                                 { texto: 'Basta con barajar las semanas al hacer la consulta', correcta: false, justificacion: 'Barajar mide una pérdida; no convierte al modelo en uno para predecir sin ese dato.' },
-                                { texto: 'La edad de la madre no tardará en suplir esos gramos', correcta: false, justificacion: 'La edad casi no aporta y no reemplaza a la gestación.' },
+                                { texto: 'La edad de la madre podrá suplir esos gramos', correcta: false, justificacion: 'La edad casi no aporta y no reemplaza a la gestación.' },
                             ]}
                         />
                     </Ejercicio>
 
-                    <h3>Cuándo quedarse con el GAM</h3>
+                    <h3>Qué usar: el GAM, por defecto</h3>
+                    <p>
+                        <strong>Con pocas variables y la necesidad de explicar, use el GAM del capítulo 13.</strong>
+                        Cambie a bosque o boosting solo si, en casos apartados, baja el error con un intervalo que
+                        deje el cero fuera y por una cantidad que importe para el uso. Aquí no pasa. Si se escoge entre modelos mirando «prueba», la cifra del ganador sale optimista; aquí pesa poco, porque la validación cruzada ya ponía primero al GAM.
+                    </p>
                     <p>
                         El GAM del capítulo 13 se resume en 32 coeficientes y tres curvas con banda que se
                         pueden discutir con un médico. El bosque guarda 500 árboles de unas 76 hojas. Si
@@ -4738,7 +5225,7 @@ np.sqrt(ds**2 + di**2)`,
                         </Reto>
                     </Ejercicio>
 
-                    <h3>Para la casa: cuatro ideas bayesianas</h3>
+                    <Plegable titulo="cuatro ideas bayesianas emparentadas, que no se evalúan">
                     <p>
                         En el enfoque bayesiano se empieza con una <Termino def="Descripción, mediante probabilidades, de lo que se considera plausible antes de ver los datos.">distribución previa</Termino> y
                         se actualiza con los datos. También puede hacerse sin fijar una forma con pocos
@@ -4770,6 +5257,7 @@ np.sqrt(ds**2 + di**2)`,
                         Los artículos originales de estas ideas están en «Para profundizar», sin leer para
                         este capítulo; las dos últimas descripciones son del curso.
                     </p>
+                    </Plegable>
                 </>
             );
         };
@@ -4788,7 +5276,7 @@ np.sqrt(ds**2 + di**2)`,
 
                 <Quiz titulo="Cuestionario del capítulo 14" preguntas={[
                     {
-                        pregunta: 'En k-NN, ¿qué pasa cuando k es igual al número de casos de ajuste y todos pesan lo mismo?',
+                        pregunta: 'En k-NN, ¿qué pasa cuando k es igual al número de casos de ajuste y todos los vecinos cuentan igual?',
                         justificacion: 'Los vecinos son toda la muestra, para cualquier caso nuevo.',
                         opciones: [
                             { texto: 'Se predice siempre la media general', correcta: true },
@@ -4808,13 +5296,13 @@ np.sqrt(ds**2 + di**2)`,
                         ],
                     },
                     {
-                        pregunta: '¿Qué predice un árbol de regresión en una hoja?',
-                        justificacion: 'La media minimiza la suma de cuadrados dentro del grupo.',
+                        pregunta: '¿Cómo escoge un árbol de regresión su primer corte?',
+                        justificacion: 'Cada lado predice su media, y gana el corte que deja menos error al cuadrado.',
                         opciones: [
-                            { texto: 'La media de los casos de ajuste de la hoja', correcta: true },
-                            { texto: 'El valor de una recta ajustada dentro de ella', correcta: false },
-                            { texto: 'El peso del caso de ajuste más parecido', correcta: false },
-                            { texto: 'El punto de corte de la última pregunta', correcta: false },
+                            { texto: 'Toma el que más baja la suma de cuadrados', correcta: true },
+                            { texto: 'Toma el que deja grupos del mismo tamaño', correcta: false },
+                            { texto: 'Toma la mediana de la variable más dispersa', correcta: false },
+                            { texto: 'Toma el que más separa las dos variables', correcta: false },
                         ],
                     },
                     {
@@ -4848,7 +5336,7 @@ np.sqrt(ds**2 + di**2)`,
                         ],
                     },
                     {
-                        pregunta: 'El IC de la diferencia de RECM entre dos modelos va de −1 a 4 g. ¿Qué se informa?',
+                        pregunta: 'El IC de la diferencia de RECM (segundo modelo menos primero) va de −1 a 4 g. ¿Qué se informa?',
                         justificacion: 'El intervalo admite ventaja para cualquiera.',
                         opciones: [
                             { texto: 'Estos casos no permiten distinguirlos', correcta: true },
@@ -4889,10 +5377,32 @@ np.sqrt(ds**2 + di**2)`,
                     },
                 ]} />
 
+                <EstudieConIA
+                    antes="haga a mano el corte en 38,5 de la tabla de la sección 2 y la tercera ronda de boosting (R7). Escriba en una frase qué no entendió."
+                    peticiones={[
+                        {
+                            titulo: 'Que le explique',
+                            texto: 'Estudio árboles de regresión por primera vez. Con semanas 35, 36, 38, 39, 40 y 41 y pesos 2,2; 2,6; 3,1; 3,3; 3,4 y 3,6 kg, calcule la suma de cuadrados de los residuos sin cortar y con un corte en 38,5. Muestre cada cuenta, explíqueme con palabras qué mide la diferencia y termine con una pregunta para ver si entendí.',
+                            compruebe: 'sin cortar da 1,413 y con el corte en 38,5 da 0,453 (tabla de la sección 2). Si le da otra cosa, mire si promedió cada lado por separado o si dividió la suma por el número de casos.',
+                        },
+                        {
+                            titulo: 'Que le pregunte',
+                            texto: 'Hágame cinco preguntas, de una en una, sobre para qué se separan los datos de entrenamiento, validación y prueba, y sobre por qué promediar árboles de remuestras reduce el error. No me dé la respuesta: si me equivoco, deme una pista y espere.',
+                            compruebe: 'use la sección 4: con k = 1, los mismos datos dan 70,2 g y la prueba 567,5 g. Si acepta como error en casos nuevos la cifra con que se escogió, o dice que promediar ayuda aunque los árboles sean iguales, es ella la que se equivoca.',
+                        },
+                        {
+                            titulo: 'Que critique lo que usted escribió',
+                            texto: 'Escribí esta lectura de una importancia por permutación: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise de qué modelo y de qué casos habla, y si convierte la importancia en efecto o en causa.',
+                            compruebe: 'compárela con la sección 6: «fuma» vale 0,0 g en el bosque porque ningún árbol corta por ella. Una crítica que deje pasar «fumar no afecta el peso» está mal.',
+                        },
+                    ]}
+                />
+
                 <h3>Lo que queda del capítulo</h3>
                 <ul>
                     <li>Vecinos, árboles, bosques y boosting no piden escribir la forma, pero sí escoger ajustes.</li>
                     <li>Los ajustes se escogen con validación cruzada; la prueba se guarda para el final.</li>
+                    <li>Por defecto, el GAM; se cambia solo si la mejora en casos apartados es clara y útil.</li>
                     <li>Las diferencias se informan sobre los mismos casos y con intervalo.</li>
                     <li>En este problema lo más complejo no ganó.</li>
                     <li>Un percentil estimado no trae garantía de cobertura, y una importancia no es un efecto.</li>
@@ -5020,7 +5530,7 @@ np.sqrt(ds**2 + di**2)`,
 
                         <nav className="p-4 space-y-2 flex-1">
                             {curriculum.map((lesson, idx) => (
-                                <button key={lesson.id} onClick={() => irA(idx)}
+                                <button key={lesson.id} onClick={() => irA(idx)} aria-current={safeIndex === idx ? 'page' : undefined}
                                     className={`w-full flex items-start gap-3 px-3 py-3 text-sm rounded-lg transition-all text-left ${safeIndex === idx ? 'text-white shadow-lg np-gradient' : 'text-white/60 hover:text-white hover:bg-white/10'}`}>
                                     <span className="flex-shrink-0 mt-0.5" style={{ width: 18, height: 18 }}>{renderIcon(lesson.icon, 18)}</span>
                                     <span className="font-medium leading-tight break-words">{lesson.title}</span>

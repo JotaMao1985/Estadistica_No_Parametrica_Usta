@@ -3,12 +3,13 @@ modulo: ../../05_ENP_Dos_muestras_independientes.html
 salida: ../05_ENP_Dos_muestras_independientes.html
 agenda: si
 asignatura: Estadística No Paramétrica
-duracion: 75
+duracion: 300
 ---
 
 <!--
-  Capítulo 5 · Dos muestras independientes. 75 minutos de exposición de las 5 horas;
-  el resto es laboratorio, ejercicios del material y el caso.
+  Capítulo 5 · Dos muestras independientes. Las 5 horas, con el reparto que marca la portada del capítulo:
+  secciones 1 (30 min), 2 (75), 3 (40), 4 (50), 5 (40), 6 (30) y 7 (35), ejercicios y laboratorios incluidos.
+  Lo plegado (media y varianza de U, documentación y rarezas de cada programa) no se proyecta.
 
   El arco:
   · La pregunta: las dos medianas son 9 y la prueba rechaza. ¿Qué fue lo que rechazó?
@@ -67,13 +68,36 @@ Con 150 por grupo, el problema no es la normalidad: es promediar una escala cuyo
 
 > Con nueve casos, la cuenta completa cabe en el tablero.
 
-## U cuenta las parejas que gana un grupo {columnas=1:1}
+## U cuenta las parejas que gana un grupo
+
+| Grupo A | frente al 8 | frente al 9 | frente al 10 | Puntos |
+|---|---:|---:|---:|---:|
+| 7 | 0 | 0 | 0 | 0 |
+| 9 | 1 | 0,5 | 0 | 1,5 |
+
+> Gana: 1 punto. Empata: medio. U de A = 1,5, de \(mn=6\) en juego.
+
+???
+Datos ilustrativos. Hacer la tabla en el tablero, casilla por casilla. Transición: ahora cuentan ustedes.
+
+## De las 20 parejas, ¿cuántos puntos suma el grupo pretérmino? {.pregunta etiqueta="R1 · Traza"}
+
+Pretérmino: 6, 7, 7, 8. A término: 8, 8, 9, 9, 10.
+
+::: respuesta
+Ninguna pareja la gana. El 8 empata con dos ochos: medio punto cada uno. U = 1.
+:::
+
+???
+Que lo hagan en el cuaderno. La tabla completa es el R1 de la sección 2.
+
+## W llega a la misma cuenta por rangos {columnas=1:1}
 
 $$U=W-\frac{m(m+1)}{2}$$
 
 - W: suma de los rangos del primer grupo
-- U: parejas que ese grupo gana, con medio punto por empate
-- Hay \(mn\) parejas
+- Se resta \(1+2+\dots+m\): la parte que no depende del otro grupo
+- En el caso pequeño: \(4{,}5-3=1{,}5\)
 
 |||
 
@@ -88,20 +112,20 @@ cat("W =", W, "  U =", U, "\n")
 ```
 
 ???
-Hacer la suma de rangos en el tablero. Advertir que R imprime «W = 1»: llama W a lo que aquí es U. Transición: ¿1 de 20 es poco?
+Advertir que R imprime «W = 1»: llama W a lo que aquí es U. Transición: ¿1 de 20 es poco? Depende de lo que dé el azar.
 
-## De las 20 parejas, ¿cuáles le dan el punto al pretérmino? {.pregunta etiqueta="R1 · Traza"}
+## Con 2 etiquetas A en 5 puestos hay 10 repartos
 
-Pretérmino: 6, 7, 7, 8. A término: 8, 8, 9, 9, 10.
+| U | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Repartos | 1 | 1 | 2 | 2 | 2 | 1 | 1 |
 
-::: respuesta
-Ninguna se gana. El 8 empata con dos ochos: medio punto cada uno. U = 1.
-:::
+> Si A ocupa los puestos 1 y 2: U = 0, y p = 2/10 = 0,2, contando las dos colas.
 
 ???
-Que lo hagan en el cuaderno. La tabla completa es el R1 de la sección 2.
+Construir la lista con el curso: los diez pares de puestos y U = W − 3. Con dos y tres casos, ni la separación completa baja de 0,2.
 
-## Si las etiquetas no importaran, los 126 repartos serían igual de probables
+## Con nueve casos la receta es la misma: 126 repartos
 
 ```r Todos los repartos {resaltar=3-4}
 rangos <- rank(c(6, 7, 7, 8, 8, 8, 9, 9, 10))
@@ -125,6 +149,13 @@ Dejar la cifra en el tablero: la sección siguiente la compara con otras dos.
 # Empates: tres p-valores {seccion=sec3}
 
 > Mismos datos, misma prueba, tres respuestas. ¿Cuál se reporta?
+
+## La tabla de siempre supone puestos sin repetir {.idea}
+
+Con empates, los rangos son otros y la distribución nula también.
+
+???
+El 3,5 repetido del caso pequeño. En R, pwilcox es esa tabla; en SciPy, method="exact".
 
 ## El nombre «exact» no garantiza que el cálculo sea exacto
 
@@ -165,6 +196,19 @@ Regla de trabajo del curso. La deducción de la varianza queda como lectura inde
 # Qué contrasta y cuánto mide {seccion=sec4}
 
 > «Hay diferencia significativa entre las medianas». Las medianas son 9 y 9.
+
+## Las dos medianas son 9 y X gana 7 de 9 parejas
+
+| Grupo X | frente al 5 | frente al 9 | frente al 9 | Puntos |
+|---|---:|---:|---:|---:|
+| 9 | 1 | 0,5 | 0,5 | 2 |
+| 9 | 1 | 0,5 | 0,5 | 2 |
+| 10 | 1 | 1 | 1 | 3 |
+
+> La mediana mira el dato del medio; U mira todas las parejas.
+
+???
+Datos ilustrativos: X = 9, 9, 10 e Y = 5, 9, 9. Preguntar antes las dos medianas.
 
 ## La prueba pregunta quién gana más parejas
 
@@ -210,6 +254,18 @@ Es una regla de calificación en todos los talleres del curso.
 
 > Un proveedor nuevo entrega piezas con la misma longitud central. La línea se detiene tres veces al día.
 
+## A veces nadie gana y los grupos son distintos
+
+| Hasta el valor | 2 | 4 | 5 | 7 | 10 |
+|---|---:|---:|---:|---:|---:|
+| Grupo 1, 2, 9, 10 | 0,50 | 0,50 | 0,50 | 0,50 | 1 |
+| Grupo 4, 5, 6, 7 | 0 | 0,25 | 0,50 | 1 | 1 |
+
+> El primero gana 8 de 16 parejas: A = 0,5. La mayor distancia acumulada es D = 0,50.
+
+???
+Contar las parejas primero, para que vean que Mann-Whitney no puede ver nada. Luego las proporciones acumuladas.
+
 ## Mann-Whitney no ve la diferencia y Kolmogorov-Smirnov sí
 
 | Piezas de los dos proveedores (20 y 20) | Resultado |
@@ -244,6 +300,18 @@ En R hay que pedir `exact = TRUE` si el producto de los tamaños llega a 10 000.
 # Diferencias de escala {seccion=sec6}
 
 > Dos balanzas aciertan en promedio. Una se mueve medio gramo; la otra, más de tres.
+
+## Ansari-Bradley puntúa desde las puntas hacia el centro
+
+| Caso | Orden conjunto | Puntos | Suma de A | Suma de B |
+|---|---|---|---:|---:|
+| A = 49,9 y 50,1 · B = 48 y 52 | 48, 49,9, 50,1, 52 | 1, 2, 2, 1 | 4 | 2 |
+| B corrido: 58 y 62 | 49,9, 50,1, 58, 62 | 1, 2, 2, 1 | 3 | 3 |
+
+> Supone el mismo centro. Fligner-Killeen resta antes la mediana de cada grupo.
+
+???
+En la segunda fila B sigue variando veinte veces más y las sumas se igualan. Esa es la razón de la regla: Fligner-Killeen por defecto.
 
 ## Mismo centro, distinta dispersión {columnas=3:2}
 

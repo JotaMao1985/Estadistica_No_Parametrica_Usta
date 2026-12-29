@@ -3,14 +3,14 @@ modulo: ../../12_ENP_Asociacion_y_suavizado.html
 salida: ../12_ENP_Asociacion_y_suavizado.html
 agenda: si
 asignatura: Estadística No Paramétrica
-duracion: 220
+duracion: 235
 ---
 
 <!--
-  Capítulo 12 · Asociación y suavizado. Los 220 minutos que la portada marca «en clase»:
-  secciones 1 (30 min), 2 (35), 3 (25), 4 (30), 5 (40), 6 (40) y 7 (20).
+  Capítulo 12 · Asociación y suavizado. Los 235 minutos que la portada marca «en clase»:
+  secciones 1 (25 min), 2 (40), 3 (20), 4 (20), 5 (45), 6 (55) y 7 (30).
   El tiempo incluye trazas, programas, laboratorio y actividades del material.
-  Fuera: lo marcado «Para la casa» y el cuestionario.
+  Fuera: lo marcado «Para la casa», el cuestionario y lo plegado en el material.
 
   El arco:
   · La pregunta: una unidad neonatal quiere saber cuánto pesa un recién nacido según sus
@@ -37,9 +37,9 @@ Contar la escena: una residente traza una recta y reporta una correlación; la j
 - Se infiere al registro de 2024, no a otros países ni años
 
 ???
-Decirlo una vez y sostenerlo. Este capítulo se estudia sin IA; en el taller el nivel sube. Transición: primero, medir cuánto van juntas dos variables.
+Decirlo una vez y sostenerlo. Para estudiar, primero solo y después con tutor; en el taller vale lo que diga el taller. Transición: primero, medir cuánto van juntas dos variables.
 
-# El coeficiente de Spearman {seccion=sec1}
+# Spearman: comparar puestos {seccion=sec1}
 
 > Si en lugar de los gramos se usa su logaritmo, ¿debe cambiar la medida de la relación?
 
@@ -57,26 +57,6 @@ Decirlo una vez y sostenerlo. Este capítulo se estudia sin IA; en el taller el 
 ???
 Preguntar qué medida usaron. La respuesta es Pearson. Transición: qué mide cada una.
 
-## Pearson mide rectas; Spearman, el orden {fuente="Kloke y McKean (2014), p. 109; Conover (1999), pp. 314-315"}
-
-::: definicion [Coeficiente de Spearman]
-La correlación de Pearson calculada sobre los **rangos** de cada variable, con rangos promedio si hay repetidos.
-:::
-
-Vale 1 cuando al subir una variable la otra sube siempre, aunque no en línea recta: una relación **monótona**.
-
-???
-Pearson vale 1 o −1 cuando los puntos están sobre una recta. Insistir en «monótona». Transición: el atajo para calcularlo a mano.
-
-## Sin repetidos hay un atajo con las diferencias de rangos {fuente="Conover (1999), p. 315"}
-
-$$\rho_S=1-\frac{6\sum d_i^2}{n(n^2-1)}$$
-
-\(d_i\): diferencia entre los dos rangos de cada individuo.
-
-???
-No vale con repetidos: se verá en la sección 3. Transición: cinco nacidos.
-
 ## Cinco nacidos, a mano: la suma de d² es 4 {fuente="Datos ilustrativos"}
 
 | Semanas | Peso (g) | Rango x | Rango y | d | d² |
@@ -87,10 +67,40 @@ No vale con repetidos: se verá en la sección 3. Transición: cinco nacidos.
 | 38 | 2950 | 4 | 3 | 1 | 1 |
 | 40 | 3500 | 5 | 5 | 0 | 0 |
 
-> \(\rho_S = 1-24/120 = 0{,}80\)
+> Dos filas: por semanas y por peso. d es la diferencia de puestos; la suma de d² es 4.
 
 ???
-Que dicten los rangos antes de mostrar la columna. Transición: comparar con Pearson.
+Que dicten los rangos antes de mostrar la columna. Transición: ¿4 es mucho o poco?
+
+## Filas iguales suman 0; filas al revés, 40 {.arriba fuente="Datos ilustrativos"}
+
+- Filas iguales: la suma de d² es 0 y la medida debe valer 1
+- Filas al revés: 16 + 4 + 0 + 4 + 16 = 40 y debe valer −1
+
+> 1 − 2 × 4/40 = 0,80
+
+???
+Construir la escala con ellos antes de dar nombre. Transición: el nombre.
+
+## Pearson mide rectas; Spearman, el orden {fuente="Kloke y McKean (2014), p. 109; Conover (1999), pp. 314-315"}
+
+::: definicion [Coeficiente de Spearman]
+La correlación de Pearson calculada sobre los **rangos** de cada variable, con rangos promedio si hay repetidos.
+:::
+
+Vale 1 cuando al subir una variable la otra sube siempre, aunque no en línea recta: una relación **monótona**.
+
+???
+Pearson vale 1 o −1 cuando los puntos están sobre una recta. Insistir en «monótona». Transición: el atajo.
+
+## Sin repetidos hay un atajo con las diferencias de rangos {fuente="Conover (1999), p. 315"}
+
+$$\rho_S=1-\frac{6\sum d_i^2}{n(n^2-1)}$$
+
+\(d_i\): diferencia entre los dos rangos de cada individuo.
+
+???
+Con n = 5 es la misma cuenta: 6/120 = 2/40. No vale con repetidos. Transición: comparar con Pearson.
 
 ## Pearson da 0,981 y Spearman 0,80 {fuente="Datos ilustrativos"}
 
@@ -128,30 +138,45 @@ Spearman queda igual y Pearson se mueve: el nacido más pesado sigue siendo el q
 ???
 Pedir voto antes de revelar. Transición: 0,80 suena alto; ¿lo es con cinco datos?
 
-# Kendall y la nula exacta {seccion=sec2}
+# Kendall: contar parejas {seccion=sec2}
 
 > Si el peso no tuviera nada que ver con las semanas, ¿con qué frecuencia saldrían cinco pares tan ordenados?
 
-## Kendall cuenta parejas concordantes y discordantes {fuente="Conover (1999), p. 319"}
-
-- **Concordante:** quien tiene más semanas también pesa más
-- **Discordante:** quien tiene más semanas pesa menos
-
-$$\tau=\frac{N_c-N_d}{n(n-1)/2}$$
-
-???
-Sin repetidos. Se lee como resta de proporciones de parejas. Transición: contar en los cinco nacidos.
-
 ## Con 10 parejas, ¿cuáles van al revés? {.pregunta etiqueta="R1 · Traza"}
 
-Semanas 30, 31, 37, 38 y 40; pesos 1600, 1450, 3100, 2950 y 3500 g.
+Concordante: quien tiene más semanas también pesa más. Semanas 30, 31, 37, 38 y 40; pesos 1600, 1450, 3100, 2950 y 3500 g.
 
 ::: respuesta
 Dos: 30 con 31 semanas y 37 con 38. Quedan \(N_c=8\), \(N_d=2\) y \(\tau=0{,}60\): 80 % concuerdan y 20 % no.
 :::
 
 ???
-Que las enumeren en parejas de estudiantes. Transición: ¿tau menor que Spearman quiere decir menos relación?
+Que las enumeren en parejas de estudiantes. Transición: verlo en una figura.
+
+## Cada cruce de líneas es una pareja discordante {.plena fuente="Datos ilustrativos"}
+
+![Puesto de cada bebé por semanas y por peso](../recursos/cap12/fig-puestos.json){alto=420}
+
+???
+Dos cruces, dos parejas discordantes. Transición: la fórmula.
+
+## Kendall resta discordantes de concordantes y divide {fuente="Conover (1999), p. 319"}
+
+$$\tau=\frac{N_c-N_d}{n(n-1)/2}$$
+
+???
+Sin repetidos. Se lee como resta de proporciones de parejas. Transición: ¿cuál de los dos coeficientes se informa?
+
+## Por defecto, Spearman; Kendall para hablar de parejas
+
+| | Spearman | Kendall |
+|---|---|---|
+| Qué hace | Compara puestos | Cuenta parejas |
+| Se lee | Como una correlación | Resta de proporciones |
+| Cuándo | Por defecto | Si quiere hablar de parejas, o el otro informe usa tau |
+
+???
+Es la elección del curso. Se escoge antes de mirar. Transición: tau menor que Spearman no quiere decir menos relación.
 
 ## Tau y Spearman no se comparan entre sí {.idea}
 
@@ -211,18 +236,7 @@ obs <- c(2, 1, 4, 3, 5)
 | Kendall | 28/120 = 0,2333 |
 
 ???
-`permutar` está definida en la sección 2 del material. Ninguno rechaza al 5 %; la prueba que se reporta se escoge antes de mirar. Transición: ¿qué dice SciPy?
-
-## SciPy entrega 0,1041 para Spearman. ¿Es exacto? {.pregunta etiqueta="R2 · Predecir" fuente="SciPy, documentación de spearmanr, apartado pvalue"}
-
-El p exacto es 0,1333.
-
-::: respuesta
-No. `spearmanr` usa una aproximación; su documentación dice que solo es precisa con más de 500 datos y recomienda permutar. `cor.test` de R sí da 0,1333.
-:::
-
-???
-kendalltau sí coincide: 0,2333. Regla: leer qué método usó la función. Transición: el orden de los pasos.
+`permutar` está definida en la sección 2 del material. Si preguntan por el 0,1041 de Python: `spearmanr` aproxima. Ninguno rechaza al 5 %; la prueba que se reporta se escoge antes de mirar. Transición: ¿qué dice SciPy?
 
 ## Ordene el p-valor exacto de Kendall con seis pares {.pregunta etiqueta="R5 · Secuencia"}
 
@@ -257,12 +271,12 @@ Preguntar cuántos órdenes hay con seis pares: 720. Transición: ¿y si hay rep
 
 - Entre los cuatro de 39 semanas no hay quién tenga más
 - No concuerdan ni discuerdan
-- El atajo de Spearman da un número, pero no el correcto
+- Con el de 40 semanas hay 4 parejas, todas discordantes
 
 ???
-y es el rango del peso: el de 40 semanas es el más liviano. Transición: qué hacen los programas.
+y es el rango del peso: el de 40 semanas es el más liviano. De 10 parejas, 6 empatan. Preguntar por cuánto dividir −4. Transición: dos respuestas.
 
-## Con empates, la fórmula corta da −0,25 y Spearman es −0,707 {fuente="Conover (1999), pp. 315 y 320. R, ayuda de cor"}
+## R y SciPy dividen por las parejas sin empate en cada variable {fuente="R, ayuda de cor"}
 
 $$\tau_b=\frac{N_c-N_d}{\sqrt{(n_0-n_x)(n_0-n_y)}}$$
 
@@ -270,9 +284,9 @@ $$\tau_b=\frac{N_c-N_d}{\sqrt{(n_0-n_x)(n_0-n_y)}}$$
 - R y SciPy reportan **tau-b**
 
 ???
-Con pocos repetidos la diferencia es pequeña; con muchos, Pearson sobre rangos promedio. Conover presenta otra versión, que llama gamma. Transición: las dos versiones con estos datos.
+Aquí −4/√40 = −0,632. El atajo de Spearman también falla: da −0,25 y Spearman es −0,707. Transición: las dos divisiones.
 
-## Las parejas empatadas salen del denominador de distinta manera {columnas=1:1 fuente="R, ayuda de cor; Conover (1999), p. 320"}
+## Hay otra división, y da otro número {columnas=1:1 fuente="R, ayuda de cor; Conover (1999), p. 320"}
 
 ### tau-b
 La resta se divide por la media geométrica de las parejas sin empate en x y sin empate en y.
@@ -283,7 +297,7 @@ La resta se divide por la media geométrica de las parejas sin empate en x y sin
 \((N_c-N_d)/(N_c+N_d)\): deja fuera las empatadas en x y da media a cada lado a las empatadas en y.
 
 ???
-Conover la llama gamma; la gamma usual excluye también las empatadas en y. Transición: con los números.
+Transición: con los números.
 
 ## El mismo dato es −0,63 o −1, según la versión
 
@@ -298,7 +312,7 @@ cor(x, y, method = "kendall")      # tau-b: -0.632
 > Antes de comparar dos informes hay que saber cuál usó cada uno.
 
 ???
-La gamma usual excluye además las parejas empatadas en y. Transición: ¿cuál informe entregaría?
+Transición: ¿cuál informe entregaría?
 
 ## ¿Cuál de los dos informes entregaría? {.pregunta etiqueta="R4 · Comparación"}
 
@@ -464,14 +478,14 @@ El programa corre; el problema está en lo que informa. Transición: un número 
 ???
 Preguntar qué harían con la semana 24. Transición: el promedio ponderado.
 
-## Nadaraya-Watson: un promedio con pesos de cercanía {fuente="Wasserman (2006), p. 71"}
+## Los tres vecinos de x0 = 1 promedian 4,333 {.arriba fuente="Datos ilustrativos"}
 
-$$\hat r(x_0)=\frac{\sum_i K\!\left(\frac{x_i-x_0}{h}\right)y_i}{\sum_i K\!\left(\frac{x_i-x_0}{h}\right)}$$
-
-K es un kernel y h el ancho, los del capítulo 10. No se supone que la media sea una recta.
+- Cinco datos: x = 1 a 5; y = 3, 4, 6, 9, 9
+- Escuchar a x = 1, 2 y 3: (3 + 4 + 6)/3
+- Siguiente paso: más voz al más cercano
 
 ???
-No confundir r(x0) con la r de Pearson. Transición: a mano, en el borde.
+Que lo calculen. Preguntar quién debería pesar más. Transición: los pesos.
 
 ## En x0 = 1, con h = 3, pesan tres datos {fuente="Datos ilustrativos; Epanechnikov"}
 
@@ -488,6 +502,15 @@ No confundir r(x0) con la r de Pearson. Transición: a mano, en el borde.
 ???
 u = (xi − x0)/3 y el peso es cero si |u| ≥ 1. El 0,75 se cancela. Transición: el dato vale 3.
 
+## Nadaraya-Watson: un promedio con pesos de cercanía {fuente="Wasserman (2006), p. 71"}
+
+$$\hat r(x_0)=\frac{\sum_i K\!\left(\frac{x_i-x_0}{h}\right)y_i}{\sum_i K\!\left(\frac{x_i-x_0}{h}\right)}$$
+
+K es un kernel y h el ancho, los del capítulo 10. No se supone que la media sea una recta.
+
+???
+Es lo que acaban de hacer. No confundir r(x0) con la r de Pearson. Transición: el dato vale 3.
+
 ## El dato en x = 1 vale 3. ¿Por qué el promedio dice 4,05? {.pregunta etiqueta="R2 · Predecir"}
 
 ::: respuesta
@@ -497,6 +520,13 @@ Todos los vecinos están a la derecha, donde y es mayor, y lo arrastran hacia ar
 ???
 Es pariente del que se vio con las densidades. Transición: corregirlo con una recta.
 
+## El promedio 4,045 corresponde a x = 1,818, no a x = 1 {.plena fuente="Datos ilustrativos"}
+
+![Promedio local y recta local en el borde](../recursos/cap12/fig-vecinos.json){alto=400}
+
+???
+(9·1 + 8·2 + 5·3)/22 = 1,818. Una recta por los vecinos, con pendiente 1,445, baja hasta x = 1: 4,045 − 1,445 × 0,818 = 2,863. Transición: el nombre.
+
 ## La recta local ajusta una recta con los mismos pesos {fuente="Wasserman (2006), p. 76"}
 
 $$\begin{gathered}S_k=\sum w_i d_i^{\,k},\qquad T_k=\sum w_i d_i^{\,k}y_i\\ \hat r(x_0)=\frac{S_2T_0-S_1T_1}{S_0S_2-S_1^2}\end{gathered}$$
@@ -504,7 +534,7 @@ $$\begin{gathered}S_k=\sum w_i d_i^{\,k},\qquad T_k=\sum w_i d_i^{\,k}y_i\\ \hat
 Se lee solo su altura en \(x_0\), con \(d=x-x_0\).
 
 ???
-Wasserman la recomienda como punto de partida. Transición: los números del ejemplo.
+Wasserman la recomienda como punto de partida. Las sumas dan la misma altura sin calcular la pendiente aparte. Transición: los números.
 
 ## De la tabla salen cinco sumas {fuente="Datos ilustrativos, x0 = 1"}
 
@@ -594,7 +624,36 @@ Preguntar por qué sobra Pearson. Transición: falta decidir h.
 ???
 Dejar la pregunta abierta; se responde al final de la sección. Transición: primero, escoger h.
 
-## Un h chico sigue cada dato; uno grande aplana {fuente="Wasserman (2006), pp. 69-70"}
+## Un h chico copia el dato; uno enorme da la media general {fuente="Datos ilustrativos, x0 = 1"}
+
+| h | Quién vota | Promedio local |
+|---:|---|---:|
+| 1 | solo x = 1 | 3,000 |
+| 3 | x = 1, 2 y 3 | 4,045 |
+| 1000 | todos, casi por igual | 6,200 |
+
+???
+Que predigan las dos puntas antes de mostrarlas. Transición: con los 2000 nacidos.
+
+## Con el promedio local y h = 4, ¿hacia dónde se va el extremo izquierdo? {.pregunta etiqueta="R9 · Laboratorio"}
+
+::: respuesta
+Sube: los vecinos están todos a la derecha y pesan más; 973 g sobre el registro en la semana 24. La recta local, con ese h, nunca se aleja más de 260 g.
+:::
+
+???
+Abrir el laboratorio R9 de la sección 6 del material: predecir, mover h y luego revelar. Transición: escoger h sin registro.
+
+## Dejando uno fuera: se predice sin ver el dato {.arriba fuente="Datos ilustrativos, h = 3"}
+
+- Sin x = 1: (32 + 30)/13 = 4,769 y el error es −1,769
+- Atajo: residuo −1,045 dividido por 1 − 9/22
+- Da lo mismo: −1,769
+
+???
+Que hagan la primera cuenta. Transición: la definición.
+
+## Se repite con cada dato y se promedia {fuente="Wasserman (2006), pp. 69-70"}
 
 ::: definicion [Validación cruzada dejando uno fuera]
 Se predice cada dato con un ajuste que no lo incluye y se promedian los errores al cuadrado.
@@ -646,6 +705,13 @@ El promedio prefiere el ancho más pequeño y empeora deprisa. La recta cambia 1
 ???
 Es la frase central de la sección. Transición: LOESS.
 
+## Por defecto, la recta local {.idea}
+
+El ancho, por validación cruzada y mirando las puntas. En el informe: estimador, ancho y programa.
+
+???
+El promedio local sirve para entender la idea, pero se desvía en los extremos. Transición: fijar cuántos vecinos.
+
 ## LOESS fija el ancho como una fracción de vecinos {fuente="R, ayuda de loess y lowess; statsmodels, lowess"}
 
 | De fábrica | `loess` | `lowess` |
@@ -655,7 +721,7 @@ Es la frase central de la sección. Transición: LOESS.
 | Iteraciones robustas | ninguna | 3 |
 
 ???
-loess además interpola entre algunos puntos por omisión. La lowess de statsmodels trae los mismos tres valores que la de R. Transición: predecir.
+Con 0,6 y cinco datos, cada punto escucha a sus 3 más cercanos. Las rarezas de cada programa están plegadas en el material. Transición: predecir.
 
 ## ¿Cuál quedará más lejos del registro en la semana 24? {.pregunta etiqueta="R2 · Predecir"}
 
@@ -675,36 +741,17 @@ Voto antes de revelar. Transición: la figura.
 ???
 Antes de la semana 30 y en la 42 la media del registro solo incluye madres que no fumaron. Transición: la explicación.
 
-## Una sola recta no sigue una relación que se va doblando
+## Todo sale del grado: recta 378 g, parábola 663 g {fuente="NCHS 2024, semana 24"}
 
-- En la semana 24, el vecindario de `lowess` llega hasta la 39
-- La mayor parte del peso está en los prematuros
-- La recta que resume ese tramo pasa muy por debajo en el extremo
-- Con los mismos vecinos y pesos, una parábola da 663 g
-- Sin las iteraciones robustas, el valor en la semana 24 es el mismo
-
-???
-Las dos funciones hacen lo que anuncian: comparar curvas sin igualar grado, fracción y robustez no tiene sentido. Transición: la advertencia sobre el span.
-
-## Con semanas enteras, el span va a saltos {fuente="R, ayuda de loess y ksmooth"}
-
-::: warn [Antes de tocar el span]
-Con 0,4 o 0,5, `loess` con `surface = "direct"` da la misma curva y avisa de ajuste singular. Con 0,2, `loess` por omisión falla en estos datos.
-:::
-
-`ksmooth` mide su ancho de otra manera: fija los cuartiles del kernel en ±0,25 veces su valor.
+| Curva | Grado | Fracción | Robustas | g |
+|---|---|---|---:|---:|
+| `lowess` de fábrica | recta | 2/3 | 3 | 378 |
+| sin robustez | recta | 2/3 | 0 | 378 |
+| con parábola | parábola | 2/3 | 0 | 663 |
+| `loess` de fábrica | parábola | 0,75 | 0 | 663 |
 
 ???
-Muchos empates hacen que distintas fracciones lleguen a la misma distancia. Transición: al laboratorio.
-
-## Con el promedio local y h = 4, ¿hacia dónde se va el extremo izquierdo? {.pregunta etiqueta="R9 · Laboratorio"}
-
-::: respuesta
-Sube: los vecinos están todos a la derecha y pesan más; 973 g sobre el registro en la semana 24. La recta local, con ese h, nunca se aleja más de 260 g.
-:::
-
-???
-Abrir el laboratorio R9 de la sección 6 del material: predecir, mover h y luego revelar. Transición: auditar una extrapolación.
+Con 2/3 o 0,75 el vecino más lejano está en la semana 39. Una sola recta no sigue una curva que se dobla. Los dos tercios son un ancho muy grande: no contradice la elección de la recta local. Transición: qué escribir.
 
 ## Lo que se escribe junto a la curva {.arriba}
 
@@ -739,6 +786,18 @@ Los datos van de la 24 a la 42. La lista de errores no tiene «extrapolación»:
 # Incertidumbre y límites {seccion=sec7}
 
 > Una banda estrecha, ¿quiere decir que la curva está cerca de la verdad?
+
+## La banda responde una pregunta y no las otras {.arriba}
+
+| Pregunta | ¿La responde? |
+|---|---|
+| ¿Cuánto cambiaría la curva con otra muestra? | Sí |
+| ¿Cuánto se equivoca el método? | No |
+| ¿Cuánto pesará un bebé concreto? | No: es de la media |
+| ¿Está toda la curva dentro a la vez? | No: es punto por punto |
+
+???
+En la semana 39 la banda mide unos 40 g; el error al predecir un nacido es de unos 423 g. Transición: cómo se calcula.
 
 ## La banda remuestrea nacidos completos {columnas=3:2}
 

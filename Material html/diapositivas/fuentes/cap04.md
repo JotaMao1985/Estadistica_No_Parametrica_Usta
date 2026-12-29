@@ -3,14 +3,14 @@ modulo: ../../04_ENP_Muestras_pareadas.html
 salida: ../04_ENP_Muestras_pareadas.html
 agenda: si
 asignatura: Estadística No Paramétrica
-duracion: 140
+duracion: 235
 ---
 
 <!--
-  Capítulo 4 · Muestras pareadas. Cerca de 140 minutos de exposición de las 4 horas;
-  el resto es laboratorio y ejercicios del material.
-  Fuera, como en la portada del capítulo: lo marcado «para la casa», la deducción de la media y la
-  varianza (trabajo independiente), los retos de la sección 7 y el cuestionario.
+  Capítulo 4 · Muestras pareadas. Las 4 horas, con el reparto que marca la portada del capítulo:
+  secciones 1 (25 min), 2 (30), 3 (50), 4 (30), 5 (30), 6 (40) y 7 (30), y 5 para preguntas.
+  Lo plegado (deducción de la media y la varianza, cada programa con empates y ceros, el programa de
+  la simulación), lo «para la casa», los retos de la sección 7 y el cuestionario no se proyectan.
 
   El arco:
   · La pregunta: ocho personas presentan una prueba dos veces y comparar las dos columnas no muestra
@@ -192,6 +192,20 @@ $$T^+=\sum_{D_i>0}R_i,\qquad T^-=\sum_{D_i<0}R_i,\qquad T^++T^-=\frac{n(n+1)}{2}
 ???
 Con ocho parejas el total es 36 y el centro, 18. Transición: hacer la cuenta.
 
+## Con tres parejas: ordenar tamaños y devolver signos
+
+| Diferencia | +6 | −2 | +9 |
+|---|---:|---:|---:|
+| Rango del tamaño | 2 | 1 | 3 |
+| Con signo | +2 | −1 | +3 |
+
+> Las subidas suman 5 y la bajada, 1. Juntas, 6 = 1 + 2 + 3.
+
+<small>Fuente: datos ilustrativos.</small>
+
+???
+Hacerlo en el tablero antes de dar el nombre de los pasos. Transición: las ocho personas.
+
 ## Las bajadas ocupan los dos puestos más pequeños
 
 | Persona | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -258,14 +272,36 @@ Enlazar con la enumeración del capítulo 2. Transición: el caso de tres pareja
 
 ## Con tres parejas hay ocho combinaciones
 
-| Positivos | — | 1 | 2 | 3 | 1,2 | 1,3 | 2,3 | 1,2,3 |
+| Signos | − − − | + − − | − + − | − − + | + + − | + − + | − + + | + + + |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cuántas suben | 0 | 1 | 1 | 1 | 2 | 2 | 2 | 3 |
 | T⁺ | 0 | 1 | 2 | 3 | 3 | 4 | 5 | 6 |
 
-> El 3 sale de dos maneras: por eso la distribución no es plana.
+> Si las tres suben, solo dos columnas son tan extremas: p = 2/8 = 0,25, con el signo y con los rangos.
 
 ???
-Llenar la fila de abajo con el grupo. Transición: con ocho parejas son 256 y las recorre el computador.
+Llenar las dos filas con el grupo. Transición: con cuatro parejas las dos pruebas ya no coinciden.
+
+## Con −1, +2, +3 y +4, el signo da 0,625 y los rangos, 0,25 {columnas=1:1}
+
+### Signo
+
+- Suben 3 de 4
+- Tan lejos de 2: 0, 1, 3 o 4 subidas
+- 10 de 16
+
+|||
+
+### Rangos
+
+- T⁺ = 9, con centro 5
+- Tan lejos: las sumas 0, 1, 9 y 10
+- 4 de 16
+
+> La única bajada es la más pequeña. El signo no lo sabe.
+
+???
+Dar un minuto para contar antes de mostrar. Transición: con ocho parejas son 256 y las recorre el computador.
 
 ## Ocho rangos, 256 maneras de poner signos
 
@@ -286,7 +322,7 @@ Abrir el laboratorio R9 de la sección 3 en vivo y mover la suma de rangos negat
 ![Distribución nula de T+ con ocho parejas](../recursos/cap04/fig-signos.json){alto=440}
 
 ???
-Cinco combinaciones con 33 o más y cinco con 3 o menos. La distribución es simétrica: doblar la cola y contar lo igual de lejano dan lo mismo. Transición: la cifra.
+Cinco combinaciones con 33 o más y cinco con 3 o menos. La prueba del signo, con 6 de 8, cuenta 74 de las 256: 0,29. La distribución es simétrica: doblar la cola y contar lo igual de lejano dan lo mismo. Transición: la cifra.
 
 ## Diez de las 256 combinaciones son tan extremas como la observada {.dato cifra="0,039"}
 
@@ -309,22 +345,30 @@ No hizo falta fórmula ni tabla. Transición: ahora con menos parejas.
 ???
 Quien marque 0,0313 contó una sola cola. Pregunta de diseño: cuántas parejas habría que reclutar como mínimo (seis). Transición: ¿y con n grande?
 
-# Normal, continuidad y empates {seccion=sec4}
+# Muchas parejas y empates {seccion=sec4}
 
 > ¿Por qué los mismos ocho números pueden quedar por encima o por debajo de 0,05?
 
-## Con muchas parejas se usa la normal
+## Con muchas parejas, la suma se compara con una curva normal
 
-$$z=\frac{T^+-n(n+1)/4\;\mp\;0{,}5}{\sqrt{\tfrac14\sum R_i^2}}$$
+- Con 30 parejas hay más de mil millones de combinaciones
+- Con las ocho personas: T⁺ = 33, centro 18, desviación 7,141
+- \(z = 15/7{,}141 = 2{,}10\)
 
-- Los \(R_i\) son los rangos usados: la varianza descuenta los empates
-- El 0,5 acerca T⁺ a su media: se resta por encima y se suma por debajo
-- Conover la recomienda con muchos empates o n mayor que 50
-
-<small>Fuente: Conover (1999), pp. 353-354.</small>
+<small>Fuente: Conover (1999), p. 353.</small>
 
 ???
-T⁺ avanza a saltos y la curva no: esa es la corrección de continuidad. Transición: probarla donde sabemos la respuesta.
+Conover la recomienda con muchos empates o n mayor que 50. Transición: la suma avanza a saltos y la curva no.
+
+## La corrección acerca T⁺ medio punto a su centro
+
+$$z=\frac{T^+-n(n+1)/4\;\mp\;0{,}5}{\sqrt{n(n+1)(2n+1)/24}}$$
+
+- Se resta 0,5 si T⁺ está por encima del centro y se suma si está por debajo
+- La raíz es la desviación estándar cuando no hay empates
+
+???
+T⁺ avanza a saltos y la curva no. La fórmula con empates está plegada en el material. Transición: probarla.
 
 ## Con T⁺ = 33 y n = 8, ¿la corrección sube o baja el p-valor? {.pregunta etiqueta="R2 · Predecir"}
 
@@ -352,33 +396,35 @@ En R: exact = FALSE, con y sin correct. En SciPy: method="asymptotic", con y sin
 
 ## Con empates se ponen signos a los rangos medios
 
-```r Ocho diferencias con empates {resaltar=2}
-d <- c(3, -1, 4, 2, 5, -1, 4, 1)
-r <- rank(abs(d))
-cat("Rangos:", r, "\n")
-#> Rangos: 5 2 6.5 4 8 2 6.5 2
-```
+Diferencias −1, +1 y +2: rangos 1,5; 1,5 y 3.
 
-Es la distribución exacta **condicional**: depende de los empates observados.
+| Las ocho sumas | 0 | 1,5 | 1,5 | 3 | 3 | 4,5 | 4,5 | 6 |
+|---|---|---|---|---|---|---|---|---|
+
+> T⁺ = 4,5, a 1,5 del centro. Seis de ocho sumas quedan tan lejos: p = 0,75.
 
 <small>Fuente: datos ilustrativos; Conover (1999), p. 358.</small>
 
 ???
-Los tres tamaños iguales a 1 comparten el rango 2. Transición: cuatro maneras de calcular el p-valor.
+Es la distribución exacta condicional: depende de los empates observados. Transición: las ocho diferencias del comienzo.
 
-## Cuatro p-valores para las mismas ocho diferencias
+## Las mismas ocho diferencias, a cada lado de 0,05 {columnas=5:4}
 
-| Procedimiento | p-valor | Distribución que usa |
-|---|---:|---|
-| Enumeración: R y SciPy por defecto | 0,0625 | Condicional |
-| Normal con corrección | 0,0572 | Normal |
-| SciPy, `method='exact'` | 0,0547 | La de rangos sin empates |
-| Normal sin corrección | 0,0486 | Normal |
+```r +3, −1, +4, +2, +5, −1, +4, +1
+d <- c(3, -1, 4, 2, 5, -1, 4, 1)
+wilcox.test(d)$p.value
+wilcox.test(d, exact = FALSE, correct = FALSE)$p.value
+```
 
-<small>Fuente: R 4.6.2 y SciPy 1.18.1, datos ilustrativos.</small>
+|||
+
+| Distribución | p-valor |
+|---|---:|
+| Exacta condicional (16 de 256) | 0,0625 |
+| Normal sin corrección | 0,0486 |
 
 ???
-Con 13 diferencias o menos SciPy enumera por defecto; con más, cambia. Ese detalle es para la casa. Transición: ¿cuál se firma?
+R 4.6.2. En SciPy, la exacta se pide con PermutationMethod y n_resamples=np.inf. Transición: ¿cuál se firma?
 
 ## Con el mismo archivo, uno reporta 0,049 y otro 0,063. ¿Quién informa bien? {.pregunta etiqueta="R8 · Criterio"}
 
@@ -389,7 +435,7 @@ Ninguno: falta decir contra qué distribución se comparó la suma. Con empates 
 ???
 Usar la tabla anterior como apoyo. Transición: la regla.
 
-## Con pocos datos y empates, enumere, y escriba el método junto a la cifra {.idea}
+## Con pocos datos y empates, cuente los signos y escriba el método junto a la cifra {.idea}
 
 En R es la opción por defecto; en SciPy, `PermutationMethod` con todos los repartos.
 
@@ -410,6 +456,18 @@ Hay dos respuestas con nombre: Wilcoxon las quita antes de ordenar; Pratt las or
 
 ???
 Dejar que defiendan una postura antes de revelar. Transición: las dos, lado a lado.
+
+## Con 0, +1, −2 y +3 salen dos sumas distintas
+
+| Tratamiento | Rangos | T⁺ |
+|---|---|---:|
+| Borrar el cero y ordenar (Wilcoxon) | 1, 2, 3 | 4 de 6 |
+| Ordenar con el cero y descartarlo (Pratt) | 2, 3, 4 | 6 de 9 |
+
+<small>Fuente: datos ilustrativos.</small>
+
+???
+Que lo calculen en parejas. Transición: ponerles nombre.
 
 ## Dos tratamientos, decididos antes de ver las cifras {columnas=1:1}
 
@@ -469,16 +527,23 @@ Wilcoxon y Pratt, los dos con distribución exacta condicional.
 ???
 Nada en los datos dice cuál es la correcta. Transición: por eso se decide antes.
 
-## Decida entre Wilcoxon y Pratt antes, pídalo de forma explícita y escríbalo {.idea}
+## Fije el tratamiento antes: por defecto, Wilcoxon quitando usted los ceros {.idea}
 
-Cada función trata los ceros a su manera, y `wilcox.test` cambia de método según el tamaño.
+`wilcox.test(d[d != 0])` en R y `wilcoxon(d[d != 0])` en Python.
 
 ???
-El detalle de cada función es para la casa, con el R6 de la sección 5. Transición: falta el supuesto más olvidado.
+Si el protocolo pide otra cosa, se sigue el protocolo. Si se le pasan los ceros, cada función hace lo suyo: el detalle está plegado en el material. Transición: falta el supuesto más olvidado.
 
 # Simetría y tamaño del efecto {seccion=sec6}
 
 > La mitad sube y la mitad baja, pero unas pocas subidas son enormes. ¿Qué pasa?
+
+## Las dos listas tienen mediana cero. Solo una es un espejo {.plena}
+
+![Cada punto es una diferencia (datos ilustrativos)](../recursos/cap04/fig-simetria.json){alto=420}
+
+???
+Arriba, cada subida tiene su bajada del mismo tamaño. Abajo, tres bajadas leves y tres subidas grandes: T⁺ = 15 y T⁻ = 6, contra 10,5 y 10,5 arriba. El signo ve tres contra tres en las dos. Con siete datos no se rechaza (p = 0,44). Transición: qué más pide la prueba.
 
 ## La prueba pide cuatro cosas, y la primera es la simetría
 
@@ -691,10 +756,10 @@ Volver a las tres cosas: qué se contó, cuánto y qué no se puede decir. Trans
 ## Se perdió quién es quién: la respuesta está en las diferencias {.cierre}
 
 - Ocho parejas, ocho diferencias: T⁺ = 33 y p exacto = 0,039
-- Empates, ceros y continuidad cambian la cifra: escriba el método
+- Empates, ceros y continuidad cambian la cifra: decida antes y escriba el método
 - Rangos con signo supone simetría; sin ella, el signo
 - El efecto va con cuántos suben, igualan y bajan
 - Un antes y después no prueba causa
 
 ???
-Volver a las respuestas del comienzo. Para la casa: lo marcado así en las secciones 4, 5 y 6, los retos de la 7, el cuestionario y el Taller 4. El capítulo 6 pregunta cuánto cambian las medidas, en sus unidades.
+Volver a las respuestas del comienzo. Para la casa: el cuestionario, los retos de la 7 y el Taller 4. El capítulo 6 pregunta cuánto cambian las medidas, en sus unidades.

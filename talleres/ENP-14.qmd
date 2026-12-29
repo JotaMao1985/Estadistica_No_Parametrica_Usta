@@ -16,7 +16,7 @@ stopifnot(file.exists("../datos/muestra_nacimientos_eeuu.csv"))
 ::: {.callout-important}
 ## Uso de IA
 
-Puede usar un modelo de lenguaje en las partes 1 a 6, si registra cada intercambio en la bitácora (parte 8). La auditoría de la parte 7 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: es lo que usted entrega. Puede usar un modelo de lenguaje en las partes 1 a 6, si registra cada intercambio en la bitácora (parte 8) y responde por cada cifra. La auditoría de la parte 7 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
 :::
 
 ::: {.callout-warning}
@@ -261,12 +261,12 @@ Escriba media página para la coordinadora de control prenatal, sin fórmulas y 
 |---|---:|
 | Parte 1: cifras reproducidas | 5 % |
 | Parte 2: distancias a mano y elección de k | 15 % |
-| Parte 3: cálculo a mano, árbol, bosque y boosting | 25 % |
+| Parte 3: cálculo a mano, árbol, bosque y boosting | 20 % |
 | Parte 4: comparación con intervalos y lectura de la fuga | 20 % |
 | Parte 5: cobertura y lo que se puede prometer | 15 % |
 | Parte 6: importancia y sus límites | 10 % |
-| Parte 7: errores ubicados, clasificados y corregidos con código | 4 % |
+| Parte 7: errores ubicados, clasificados y corregidos con código | 10 % |
 | Parte 8: bitácora completa | 2 % |
-| Parte 9: nota correcta y comprensible | 4 % |
+| Parte 9: nota correcta y comprensible | 3 % |
 
 Se descuenta por informar una diferencia sin intervalo, por escribir que una variable «no afecta» el peso porque su importancia es cero y por publicar el archivo de datos.

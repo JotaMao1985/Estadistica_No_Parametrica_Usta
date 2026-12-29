@@ -3,13 +3,13 @@ modulo: ../../08_ENP_Bloques.html
 salida: ../08_ENP_Bloques.html
 agenda: si
 asignatura: Estadística No Paramétrica
-duracion: 220
+duracion: 230
 ---
 
 <!--
-  Capítulo 8 · Bloques. 220 minutos en clase, con el reparto de la portada del capítulo: sección 1
-  (25 min), 2 (65), 3 (35), 4 (45), 5 (30) y 6 (20); quedan 20 para preguntas. Incluye el tiempo de
-  trazas, laboratorio y actividades. Lo «para la casa» no se proyecta.
+  Capítulo 8 · Bloques. 230 minutos en clase, con el reparto de la portada del capítulo: sección 1
+  (30 min), 2 (75), 3 (35), 4 (45), 5 (30) y 6 (15); quedan 10 para preguntas. Incluye el tiempo de
+  trazas, laboratorio y actividades. Lo plegado en el capítulo no se proyecta.
 
   El arco:
   · La pregunta: los departamentos difieren muchísimo en cesáreas. ¿El régimen de la madre los
@@ -32,7 +32,7 @@ Pedir una apuesta por escrito: qué régimen tendrá más cesáreas y en cuánto
 
 > Si una aplicación es la más lenta en los tres barrios, ¿por qué una prueba puede no notarlo?
 
-## El bloque agrupa lo que se parece; el tratamiento es lo que se compara {columnas=1:1}
+## El barrio mueve unos 40 minutos; la aplicación, entre 6 y 9
 
 | Barrio | A | B | C |
 |---|---:|---:|---:|
@@ -42,7 +42,31 @@ Pedir una apuesta por escrito: qué régimen tendrá más cesáreas y en cuánto
 
 <small>Minutos de entrega. Datos ilustrativos.</small>
 
+???
+Sección 1, 30 minutos. Que bajen por una columna y después recorran una fila. Transición: ¿cómo quitar el barrio?
+
+## Con rangos dentro del barrio, las sumas pasan de 12, 15, 18 a 3, 6, 9 {columnas=1:1}
+
+| Juntos | A | B | C |
+|---|---:|---:|---:|
+| Norte | 1 | 2 | 3 |
+| Centro | 4 | 5 | 6 |
+| Sur | 7 | 8 | 9 |
+| Suma | 12 | 15 | 18 |
+
 |||
+
+| Dentro | A | B | C |
+|---|---:|---:|---:|
+| Norte | 1 | 2 | 3 |
+| Centro | 1 | 2 | 3 |
+| Sur | 1 | 2 | 3 |
+| Suma | 3 | 6 | 9 |
+
+???
+A la izquierda, casi todo lo que muestran los rangos es el barrio. A la derecha cada fila se compara consigo misma. Eso es lo que gana el bloque.
+
+## El bloque agrupa lo que se parece; el tratamiento es lo que se compara
 
 - **Bloque:** el barrio, con tres medidas que comparten algo
 - **Tratamiento:** la aplicación
@@ -50,7 +74,7 @@ Pedir una apuesta por escrito: qué régimen tendrá más cesáreas y en cuánto
 - Dentro del bloque se espera que las medidas se parezcan
 
 ???
-Sección 1, 25 minutos. Preguntar qué otra cosa puede ser un bloque: persona, día, caso evaluado. Transición: dos análisis de los mismos nueve números.
+Preguntar qué otra cosa puede ser un bloque: persona, día, caso evaluado. Transición: dos análisis de los mismos nueve números.
 
 ## Kruskal-Wallis no ve nada donde Friedman ve el mismo orden tres veces {columnas=3:2}
 
@@ -107,19 +131,57 @@ Recordar el capítulo 4. Transición: ¿cómo se mide el acuerdo entre filas?
 
 > Si dentro de cada bloque el orden fuera puro sorteo, ¿qué tan raro sería que los tres coincidieran?
 
-## Se ordena cada fila y se suman los rangos por columna
+## Las sumas son 3, 6 y 9; sin diferencia, cada una rondaría 6
 
-$$Q=\frac{12}{bk(k+1)}\sum_{j=1}^{k}\left(R_j-\frac{b(k+1)}{2}\right)^2$$
+- Cada fila reparte 1 + 2 + 3 = 6 puntos; las tres filas, 18
+- Repartidos por igual, 6 por columna
+- Distancias al centro: −3, 0 y 3
+- \(S=9+0+9=18\)
+
+???
+Sección 2, 75 minutos. Hacer los rangos de los barrios en el tablero. Transición: ¿18 es mucho?
+
+## Con dos bloques, solo 1 de 6 casos llega al máximo {columnas=1:1}
+
+| Segundo bloque | Sumas | S |
+|---|---|---:|
+| 123 | 2, 4, 6 | 8 |
+| 132 | 2, 5, 5 | 6 |
+| 213 | 3, 3, 6 | 6 |
+| 231 | 3, 5, 4 | 2 |
+| 312 | 4, 3, 5 | 2 |
+| 321 | 4, 4, 4 | 0 |
+
+|||
+
+- El primer bloque se deja en 123
+- Máximo: \(p=1/6=0{,}167\)
+- Con dos bloques no se puede rechazar al 5 %
+
+???
+Que llenen la tabla antes de mostrarla. Cambiar los nombres de las columnas no cambia S, por eso se fija el primero. Transición: ahora los tres barrios.
+
+## Con tres barrios, p = 1/6 × 1/6 = 1/36 = 0,028 {.dato cifra="6 de 216"}
+
+La segunda y la tercera fila deben repetir el orden de la primera.
+
+???
+Son 6 de las 6 × 6 × 6 = 216 tablas. Los rangos nunca cambian de fila: mover valores entre bloques destruiría el diseño.
+
+## El estadístico Q es esa suma S en otra escala
+
+$$Q=\frac{12}{bk(k+1)}\,S,\qquad S=\sum_{j=1}^{k}\left(R_j-\frac{b(k+1)}{2}\right)^2$$
 
 - \(b\) bloques, \(k\) tratamientos, \(R_j\): suma de rangos de la columna \(j\)
-- En los barrios: sumas 3, 6 y 9; centro 6; \(Q=(12/36)(9+0+9)=6\)
+- En los barrios: \(Q=(12/36)\cdot18=6\)
+- Contar con \(S\) o con \(Q\) da el mismo p-valor
 
 <small>Fuente: Conover (1999), p. 370.</small>
 
 ???
-Sección 2, 65 minutos. Hacer los rangos de los barrios en el tablero. Si nadie destacara, las tres sumas rondarían el centro. Transición: ¿6 es mucho?
+La escala permite comparar con una ji-cuadrado cuando hay muchos bloques.
 
-## La nula reordena cada bloque por separado: 6 × 6 × 6 = 216 tablas {columnas=3:2}
+## El programa cuenta las 216 tablas y halla las mismas 6 {columnas=3:2}
 
 ```r Todas las tablas {resaltar=5-6}
 x <- matrix(c(12,15,18, 31,33,40, 52,58,61), 3, byrow = TRUE)
@@ -135,18 +197,18 @@ cat(sum(S >= 18), "de", length(S), "\n")
 |||
 
 - Los rangos nunca cambian de fila
-- 18 es la suma de cuadrados observada
+- 18 es la \(S\) observada
 - Solo llegan las tablas con el mismo orden en las tres filas
 
 ???
 Insistir en qué se permuta: dentro del bloque. Mover valores entre filas destruiría el diseño. Transición: comparemos con lo que imprime el programa.
 
-## Con tres bloques, el p-valor exacto es 0,028 y no 0,050 {.dato cifra="6 de 216"}
+## friedman.test da 0,050 y no 0,028: no cuenta tablas {.idea}
 
-La ji-cuadrado con 2 grados de libertad da 0,050 para el mismo \(Q=6\).
+Compara \(Q\) con una ji-cuadrado de 2 grados de libertad.
 
 ???
-Los programas comparan con la ji-cuadrado. Aquí casi duplica la probabilidad verdadera. Transición: ¿siempre se equivoca hacia arriba?
+Aquí casi duplica la probabilidad exacta. Transición: ¿siempre se equivoca hacia arriba?
 
 ## La aproximación falla en los dos sentidos
 
@@ -194,6 +256,8 @@ $$W=\frac{Q}{b(k-1)}$$
 
 |||
 
+- Con la tabla copiada, \(Q\) pasa de 6 a 12: no mide el efecto
+- En los barrios, \(W=6/(3\cdot2)=1\)
 - Vale 1 si todos ordenan igual, sin empates
 - Vale 0 si las sumas de rangos son iguales
 - No dice por cuántos minutos o puntos difieren
@@ -220,14 +284,16 @@ Transición: ¿qué pasa en el otro extremo, con solo dos tratamientos?
 
 ## Con dos columnas, Friedman es la prueba del signo
 
-$$Q=\frac{(2S-b)^2}{b}$$
+Ocho personas: una sube, cinco bajan y dos quedan igual.
 
-\(S\): bloques en que gana la primera columna. No es la prueba de rangos con signo, que usa además el tamaño.
+$$Q=\frac{(1-5)^2}{6}=2{,}67$$
+
+Es el cuadrado de la z del signo. No es la prueba de rangos con signo, que usa además el tamaño.
 
 <small>Fuente: Conover (1999), p. 367.</small>
 
 ???
-Con k = 2 cada fila solo dice cuál valor fue mayor. La derivación en tres pasos está en la sección 2.
+Con k = 2 cada fila solo dice cuál valor fue mayor. Con la fórmula de Q: sumas 11 y 7, centro 9, S = 8 y Q = 12·8/36. La derivación está plegada en la sección 2 del capítulo.
 
 ## Ocho personas: Friedman da 0,10 y el signo exacto, 0,22 {columnas=3:2}
 
@@ -250,7 +316,7 @@ binom.test(sum(d > 0), sum(d != 0))$p.value
 <small>Datos ilustrativos.</small>
 
 ???
-SciPy `friedmanchisquare` pide tres muestras o más: con dos no corre. Los dos refinamientos, F de Conover y prueba de Quade, son para la casa. Transición: a los datos reales.
+SciPy `friedmanchisquare` pide tres muestras o más: con dos no corre. Transición: a los datos reales.
 
 # Cesáreas por departamento {seccion=sec3 icono=fa-hospital}
 
@@ -266,7 +332,7 @@ SciPy `friedmanchisquare` pide tres muestras o más: con dos no corre. Los dos r
 <small>Fuente: Departamento Administrativo Nacional de Estadística: www.dane.gov.co</small>
 
 ???
-Sección 3, 35 minutos. Quedan fuera Amazonas, Caquetá, Chocó, Guainía, Guaviare, Quindío, San Andrés y Vaupés, por pocos no asegurados. Transición: mirar antes de probar.
+Sección 3, 35 minutos. Un bloque a mano: Antioquia, 45,6 %, 38,2 % y 39,8 %, rangos 3, 1 y 2. Quedan fuera Amazonas, Caquetá, Chocó, Guainía, Guaviare, Quindío, San Andrés y Vaupés, por pocos no asegurados. Transición: mirar antes de probar.
 
 ## El contributivo queda arriba en los 25 departamentos {.plena fuente="DANE, Estadísticas Vitales 2024"}
 
@@ -293,7 +359,7 @@ cat("Sumas de rangos:", colSums(t(apply(pct, 1, rank))), "\n")
 | Contrib. − no aseg. | 18,1 | 5,9 a 35,9 |
 
 ???
-75 es la suma máxima posible. Las diferencias van en puntos porcentuales, dentro de cada departamento. Sin un departamento, W queda entre 0,86 y 0,89; con los 32 que tienen algún no asegurado, 0,81.
+75 es la suma máxima posible. Las diferencias van en puntos porcentuales, dentro de cada departamento. Sin un departamento, W queda entre 0,86 y 0,89; con los 32 que tienen algún no asegurado (todos menos San Andrés, contando a Bogotá), 0,81.
 
 ## La diferencia típica entre contributivo y no asegurado es de 18 puntos {.dato cifra="18 puntos" fuente="DANE, Estadísticas Vitales 2024. Mediana en 25 departamentos"}
 
@@ -311,7 +377,7 @@ Si dentro de cada departamento las tres etiquetas fueran intercambiables, casi n
 :::
 
 ???
-No hay población mayor de departamentos y los nacidos son los del año, no una selección. La enumeración da 9,5 × 10⁻¹⁵ y la ji-cuadrado, 4 × 10⁻¹⁰: difieren en proporción y dicen lo mismo.
+No hay población mayor de departamentos y los nacidos son los del año, no una selección. La ji-cuadrado da 4 × 10⁻¹⁰: un orden así no sale de un sorteo de etiquetas. No dice por qué ocurre.
 
 ## Las cuatro inversiones son compatibles con la variación de un conteo
 
@@ -351,19 +417,7 @@ Transición: hasta aquí cualquier orden de las columnas daba lo mismo. ¿Y si s
 
 > Si se esperaba un orden antes de ver los datos, ¿por qué usar una prueba que lo ignora?
 
-## L pondera cada suma de rangos por el puesto previsto
-
-$$L=\sum_{j=1}^{k}j\,R_j \qquad z=\frac{L-bk(k+1)^2/4}{\sqrt{bk^2(k+1)(k^2-1)/144}}$$
-
-- El orden se fija **antes** de mirar los datos
-- La prueba es de una cola: solo los \(L\) grandes apoyan la predicción
-
-<small>Fuente: Conover (1999), pp. 380-381.</small>
-
-???
-Sección 4, 45 minutos. Es la versión en bloques de la idea de Jonckheere-Terpstra del capítulo 7. Transición: cuatro pacientes, tres dosis.
-
-## Cuatro pacientes dan L = 54 y un p-valor exacto de 0,0255 {columnas=1:1}
+## Friedman daría el mismo Q si el orden saliera al revés {columnas=1:1}
 
 | Filas (baja, media, alta) | Rangos |
 |---|---|
@@ -374,15 +428,54 @@ Sección 4, 45 minutos. Es la versión en bloques de la idea de Jonckheere-Terps
 
 |||
 
+- Antes de medir: la respuesta crece con la dosis
 - Sumas: 5, 8 y 11
-- \(L = 5 + 16 + 33 = 54\)
-- Media 48, varianza 8, \(z=2{,}12\)
-- 33 de las 1296 tablas llegan a 54
+- Hace falta una cifra grande solo si las sumas crecen en ese orden
 
 <small>Datos ilustrativos.</small>
 
 ???
-Se prevé que la respuesta crece con la dosis. También puede calcularse fila por fila (14, 13, 14, 13) y sumar.
+Sección 4, 45 minutos. Preguntar qué daría Friedman con las sumas 11, 8 y 5.
+
+## L multiplica cada suma por su puesto previsto
+
+$$L=1\cdot5+2\cdot8+3\cdot11=54$$
+
+- Sin tendencia rondaría 48
+- Lo máximo posible es 56
+- Solo los \(L\) grandes apoyan la predicción: una cola
+
+???
+El orden se fija antes de mirar los datos. Es la versión en bloques de la idea de Jonckheere-Terpstra del capítulo 7.
+
+## Solo 33 de 1296 tablas llegan a 54: p = 0,0255 {columnas=1:1}
+
+| Orden del paciente | Aporte |
+|---|---:|
+| 123 | 14 |
+| 132 o 213 | 13 |
+| 231 o 312 | 11 |
+| 321 | 10 |
+
+|||
+
+- Los cuatro en 123: 1
+- Uno pierde 1 punto: 4 × 2 = 8
+- Dos pierden 1 punto: 6 × 4 = 24
+
+???
+Se pueden perder a lo sumo 2 puntos frente a 56. Que hagan la cuenta antes de mostrar los tres renglones.
+
+## Con muchos bloques no se cuenta: se usa z
+
+$$L=\sum_{j=1}^{k}j\,R_j \qquad z=\frac{L-bk(k+1)^2/4}{\sqrt{bk^2(k+1)(k^2-1)/144}}$$
+
+- En el ejemplo: media 48, varianza 8, \(z=6/\sqrt{8}=2{,}12\)
+
+<small>Fuente: Conover (1999), pp. 380-381.</small>
+
+???
+Sin empates, L crece con la correlación de Spearman media entre los rangos de cada bloque y el orden previsto.
 
 ## ¿Cuánto aporta cada paciente y cuánto suma L? {.pregunta etiqueta="R1 · Traza"}
 
@@ -395,43 +488,26 @@ Aportan 14, 13, 13 y 13. L = 53. El máximo por bloque es 14.
 ???
 Tres minutos en el cuaderno: rango por puesto previsto y suma.
 
-## Con los mismos datos, Friedman se queda en 0,11 y Page no
+## Friedman se queda en 0,11; Page da cerca de 0,026 {columnas=3:2}
 
-| Cálculo para L = 54 | p de una cola | Qué hace |
-|---|---:|---|
-| SciPy, exacto | 0,0255 | Cuenta las 1296 tablas |
-| SciPy, asintótico | 0,0169 | Normal sin continuidad |
-| DescTools | 0,0255 | Exacto |
-| PMCMRplus, `greater` | 0,0259 | Normal con continuidad |
-
-<small>Fuente: cálculo propio. SciPy 1.18.1, DescTools 0.99.60 y PMCMRplus 1.9.13.</small>
-
-???
-Friedman: Q = 4,50, p = 0,1054. Sin indicar método, SciPy elige entre exacto y asintótico según el tamaño. Con empates sus p-valores no se ajustan.
-
-## En pageTest hay que pedir la alternativa de una cola {columnas=3:2}
-
-```r Los datos al revés {resaltar=4}
+```r Con la alternativa de una cola {resaltar=4}
+library(PMCMRplus)
 x <- matrix(c(12,15,19, 20,27,24, 8,11,14, 31,29,36),
             4, byrow = TRUE)
-al_reves <- x[, 3:1]
-for (lado in c("two.sided", "greater"))
-  cat(lado, round(pageTest(al_reves,
-      alternative = lado)$p.value, 4), "\n")
-#> two.sided 0.0216
-#> greater 0.9892
+pageTest(x, alternative = "greater")$p.value
+#> [1] 0.02591496
 ```
 
 |||
 
-- Por defecto, dos colas
-- El exacto a dos colas es 0,051: el 0,022 está mal
-- La corrección de continuidad se aplica al revés si \(L\) queda bajo la media
+- En `pageTest`, por defecto, dos colas
+- Escriba siempre `"greater"`
+- El orden previsto es el de las columnas
 
 <small>Fuente: Pohlert (2026), pageTest.</small>
 
 ???
-Requiere `library(PMCMRplus)`. En las dos funciones, el orden previsto es el de las columnas; `page_trend_test` admite `predicted_ranks`. Transición: un caso real.
+El exacto es 0,0255; pageTest usa la z con corrección de continuidad. En Python, `page_trend_test(x)` ya es de una cola.
 
 ## Más estudios de la madre, más controles: el orden se ve línea por línea {.plena fuente="DANE, Estadísticas Vitales 2024. 27 departamentos"}
 
@@ -445,7 +521,7 @@ La predicción estaba escrita antes de abrir la base. La OMS recomienda al menos
 L = 1475 de un máximo de 1485. Entre profesional y primaria, mediana de 36 puntos.
 
 ???
-En un informe basta p < 0,0001. El exacto de SciPy es menor que 10⁻⁴⁰ y las normales dan cerca de 10⁻²³. Sin un departamento, la correlación media queda entre 0,96 y 0,98. Los departamentos no son muestra y la educación no se sortea.
+En un informe basta p < 0,0001. Sin un departamento, la correlación media queda entre 0,96 y 0,98. Los departamentos no son muestra y la educación no se sortea.
 
 ## Alguien mira las medianas, ordena las columnas y corre Page. ¿Cuál es el problema? {.pregunta etiqueta="R2 · Predecir"}
 
@@ -467,17 +543,29 @@ Transición: ¿y si la respuesta es solo acierto o fallo?
 
 > Tres programas revisan las mismas imágenes y solo se anota acierto o fallo. ¿Cómo se comparan?
 
-## La misma idea de bloques, con ceros y unos
+## Con ceros y unos, ordenar la fila casi solo da empates
+
+| Imagen | A, B, C | Rangos |
+|---|---|---|
+| Aciertan A y B | 1, 1, 0 | 2,5; 2,5; 1 |
+| Aciertan los tres | 1, 1, 1 | 2; 2; 2 |
+
+???
+Sección 5, 30 minutos. El bloque es la imagen. La segunda no distingue entre programas. Transición: la Q de Cochran solo cuenta.
+
+## La Q de Cochran solo necesita contar aciertos
 
 $$Q=\frac{(c-1)\left(c\sum_j C_j^2-N^2\right)}{cN-\sum_i R_i^2}$$
 
-- \(c\) tratamientos; \(C_j\): éxitos de la columna; \(R_i\): éxitos de la fila
+- \(c\) tratamientos (antes \(k\)); \(C_j\): éxitos de la columna
+- \(R_i\): éxitos de la fila, no una suma de rangos
+- Crece cuando las columnas se alejan de \(N/c\)
 - El libro supone bloques tomados al azar
 
 <small>Fuente: Conover (1999), pp. 250-255.</small>
 
 ???
-Sección 5, 30 minutos. Aquí el bloque es la imagen. Hay imágenes fáciles que todos aciertan y otras que nadie logra. Transición: 16 imágenes.
+Aquí el bloque es la imagen. Hay imágenes fáciles que todos aciertan y otras que nadie logra. Transición: 16 imágenes.
 
 ## A mano con 16 imágenes: Q = 8,857 {columnas=1:1}
 
@@ -500,7 +588,7 @@ $$Q=\frac{2(3\cdot301-29^2)}{3\cdot29-73}=\frac{124}{14}$$
 <small>Datos ilustrativos.</small>
 
 ???
-Con 2 grados de libertad, p = 0,0119. La enumeración de los siete bloques útiles da 24/2187 = 0,0110 (para la casa).
+Con 2 grados de libertad, p = 0,0119; contando las tablas, 0,0110.
 
 ## Sobre ceros y unos, Friedman es la Q de Cochran {columnas=3:2}
 
@@ -516,10 +604,9 @@ friedman.test(x[R > 0 & R < 3, ])$statistic   # sin constantes
 
 - Q = 8,857 en las dos líneas
 - En Python: `cochrans_q(x)`, de statsmodels
-- Ojo: `PMCMRplus::cochranTest` es otra prueba, de varianzas atípicas
 
 ???
-`cochranTest` se llama igual y no es la Q. Para la Q basta `friedman.test` sobre la matriz de ceros y unos.
+Para la Q basta `friedman.test` sobre la matriz de ceros y unos.
 
 ## Se quitan los nueve bloques donde todos aciertan o todos fallan. ¿Qué pasa con Q? {.pregunta etiqueta="R2 · Predecir"}
 
@@ -547,7 +634,7 @@ A contra C: 6 imágenes donde difieren, todas a favor de A.
 | Binomial exacta | 0,0312 |
 
 ???
-La pareja se escogió después de mirar los aciertos: ese p-valor no se lee solo. Comparar parejas es el capítulo 9. statsmodels `mcnemar` usa la binomial por defecto.
+Con tan pocos desacuerdos se informa la binomial exacta. La pareja se escogió después de mirar los aciertos: ese p-valor no se lee solo. Comparar parejas es el capítulo 9. statsmodels `mcnemar` usa la binomial por defecto.
 
 ## ¿Qué prueba usa para treinta pacientes, tres tratamientos y «hubo alivio» o no? {.pregunta etiqueta="R6 · Emparejar"}
 
@@ -580,7 +667,7 @@ En `kruskal.test`: supone grupos independientes y cada departamento aporta a los
 :::
 
 ???
-Sección 6, 20 minutos. H = 17,3 y p = 0,0002 frente a Q = 43,3: las dos rechazan, así que el error pasa sin que nadie lo note.
+Sección 6, 15 minutos. H = 17,3 y p = 0,0002 frente a Q = 43,3: las dos rechazan, así que el error pasa sin que nadie lo note.
 
 ## Segundo intento, con Friedman: ¿quién quedó de bloque? {.pregunta etiqueta="R3 · Audita a la IA"}
 

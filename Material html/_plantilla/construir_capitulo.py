@@ -36,7 +36,15 @@ fallas = 0
 q = lambda s: json.dumps(s, ensure_ascii=False)
 cuenta, vivas = {}, set()
 notas = RAIZ / "Vault" / "Afirmaciones"
+# Lo que ya se sabía de cada cita (cuándo se leyó, quién la verificó) no se pisa al reconstruir.
+campo = lambda t, k: (re.search(rf"^{k}: *(.*)$", t, re.M) or ["", ""])[1]
+previas = {}
+for f in sorted(notas.glob(f"c{nn}-s*-a*.md")):
+    t = f.read_text(encoding="utf8")
+    llave = (campo(t, "clave"), campo(t, "loc"), t.split("## Extracto de la fuente\n> ", 1)[-1].split("\n\n## Juicio", 1)[0])
+    previas[llave] = {k: campo(t, k) for k in ("leido_fecha", "creado", "verificador")}
 for sec, tema, clave, loc, ancla, extracto, medio in ficha["citas"]:
+    antes = previas.get((clave, q(loc), extracto), {})
     cuenta[sec] = cuenta.get(sec, 0) + 1
     ident = f"c{nn}-s{sec}-a{cuenta[sec]:02d}"
     if ancla not in html:
@@ -55,12 +63,12 @@ ancla: {q(ancla)}
 fuente:
 clave: {clave}
 loc: {q(loc)}
-leido_fecha: {date.today()}
+leido_fecha: {antes.get('leido_fecha') or date.today()}
 leido_medio: {q(medio)}
 leido_por: Claude
-verificador: pendiente del docente
+verificador: {antes.get('verificador') or 'pendiente del docente'}
 accion: ninguna
-creado: {date.today()}
+creado: {antes.get('creado') or date.today()}
 tags: ["afirmacion"]
 ---
 # {tema}

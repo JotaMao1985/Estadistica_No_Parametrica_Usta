@@ -19,6 +19,8 @@ Lea esta guía antes de la semana 8. El capítulo 16 llega al final del curso y 
 
 ## Los datos
 
+¿No sabe por dónde empezar? [Consiga sus datos](datos.html) explica dónde buscar, cómo leer la ficha, cómo traerlos y qué revisar, con la lista para la entrega 1.
+
 - Son reales y usted puede decir de dónde vienen, quién los recogió, cuándo y con qué condiciones de uso. Se aceptan datos propios si las personas autorizaron su uso.
 - No suba datos personales a un repositorio público ni a un asistente de IA. Si no pueden publicarse, entregue el código, un diccionario de variables y un resumen agregado, y muestre los datos en la defensa.
 - No repita un conjunto de datos de los capítulos, los talleres o los casos.

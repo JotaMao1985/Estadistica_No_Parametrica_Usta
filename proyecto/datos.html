@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consiga sus datos · Estadística No Paramétrica</title><style>:root{--p:#3D008D;--n:#001A4D}*{box-sizing:border-box}
+body{margin:0;font-family:'Montserrat','Helvetica Neue',Helvetica,Arial,sans-serif;background:#F8FAFC;color:#1E293B;line-height:1.65}
+header{background:linear-gradient(180deg,#001A4D,#002868);color:#fff;padding:2.2rem 1.25rem}
+header div,main{max-width:860px;margin:0 auto}header p{margin:0;font-size:.85rem}header a{color:#FDB913}
+h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.2;margin:.4rem 0 0}main{padding:1.5rem 1.25rem 3rem}
+h2{color:var(--p);font-size:1.25rem;margin:2rem 0 .6rem}a{color:var(--p)}
+.tabla{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;background:#fff;margin:1rem 0}
+th{background:var(--n);color:#fff;text-align:left}th,td{padding:.55rem .7rem;border:1px solid #E2E8F0;vertical-align:top}
+code{background:#EEF2FF;border-radius:5px;padding:.1rem .35rem;font-size:.85em;overflow-wrap:anywhere}
+th code{color:var(--n)}pre{background:#0F172A;color:#E2E8F0;padding:.9rem 1rem;border-radius:10px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;color:inherit;padding:0;font-size:1em;overflow-wrap:normal}h3{font-size:1.05rem;margin:1.5rem 0 .4rem}
+.task-list{list-style:none;padding-left:.2rem}.task-list input{margin-right:.5rem}
+@media print{pre{white-space:pre-wrap}header{color:#000;background:none}}</style></head>
+<body><header><div><p><a href="../index.html">Portal del curso</a> · <a href="guia.html">Guía del proyecto</a> · <a href="../Material%20html/16_ENP_Informe_reproducible_y_defensa.html">Capítulo 16</a></p>
+<h1>Consiga sus datos</h1></div></header><main>
+<p><strong>Para la entrega 1 del proyecto (semana 8)</strong> · Se hace
+en equipo, en una o dos sesiones · No hace falta instalar nada para las
+tres primeras partes</p>
+<p>Al terminar tendrá una pregunta, un archivo que puede responderla y
+la certeza de que puede usarlo. Van en ese orden: quien empieza por el
+archivo suele acabar con una pregunta que a nadie le importa.</p>
+<h2 id="antes-de-buscar-escriba-una-frase">1. Antes de buscar, escriba
+una frase</h2>
+<p>Complete: «Queremos saber si <strong>[qué]</strong> cambia entre
+<strong>[quiénes]</strong>, porque a <strong>[a quién]</strong> le sirve
+para <strong>[qué decisión]</strong>».</p>
+<p>Esa frase ya dice qué columnas necesita y qué clase de método le
+espera.</p>
+<div class="tabla" tabindex="0"><table>
+
+<thead>
+<tr>
+<th>Si su frase dice</th>
+<th>Necesita</th>
+<th>Lo verá en</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«difiere entre dos grupos»</td>
+<td>Una fila por caso y una columna que diga el grupo</td>
+<td>Capítulos 5 y 6</td>
+</tr>
+<tr>
+<td>«cambió después de»</td>
+<td>La misma persona o el mismo lugar, medido dos veces</td>
+<td>Capítulo 4</td>
+</tr>
+<tr>
+<td>«difiere entre varias regiones»</td>
+<td>Una columna con tres o más grupos</td>
+<td>Capítulos 7 y 9</td>
+</tr>
+<tr>
+<td>«cambia entre tratamientos en el mismo sitio»</td>
+<td>Cada sitio con todas las condiciones</td>
+<td>Capítulo 8</td>
+</tr>
+<tr>
+<td>«se relaciona con» o «se puede predecir»</td>
+<td>Dos o más medidas del mismo caso</td>
+<td>Capítulos 12 a 15</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="dónde-buscar">2. Dónde buscar</h2>
+<div class="tabla" tabindex="0"><table>
+
+<thead>
+<tr>
+<th>Lugar</th>
+<th>Qué tiene</th>
+<th>Qué mirar primero</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.datos.gov.co/">Datos Abiertos Colombia</a></td>
+<td>Lo que publican las entidades del Estado: educación, salud, clima,
+transporte, contratos</td>
+<td>La calidad depende de cada entidad. Pide <a
+href="https://herramientas.datos.gov.co/terminos">citar el portal y la
+fecha de actualización</a></td>
+</tr>
+<tr>
+<td><a href="https://microdatos.dane.gov.co/">Microdatos del
+DANE</a></td>
+<td>Encuestas y registros anonimizados, una fila por persona, hogar o
+empresa</td>
+<td>Lea las condiciones de cada operación. Este curso publica solo
+tablas de conteos porque reproducir los microdatos pide permiso
+escrito</td>
+</tr>
+<tr>
+<td><a href="https://data.worldbank.org/">Banco Mundial</a></td>
+<td>Indicadores por país y año</td>
+<td>Son pocos casos, uno por país, y vienen de fuentes distintas. Los
+que produce el Banco usan <a
+href="https://datacatalog.worldbank.org/public-licenses">CC BY 4.0</a>;
+sus microdatos no se pueden redistribuir</td>
+</tr>
+<tr>
+<td><a href="https://archive.ics.uci.edu/">Repositorio UCI</a></td>
+<td>Conjuntos para practicar aprendizaje automático</td>
+<td>Los donados hoy llevan <a
+href="https://archive.ics.uci.edu/contribute/donation">CC BY 4.0</a>;
+los antiguos pueden tener otra licencia. Muchos están tan usados que
+cuesta hacer una pregunta nueva</td>
+</tr>
+<tr>
+<td>Datos propios</td>
+<td>Lo que su equipo mida o pregunte</td>
+<td>Autorización de cada persona, por escrito y antes de recoger</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un archivo que alguien subió a un blog o a una red, sin decir de
+dónde salió, no sirve: usted no podría responder por él en la
+defensa.</p>
+<h2 id="lea-la-ficha-antes-de-descargar">3. Lea la ficha antes de
+descargar</h2>
+<p>Toda fuente seria trae una ficha: quién recogió los datos, cómo y qué
+significa cada columna. Búsquele estas ocho respuestas.</p>
+<ol type="1">
+<li>¿Quién los recogió y para qué?</li>
+<li>¿Qué es una fila: una persona, un municipio, un municipio en un
+año?</li>
+<li>¿Es una muestra o están todos? Si es una muestra, ¿cómo se
+escogió?</li>
+<li>¿Las filas son independientes, o hay varias del mismo lugar o de la
+misma persona?</li>
+<li>¿Qué mide cada columna y en qué unidades?</li>
+<li>¿Cómo se marcan los datos faltantes: vacío, 9, 99, «ND»?</li>
+<li>¿De cuándo son y cuándo se actualizaron?</li>
+<li>¿Qué permite hacer la licencia?</li>
+</ol>
+<p><strong>Un ejemplo real, con trampa.</strong> El Ministerio de
+Educación publica <a
+href="https://www.datos.gov.co/d/nudc-7mev">indicadores de preescolar,
+básica y media por municipio</a>, de 2011 a 2024. Cada fila es un
+municipio en un año, así que hay catorce filas del mismo municipio: no
+son independientes. La ficha dice que los indicadores deben
+multiplicarse por 100 para leerlos como porcentajes. Estos son los cinco
+municipios de Boyacá con mayor deserción en 2024, tal como vienen:</p>
+<div class="tabla" tabindex="0"><table>
+<thead>
+<tr>
+<th>Municipio</th>
+<th>Deserción (<code>deserci_n</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Togüí</td>
+<td>6.25</td>
+</tr>
+<tr>
+<td>San Luis de Gaceno</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Chitaraque</td>
+<td>5.17</td>
+</tr>
+<tr>
+<td>Cubará</td>
+<td>4.97</td>
+</tr>
+<tr>
+<td>Susacón</td>
+<td>4.64</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fuente: Portal de Datos Abiertos www.datos.gov.co, Ministerio de
+Educación Nacional; filas actualizadas el 13 de noviembre de 2025.</p>
+<p>Si se multiplica, Togüí tendría una deserción de 625 %. Es imposible:
+esta columna ya viene en porcentaje, y la ficha no describe bien su
+propio archivo. <strong>Mire siempre unos valores antes de creerle a la
+ficha</strong>, y anote en su bitácora lo que encontró.</p>
+<h2 id="tres-maneras-de-traerlos">4. Tres maneras de traerlos</h2>
+<h3 id="descargar-el-archivo">Descargar el archivo</h3>
+<p>Es la más sencilla y basta para casi todos los proyectos. Guarde el
+archivo <strong>sin tocarlo</strong>, anote la dirección y la fecha, y
+haga los cambios en el código, nunca a mano en una hoja de cálculo.</p>
+<h3 id="pedir-solo-lo-que-necesita">Pedir solo lo que necesita</h3>
+<p>Algunos portales responden preguntas: usted escribe la consulta en la
+dirección y recibe de vuelta una tabla pequeña. Eso es una
+<strong>API</strong>. En Datos Abiertos Colombia, cada conjunto tiene un
+código de ocho letras y números (aquí, <code>nudc-7mev</code>), y la
+consulta se arma con pocas palabras:</p>
+<div class="tabla" tabindex="0"><table>
+<thead>
+<tr>
+<th>Palabra</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$select</code></td>
+<td>Qué columnas, o qué cálculo</td>
+</tr>
+<tr>
+<td><code>$where</code></td>
+<td>Qué filas</td>
+</tr>
+<tr>
+<td><code>$group</code></td>
+<td>Por qué se agrupa</td>
+</tr>
+<tr>
+<td><code>$order</code></td>
+<td>En qué orden</td>
+</tr>
+<tr>
+<td><code>$limit</code></td>
+<td>Cuántas filas como máximo</td>
+</tr>
+</tbody>
+</table></div>
+<p>En R:</p>
+<pre tabindex="0" class="r"><code>base &lt;- &quot;https://www.datos.gov.co/resource/nudc-7mev.csv&quot;
+consulta &lt;- c(&quot;$select&quot; = &quot;departamento, count(*) as n, avg(deserci_n) as media&quot;,
+              &quot;$where&quot;  = &quot;a_o=&#39;2024&#39;&quot;,
+              &quot;$group&quot;  = &quot;departamento&quot;,
+              &quot;$order&quot;  = &quot;media DESC&quot;,
+              &quot;$limit&quot;  = &quot;5&quot;)
+codificada &lt;- vapply(consulta, URLencode, &quot;&quot;, reserved = TRUE)
+url &lt;- paste0(base, &quot;?&quot;, paste0(names(consulta), &quot;=&quot;, codificada, collapse = &quot;&amp;&quot;))
+d &lt;- read.csv(url, encoding = &quot;UTF-8&quot;)
+d$media &lt;- round(d$media, 2)
+print(d)</code></pre>
+<p>En Python:</p>
+<pre tabindex="0" class="python"><code>import pandas as pd
+from urllib.parse import quote, urlencode
+
+base = &quot;https://www.datos.gov.co/resource/nudc-7mev.csv&quot;
+consulta = {&quot;$select&quot;: &quot;departamento, count(*) as n, avg(deserci_n) as media&quot;,
+            &quot;$where&quot;: &quot;a_o=&#39;2024&#39;&quot;,
+            &quot;$group&quot;: &quot;departamento&quot;,
+            &quot;$order&quot;: &quot;media DESC&quot;,
+            &quot;$limit&quot;: &quot;5&quot;}
+url = base + &quot;?&quot; + urlencode(consulta, quote_via=quote)
+d = pd.read_csv(url)
+print(d.round(2))</code></pre>
+<p>El portal respondió esto el 28 de diciembre de 2026:</p>
+<div class="tabla" tabindex="0"><table>
+<thead>
+<tr>
+<th>departamento</th>
+<th>n</th>
+<th>media</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Caquetá</td>
+<td>16</td>
+<td>6.73</td>
+</tr>
+<tr>
+<td>Vichada</td>
+<td>4</td>
+<td>6.35</td>
+</tr>
+<tr>
+<td>Putumayo</td>
+<td>13</td>
+<td>5.92</td>
+</tr>
+<tr>
+<td>Valle del Cauca</td>
+<td>42</td>
+<td>5.69</td>
+</tr>
+<tr>
+<td>Cesar</td>
+<td>25</td>
+<td>5.38</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fuente: Portal de Datos Abiertos www.datos.gov.co, Ministerio de
+Educación Nacional.</p>
+<p>Tres cuidados:</p>
+<ul>
+<li><strong>El tope silencioso.</strong> Si no escribe
+<code>$limit</code>, el portal entrega <a
+href="https://dev.socrata.com/docs/queries/limit.html">mil filas</a> y
+no avisa. En 2024 hay 1122 municipios: le faltarían 122 sin que nada lo
+diga. Cuente siempre las filas que recibió.</li>
+<li><strong>Qué es ese promedio.</strong> Es el promedio de los
+municipios: el más pequeño pesa igual que la capital. No es la deserción
+del departamento.</li>
+<li><strong>Cambian con el tiempo.</strong> Guarde en
+<code>datos/</code> el archivo que usó y la fecha. Si el portal cambia
+la forma de consultar o empieza a pedir una clave, descargue el archivo
+completo desde su página. Si le dan una clave, no la escriba en el
+código que entrega.</li>
+</ul>
+<p>El Banco Mundial funciona parecido. Esta dirección trae la esperanza
+de vida de tres países: <a
+href="https://api.worldbank.org/v2/country/COL;PER;ECU/indicator/SP.DYN.LE00.IN?format=json&amp;date=2019:2021"><code>api.worldbank.org/v2/country/COL;PER;ECU/indicator/SP.DYN.LE00.IN?format=json&amp;date=2019:2021</code></a>.
+No pide clave. Entrega <a
+href="https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures">50
+filas por página</a> si no se le dice otra cosa con
+<code>per_page</code>.</p>
+<h3 id="preguntarle-a-una-base-de-datos">Preguntarle a una base de
+datos</h3>
+<p>Si el archivo es grande o su equipo ya usa bases de datos, la misma
+consulta se escribe en <strong>SQL</strong>. Las palabras casi no
+cambian: <code>SELECT</code>, <code>WHERE</code>, <code>GROUP BY</code>,
+<code>ORDER BY</code> y <code>LIMIT</code>. Pruébelo con una tabla de
+conteos del curso (cesáreas por departamento y régimen, 2024). En R
+necesita el paquete <code>RSQLite</code>; en Python,
+<code>sqlite3</code> ya viene incluido.</p>
+<pre tabindex="0" class="r"><code>library(DBI)
+sitio &lt;- &quot;https://raw.githubusercontent.com/JotaMao1985/Estadistica_No_Parametrica_Usta/main/&quot;
+d &lt;- read.csv(paste0(sitio, &quot;datos/cesareas_departamento_regimen_2024.csv&quot;))
+con &lt;- dbConnect(RSQLite::SQLite(), &quot;:memory:&quot;)
+dbWriteTable(con, &quot;partos&quot;, d)
+r &lt;- dbGetQuery(con, &quot;
+  SELECT regimen, SUM(nacidos) AS nacidos,
+         ROUND(100.0 * SUM(cesareas) / SUM(nacidos), 1) AS pct_cesarea
+  FROM partos
+  GROUP BY regimen
+  ORDER BY pct_cesarea DESC&quot;)
+print(r)
+dbDisconnect(con)</code></pre>
+<pre tabindex="0" class="python"><code>import sqlite3
+import pandas as pd
+
+sitio = &quot;https://raw.githubusercontent.com/JotaMao1985/Estadistica_No_Parametrica_Usta/main/&quot;
+d = pd.read_csv(sitio + &quot;datos/cesareas_departamento_regimen_2024.csv&quot;)
+con = sqlite3.connect(&quot;:memory:&quot;)
+d.to_sql(&quot;partos&quot;, con, index=False)
+r = pd.read_sql(&quot;&quot;&quot;
+  SELECT regimen, SUM(nacidos) AS nacidos,
+         ROUND(100.0 * SUM(cesareas) / SUM(nacidos), 1) AS pct_cesarea
+  FROM partos
+  GROUP BY regimen
+  ORDER BY pct_cesarea DESC&quot;&quot;&quot;, con)
+print(r)</code></pre>
+<p>Los dos dan lo mismo:</p>
+<div class="tabla" tabindex="0"><table>
+<thead>
+<tr>
+<th>regimen</th>
+<th>nacidos</th>
+<th>pct_cesarea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contributivo</td>
+<td>167510</td>
+<td>56.8</td>
+</tr>
+<tr>
+<td>subsidiado</td>
+<td>233837</td>
+<td>51.0</td>
+</tr>
+<tr>
+<td>no asegurado</td>
+<td>14008</td>
+<td>40.6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fuente: Departamento Administrativo Nacional de Estadística:
+www.dane.gov.co. Se suman los conteos antes de dividir, y así cada
+departamento pesa según sus nacidos. Pero la tabla trae solo los 25
+departamentos con 100 nacidos o más en cada régimen: el 56.8 es el de
+esos departamentos. En todo el país, el contributivo tiene 56.7
+(capítulo 16, sección 1). <strong>Una suma solo vale para las filas que
+están en la tabla.</strong></p>
+<h2 id="puedo-usarlos">5. ¿Puedo usarlos?</h2>
+<p><strong>La licencia.</strong> Que un archivo se pueda descargar no
+significa que se pueda volver a publicar. Las más comunes:</p>
+<ul>
+<li><strong>CC BY 4.0:</strong> puede compartir y transformar si <a
+href="https://creativecommons.org/licenses/by/4.0/deed.es">da crédito,
+enlaza la licencia y dice qué cambió</a>.</li>
+<li><strong>CC BY-SA 4.0:</strong> lo mismo, y lo que publique a partir
+de ellos lleva esa misma licencia. Es la del ejemplo de educación.</li>
+<li><strong>Sin licencia a la vista:</strong> pregunte a quien los
+publica. Mientras no haya respuesta, no los suba.</li>
+</ul>
+<p><strong>Las personas.</strong> En Colombia, un <a
+href="https://normograma.dian.gov.co/dian/compilacion/docs/ley_1581_2012.htm">dato
+personal</a> es cualquier información que pueda asociarse a una persona
+determinada o determinable (Ley 1581 de 2012, artículo 3). Tratarlo
+exige autorización previa, expresa e informada, salvo las excepciones
+del artículo 10. Son <strong>sensibles</strong>, entre otros, los de
+salud, vida sexual, origen étnico, orientación política, creencias,
+sindicatos y datos biométricos (artículo 5).</p>
+<p>Quitar el nombre no siempre basta. En un municipio pequeño, la edad,
+la ocupación y la fecha pueden señalar a una sola persona. Si duda,
+agrupe: publique conteos y no filas. Si va a recoger datos propios,
+muéstrele antes el formato de autorización al docente.</p>
+<h2 id="sirven-para-la-pregunta">6. ¿Sirven para la pregunta?</h2>
+<p>Abra el archivo y compruebe esto antes de enamorarse de él.</p>
+<ul>
+<li><strong>Casos en el grupo más pequeño.</strong> Cuéntelos después de
+quitar los faltantes. Con tres por grupo, una prueba de rangos de dos
+colas nunca llega al 5 % (capítulo 5).</li>
+<li><strong>Escala.</strong> ¿Son números que se pueden restar, un orden
+o solo nombres? (capítulo 1).</li>
+<li><strong>Dependencia.</strong> Si hay varios años del mismo lugar,
+escoja uno, trabaje con el cambio o use el lugar como bloque.</li>
+<li><strong>Quién falta.</strong> Los faltantes rara vez caen al azar.
+Mire en qué grupos se concentran.</li>
+<li><strong>¿Están todos?</strong> Si tiene todos los municipios, el
+p-valor no habla de otros municipios. Diga qué azar está imaginando, o
+describa sin contrastar.</li>
+</ul>
+<h2 id="con-ayuda-de-la-ia">7. Con ayuda de la IA</h2>
+<p>Primero escriba la frase de la parte 1 sin ayuda. Después un
+asistente puede servirle para esto:</p>
+<ul>
+<li>«Esta es mi pregunta: [péguela]. Hágame cinco preguntas que debería
+poder responder sobre los datos antes de usarlos. No me proponga
+conjuntos todavía».</li>
+<li>«Esta es la descripción de las columnas: [péguela]. ¿Cuáles podrían
+estar mal entendidas y cómo lo compruebo mirando los valores?».</li>
+</ul>
+<p><strong>Compruebe siempre.</strong> Un asistente puede inventar un
+conjunto de datos, su dirección o el nombre de una columna. Si le
+recomienda uno, abra la página usted mismo y busque ahí la ficha. No le
+pegue filas con datos de personas.</p>
+<h2 id="lista-para-la-entrega-1">8. Lista para la entrega 1</h2>
+<p>Una página con todo esto:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />La pregunta y a quién le
+sirve</label></li>
+<li><label><input type="checkbox" />Qué es una fila y si las filas son
+independientes</label></li>
+<li><label><input type="checkbox" />Las variables que usará, con su
+escala y sus unidades</label></li>
+<li><label><input type="checkbox" />Quién recogió los datos, cuándo, la
+dirección y la fecha en que los descargó</label></li>
+<li><label><input type="checkbox" />La licencia o el permiso, y por qué
+no exponen a nadie</label></li>
+<li><label><input type="checkbox" />Cuántos casos hay en el grupo más
+pequeño, sin contar faltantes</label></li>
+<li><label><input type="checkbox" />A qué población se refiere la
+conclusión</label></li>
+<li><label><input type="checkbox" />Un valor extraño que encontró al
+mirar el archivo y qué hizo con él</label></li>
+<li><label><input type="checkbox" />Dos riesgos, y el plan si alguno se
+cumple</label></li>
+</ul>
+<p>El conjunto no puede ser uno de los que usan los capítulos, los
+talleres, los casos o esta guía. Las condiciones completas están en la
+<a href="guia.html">guía del proyecto</a>.</p>
+</main></body></html>

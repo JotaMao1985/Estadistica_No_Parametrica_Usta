@@ -17,7 +17,7 @@ stopifnot(file.exists("../datos/muestra_nacimientos_eeuu.csv"),
 ::: {.callout-important}
 ## Uso de IA
 
-Puede usar un modelo de lenguaje en las partes 1 a 7, si registra cada intercambio en la bitácora (parte 9). La auditoría de la parte 8 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
+Para estudiar el capítulo puede usar un asistente como tutor, después de intentarlo solo. Este taller es distinto: lo que entrega debe poder explicarlo usted. Puede usar un modelo de lenguaje en las partes 1 a 7, si registra cada intercambio en la bitácora (parte 9). La auditoría de la parte 8 la hace usted, sin asistencia. En ninguna parte pegue filas de los datos en un asistente.
 :::
 
 ::: {.callout-warning}
@@ -223,6 +223,8 @@ print(mia.peso.head(10).to_numpy() / 1000)
 
 Use los tipos de error del curso: prueba inadecuada, dependencia ignorada, empates ignorados, hipótesis mal leída, multiplicidad omitida, parámetros estimados, resultado incompleto, interpretación indebida. Si la respuesta es correcta, demuéstrelo con cifras que coincidan con las suyas.
 
+**8.3** Ponga a prueba el percentil 10 que propone la IA: calcule qué proporción de `prueba` queda por debajo, en total y entre los nacidos antes de la semana 37, y compárela con la de su modelo de 6.2. Si la respuesta no trae un percentil que se pueda evaluar, complétela con el menor cambio posible y diga cuál fue. Termine con una frase: ¿usaría ese código para decidir si un bebé es pequeño para su edad gestacional?
+
 ---
 
 ## Bitácora de IA
@@ -256,9 +258,9 @@ Escriba media página, sin fórmulas y sin código. Debe decir:
 | Parte 3: cálculo a mano y cuenta agrupada | 15 % |
 | Parte 4: penalización, registro y receta del programa | 10 % |
 | Parte 5: lectura del GAM, revisión de la base y límites | 15 % |
-| Parte 6: pérdida pinball, percentiles y sensibilidad | 20 % |
+| Parte 6: pérdida pinball, percentiles y sensibilidad | 15 % |
 | Parte 7: evaluación en datos nuevos y cruces | 15 % |
-| Parte 8: errores ubicados, clasificados y corregidos con código | 5 % |
+| Parte 8: errores ubicados, clasificados y corregidos con código | 10 % |
 | Parte 9: bitácora completa | 5 % |
 | Parte 10: nota correcta y comprensible | 5 % |
 

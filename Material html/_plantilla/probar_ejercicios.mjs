@@ -5,10 +5,11 @@
 //   {"tipo":"orden","q","pasos":[…]}, {"tipo":"par","q","pares":[["izq","der"],…]},
 //   {"tipo":"quiz","q":"título del cuestionario","bien":[…],"mal":[…]}]      lec: índice en el curriculum
 import {createServer} from 'node:net';
+import {asegurarCierre,CHROME} from './cerrar_chrome.mjs';
 import {spawn} from 'node:child_process';import {mkdtempSync,writeFileSync,readFileSync,rmSync,mkdirSync} from 'node:fs';import {pathToFileURL} from 'node:url';import {tmpdir} from 'node:os';import {join} from 'node:path';
 const d=mkdtempSync(join(tmpdir(),'enp-'));const puerto=await new Promise(ok=>{const s=createServer();s.listen(0,'127.0.0.1',()=>{const n=s.address().port;s.close(()=>ok(n))})});
-const p=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--remote-debugging-port='+puerto,'--user-data-dir='+d,'--window-size=1300,900','about:blank'],{stdio:'ignore'});
-for(const [s,n] of [['SIGINT',130],['SIGTERM',143],['SIGHUP',129]])process.on(s,()=>{p.kill();process.exit(n)});
+const p=spawn(CHROME,['--headless=new','--remote-debugging-port='+puerto,'--user-data-dir='+d,'--window-size=1300,900','about:blank'],{stdio:'ignore'});
+asegurarCierre(p,d);
 const z=ms=>new Promise(r=>setTimeout(r,ms));let t;for(let i=0;i<60&&!t;i++){await z(250);t=await fetch(`http://127.0.0.1:${puerto}/json`).then(r=>r.json()).then(a=>a.find(x=>x.type==='page')).catch(()=>0)}
 const w=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>w.onopen=r);let n=0;const esp={};w.onmessage=e=>{const m=JSON.parse(e.data);if(esp[m.id])esp[m.id](m)};
 const c=(method,params={})=>new Promise(r=>{esp[++n]=r;w.send(JSON.stringify({id:n,method,params}))});
@@ -26,8 +27,8 @@ window.par=async(q,ps)=>{const o=[];const R=ps.map(x=>x[1]);for(const s of [ps,p
 const J=JSON.stringify;let ultima=-1;
 const llamada=x=>({mcq:()=>`mcq(${J(x.q)},${J(x.bien)},${J(x.mal)})`,traza:()=>`traza(${J(x.q)},${J(x.vals)})`,det:()=>`det(${J(x.q)},${J(x.linea)},${J(x.error)},${J(x.mala)})`,orden:()=>`orden(${J(x.q)},${J(x.pasos)})`,par:()=>`par(${J(x.q)},${J(x.pares)})`,
  quiz:()=>`(async()=>{const o=[];for(const r of ${J([x.bien,x.mal])}){const c=[...document.querySelectorAll('.prose-np div')].filter(d=>T(d).includes(${J(x.q)})&&/shadow-md/.test(d.className)).pop();const qs=[...c.children].filter(d=>/mb-5/.test(d.className));if(qs.length!==r.length)return 'preguntas '+qs.length;for(let k=0;k<qs.length;k++){B(qs[k],r[k]);await Z(40)}B(c,'Calificar');await Z(150);o.push((T(c).match(/Puntaje: [0-9]+ \\/ [0-9]+/)||['??'])[0]);B(c,'Reintentar');await Z(100)}return 'cuestionario → '+o})()`})[x.tipo]();
-for(const x of JSON.parse(readFileSync(process.argv[3],'utf8'))){if(x.lec!==ultima){await ev(`document.querySelectorAll('aside nav button')[${x.lec}].click()`);await z(1500);ultima=x.lec}
+for(const x of JSON.parse(readFileSync(process.argv[3],'utf8'))){if(x.lec!==ultima){await ev(`document.querySelectorAll('aside nav button')[${x.lec}].click();setTimeout(()=>document.querySelectorAll('.prose-np details').forEach(d=>d.open=true),200)`);await z(1500);ultima=x.lec}
 // Con la máquina ocupada la página tarda más: se espera a que el ejercicio exista, hasta 20 s.
-for(let k=0;k<80&&!(await ev(`!!document.querySelector('.prose-np')&&T(document.querySelector('.prose-np')).includes(${J(x.q)})`)===true);k++){if(k%8===7)await ev(`document.querySelectorAll('aside nav button')[${x.lec}]?.click()`);await z(250)}
+for(let k=0;k<80&&!(await ev(`!!document.querySelector('.prose-np')&&T(document.querySelector('.prose-np')).includes(${J(x.q)})`)===true);k++){if(k%8===7)await ev(`document.querySelectorAll('aside nav button')[${x.lec}]?.click();setTimeout(()=>document.querySelectorAll('.prose-np details').forEach(d=>d.open=true),200)`);await z(250)}
 const r=await ev(`(async()=>{try{return await ${llamada(x)}}catch(e){return 'ERROR '+e+' en '+${J(x.q)}}})()`);console.log(r);if(/ERROR|\?\?|sin línea|celdas [0-9]+$/.test(r))process.exitCode=1}
 w.close();p.kill();await z(400);rmSync(d,{recursive:true,force:true,maxRetries:10,retryDelay:200});process.exit(process.exitCode||0)

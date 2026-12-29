@@ -8,9 +8,9 @@ duracion: 165
 
 <!--
   Capítulo 14 · Aprendizaje automático no paramétrico. Los 165 minutos que la portada marca «en clase»:
-  secciones 1 (35 min), 2 (30), 3 (20), 4 (35), 5 (20) y 6 (25). Nivel de exposición.
-  Fuera: lo marcado «Para la casa» (dimensión, valores por omisión, respuesta a la coordinadora,
-  ideas bayesianas) y el cuestionario.
+  secciones 1 (20 min), 2 (45), 3 (25), 4 (35), 5 (15) y 6 (25). Nivel de exposición.
+  Fuera: lo plegado (dimensión, opciones y valores por omisión de los paquetes, ideas bayesianas),
+  la respuesta a la coordinadora y el cuestionario.
 
   El arco:
   · La pregunta: la coordinadora prenatal tiene un modelo aditivo. Si lo cambia por un bosque o un
@@ -35,7 +35,7 @@ Pedir una apuesta en gramos y anotarla en el tablero: el cierre vuelve. Pregunta
 - No son datos de Colombia: el DANE publica el peso en ocho intervalos
 
 ???
-Decirlo una vez. La muestra se entrega por el aula y no se publica. Este capítulo se estudia sin IA; en el taller el nivel sube. Transición: el método más simple.
+Decirlo una vez. La muestra se entrega por el aula y no se publica. Para estudiar, primero solo y después con tutor; en el taller vale lo que diga el taller. Transición: el método más simple.
 
 # Vecinos más cercanos {seccion=sec1}
 
@@ -121,7 +121,21 @@ A 2,24 · B 0,99 · C 1,98 · D 0,50 · E 1,86. Cada una es la hipotenusa de las
 ???
 Dos minutos. Preguntar quiénes son los vecinos: D y B. Transición: ¿por qué dos y no cinco?
 
-## Con k = 1 se copia el ruido; con k = n se predice la media {fuente="Wasserman (2006), p. 69"}
+## Seis nacimientos: ¿qué k, 1 o 5? {.pregunta etiqueta="R2 · Predecir" fuente="Datos ilustrativos; una variable, las semanas"}
+
+| Caso | A | B | C | D | E | F |
+|---|---:|---:|---:|---:|---:|---:|
+| Semanas | 35 | 36 | 38 | 39 | 40 | 41 |
+| Peso (kg) | 2,2 | 2,6 | 3,1 | 3,3 | 3,4 | 3,6 |
+
+::: respuesta
+Predecir cada caso sin él: con 1 vecino la RECM es 0,27 kg y con los 5 restantes, 0,58. Si cada caso fuera su propio vecino daría 0.
+:::
+
+???
+Calcular en el tablero dos predicciones: A toma el peso de B y B el de A. Empate: el que está antes. Estos seis casos vuelven en árbol, bosque y boosting. Transición: eso tiene nombre.
+
+## Validación cruzada: cada caso se predice sin haberlo visto {fuente="Wasserman (2006), p. 69"}
 
 ::: flujo {.paso}
 1. **Partir** — la muestra de ajuste en 10 pliegues
@@ -133,7 +147,7 @@ Dos minutos. Preguntar quiénes son los vecinos: D y B. Transición: ¿por qué 
 $$\text{RECM}=\sqrt{\tfrac1n\sum_i (y_i-\hat y_i)^2}$$
 
 ???
-\(k\) es un hiperparámetro. No sirve el error sobre los mismos datos, que premia la copia. Pliegues por orden del archivo para que R y Python usen los mismos. Transición: la curva.
+Se divide por n y no por n − 1: no se estima una varianza. Con k = 1 se copia el ruido; con k = n se predice la media. Pliegues por orden del archivo para que R y Python usen los mismos. Transición: la escala.
 
 ## La escala se calcula sin el pliegue que se va a predecir
 
@@ -169,20 +183,29 @@ Cierra la sección: la escala es una decisión del analista. Transición: en una
 
 > ¿Se puede predecir con una lista de preguntas de sí o no?
 
-## Un árbol escoge el corte que deja la menor suma de cuadrados {fuente="Wasserman (2006), p. 108; datos ilustrativos, pesos 2,2 a 3,6 kg"}
+## Una sola pregunta: ¿cuánto baja el error? {fuente="Datos ilustrativos, los seis nacimientos"}
 
-Semanas 35, 36, 38, 39, 40 y 41. En cada lado se predice la media.
-
-| Corte | Media izquierda | Media derecha | SCR |
-|---:|---:|---:|---:|
-| 35,5 | 2,20 | 3,20 | 0,580 |
-| **37** | **2,40** | **3,35** | **0,210** |
-| 38,5 | 2,63 | 3,43 | 0,453 |
-| 39,5 | 2,80 | 3,50 | 0,760 |
-| 40,5 | 2,92 | 3,60 | 1,028 |
+- Sin preguntar: a todos, la media 3,033 kg. Suma de cuadrados de los residuos (**SCR**): 1,413
+- «¿Nació antes de la semana 37?»
+- Izquierda, 2,2 y 2,6: media 2,4 y SCR 0,08
+- Derecha, 3,1 a 3,6: media 3,35 y SCR 0,13
+- En total 0,21: un 85 % menos
 
 ???
-Definir hoja y profundidad: máximo de preguntas hasta una hoja. El árbol repite la búsqueda dentro de cada grupo. Transición: hacer un corte.
+Hacer las dos SCR en el tablero con el grupo. Residuo: lo observado menos lo predicho. Transición: ¿por qué en 37 y no en otra semana?
+
+## El árbol escoge el corte que más baja la SCR {fuente="Wasserman (2006), p. 108; datos ilustrativos"}
+
+| Corte | Media izquierda | Media derecha | SCR | Baja |
+|---:|---:|---:|---:|---:|
+| 35,5 | 2,20 | 3,20 | 0,580 | 0,833 |
+| **37** | **2,40** | **3,35** | **0,210** | **1,203** |
+| 38,5 | 2,63 | 3,43 | 0,453 | 0,960 |
+| 39,5 | 2,80 | 3,50 | 0,760 | 0,653 |
+| 40,5 | 2,92 | 3,60 | 1,028 | 0,385 |
+
+???
+Definir hoja y profundidad: máximo de preguntas hasta una hoja. El árbol repite la búsqueda dentro de cada grupo: a la derecha, un corte en 39,5 bajaría 0,13 a 0,04. Transición: hacer un corte.
 
 ## Otros pesos, mismo método: ¿dónde corta? {.pregunta etiqueta="R1 · Traza" fuente="Datos ilustrativos"}
 
@@ -212,10 +235,39 @@ Cuanto más gruesa la línea blanca, antes se hizo el corte. El primero, en 36,5
 ???
 La poda se menciona; no se desarrolla. Transición: el árbol es inestable.
 
-## Un bosque promedia árboles que se parecen poco
+## Tres remuestras, tres árboles distintos {fuente="Datos ilustrativos; remuestras escritas a mano (bootstrap, capítulo 3)"}
+
+| Remuestra | Quedan fuera | Corte | A 38 semanas | A 40 semanas |
+|---|---|---:|---:|---:|
+| A B C D F F | E | 37 | 3,400 | 3,4 |
+| B C C D F F | A, E | 38,5 | 2,933 | 3,5 |
+| A B C C E F | D | 37 | 3,300 | 3,3 |
+| **Promedio** | | | **3,211** | **3,4** |
+
+???
+Un árbol es inestable: basta cambiar unos casos para que corte en otra semana. El bosque no escoge ninguno. Transición: verlo.
+
+## El promedio de los tres árboles es una escalera más fina {.plena fuente="Datos ilustrativos"}
+
+![Tres árboles y su promedio](../recursos/cap14/fig-bosque.json){alto=420}
+
+???
+Línea gruesa: el promedio. Tiene tres escalones; cada árbol, dos. Transición: ¿por qué habría de errar menos?
+
+## Promediar gana tanto como los árboles difieran {fuente="Identidad de Probabilidad; datos ilustrativos, el bebé de 38 semanas pesa 3,1 kg"}
+
+- Los tres árboles yerran +0,30; −0,17 y +0,20 kg
+- Promedio de los errores al cuadrado: 0,053
+- Error del promedio, al cuadrado: 0,012
+- La diferencia, 0,040, es la varianza de los tres errores
+
+???
+Media de los cuadrados = cuadrado de la media + varianza. Árboles idénticos no ganan nada. No dice que el bosque gane a cualquier árbol. Transición: cómo se hacen distintos.
+
+## Un bosque introduce azar dos veces
 
 ::: flujo {.paso}
-1. **Remuestrear** — 2 000 casos con reemplazo (capítulo 3)
+1. **Remuestrear** — 2 000 casos con reemplazo
 2. **Cortar** — eligiendo solo entre *mtry* variables al azar
 3. **Repetir** — cientos de árboles
 4. **Promediar** — sus predicciones
@@ -224,7 +276,7 @@ La poda se menciona; no se desarrolla. Transición: el árbol es inestable.
 Los casos que un árbol no vio, **fuera de la bolsa**, miden el error sin apartar datos.
 
 ???
-Un árbol es inestable: unos pocos casos pueden cambiar el primer corte. Dos fuentes de azar. Transición: el código.
+Sin el sorteo de variables, las semanas encabezarían casi todos los árboles. El caso E no salió en dos remuestras: fuera de la bolsa predice (3,4 + 3,5)/2 = 3,45. Con muchos árboles cada caso queda fuera en cerca del 37 %. Transición: con los nacimientos.
 
 ## Un árbol y un bosque en R
 
@@ -240,42 +292,36 @@ bosque <- ranger(f, data = e, num.trees = 500, mtry = 7, min.bucket = 20,
 ```
 
 ???
-mtry 7 y hojas de 20 salieron de la validación cruzada entre 15 combinaciones. La versión en Python y la tabla de opciones están en la sección 2; los valores por omisión son para la casa. Transición: R y Python no dan igual.
-
-## R da 76 hojas por árbol y Python 48, con el mismo mínimo de 20. ¿Por qué? {.pregunta etiqueta="R2 · Predecir"}
-
-::: respuesta
-Si un caso sale repetido en la remuestra, ranger cuenta cada repetición; scikit-learn lo cuenta una vez. Al repetir las filas, también da 76. El error casi coincide: 424 y 423 g.
-:::
-
-???
-Lección: una opción con el mismo nombre puede contar otra cosa. Transición: el sorteo de variables.
-
-## El sorteo de variables hace que los árboles se parezcan menos
-
-- Sin él, una variable muy fuerte encabezaría todos los árboles
-- Promediar árboles casi iguales apenas reduce la variación
-- Restringir las variables suele empeorar cada árbol por separado
-- La ganancia viene del promedio
-
-???
-Preguntar qué variable encabezaría aquí todos los árboles: las semanas. Transición: otra forma de juntar árboles.
+mtry 7 y hojas de 20 salieron de la validación cruzada entre 15 combinaciones (tabla en la sección 2): con mtry 7 no hay sorteo, solo remuestras. Aquí no convino sortear. Python da 48 hojas porque cuenta una vez los casos repetidos; 423 g. Transición: otra forma de juntar árboles.
 
 # Boosting {seccion=sec3}
 
 > ¿Y si cada árbol nuevo se dedica a lo que los anteriores no explicaron?
 
-## Cada ronda ajusta un árbol pequeño a lo que falta {fuente="Datos ilustrativos, los del primer árbol"}
+## Cada ronda ajusta un árbol de un corte a lo que falta {fuente="Datos ilustrativos, los seis nacimientos; se suma la mitad de cada árbol"}
 
-$$F_0=\bar y=3{,}033 \qquad F_m=F_{m-1}+\nu\times \text{árbol a los residuos}$$
-
-- \(\nu\): **tasa de aprendizaje**, la fracción que se suma
-- Ronda 1, tasa 0,5: corte 37, hojas −0,633 y 0,317
-- Ronda 2: corte 38,5, hojas −0,242 y 0,242
-- La SCR pasa de 1,41 a 0,51 y a 0,25
+| | A | B | C | D | E | F |
+|---|---:|---:|---:|---:|---:|---:|
+| Peso | 2,2 | 2,6 | 3,1 | 3,3 | 3,4 | 3,6 |
+| Residuo 1 (media 3,033) | −0,833 | −0,433 | 0,067 | 0,267 | 0,367 | 0,567 |
+| Árbol 1, corte 37 | −0,633 | −0,633 | 0,317 | 0,317 | 0,317 | 0,317 |
+| Ajuste 1 | 2,717 | 2,717 | 3,192 | 3,192 | 3,192 | 3,192 |
+| Residuo 2 | −0,517 | −0,117 | −0,092 | 0,108 | 0,208 | 0,408 |
+| Árbol 2, corte 38,5 | −0,242 | −0,242 | −0,242 | 0,242 | 0,242 | 0,242 |
 
 ???
-Un árbol de un solo corte es un tocón. Con los residuos nuevos gana otro corte. Transición: la tercera ronda la calculan ustedes.
+La SCR pasa de 1,41 a 0,51 y a 0,25. El árbol se ajusta a los residuos, no a los pesos. Un árbol de un corte es un tocón. Transición: la regla.
+
+## La regla: sumar solo una fracción de cada árbol {fuente="Capítulo 14, sección 3"}
+
+$$F_m(x)=F_{m-1}(x)+\nu\times\text{árbol}_m(x),\qquad F_0=\bar y$$
+
+- \(\nu\): **tasa de aprendizaje**
+- Con \(\nu=1\), la primera ronda es el árbol entero (SCR 0,210)
+- Con \(\nu\) pequeña se avanza de a poco y se necesitan más rondas
+
+???
+Preguntar qué pasa con las mismas rondas y una tasa menor: queda más lejos de los datos de ajuste. Transición: el código.
 
 ## Tres rondas en pocas líneas
 
@@ -328,7 +374,19 @@ Que la validación prefiera tocones sugiere que aquí no hay interacciones que v
 
 > ¿Qué diferencia entre dos modelos es más que la suerte de los casos que tocaron?
 
-## Se decide con unos casos y se mide con otros
+## Entrenar, validar y probar son tres papeles {fuente="R; vecinos, RECM en gramos"}
+
+| Vecinos | Mismos datos | Validación cruzada | Prueba |
+|---|---:|---:|---:|
+| k = 1 | 70,2 | 588,3 | 567,5 |
+| k = 20 | 419,2 | 442,7 | 423,6 |
+
+- Entrenamiento ajusta; validación escoge; prueba mide una sola vez
+
+???
+Preguntar cuál cifra creerían. La primera premia copiar. La segunda sirve para escoger, pero la del ganador sale optimista. Solo la prueba, si no escogió nada, vale como error en casos nuevos. Transición: el orden de trabajo.
+
+## El orden que evita la fuga
 
 ::: flujo {.paso}
 1. **Apartar** — los casos de evaluación
@@ -374,6 +432,16 @@ Se sortean casos con reemplazo y en cada remuestra se calculan las dos medidas s
 
 ???
 No se sortean errores sueltos de cada modelo. Transición: la tabla.
+
+## Una remuestra repite casos completos, cada uno con sus dos errores {fuente="Datos ilustrativos; errores en gramos"}
+
+| Casos | Errores de A | Errores de B | RECM de B − A |
+|---|---|---|---:|
+| 1, 2, 3, 4 | 100, −300, 200, −400 | 150, −250, 300, −450 | 33,3 |
+| 1, 1, 3, 4 | 100, 100, 200, −400 | 150, 150, 300, −450 | 56,0 |
+
+???
+El 1 salió dos veces y el 2 ninguna. Miles de remuestras y percentiles 2,5 y 97,5. Transición: la tabla.
 
 ## El GAM queda primero en validación y en prueba {fuente="R; entrena y prueba de 2 000 casos cada una"}
 
@@ -433,6 +501,17 @@ No es una ley: es este problema, estas variables y estos casos. Transición: ped
 ???
 Las ponderaciones suman 1. ranger ahorra memoria guardando un valor al azar por hoja y árbol, sorteado con el generador de R: por eso set.seed además de seed. scikit-learn no trae bosque de cuantiles. Transición: el código.
 
+## Dos árboles, seis casos: ¿cuál es el percentil 10? {.pregunta etiqueta="R2 · Predecir" fuente="Datos ilustrativos"}
+
+La hoja del árbol 1 trae A, B y C; la del árbol 2, B, C, D y E. Pesos: 2,2; 2,6; 3,1; 3,3; 3,4 y 3,6 kg.
+
+::: respuesta
+Ponderaciones 0,167; 0,292; 0,292; 0,125; 0,125 y 0. La acumulada llega a 0,10 en A (2,2 kg) y a 0,50 en C (3,1 kg).
+:::
+
+???
+En cada hoja se reparte por igual y se promedia entre árboles. Transición: con los nacimientos.
+
 ## El percentil 10 deja abajo el 9,1 % de «prueba»
 
 ```r ranger con quantreg {resaltar=1-2}
@@ -489,6 +568,16 @@ No adelantar el método. Transición: la coordinadora pide saber en qué se fija
 # Importancia y costo {seccion=sec6}
 
 > Si una variable tiene importancia cero, ¿quiere decir que no importa?
+
+## Se revuelven las semanas y el árbol yerra mucho más {fuente="Datos ilustrativos; árbol con corte en 37"}
+
+- Con sus semanas, la RECM del árbol es 0,187 kg
+- Semanas revueltas entre los casos: 40, 39, 38, 36, 41, 35
+- El mismo árbol, sin reajustar: 0,837 kg
+- Importancia de las semanas: 0,650 kg
+
+???
+Barajar el sexo no cambiaría nada: el árbol no pregunta por él. Transición: la definición.
 
 ## La importancia es cuánto sube el error al barajar una columna {fuente="scikit-learn, permutation_importance"}
 
@@ -552,7 +641,7 @@ En la semana 20 no se conocen. La precisión medida no se tendrá: hay que ajust
 ???
 Una variable del futuro es otra forma de engañarse. Transición: cuándo quedarse con el GAM.
 
-## Si predice igual o peor, el costo de un bosque no compra nada {columnas=1:1}
+## Por defecto, el GAM: aquí el bosque no compra nada {columnas=1:1}
 
 ### GAM del capítulo 13
 - 32 coeficientes y tres curvas con banda
@@ -565,7 +654,7 @@ Una variable del futuro es otra forma de engañarse. Transición: cuándo quedar
 - Vale probarlo con muchas variables, interacciones difíciles de escribir o muchos datos
 
 ???
-Y comprobarlo con el protocolo de la sección 4. Transición: repaso por encargos.
+Regla: se cambia solo si en casos apartados baja el error, con un intervalo que deje el cero fuera y por una cantidad que importe. Comprobarlo con el protocolo de la sección 4. Transición: repaso por encargos.
 
 ## ¿Qué herramienta para cada encargo? Sobra una {.pregunta etiqueta="R6 · Emparejar"}
 
