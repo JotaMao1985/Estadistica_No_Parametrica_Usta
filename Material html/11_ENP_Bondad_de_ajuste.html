@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -4251,14 +4257,13 @@ print("sintéticos:", A(falsos))
                         nota="Dmas y Dmenos son D⁺ y D⁻. punif y uniform(0, 10).cdf dan F0; ks.test y kstest hacen la prueba." />
                     <p>
                         Una distancia de 0,50 son cincuenta puntos de proporción. Aun así p = 0,112: con
-                        cinco datos, el azar produce distancias de ese tamaño una de cada nueve veces. La
-                        banda de confianza para <em>F</em> al 95 % es la escalera más o menos 0,56, el valor que <em>D</em> supera solo 5 de cada 100 veces con cinco datos. Es demasiado ancha para afirmar mucho <Cita k="conover1999" loc="p. 428" />.
+                        cinco datos, el azar produce distancias de ese tamaño una de cada nueve veces. La banda de confianza para <em>F</em> al 95 % es la escalera más o menos 0,56, el valor que <em>D</em> supera solo 5 de cada 100 veces con cinco datos <Cita k="conover1999" loc="pp. 438-439" />. Es demasiado ancha para afirmar mucho: suma y resta más de la mitad de la escala.
                     </p>
 
                     <h3>Lo que la tabla exige</h3>
                     <p>
                         Aquí «la tabla» es la distribución de <em>D</em> cuando <em>F₀</em> está completa, la calcule el programa exacta o aproximada. Si <em>F₀</em> es continua y está completa, la distribución de <em>D</em> bajo la
-                        nula depende solo de <em>n</em>, no de cuál sea <em>F₀</em>. Con una distribución
+                        nula depende solo de <em>n</em>, no de cuál sea <em>F₀</em> <Cita k="conover1999" loc="p. 431" />. Con una distribución
                         discreta la prueba sigue siendo válida, pero se vuelve
                         conservadora <Cita k="conover1999" loc="p. 432" />: rechaza menos veces de lo que anuncia su nivel. R calcula el p exacto en una
                         muestra cuando hay menos de 100 datos y ninguno se repite; los parámetros deben
@@ -4409,7 +4414,7 @@ print("sintéticos:", A(falsos))
 
                     <h3>Con 200 pesos: el cálculo que parece correcto</h3>
                     <p>
-                        La muestra tiene 200 pesos al nacer, sorteados del <strong>registro</strong>: los 3,5 millones de nacimientos de 2024 que resume la tabla pública <Cita k="nchs2024" />. Se quiere saber si es
+                        La muestra tiene 200 pesos al nacer, sorteados entre los 3,4 millones de nacimientos de 2024 con 24 a 42 semanas y las demás variables completas <Cita k="nchs2024" />. En adelante, el <strong>registro</strong> son los 3,5 millones de pesos que resume la tabla pública. Se quiere saber si es
                         compatible con una distribución normal, sin decir de antemano cuál. Esa es una
                         hipótesis nula <Termino def="Hipótesis que no fija una sola distribución, sino una familia: por ejemplo, todas las normales.">compuesta</Termino>.
                     </p>
@@ -4546,7 +4551,7 @@ print("sintéticos:", A(falsos))
                     <strong> Lilliefors</strong> mira solo el punto de mayor distancia;
                     <strong> Anderson-Darling</strong>, todo el recorrido; <strong>Shapiro-Wilk</strong>,
                     los puestos. Para la normal con dos parámetros desconocidos, las tres son válidas si la
-                    muestra es aleatoria y el redondeo es pequeño frente a la dispersión.
+                    muestra es aleatoria y el redondeo es pequeño frente a la dispersión. En simulaciones con 200 pesos, redondear a 10 g no las altera; redondear a 100 g las hace rechazar de más.
                 </p>
                 <CodeTabs titulo="Las tres pruebas, con y sin los pretérmino" bloques={COD_OTRAS}
                     nota="Pretérmino: nacido antes de la semana 37. El p de Lilliefors difiere entre R y Python porque cada programa lo aproxima a su manera." />
@@ -4900,11 +4905,13 @@ print("sintéticos:", A(falsos))
                     nota="Las semanas tienen muchos empates: ks_2samp de SciPy no los tiene en cuenta y su p sale mayor, como en el capítulo 5." />
                 <p>
                     En semanas, R da p = 0,588 y SciPy 0,968 con la misma <em>D</em>. Hay muchos valores
-                    repetidos: R los tiene en cuenta y SciPy no. Informe el de R.
+                    repetidos: R los tiene en
+                    cuenta <Cita k="rcore2026" loc="ks.test, sec. Details" /> y SciPy supone datos
+                    continuos <Cita k="scipy2026" loc="ks_2samp, sec. Parameters" />. Informe el de R.
                 </p>
                 <p>
                     Ninguna columna por separado se distingue de la reserva: la mayor diferencia es de 9
-                    puntos en peso y 7 en semanas. No detectar no es igualdad: con 100 y 100 hacen falta diferencias de al menos 20 puntos para rechazar al 5 %. La relación, en cambio,
+                    puntos en peso y 7 en semanas. No detectar no es igualdad: con 100 y 100 solo se rechaza al 5 % desde 20 puntos en peso y 16 en semanas, que tiene muchos empates. La relación, en cambio,
                     desaparece. En la reserva, quien tiene 39 semanas o más pesa más que quien tiene menos
                     en 84 de cada 100 parejas (<em>A</em> del capítulo 5); en los sintéticos, en 53.
                 </p>

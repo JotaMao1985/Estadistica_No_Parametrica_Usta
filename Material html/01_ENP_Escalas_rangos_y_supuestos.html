@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -4509,7 +4515,7 @@ print("El modelo completa: el resultado fue", cuenta[0][0])
                     indeterminado. El valor de referencia, 1/2, es una elección para plantear la pregunta,
                     no una ley. Se lee bajo la declaración de la sección 2: el año tratado como muestra de
                     nacimientos en condiciones parecidas. Los nacidos de un mismo parto múltiple, cerca del 2 % de los
-                    registros, no son del todo independientes; aquí se deja pasar.
+                    registros <Cita k="dane2024" loc="variable MUL_PARTO" />, no son del todo independientes; aquí se deja pasar.
                 </p>
                 <CodeTabs titulo="Prueba binomial con intervalo" bloques={COD_SEXO}
                     nota="Conteos agregados. Fuente: Departamento Administrativo Nacional de Estadística: www.dane.gov.co." />
@@ -4647,7 +4653,7 @@ muy distinta de 50 %
                     tipos={TIPOS_ERROR_NP}
                     tipoCorrecto={IDX_ERROR.dependencia}
                     explicacion="Las 200 sesiones vienen de 40 pacientes. Las cinco respuestas de una persona se parecen entre sí, así que no son 200 ensayos independientes. La binomial trata cada sesión como información nueva."
-                    impacto="El intervalo sale más estrecho y el p-valor más pequeño de lo que justifican 40 personas. Habría que definir un resultado por paciente antes de contar."
+                    impacto="El intervalo sale más estrecho y el p-valor más pequeño de lo que justifican 40 personas. En una simulación sin efecto, con pacientes que difieren entre sí, la binomial sobre 200 sesiones rechazó 13 de cada 100 veces, no 5. Habría que definir un resultado por paciente antes de contar."
                 />
             </>
             );
@@ -4818,7 +4824,7 @@ muy distinta de 50 %
                         El p-valor coincide. El estadístico no: DescTools y BSDA cuentan los «más» y
                         statsmodels entrega la mitad de la diferencia entre «más» y «menos». Tampoco el
                         intervalo se anuncia igual: DescTools informa el nivel que alcanza, 97,3 %, y BSDA
-                        interpola para presentar 95 %. Diga siempre cuál usó.
+                        interpola para presentar 95 %, como dice su ayuda. Diga siempre cuál usó.
                     </p>
                     </Plegable>
 
@@ -4956,8 +4962,8 @@ muy distinta de 50 %
                     ]}
                 />
                 <p>
-                    Ningún nivel es mejor que otro: depende de lo que se quiera comprobar. La primera versión
-                    de la escala usaba otros nombres para algunos niveles <Cita k="perkins2024" loc="tabla 1" />;
+                    Ningún nivel es mejor que otro: depende de lo que se quiera comprobar. La versión
+                    anterior de la escala, publicada en 2024, usaba otros nombres para algunos niveles <Cita k="perkins2024" loc="tabla 1" />;
                     si encuentra otra tabla, revise de qué versión es.
                 </p>
 

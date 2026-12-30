@@ -277,7 +277,7 @@ $$k=\lceil (n+1)(1-\alpha)\rceil \qquad q=s_{(k)} \qquad \hat y \pm q$$
 ???
 Los corchetes redondean hacia arriba. El intervalo contiene todos los pesos cuyo puntaje no pasa de q. Transición: qué no se pidió.
 
-## Ni normalidad ni buen modelo: la garantía pide casos intercambiables {fuente="Romano et al. (2019), p. 5"}
+## Ni normalidad ni buen modelo: la garantía pide casos intercambiables {fuente="Romano et al. (2019), pp. 2 y 4"}
 
 - Con casos intercambiables, cubre al menos 1 − α, en promedio
 - Un modelo malo da errores grandes y un *q* grande

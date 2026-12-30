@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -4463,7 +4469,9 @@ print("¿p menor que 1e-200?", "TRUE" if prueba.pvalue < 1e-200 else "FALSE")
                     <em> A</em> si se sortearan otros casos de ese grupo. Como los dos grupos son
                     independientes, las dos partes se suman, y su raíz es el error estándar.
                     El intervalo es <em>A</em> más y menos 1,96 errores estándar. Es una aproximación
-                    normal: con muy pocos casos, o con <em>A</em> cerca de 0 o de 1, no se fíe de ella.
+                    normal. En 20 000 simulaciones con dos grupos de 150 como estos, el intervalo contuvo el valor
+                    verdadero 95 de cada 100 veces. Con 8 casos por grupo y <em>A</em> = 0,96, solo 64. Con muy pocos
+                    casos, o con <em>A</em> cerca de 0 o de 1, no se fíe de ella.
                 </p>
                 <CodeTabs titulo="p-valor, efecto e intervalo" bloques={COD_EFECTO}
                     nota="rowMeans da las notas de los nacidos a término y colMeans, las de los pretérmino (en Python, mean por filas y por columnas). ee es el error estándar." />
@@ -4603,8 +4611,8 @@ IC 95 %: 0.51 a 0.63
                     <CodeTabs titulo="Mismo centro, distinta forma" bloques={COD_FABRICA}
                         nota="Datos ilustrativos: longitud en milímetros de 20 piezas de cada proveedor." />
                     <p>
-                        Detectar cualquier diferencia tiene un costo: frente a un simple corrimiento, esta prueba
-                        suele necesitar más datos que Mann-Whitney.
+                        Detectar cualquier diferencia tiene un costo. Al simular 20 000 veces dos grupos
+                        normales de 20 datos, corridos 0,8 desviaciones, Mann-Whitney da p ≤ 0,05 unas 65 de cada 100 veces y esta prueba, 50.
                     </p>
 
                     <TablaTraza
@@ -4734,7 +4742,8 @@ np.abs(np.subtract(F, G))`,
                         rangos altos <Cita k="rcore2026" loc="fligner.test, sec. Details" />; el p-valor
                         sale de una aproximación ji cuadrado. En el
                         ejemplo, las distancias de A son 0,1 y 0,1 y las de B, 2 y 2, esté B donde esté.
-                        Por eso tolera que los centros sean distintos. Úsela por defecto, y deje
+                        Por eso tolera que los centros sean distintos. Además, en un estudio de simulación fue una de
+                        las más firmes con datos que no son normales <Cita k="rcore2026" loc="fligner.test, sec. Details" />. Úsela por defecto, y deje
                         Ansari-Bradley para cuando sepa que los centros coinciden.
                     </p>
                     <ChartFrame id="fig-escala" height="chart-h-320" fuente={{ ilustrativo: true }}
@@ -4934,8 +4943,8 @@ np.abs(np.subtract(F, G))`,
                             solucion={<p>
                                 Una respuesta posible: «En 2024, los nacidos por parto espontáneo tuvieron un
                                 Apgar al minuto levemente mayor que los nacidos por cesárea (A = 0,53)». La
-                                cesárea suele decidirse cuando ya hay un riesgo para la madre o el feto, y ese
-                                riesgo también afecta el puntaje. Haría falta comparar casos con riesgos
+                                tabla no dice por qué se hizo cada cesárea: si algunas se decidieron por un
+                                riesgo que ya existía, ese riesgo pudo bajar el puntaje. Haría falta comparar casos con riesgos
                                 parecidos antes del parto.
                             </p>}>
                             <p>

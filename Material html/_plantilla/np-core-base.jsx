@@ -668,8 +668,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -692,6 +695,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"

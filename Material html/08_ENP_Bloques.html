@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -4754,7 +4760,7 @@ np.cumsum(r @ [1, 2, 3])`,
                         entre contributivo y no asegurado es de 18 puntos, con un mínimo de 6 y un máximo
                         de 36. Quitar cualquier departamento deja <em>W</em> entre 0,86 y 0,89. El filtro
                         tampoco cambia la lectura: con los 32 departamentos donde hay algún no asegurado (contando a Bogotá, todos menos San Andrés),
-                        el contributivo sigue siendo el más alto en todos, y <em>W</em> baja a 0,81.
+                        el contributivo sigue siendo el más alto en todos, y <em>W</em> baja a 0,81 (cálculo propio con el microdato, que no se publica).
                     </p>
 
                     <h3>Qué significa aquí el p-valor</h3>
@@ -4792,9 +4798,9 @@ np.cumsum(r @ [1, 2, 3])`,
                         nota="Intervalo aproximado del 95 % para la diferencia de dos proporciones. Trata los nacidos como realizaciones de una proporción estable, que es un supuesto." />
                     </Plegable>
                     <Box type="warn" label="Nada de causas">
-                        La decisión de hacer una cesárea depende de la edad, los antecedentes, el
+                        La decisión de hacer una cesárea puede depender de la edad, los antecedentes, el
                         embarazo, la institución disponible y la preferencia, entre otras cosas. La
-                        afiliación depende del empleo y el ingreso. La tabla muestra que dos cosas van
+                        afiliación suele ir ligada al empleo y al ingreso. La tabla muestra que dos cosas van
                         juntas dentro de los departamentos. No muestra que cambiar de régimen cambie el
                         tipo de parto.
                     </Box>
@@ -5072,7 +5078,7 @@ de cesáreas (W = 0,87)."`,
                         python="scipy.stats.page_trend_test(tabla)"
                         defectos="pageTest usa dos colas y normal con continuidad. page_trend_test usa una cola y elige exacto o asintótico."
                         efecto="Spearman media con el orden previsto y diferencia entre extremos."
-                        k="conover1999" loc="pp. 380-381"
+                        k="conover1999" loc="pp. 370 y 380-381"
                     />
 
                     <Ejercicio tipo="R2">

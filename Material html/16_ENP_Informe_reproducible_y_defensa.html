@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -4318,7 +4324,8 @@ quarto render k.qmd --no-execute-daemon    # la línea ya se borró
                     informe dice algo que su código ya no dice. Con
                     <span className="inline-code"> --no-execute-daemon</span> el proceso es nuevo. En esta prueba las variables no pasaron de una compilación a la otra, pero el ajuste de
                     NumPy sí. Si entrega un cuaderno <span className="inline-code">.ipynb</span>, compile con <span className="inline-code">--execute</span>:
-                    sin esa opción Quarto muestra las salidas guardadas y no corre nada.
+                    sin esa opción Quarto muestra las salidas guardadas y no corre
+                    nada <Cita k="quarto2026" loc="Using Python, Rendering" />.
                 </p>
                 </Plegable>
 
@@ -4802,7 +4809,7 @@ __pycache__/`} />
                     Antes de calcular, escriba la pregunta, la medida principal, la unidad de análisis, el
                     método, la dirección o el carácter bilateral y qué hará con los faltantes. Guárdelo en
                     un commit anterior a los resultados. La fecha de un commit la pone el computador de
-                    quien lo hace, así que no es una prueba ante un tercero. Sirve para que el equipo no se
+                    quien lo hace y se puede cambiar (git commit --date), así que no es una prueba ante un tercero. Sirve para que el equipo no se
                     engañe y para que el docente vea el orden. Lo que se decida después se puede hacer y se
                     declara como tal.
                 </p>
@@ -5569,8 +5576,8 @@ Respondemos por todo el informe.` }}
     <script type="application/json" id="np-referencias">
 {
   "v": 2,
-  "huella": "e303f9165695b222f46610412f2600d4edaf11e4d65b4d93b5fedc51fc21a05e",
-  "sello": "97dd9ac72079f156949e3dfc51702745962ad5998b6f2611e1a13314906ca6f3",
+  "huella": "0db021a4704570c19b2d1505cc4d7234d82b922642b5553c7252a94af9920f9b",
+  "sello": "beb9aef8e6c7ff8e3ec3b56fedd79dc0d0acaff8442c96e9d73ba0d50645e172",
   "orden": [
     "conda2026",
     "dane2024",
@@ -5638,8 +5645,8 @@ Respondemos por todo el informe.` }}
     "quarto2026": {
       "autor": "Quarto",
       "anio": "2026",
-      "html": "Quarto. (2026). \u003cem>Quarto documentation\u003c/em>. \u003ca href=\"https://quarto.org/docs/\">https://quarto.org/docs/\u003c/a>",
-      "plano": "Quarto. (2026). Quarto documentation. https://quarto.org/docs/"
+      "html": "Quarto. (2026). \u003cem>Quarto documentation\u003c/em>. \u003ca href=\"https://quarto.org/docs/guide/\">https://quarto.org/docs/guide/\u003c/a>",
+      "plano": "Quarto. (2026). Quarto documentation. https://quarto.org/docs/guide/"
     },
     "rcore2026": {
       "autor": "R Core Team",

@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -5007,7 +5013,7 @@ Rechaza los 4."` }, nota: '' }}
                     difieren de los de <code>p.adjust</code>. Las decisiones que marca coinciden: 113
                     con BH y 37 con Holm. Para informar p ajustados, pase los p de dos colas
                     a <code>p.adjust</code>. Y si a <code>kwAllPairsDunnTest</code> 1.9.13 le entrega una
-                    lista en vez de valores y grupo, ignora el ajuste que usted pida y aplica Holm.
+                    lista en vez de valores y grupo, ignora el ajuste que usted pida y aplica Holm: lo muestra el resultado, en <code>p.adjust.method</code>.
                 </Box>
                     <Ejercicio tipo="R2">
                         <MCQ
@@ -5073,8 +5079,8 @@ Rechaza los 4."` }, nota: '' }}
                 <p>
                     Depende del método. El procedimiento de Conover solo se aplica si Kruskal-Wallis, o
                     Friedman, rechazó <Cita k="conover1999" loc="p. 290" /> <Cita k="conover1999" loc="p. 371" />.
-                    Dunn con Holm y Nemenyi no usan la global como filtro. Los dos acotan el error por
-                    familia cuando <strong>todos</strong> los grupos son iguales. Si solo algunos lo son, no
+                    Dunn con Holm y Nemenyi no usan la global como filtro. Los dos acotan, de forma aproximada, el error por
+                    familia cuando <strong>todos</strong> los grupos son iguales: con 3 tratamientos y 11 bloques, el de Nemenyi llega a 6,2 %. Si solo algunos lo son, no
                     está asegurado, porque sus rangos dependen de los demás. Cuando ese caso importe, haga
                     pruebas por pareja, Mann-Whitney o signo, con Holm. Si usa la global como
                     filtro, dígalo en el informe: cambia el procedimiento que se está aplicando.
@@ -5133,7 +5139,7 @@ Rechaza los 4."` }, nota: '' }}
                 <p>
                     Las tres separaciones, 1,16, 1,84 y 0,68, superan 0,663. El multiplicador sale de una tabla
                     llamada rango estudentizado, con
-                    infinitos grados de libertad <Cita k="pohlert2026" loc="frdAllPairsNemenyiTest, sec. Details" />:
+                    infinitos grados de libertad <Cita k="pohlert2026" loc="frdAllPairsNemenyiTest, sec. Details y código" />:
                     para tres tratamientos trae 3,314, y se divide entre √2 para obtener 2,343. No se halla a mano: en R
                     es <code>qtukey(0.95, 3, Inf) / sqrt(2)</code>, y en
                     Python <code>studentized_range.ppf(0.95, 3, np.inf) / np.sqrt(2)</code>.

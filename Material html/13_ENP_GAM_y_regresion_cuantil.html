@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -4227,8 +4233,7 @@ h = np.maximum(t, 0)
                 ]} />
 
                 <Box type="warn" label="Los nacimientos son de Estados Unidos, no de Colombia">
-                    El capítulo usa nacimientos de 2024 en Estados Unidos, de un solo bebé y de madres
-                    residentes <Cita k="nchs2024" />. La razón es la escala: en los microdatos del DANE el
+                    El capítulo usa nacimientos de 2024 en Estados Unidos, de un solo bebé, de madres residentes, entre 24 y 42 semanas y con las demás variables completas <Cita k="nchs2024" />. La razón es la escala: en los microdatos del DANE el
                     peso viene en ocho intervalos, no en gramos <Cita k="dane2024" loc="diccionario, variable PESO_NAC" />.
                     Las semanas son la estimación obstétrica, que es la medida estándar de la
                     fuente <Cita k="nchsguia2024" loc="p. 65" />. «Fuma» quiere decir que la madre declaró
@@ -4519,8 +4524,7 @@ h = np.maximum(t, 0)
                     <Eq>{'$$\\sum_i \\big(y_i-r(x_i)\\big)^2+\\lambda\\,J(r),\\qquad J(r)=\\int r\'\'(x)^2\\,dx$$'}</Eq>
                     <p>
                         Con <em>λ</em> = 0 la curva persigue los datos; cuando <em>λ</em> crece sin límite, se
-                        convierte en la recta de mínimos cuadrados <Cita k="wasserman2006" loc="p. 81" />: es la
-                        única que no paga, porque su pendiente nunca cambia.
+                        convierte en la recta de mínimos cuadrados <Cita k="wasserman2006" loc="p. 81" />: solo las rectas no pagan, porque su pendiente nunca cambia, y de ellas queda la que mejor ajusta.
                     </p>
 
                     <h3>Con los nacimientos</h3>
@@ -4741,8 +4745,7 @@ con lo demás fijo."` }, nota: '' }}
                 </p>
                 <p>
                     <span className="inline-code">k.check</span> (lo llama <span className="inline-code">gam.check</span>) compara
-                    residuos vecinos. Un <em>k-index</em> bastante menor que 1 sugiere un patrón sin recoger,
-                    sobre todo si los gle están cerca del máximo <Cita k="mgcv2025" loc="k.check, sec. Details" />.
+                    residuos vecinos. Un <em>k-index</em> bastante menor que 1 sugiere un patrón sin recoger. Su p-valor, si es bajo, avisa que <em>k</em> puede quedarse corto, sobre todo si los gle están cerca del máximo <Cita k="mgcv2025" loc="k.check, sec. Details" />.
                     Otra revisión es subir <em>k</em> y ver si algo cambia <Cita k="mgcv2025" loc="choose.k, sec. Description" />.
                 </p>
                 <CodeTabs titulo="¿Alcanza la base?" bloques={COD_K}
@@ -4773,7 +4776,7 @@ con lo demás fijo."` }, nota: '' }}
                     <span className="inline-code">GLMGam</span> usa aquí otra base (B-splines con nodos a igual
                     distancia), otro criterio (GCV) y una rejilla gruesa de penalizaciones. Los gle de las
                     semanas quedan en 3,27 y no en 4,35; el coeficiente del tabaco casi no cambia: −188 g frente
-                    a −186. La rejilla explica cerca de 0,4 de esa diferencia. Además, las dos librerías extrapolan sin avisar fuera del rango de ajuste; statsmodels solo se detiene si el valor sale de los nodos externos, que están bastante más allá. En «prueba» hay un IMC apenas fuera del rango.
+                    a −186. La rejilla explica cerca de 0,4 de esa diferencia: con una más fina, los gle suben a 3,69. Además, las dos librerías extrapolan sin avisar fuera del rango de ajuste; statsmodels solo se detiene si el valor sale de los nodos externos, que están bastante más allá: en el IMC, el último nodo está en 80,6. En «prueba» hay un IMC apenas fuera del rango.
                     </p>
                 </Plegable>
 
@@ -5098,8 +5101,8 @@ for q in (3.0, 3.1, 3.6):
                         <Reto titulo="R8 · Para la casa: ¿entran las semanas?"
                             solucion={<p>El primero pide el percentil dado las semanas (tamaño para la edad gestacional): las semanas van en el modelo. El segundo pide cuántos nacerán livianos sin saber cuándo: antes del parto las semanas no se conocen y no deben entrar. En los dos conviene contrastar en datos nuevos; para el segundo también sirve una proporción por grupo, con su intervalo.</p>}>
                             <p>
-                                (a) Una sala de partos quiere una regla para vigilar recién nacidos pequeños para su edad gestacional (bajo el percentil 10 de su semana). (b) Un hospital quiere prever, en el control de la semana 20, qué madres
-                                podrían tener un bebé de bajo peso (menos de 2 500 g). Diga para cada uno si las semanas al parto
+                                (a) Una sala de partos quiere una regla para vigilar recién nacidos pequeños para su edad gestacional (en este ejercicio, bajo el percentil 10 de su semana). (b) Un hospital quiere prever, en el control de la semana 20, qué madres
+                                podrían tener un bebé de bajo peso (menos de 2 500 g <Cita k="nchsguia2024" loc="p. 66" />). Diga para cada uno si las semanas al parto
                                 entran en el modelo y por qué.
                             </p>
                         </Reto>
@@ -5167,8 +5170,8 @@ for q in (3.0, 3.1, 3.6):
                 <h3>Cuantiles que se cruzan</h3>
                 <p>
                     Como cada τ se ajusta solo, puede salir un percentil 30 mayor que el 35 para la misma
-                    persona. Es imposible en una distribución. Con 19 percentiles ajustados uno por uno, la recta tiene algún cruce en 7 de los 2 000 casos de «prueba»; el spline, en 104 (106 en Python). Pasa más cuantos más percentiles se piden, con
-                    bases muy flexibles y donde hay pocos datos. Ante un cruce se revisa la región, se
+                    persona. Es imposible en una distribución. Con 19 percentiles ajustados uno por uno, la recta tiene algún cruce en 7 de los 2 000 casos de «prueba»; el spline, en 104 (106 en Python). Con el spline pasa más cuantos más percentiles se piden (ninguno con 3; en unos 1 480 casos con 99) y donde hay pocos datos: con 19, en
+                    97 de cada 100 nacidos de 33 semanas o menos. Ante un cruce se revisa la región, se
                     simplifica la base o se ajustan los percentiles de forma conjunta; no se ordenan en
                     silencio.
                 </p>

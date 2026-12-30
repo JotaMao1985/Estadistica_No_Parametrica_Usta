@@ -8,15 +8,15 @@ duracion: 235
 
 <!--
   Capítulo 4 · Muestras pareadas. Las 4 horas, con el reparto que marca la portada del capítulo:
-  secciones 1 (25 min), 2 (30), 3 (50), 4 (30), 5 (30), 6 (40) y 7 (30), y 5 para preguntas.
-  Lo plegado (deducción de la media y la varianza, cada programa con empates y ceros, el programa de
-  la simulación), lo «para la casa», los retos de la sección 7 y el cuestionario no se proyectan.
+  secciones 1 (25 min), 2 (30), 3 (55), 4 (35), 5 (20), 6 (40) y 7 (30), y 5 para preguntas.
+  Lo plegado (varianza de una resta, media y varianza de T+, fórmula de la normal, cada programa con
+  empates y ceros, el programa de la simulación), lo «para la casa», los retos de la sección 7 y el cuestionario no se proyectan.
 
   El arco:
   · La pregunta: ocho personas presentan una prueba dos veces y comparar las dos columnas no muestra
     nada. ¿Qué se perdió?
-  · Lo que hace falta: la pareja (1), los rangos con signo (2), la distribución nula (3), normal y
-    empates (4), ceros (5), simetría y efecto (6), un caso real (7).
+  · Lo que hace falta: la pareja (1), los rangos con signo (2), el espejo y la distribución nula (3),
+    empates y normal (4), ceros (5), simetría y efecto (6), un caso real (7).
   · La respuesta: se perdió quién es quién. Con las diferencias hay evidencia, y se informa con
     el método, el efecto y lo que el diseño no permite decir.
 -->
@@ -46,12 +46,12 @@ Pedir una respuesta escrita en una línea y guardarla para el cierre. Datos ilus
 ???
 Preguntar qué se ve leyendo por columnas y qué leyendo por filas. Transición: en una gráfica la diferencia salta.
 
-## Casi todas las líneas suben {.plena}
+## Las personas difieren hasta en 43 puntos; sus cambios, en 13 {.plena}
 
-![Línea continua, sube; línea discontinua, baja (datos ilustrativos)](../recursos/cap04/fig-pares.json){alto=440}
+![Los dos ejes verticales tienen el mismo largo (datos ilustrativos)](../recursos/cap04/fig-pares.json){alto=440}
 
 ???
-Señalar que la altura de cada línea (la persona) varía mucho más que su inclinación (el cambio). Transición: eso tiene nombre.
+A la izquierda manda la altura de cada línea: quién lee mejor desde antes. A la derecha quedó solo el cambio. Transición: eso tiene nombre.
 
 ## Hay parejas cuando el diseño dice quién va con quién
 
@@ -96,16 +96,7 @@ $$D_i=Y_i-X_i,\qquad i=1,\dots,n$$
 <small>Fuente: Conover (1999), p. 350.</small>
 
 ???
-Escribir las ocho diferencias en el tablero y dejarlas: se usan toda la clase. Transición: por qué restar ayuda.
-
-## Restar descuenta lo que las dos medidas comparten
-
-$$\operatorname{Var}(Y-X)=\operatorname{Var}(Y)+\operatorname{Var}(X)-2\operatorname{Cov}(X,Y)$$
-
-Quien puntúa alto antes suele puntuar alto después: la covarianza es positiva y cada persona sirve de comparación de sí misma.
-
-???
-En estos datos la correlación antes-después es 0,973. Preguntar qué pasaría con covarianza cero. Transición: cuánto se gana aquí.
+Escribir las ocho diferencias en el tablero y dejarlas: se usan toda la clase. Transición: cuánto se gana al restar.
 
 ## Las diferencias varían tres veces menos que los puntajes {.dato cifra="4,6 y 14,9"}
 
@@ -217,7 +208,7 @@ Hacerlo en el tablero antes de dar el nombre de los pasos. Transición: las ocho
 <small>Fuente: datos ilustrativos del capítulo, sección 2.</small>
 
 ???
-Construir la fila de rangos con el grupo: primero el menor tamaño. Transición: sumar.
+Abrir la animación de la sección 2 y avanzar paso a paso; el grupo dice el puesto antes de verlo. Transición: sumar.
 
 ## T⁺ = 5 + 7 + 4 + 8 + 6 + 3 {.dato cifra="33 de 36"}
 
@@ -254,6 +245,13 @@ Los dos tamaños iguales a 1 comparten los puestos 1 y 2. La traza interactiva e
 # Todos los signos posibles {seccion=sec3}
 
 > Si cada signo fuera cuestión de cara o sello, ¿cuántas veces saldría una suma tan alta como 33?
+
+## Si nada cambia, las diferencias son un espejo {.plena}
+
+![Solo la fila de arriba queda igual al doblarla por el cero (datos ilustrativos)](../recursos/cap04/fig-simetria.json){alto=420}
+
+???
+Una subida de 6 es tan fácil de ver como una bajada de 6. Las dos filas tienen mediana cero, tres bajadas y tres subidas; la de abajo no es un espejo y vuelve en la sección 6. Transición: eso es la hipótesis nula.
 
 ## La nula dice que cada tamaño pudo salir con cualquiera de los dos signos
 
@@ -343,56 +341,11 @@ No hizo falta fórmula ni tabla. Transición: ahora con menos parejas.
 :::
 
 ???
-Quien marque 0,0313 contó una sola cola. Pregunta de diseño: cuántas parejas habría que reclutar como mínimo (seis). Transición: ¿y con n grande?
+Quien marque 0,0313 contó una sola cola. Pregunta de diseño, en el laboratorio: cuántas parejas hacen falta como mínimo para bajar de 0,05 (seis). Transición: ¿y si dos personas cambian lo mismo?
 
 # Muchas parejas y empates {seccion=sec4}
 
 > ¿Por qué los mismos ocho números pueden quedar por encima o por debajo de 0,05?
-
-## Con muchas parejas, la suma se compara con una curva normal
-
-- Con 30 parejas hay más de mil millones de combinaciones
-- Con las ocho personas: T⁺ = 33, centro 18, desviación 7,141
-- \(z = 15/7{,}141 = 2{,}10\)
-
-<small>Fuente: Conover (1999), p. 353.</small>
-
-???
-Conover la recomienda con muchos empates o n mayor que 50. Transición: la suma avanza a saltos y la curva no.
-
-## La corrección acerca T⁺ medio punto a su centro
-
-$$z=\frac{T^+-n(n+1)/4\;\mp\;0{,}5}{\sqrt{n(n+1)(2n+1)/24}}$$
-
-- Se resta 0,5 si T⁺ está por encima del centro y se suma si está por debajo
-- La raíz es la desviación estándar cuando no hay empates
-
-???
-T⁺ avanza a saltos y la curva no. La fórmula con empates está plegada en el material. Transición: probarla.
-
-## Con T⁺ = 33 y n = 8, ¿la corrección sube o baja el p-valor? {.pregunta etiqueta="R2 · Predecir"}
-
-La media es 18 y la desviación estándar, 7,141.
-
-::: respuesta
-Lo sube: acercar 33 a 32,5 reduce z. Pasa de 0,0357 a 0,0423.
-:::
-
-???
-Calcular z a mano: 15/7,141 y 14,5/7,141. Transición: comparar con el exacto.
-
-## El exacto queda entre las dos aproximaciones
-
-| Cálculo | p-valor |
-|---|---:|
-| Exacto | 0,0391 |
-| Normal sin corrección | 0,0357 |
-| Normal con corrección | 0,0423 |
-
-> No es una regla general: compruébelo en el laboratorio.
-
-???
-En R: exact = FALSE, con y sin correct. En SciPy: method="asymptotic", con y sin correction=True. Transición: hasta aquí no había empates.
 
 ## Con empates se ponen signos a los rangos medios
 
@@ -406,9 +359,9 @@ Diferencias −1, +1 y +2: rangos 1,5; 1,5 y 3.
 <small>Fuente: datos ilustrativos; Conover (1999), p. 358.</small>
 
 ???
-Es la distribución exacta condicional: depende de los empates observados. Transición: las ocho diferencias del comienzo.
+Otras ocho personas toman el taller y varias cambian lo mismo. Es la distribución exacta condicional: depende de los empates observados. Son tres de las ocho personas del segundo grupo. Transición: el grupo completo.
 
-## Las mismas ocho diferencias, a cada lado de 0,05 {columnas=5:4}
+## El segundo grupo queda a cada lado de 0,05 {columnas=5:4}
 
 ```r +3, −1, +4, +2, +5, −1, +4, +1
 d <- c(3, -1, 4, 2, 5, -1, 4, 1)
@@ -420,11 +373,11 @@ wilcox.test(d, exact = FALSE, correct = FALSE)$p.value
 
 | Distribución | p-valor |
 |---|---:|
-| Exacta condicional (16 de 256) | 0,0625 |
-| Normal sin corrección | 0,0486 |
+| Contando los signos (16 de 256) | 0,0625 |
+| Con la curva normal | 0,0486 |
 
 ???
-R 4.6.2. En SciPy, la exacta se pide con PermutationMethod y n_resamples=np.inf. Transición: ¿cuál se firma?
+En Python, wilcoxon(d) da la misma cifra exacta con 13 diferencias o menos. Transición: ¿cuál se firma?
 
 ## Con el mismo archivo, uno reporta 0,049 y otro 0,063. ¿Quién informa bien? {.pregunta etiqueta="R8 · Criterio"}
 
@@ -433,14 +386,32 @@ Ninguno: falta decir contra qué distribución se comparó la suma. Con empates 
 :::
 
 ???
-Usar la tabla anterior como apoyo. Transición: la regla.
+Usar la tabla anterior como apoyo. Transición: ¿cuándo se usa entonces la curva?
 
-## Con pocos datos y empates, cuente los signos y escriba el método junto a la cifra {.idea}
+## Con muchas parejas, la suma se compara con una curva normal
 
-En R es la opción por defecto; en SciPy, `PermutationMethod` con todos los repartos.
+- Con 30 parejas hay más de mil millones de combinaciones
+- Con las ocho personas: T⁺ = 33, centro 18, desviación 7,141
+- \(z = 15/7{,}141 = 2{,}10\)
+
+<small>Fuente: Conover (1999), p. 353.</small>
 
 ???
-Regla de trabajo del curso. En SciPy: n_resamples=np.inf. En R requiere versión 4.6.0 o posterior. Transición: ¿y las diferencias que valen cero?
+Conover la recomienda con muchos empates o n mayor que 50. Son las primeras ocho personas, donde ya se sabe la respuesta. Transición: la suma avanza a saltos y la curva no.
+
+## La cola de la curva se mide desde donde empieza la barra del 33 {.plena}
+
+![Extremo derecho de las 256 combinaciones y la curva normal](../recursos/cap04/fig-medio.json){alto=440}
+
+???
+Contar 33 o más es sumar barras desde 32,5: por eso z = 14,5/7,141 = 2,03 y p = 0,042, cerca del exacto, 0,039. Sin ese medio punto, z = 2,10 y p = 0,036. Es el corrector de continuidad; la fórmula está plegada en el material. Transición: la regla.
+
+## Con pocas parejas, cuente los signos; con muchas, use la curva. Escriba siempre cuál {.idea}
+
+«p = 0,0625, exacto». `wilcox.test(d)` y `wilcoxon(d)` escogen solas, y no siempre lo mismo.
+
+???
+Regla de trabajo del curso. Cuándo cambia de método cada programa está plegado en el material. Transición: ¿y las diferencias que valen cero?
 
 # Ceros: Wilcoxon y Pratt {seccion=sec5}
 
@@ -455,19 +426,7 @@ Hay dos respuestas con nombre: Wilcoxon las quita antes de ordenar; Pratt las or
 :::
 
 ???
-Dejar que defiendan una postura antes de revelar. Transición: las dos, lado a lado.
-
-## Con 0, +1, −2 y +3 salen dos sumas distintas
-
-| Tratamiento | Rangos | T⁺ |
-|---|---|---:|
-| Borrar el cero y ordenar (Wilcoxon) | 1, 2, 3 | 4 de 6 |
-| Ordenar con el cero y descartarlo (Pratt) | 2, 3, 4 | 6 de 9 |
-
-<small>Fuente: datos ilustrativos.</small>
-
-???
-Que lo calculen en parejas. Transición: ponerles nombre.
+Dejar que defiendan una postura antes de revelar. Transición: ponerles nombre.
 
 ## Dos tratamientos, decididos antes de ver las cifras {columnas=1:1}
 
@@ -500,32 +459,7 @@ Cada uno tiene más potencia en algunas situaciones y Conover ve poca razón par
 > Las tres diferencias cero ocupan los puestos 1 a 3 en Pratt.
 
 ???
-Sumar las dos filas: 33 de 36 y 51 de 60. Transición: enumerar.
-
-## La misma enumeración sobre dos juegos de rangos
-
-```r Todos los signos, con cada tratamiento {resaltar=7,9}
-d <- c(0, 0, 0, 6, -2, 9, 4, 11, -1, 7, 3); e <- d[d != 0]
-exacto <- function(r) {
-  nula <- as.matrix(expand.grid(rep(list(0:1), length(r)))) %*% r
-  obs  <- sum(r[e > 0])
-  mean(abs(nula - sum(r) / 2) >= abs(obs - sum(r) / 2))
-}
-exacto(rank(abs(e)))           # Wilcoxon
-#> [1] 0.0390625
-exacto(rank(abs(d))[d != 0])   # Pratt
-#> [1] 0.0625
-```
-
-???
-Es el programa de la sección 5, compactado. d trae tres ceros y las ocho diferencias; e, solo las ocho. Transición: ¿qué cambió?
-
-## Las mismas ocho diferencias, a cada lado de 0,05 {.dato cifra="0,039 y 0,063"}
-
-Wilcoxon y Pratt, los dos con distribución exacta condicional.
-
-???
-Nada en los datos dice cuál es la correcta. Transición: por eso se decide antes.
+Sumar las bajadas: 3 de 36 (8 %) y 9 de 60 (15 %). Con Pratt pesan más, y el p-valor pasa de 0,039 a 0,063 contando los signos. Transición: por eso se decide antes.
 
 ## Fije el tratamiento antes: por defecto, Wilcoxon quitando usted los ceros {.idea}
 
@@ -538,12 +472,12 @@ Si el protocolo pide otra cosa, se sigue el protocolo. Si se le pasan los ceros,
 
 > La mitad sube y la mitad baja, pero unas pocas subidas son enormes. ¿Qué pasa?
 
-## Las dos listas tienen mediana cero. Solo una es un espejo {.plena}
+## La mediana es cero y, sin espejo, la prueba rechaza cada vez más {.plena}
 
-![Cada punto es una diferencia (datos ilustrativos)](../recursos/cap04/fig-simetria.json){alto=420}
+![Porcentaje de 10 000 muestras simuladas en que cada prueba rechaza al 5 %, con mediana cero](../recursos/cap04/fig-rechazos.json){alto=440}
 
 ???
-Arriba, cada subida tiene su bajada del mismo tamaño. Abajo, tres bajadas leves y tres subidas grandes: T⁺ = 15 y T⁻ = 6, contra 10,5 y 10,5 arriba. El signo ve tres contra tres en las dos. Con siete datos no se rechaza (p = 0,44). Transición: qué más pide la prueba.
+Antes, en el tablero, la lista sin espejo de la sección 3: T⁺ = 15 y T⁻ = 6 con tres subidas y tres bajadas. Con 160 parejas la prueba rechaza el 56 % de las veces y la mediana es cero. El rechazo dice que no hay espejo, no que la mediana se movió. Transición: qué pide entonces la prueba.
 
 ## La prueba pide cuatro cosas, y la primera es la simetría
 
@@ -557,7 +491,7 @@ Arriba, cada subida tiene su bajada del mismo tamaño. Abajo, tres bajadas leves
 <small>Fuente: Conover (1999), pp. 352-353.</small>
 
 ???
-Con simetría, media y mediana coinciden. Transición: ¿cuándo se puede dar por cierta?
+Transición: ¿cuándo se puede dar por cierta la simetría?
 
 ## El sorteo regala la simetría; un antes y después, no {columnas=1:1}
 
@@ -574,22 +508,7 @@ No hay sorteo: la simetría hay que defenderla.
 <small>Fuente: Kloke y McKean (2014), p. 21.</small>
 
 ???
-Preguntar cuál es el caso del taller de lectura. Transición: qué pasa si falla.
-
-## Con mediana cero y asimetría, los rangos con signo rechazan de más
-
-| Rechazos al 5 % | n = 40 | n = 160 |
-|---|---:|---:|
-| Simétrica · rangos con signo | 4,8 % | 4,8 % |
-| Asimétrica · rangos con signo | 17,9 % | 56,0 % |
-| Asimétrica · signo | 3,7 % | 4,7 % |
-
-> El rechazo señala falta de simetría respecto a cero, no que la mediana se movió.
-
-<small>Fuente: simulación del capítulo en R, 10 000 muestras, mediana 0.</small>
-
-???
-El programa queda para la casa. Más datos no arreglan el problema: lo agravan. Tampoco detecta cualquier asimetría. Transición: decidir en un caso.
+Preguntar cuál es el caso del taller de lectura. Transición: decidir en un caso.
 
 ## Pocos esperan horas menos y muchos, segundos más. ¿Qué prueba defiende? {.pregunta etiqueta="R2 · Predecir"}
 
@@ -680,39 +599,7 @@ Preguntar qué esperan ver. Transición: la muestra.
 ![Cambio del Apgar en la muestra](../recursos/cap04/fig-muestra.json){alto=440}
 
 ???
-La diferencia mediana es cero. Transición: ¿qué hará la prueba con 78 ceros?
-
-## La prueba solo usa a los 22 que cambiaron. ¿Saldrá el p-valor grande o pequeño? {.pregunta etiqueta="R2 · Predecir"}
-
-Se aplica rangos con signo con tratamiento de Wilcoxon: sin los ceros.
-
-::: respuesta
-Diminuto: los 22 cambian en la misma dirección.
-:::
-
-???
-Que apuesten antes de ver las cifras. Transición: las cifras, cada una con su método.
-
-## Todas las cifras son diminutas, y el método se nota
-
-| Prueba y método | p-valor |
-|---|---:|
-| Signo, exacta, sin ceros | 4,8·10⁻⁷ |
-| Rangos, Wilcoxon, normal con corrección (R) | 2,0·10⁻⁵ |
-| Rangos, Wilcoxon, normal sin corrección (SciPy) | 1,9·10⁻⁵ |
-| Mal: dos grupos aparte | 0,008 |
-
-<small>Fuente: DANE 2024, muestra de 100; R 4.6.2 y SciPy 1.18.1.</small>
-
-???
-Desechar las parejas multiplica el p-valor por unas 400. Con 100 valores los dos programas quitan los ceros. La biserial vale 1 y por sí sola no dice casi nada. Transición: la cifra útil.
-
-## Sube el puntaje de 22 de cada 100 nacidos, IC 95 %: 14 a 31 {.dato cifra="22 %" fuente="DANE, Estadísticas Vitales 2024. Muestra de 100 parejas; intervalo de Clopper-Pearson"}
-
-Los otros 78 quedan igual.
-
-???
-Dice cuántos cambiaron, que es lo que ni el p-valor ni la biserial dicen. Transición: ¿se pueden restar estos puntajes?
+La diferencia mediana es cero. Transición: ¿rangos con signo o signo?
 
 ## Restar Apgar supone una escala que no se tiene {columnas=1:1}
 
@@ -727,7 +614,21 @@ Pasar de 7 a 9 tendría que ser comparable con pasar de 8 a 10. El puntaje solo 
 - 22 suben y 0 bajan: p = 4,8·10⁻⁷
 
 ???
-Por eso aquí corresponde el signo, se vea o no la cifra menor. Transición: ¿y la causa?
+Primero se escoge la prueba y después se mira la cifra. El p-valor es diminuto porque los 22 van en la misma dirección. Transición: la cifra útil.
+
+## Sube el puntaje de 22 de cada 100 nacidos, IC 95 %: 14 a 31 {.dato cifra="22 %" fuente="DANE, Estadísticas Vitales 2024. Muestra de 100 parejas; intervalo de Clopper-Pearson"}
+
+Los otros 78 quedan igual.
+
+???
+Dice cuántos cambiaron, que es lo que ni el p-valor ni la biserial (vale 1) dicen. Transición: ¿se parece al país?
+
+## Apgar, del minuto a los cinco: la muestra no vio las pocas bajadas del país {.plena fuente="DANE, Estadísticas Vitales 2024. 439 124 nacidos con los dos puntajes"}
+
+![Cambio del Apgar entre el minuto y los cinco minutos](../recursos/cap04/fig-pais.json){alto=440}
+
+???
+En el país bajan 680, el 0,15 %: en 100 nacidos se esperan 0,15, así que no ver ninguno es lo usual. Transición: ¿y la causa?
 
 ## Entre las dos medidas no hubo un tratamiento
 

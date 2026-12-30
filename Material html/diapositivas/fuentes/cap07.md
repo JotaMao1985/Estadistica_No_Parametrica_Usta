@@ -392,7 +392,7 @@ Cuál entrega cada programa está plegado en la sección 4 del material. Transic
 - Solo en el régimen más pequeño
 
 ::: respuesta
-Dentro de cada régimen, con percentiles 2,5 y 97,5: así se sortearon los datos.
+Dentro de cada régimen, con percentiles 2,5 y 97,5: así se sortearon los datos. Ojo: ε² nunca es negativo; aun sin diferencias el intervalo queda por encima de 0 y no reemplaza la prueba.
 :::
 
 ???

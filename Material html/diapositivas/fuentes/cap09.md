@@ -446,7 +446,7 @@ Escriba los seis órdenes en el tablero. Para una sola pareja bastaría 1,96 vec
 ???
 0,663 es 2,343 veces 0,283. El 2,343 lo da una función: qtukey(0.95, 3, Inf) / sqrt(2) en R. Es más que 1,96 porque se mira la más separada de tres. Transición: esa vara tiene nombre.
 
-## La diferencia crítica es una sola vara para todas las parejas {fuente="Pohlert (2026), frdAllPairsNemenyiTest, sec. Details"}
+## La diferencia crítica es una sola vara para todas las parejas {fuente="Pohlert (2026), frdAllPairsNemenyiTest, sec. Details y código"}
 
 $$CD=c_{\alpha,k}\,\sqrt{\frac{k(k+1)}{6b}}$$
 

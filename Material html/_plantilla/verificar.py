@@ -157,6 +157,12 @@ La política está en `_fuentes/POLITICA_DE_FUENTES.md`.
      norma (un decreto, una circular, Basilea III, el SIAR) sin citarla ni
      declararla ilustrativa. Es un AVISO: nombrarla no siempre es afirmar algo
      de ella, y eso no lo decide una regla.
+ 25. FIGURA SIN TÍTULO — que cada `ChartFrame` y `PasoAPaso` diga en `titulo`
+     qué hay que mirar. Es un AVISO y solo corre en los capítulos donde alguna
+          figura ya lo lleva: los demás están pendientes de mejora.
+ 26. FÓRMULA ROTA — que en `<Eq>{'…'}</Eq>` cada barra de LaTeX vaya doble. Con
+     una sola, JavaScript la borra y el estudiante lee «sum_{D_i>0}».
+
 
 Uso:
     python3 _plantilla/verificar.py                 # todos los capítulos
@@ -1805,7 +1811,21 @@ def verificar(ruta, hash_base, revisar_cuota=True, con_salidas=False, fnt=None, 
             elif n > hi:
                 avisos.append(f"{tipo}: hay {n}, la cuota sugiere máximo {hi}")
 
+    # 25 · en un capítulo ya mejorado, toda figura dice en su título qué mirar.
+    # Se activa sola: basta que una lo lleve. Los que faltan no fallan mientras tanto.
+    figuras = re.findall(r"<(?:ChartFrame|PasoAPaso)\b(?:[^>]|(?<==)>)*", cuerpo)
+    sin_titulo = [f for f in figuras if "titulo=" not in f]
+    if sin_titulo and len(sin_titulo) < len(figuras):
+        nombres = ", ".join((re.search(r'id="([^"]+)"', f) or [None, "sin id"])[1] for f in sin_titulo)
+        avisos.append(f"figura sin título — {len(sin_titulo)} no dicen qué mirar: {nombres}")
+
+    # 26 · en una cadena de JavaScript la barra de LaTeX va doble; sencilla, la fórmula sale rota.
+    for f in re.findall(r"<Eq>\{'(.*?)'\}</Eq>", cuerpo):
+        if re.search(r"(?<!\\)\\(?:\\\\)*[A-Za-z]", f):
+            problemas.append(f"fórmula con barra sencilla — {f[:60]}")
+
     # 3 · componentes sin definir
+
     faltantes = componentes_sin_definir(texto, cuerpo)
     if faltantes:
         problemas.append(f"componentes usados pero no definidos: {', '.join(faltantes)}")

@@ -81,6 +81,8 @@ python3 "Material html/_plantilla/verificar.py" np-base.html --sin-cuota --con-s
 | 22 | **Figura sin fuente** — cada gráfica, tabla o diagrama dice de dónde salen sus datos. Sale como **aviso** |
 | 23 | **Afirmación leída** — cada par clave–localizador citado tiene su fila en `_fuentes/afirmaciones/NN.yaml`, y el ancla de la fila sigue en el capítulo |
 | 24 | **Entidad o norma sin cita** — el texto no nombra una entidad o una norma sin citarla ni declararla ilustrativa. Sale como **aviso** |
+| 25 | **Figura sin título** — cada `ChartFrame` y `PasoAPaso` dice en `titulo` qué mirar. **Aviso**, y solo donde alguna figura del capítulo ya lo lleva |
+| 26 | **Fórmula rota** — en `<Eq>{'…'}</Eq>` cada barra de LaTeX va doble; con una sola, JavaScript la borra |
 
 Las reglas 22 y 24 necesitan Node con `@babel/core` y `@babel/preset-react` en global.
 
@@ -199,7 +201,8 @@ La isla `NP-REFS` no se edita a mano. Después de tocar el circuito, correr
 | **`SelectorPrueba`** | Árbol de decisión; `hasta={cap}` marca lo que aún no se ha visto |
 | **`DistribucionNula`** | **R9** enumera los repartos de dos grupos (hasta 20 000); `estadistico`: `rangos` o `medias` |
 | `Derivacion` · `Anatomia` · `TablaResultados` · `NivelIA` · `FichaNorma` | Fórmula paso a paso, piezas de una fórmula, salida con lectura por celda, nivel AIAS, norma o guía |
-| `ChartFrame` + `usePlotly` | Gráfica; `fuente` dice de dónde salen los datos |
+| `ChartFrame` + `usePlotly` | Gráfica; `titulo` dice qué mirar (una afirmación, no un tema) y `fuente`, de dónde salen los datos. Alturas que existen: `chart-h-320`, `360`, `400`, `420` y `520` |
+| **`PasoAPaso`** | Animación con botones, solo cuando importa el orden: `titulo`, los pasos y una función que dibuja cada uno. Modelo: `SignosPasos` (cap. 4) |
 | `TablaTraza` · `MCQ` · `DetectaError` · `Comparador` | **R1** · **R2** · **R3** · **R4** |
 | `OrdenaPasos` · `Emparejamiento` · `Reto` · `Laboratorio` | **R5** · **R6** · **R7/R8** · **R9** (solo aritmética) |
 | `Quiz` | Cuestionario. `justificacion` va en la **pregunta**; en `MCQ`, en la **opción** |

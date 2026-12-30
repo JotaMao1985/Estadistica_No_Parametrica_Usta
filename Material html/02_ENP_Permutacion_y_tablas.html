@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -4394,9 +4400,7 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                 </p>
                 <Plegable titulo="de dónde sale el uno, y en qué casos la cuenta es exacta">
                     <p>
-                        El p-valor de la fórmula es válido. Este lo es cuando los repartos sorteados son distintos entre sí y del
-                        observado <Cita k="phipson2010" loc="sec. 5" />. Si el sorteo permite repetirlos, como suele
-                        hacerse, también lo es, y un poco conservador <Cita k="phipson2010" loc="sec. 6.1" />.
+                        El p-valor de la fórmula es exacto cuando los repartos se sortean sin repetir ninguno, tampoco el observado, y cada uno da un valor distinto del estadístico <Cita k="phipson2010" loc="sec. 5" />. Si el sorteo permite repetirlos, como suele hacerse, sigue siendo válido, pero conservador: poco cuando hay muchos repartos posibles y mucho cuando hay pocos <Cita k="phipson2010" loc="secs. 6.1 y 6.2" />.
                         Válido no quiere decir igual al p-valor de recorrerlos todos: por el azar de la simulación
                         puede quedar por encima o por debajo.
                     </p>
@@ -4551,7 +4555,7 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     pregunta="Deje la razón en 4 y cambie solo los tamaños. ¿Cuándo rechaza de más, cuándo de menos y cuándo casi lo justo?"
                     nota="Cifras calculadas antes en Python: 20 000 experimentos normales por punto, 999 permutaciones, semilla 2027. Error de simulación cercano a 0,002 junto a 0,05 y de 0,003 como máximo. La línea punteada es el nivel."
                 />
-                <Accordion items={[{ titulo: 'Compruebe su respuesta al laboratorio', contenido: 'Rechaza de más cuando el grupo pequeño es el más disperso. Si el más disperso es el grande, la diferencia de medias casi nunca rechaza y tiene poca potencia: le cuesta detectar diferencias que sí existen. Con 40 y 10 las dos cuentas se invierten: en la realidad la diferencia se mueve 0,71 y al barajar, 1,27. Con 25 y 25 las dos versiones rechazan lo mismo, porque con tamaños iguales ambas ordenan los repartos de la misma manera.' }]} />
+                <Accordion items={[{ titulo: 'Compruebe su respuesta al laboratorio', contenido: 'Rechaza de más cuando el grupo pequeño es el más disperso. Si el más disperso es el grande, la diferencia de medias casi nunca rechaza y tiene poca potencia: con una diferencia real de 2 y desviaciones de 4 en el grande y 1 en el pequeño, rechaza 23 de cada 100 veces; la versión estandarizada, 75. Con 40 y 10 las dos cuentas se invierten: en la realidad la diferencia se mueve 0,71 y al barajar, 1,27. Con 25 y 25 las dos versiones rechazan lo mismo, porque con tamaños iguales ambas ordenan los repartos de la misma manera.' }]} />
 
                 <h3>Una salida: estandarizar</h3>
                 <p>
@@ -4721,7 +4725,7 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                     python="scipy.stats.fisher_exact(tabla)"
                     defectos="El bilateral suma probabilidades. Las dos funciones dan estimaciones distintas de la razón de momios, que se define en la sección 5."
                     efecto="Diferencia de proporciones o razón de momios, con intervalo."
-                    k="conover1999" loc="pp. 188-189"
+                    k="conover1999" loc="pp. 181 y 188-189"
                 />
 
                 <Ejercicio tipo="R2">
@@ -4798,7 +4802,7 @@ print(f"Parar al primer p < 0.05: {menor.any(axis=1).mean():.3f}")
                 </p>
                 <p>
                     Antes de leer el programa: la suma de 0,33 corresponde a p = 0,56. Pero en las tablas 2×2, <span className="inline-code">chisq.test</span> de
-                    R y <span className="inline-code">chi2_contingency</span> de SciPy aplican sin avisar un
+                    R y <span className="inline-code">chi2_contingency</span> de SciPy aplican, sin que se les pida, un
                     ajuste, la corrección de continuidad de Yates <Cita k="rcore2026" loc="chisq.test, sec. Arguments" />.
                     Antes de elevar al cuadrado, resta medio conteo a cada distancia: aquí cada una baja de 1 a 0,5.
                     El estadístico queda en la cuarta parte y por eso el programa da 0,77.
@@ -4899,7 +4903,7 @@ np.cumsum((tabla - E)**2 / E)`,
                 </p>
                 <ul>
                     <li>El logaritmo de 1,40 es 0,334.</li>
-                    <li>Su error estándar aproximado es la raíz de 1/16 + 1/9 + 1/14 + 1/11, es decir, 0,580.</li>
+                    <li>Su error estándar aproximado es la raíz de 1/16 + 1/9 + 1/14 + 1/11, es decir, 0,580. En tablas simuladas con 250 casos por fila, la fórmula y la desviación real coinciden: 0,18.</li>
                     <li>0,334 ± 1,96 · 0,580 va de −0,80 a 1,47.</li>
                     <li>Con la exponencial de cada extremo, la razón de momios va de 0,45 a 4,35.</li>
                 </ul>
@@ -4921,7 +4925,8 @@ np.cumsum((tabla - E)**2 / E)`,
                     Con un grado de libertad, una ji-cuadrado de 1807 tiene una cola tan pequeña que no
                     aporta nada escribirla. Lo que se informa es el tamaño: 56,7 % de cesáreas frente a 50,0 %,
                     6,7 puntos, razón de momios de 1,31. El coeficiente <em>φ</em> (se lee «fi»), la raíz
-                    de <em>X²/N</em>, vale 0,066. En una tabla 2×2 va de 0, sin asociación, a 1, asociación perfecta: esta es débil. Como en el capítulo 1, la tabla
+                    de <em>X²/N</em>, vale 0,066. En una tabla 2×2 va de 0, sin asociación, a 1, asociación
+                    perfecta <Cita k="conover1999" loc="pp. 230 y 234" />: esta es débil. Como en el capítulo 1, la tabla
                     es casi un censo: los intervalos solo tienen sentido si se declara una población más
                     amplia que el año observado.
                 </p>
@@ -5030,7 +5035,7 @@ np.cumsum((tabla - E)**2 / E)`,
                     tipos={TIPOS_ERROR_NP}
                     tipoCorrecto={IDX_ERROR.dependencia}
                     explicacion="Se barajan visitas, como si cada una se hubiera sorteado por separado. Las visitas de un mismo usuario van juntas. Lo que se permuta es la versión de cada usuario, y la métrica se calcula por usuario."
-                    impacto="La distribución nula no corresponde al experimento. Si las visitas de un usuario se parecen, el p-valor tiende a salir demasiado pequeño."
+                    impacto="La distribución nula no corresponde al experimento. Si las visitas de un usuario se parecen, el p-valor tiende a salir demasiado pequeño: en una simulación sin diferencia, con 50 usuarios por versión y cinco visitas cada uno, dio menos de 0,05 en unas 11 de cada 100 veces, y no en 5."
                 />
 
                 <DetectaError

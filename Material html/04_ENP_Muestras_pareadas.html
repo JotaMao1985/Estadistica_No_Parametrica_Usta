@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -3578,15 +3584,7 @@
 
         const dec = (x, n = 2) => x.toFixed(n).replace('.', ',');
         const sumaDe = xs => xs.reduce((s, x) => s + x, 0);
-        const ROSA = '#BE185D', MORADO = '#3D008D';
-
-        /* Cola superior de la normal estándar (Abramowitz y Stegun 26.2.17). */
-        const colaNormal = (z) => {
-            if (z < 0) return 1 - colaNormal(-z);
-            const t = 1 / (1 + 0.2316419 * z);
-            return Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI)
-                * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
-        };
+        const ROSA = '#BE185D', MORADO = '#3D008D', GRIS = '#64748B', NAVY = '#001A4D';
 
         /* Cuántas de las 2^n asignaciones de signos dan cada valor de T+ (sin empates ni ceros). */
         const conteosSignos = (n) => {
@@ -3598,6 +3596,110 @@
             }
             return c;
         };
+
+        /* Animación: de las ocho diferencias a T+. RANGO_D[i] es el rango de |DIF[i]|. */
+        const DIF = [6, -2, 9, 4, 11, -1, 7, 3];
+        const RANGO_D = [5, 2, 7, 4, 8, 1, 6, 3];
+        const firmado = v => (v < 0 ? '−' : '+') + Math.abs(v);
+        const SIGNOS_PASOS = [
+            ['Ocho diferencias', 'Después menos antes, una por persona. Seis quedan a la derecha del cero (subieron) y dos a la izquierda (bajaron).'],
+            ['Quitar el signo', 'Se mira solo el tamaño: −2 pasa a 2 y −1 pasa a 1. El color recuerda quién bajó.'],
+            ['Dar puestos', 'Del tamaño menor al mayor, del 1 al 8. Al 11 le toca el 8: cuenta el orden, no a qué distancia quedó.'],
+            ['Devolver el signo', 'Cada puesto recupera el signo de su diferencia. A las dos bajadas les tocaron los puestos 1 y 2.'],
+            ['Sumar', 'Los puestos de las subidas suman 33 y los de las bajadas, 3. Juntos son 36. Repartidos por igual serían 18 y 18.'],
+        ];
+        const SignosPasos = () => (
+            <PasoAPaso id="pasos-signos" titulo="¿De dónde salen 33 y 3?" pasos={SIGNOS_PASOS} lienzo={[[720, 235], [340, 235]]} alto={['3rem', '6.5rem']}>{({ paso, angosto, W, mov, ver, T }) => {
+                const dx = angosto ? 21.5 : 46, cero = angosto ? 52 : 130, X = v => cero + v * dx;
+                const sx = angosto ? 38 : 78, X8 = k => (angosto ? 37 : 87) + (k - 1) * sx, eje = 130, r = angosto ? 8 : 12;
+                const letra = angosto ? 12 : 14, u = (W - (angosto ? 70 : 150)) / 33, x0 = angosto ? 8 : 20;
+                const fila = (signo, y, color) => {
+                    let x = x0;
+                    return DIF.map((d, i) => [d, RANGO_D[i]]).filter(([d]) => Math.sign(d) === signo).sort((a, b) => b[1] - a[1]).map(([, k]) => {
+                        const este = x; x += k * u;
+                        return (
+                            <g key={k}>
+                                <rect x={este} y={y} width={k * u - 2} height="34" rx="3" fill={color} />
+                                <text x={este + k * u / 2 - 1} y={y + 22} textAnchor="middle" style={{ ...T, fontSize: letra, fontWeight: 700, fill: '#FFFFFF' }}>{k}</text>
+                            </g>);
+                    });
+                };
+                return (
+                    <>
+                        <g style={ver(paso <= 1)}>
+                            <line x1={X(-2.4)} x2={X(12)} y1={eje} y2={eje} stroke={GRIS} />
+                            <line x1={X(0)} x2={X(0)} y1={eje - 45} y2={eje + 8} stroke={GRIS} strokeDasharray="4 3" />
+                            <text x={X(0)} y={eje + 26} textAnchor="middle" style={T}>0</text>
+                            <text x={X(12)} y={eje + 44} textAnchor="end" style={T}>{paso === 0 ? 'Puntos ganados o perdidos' : 'Tamaño del cambio, en puntos'}</text>
+                        </g>
+                        <g style={ver(paso === 3)}>
+                            <line x1={X8(1) - 24} x2={X8(8) + 20} y1={eje + 10} y2={eje + 10} stroke={GRIS} strokeDasharray="4 3" />
+                            <text x={X8(8) + 20} y={eje + 28} textAnchor="end" style={T}>Abajo, las bajadas</text>
+                        </g>
+                        {DIF.map((d, i) => {
+                            const k = RANGO_D[i], baja = d < 0, color = baja ? ROSA : MORADO;
+                            const x = paso === 0 ? X(d) : paso === 1 ? X(Math.abs(d)) : X8(k), y = paso <= 1 ? eje : paso >= 3 && baja ? eje + 50 : eje - 40;
+                            return (
+                                <g key={i} style={{ transform: `translate(${x}px, ${y}px)`, opacity: paso === 4 ? 0 : 1, ...mov(paso === 2 ? 0.08 * k : 0) }}>
+                                    <circle r={r} fill={color} />
+                                    <text y={-r - 6} textAnchor="middle" style={{ ...T, fontSize: letra }}>{paso === 0 ? firmado(d) : Math.abs(d)}</text>
+                                    <text y={r + 19} textAnchor="middle" style={{ ...T, fontSize: letra + 2, fontWeight: 700, fill: color, opacity: paso >= 2 ? 1 : 0 }}>{paso >= 3 ? firmado(baja ? -k : k) : k}</text>
+                                </g>);
+                        })}
+                        <text x={X8(1) - (angosto ? 28 : 40)} y={42} style={{ ...T, ...ver(paso === 2 || paso === 3) }}>{paso === 3 ? 'Arriba, el tamaño. Debajo, el puesto con su signo.' : 'Arriba, el tamaño. Debajo, en negrita, el puesto.'}</text>
+                        <g style={ver(paso === 4)}>
+                            <text x={x0} y={30} style={{ ...T, fontSize: letra }}>Suben: 8 + 7 + 6 + 5 + 4 + 3</text>
+                            {fila(1, 40, MORADO)}
+                            <text x={x0 + 33 * u + 8} y={63} style={{ ...T, fontSize: letra + 6, fontWeight: 700, fill: MORADO }}>33</text>
+                            <line x1={x0 + 18 * u} x2={x0 + 18 * u} y1={78} y2={160} stroke={NAVY} strokeWidth="2" strokeDasharray="5 4" />
+                            <text x={x0 + 18 * u + 6} y={150} style={{ ...T, fontSize: letra }}>18, la mitad de 36</text>
+                            <text x={x0} y={104} style={{ ...T, fontSize: letra }}>Bajan: 2 + 1</text>
+                            {fila(-1, 112, ROSA)}
+                            <text x={x0 + 3 * u + 8} y={135} style={{ ...T, fontSize: letra + 6, fontWeight: 700, fill: ROSA }}>3</text>
+                        </g>
+                    </>
+                );
+            }}</PasoAPaso>
+        );
+
+        /* Figura fija: los mismos ocho cambios con tres ceros, quitados antes o después de dar puestos. */
+        const CerosFigura = () => {
+            const orden = [[-1, 1], [-2, 2], [3, 3], [4, 4], [6, 5], [7, 6], [9, 7], [11, 8]], X = k => 16 + (k - 1) * 30;
+            const T = { fontSize: 13, fill: '#334155' };
+            const fila = (y, titulo, pratt, suma) => (
+                <g>
+                    <text x="4" y={y} style={{ ...T, fontWeight: 700, fill: NAVY }}>{titulo}</text>
+                    {[1, 2, 3].map(k => (
+                        <g key={k}>
+                            <circle cx={X(k)} cy={y + 24} r="12" fill="#FFFFFF" stroke={GRIS} strokeWidth="1.5" strokeDasharray="3 2" />
+                            <text x={X(k)} y={y + 28} textAnchor="middle" style={T}>0</text>
+                            <text x={X(k)} y={y + 54} textAnchor="middle" style={{ ...T, textDecoration: 'line-through' }}>{pratt ? 2 : ''}</text>
+                        </g>))}
+                    {orden.map(([d, k]) => (
+                        <g key={d}>
+                            <circle cx={X(k + 3)} cy={y + 24} r="12" fill={d < 0 ? ROSA : MORADO} />
+                            <text x={X(k + 3)} y={y + 28} textAnchor="middle" style={{ ...T, fontSize: 11.5, fontWeight: 700, fill: '#FFFFFF' }}>{firmado(d)}</text>
+                            <text x={X(k + 3)} y={y + 54} textAnchor="middle" style={{ ...T, fontSize: 14, fontWeight: 700, fill: d < 0 ? ROSA : MORADO }}>{pratt ? k + 3 : k}</text>
+                        </g>))}
+                    <text x="4" y={y + 74} style={T}>{suma}</text>
+                </g>);
+            return (
+                <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3">
+                    <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>Los mismos cambios reciben otros puestos si los ceros entran a la fila</p>
+                    {/* fuente-ok: la <Fuente> va debajo de la figura, en la sección 5 */}
+                    <svg viewBox="0 0 334 196" style={{ width: '100%', maxWidth: '620px', height: 'auto', display: 'block', margin: '0 auto' }} role="img"
+                        aria-label="Quitando los ceros antes, las bajadas tienen los puestos 1 y 2: suman 3 de 36. Con los ceros en la fila tienen los puestos 4 y 5: suman 9 de 60.">
+                        {fila(12, 'Wilcoxon: los ceros salen antes de ordenar', false, 'Bajadas: 1 + 2 = 3 (8 %). Subidas: 33 (92 %).')}
+                        {fila(112, 'Pratt: los ceros se ordenan y salen después', true, 'Bajadas: 4 + 5 = 9 (15 %). Subidas: 51 (85 %).')}
+                    </svg>
+                    <p className="text-sm text-gray-600" style={{ marginTop: '0.5rem' }}>Bajo cada círculo, su puesto. Tachado: los tres ceros comparten el 2 y ese puesto se descarta. El porcentaje es la parte de la suma de puestos.</p>
+                </div>
+            );
+        };
+
+        /* Rechazos al 5 % (en %) con mediana cero, de COD_SIMETRIA en R. */
+        const TAMANOS = [20, 40, 80, 160];
+        const RECHAZOS = { asim: [10.1, 17.9, 31.5, 56.0], sim: [4.8, 4.8, 5.0, 4.8], signo: [4.0, 3.7, 3.3, 4.7] };
 
         /* ============================================================
            PROGRAMAS
@@ -3855,21 +3957,19 @@ for nombre, opciones in casos:
         const COD_CONDICIONAL = {
             r: `d <- c(3, -1, 4, 2, 5, -1, 4, 1)          # hay tamaños repetidos
 
-cat(sprintf("Exacta condicional:  p = %.4f\\n", wilcox.test(d)$p.value))
-#> Exacta condicional:  p = 0.0625
+cat(sprintf("Contando los signos: p = %.4f\\n", wilcox.test(d)$p.value))
+#> Contando los signos: p = 0.0625
 normal <- wilcox.test(d, exact = FALSE, correct = FALSE)
-cat(sprintf("Normal sin corregir: p = %.4f\\n", normal$p.value))
-#> Normal sin corregir: p = 0.0486`,
-            python: `import numpy as np
-from scipy.stats import wilcoxon, PermutationMethod
+cat(sprintf("Con la curva:        p = %.4f\\n", normal$p.value))
+#> Con la curva:        p = 0.0486`,
+            python: `from scipy.stats import wilcoxon
 
 d = [3, -1, 4, 2, 5, -1, 4, 1]               # hay tamaños repetidos
 
-todos = PermutationMethod(n_resamples=np.inf)     # recorre todos los signos
-print(f"Exacta condicional:  p = {wilcoxon(d, method=todos).pvalue:.4f}")
-#> Exacta condicional:  p = 0.0625
-print(f"Normal sin corregir: p = {wilcoxon(d, method='asymptotic').pvalue:.4f}")
-#> Normal sin corregir: p = 0.0486`,
+print(f"Contando los signos: p = {wilcoxon(d).pvalue:.4f}")
+#> Contando los signos: p = 0.0625
+print(f"Con la curva:        p = {wilcoxon(d, method='asymptotic').pvalue:.4f}")
+#> Con la curva:        p = 0.0486`,
         };
 
         const ESPEJO = [-12, -10, -8, 0, 8, 10, 12];
@@ -3914,13 +4014,17 @@ for d in (espejo, sin_espejo):
   })
   rowMeans(p < 0.05)                                              # proporción de rechazos
 }
-for (n in c(40, 160)) {
+for (n in c(20, 40, 80, 160)) {
   s <- sim(n, TRUE); a <- sim(n, FALSE)
   cat(sprintf("n = %3d  simétrica:  rangos %.3f, signo %.3f\\n", n, s[1], s[2]))
   cat(sprintf("n = %3d  asimétrica: rangos %.3f, signo %.3f\\n", n, a[1], a[2]))
 }
+#> n =  20  simétrica:  rangos 0.048, signo 0.042
+#> n =  20  asimétrica: rangos 0.101, signo 0.040
 #> n =  40  simétrica:  rangos 0.048, signo 0.039
 #> n =  40  asimétrica: rangos 0.179, signo 0.037
+#> n =  80  simétrica:  rangos 0.050, signo 0.036
+#> n =  80  asimétrica: rangos 0.315, signo 0.033
 #> n = 160  simétrica:  rangos 0.048, signo 0.048
 #> n = 160  asimétrica: rangos 0.560, signo 0.047`,
             python: `import numpy as np
@@ -3936,12 +4040,16 @@ def sim(n, simetrica, B=10_000):
     p_signo = 2 * np.minimum(binom.cdf(k, n, 0.5), binom.sf(k - 1, n, 0.5))
     return np.mean(wilcoxon(d, axis=1).pvalue < 0.05), np.mean(p_signo < 0.05)
 
-for n in (40, 160):
+for n in (20, 40, 80, 160):
     for nombre, simetrica in (("simétrica: ", True), ("asimétrica:", False)):
         rangos, signo = sim(n, simetrica)
         print(f"n = {n:3d}  {nombre} rangos {rangos:.3f}, signo {signo:.3f}")
+#> n =  20  simétrica:  rangos 0.046, signo 0.041
+#> n =  20  asimétrica: rangos 0.101, signo 0.040
 #> n =  40  simétrica:  rangos 0.051, signo 0.041
 #> n =  40  asimétrica: rangos 0.176, signo 0.037
+#> n =  80  simétrica:  rangos 0.047, signo 0.033
+#> n =  80  asimétrica: rangos 0.316, signo 0.032
 #> n = 160  simétrica:  rangos 0.048, signo 0.044
 #> n = 160  asimétrica: rangos 0.566, signo 0.047`,
         };
@@ -3987,16 +4095,10 @@ cat("Sube:", sum(d > 0), " igual:", sum(d == 0), " baja:", sum(d < 0), "\\n")
 ic <- binom.test(sum(d > 0), length(d))$conf.int
 cat(sprintf("Proporción que sube: %.2f, IC 95 %%: %.3f a %.3f\\n", mean(d > 0), ic[1], ic[2]))
 #> Proporción que sube: 0.22, IC 95 %: 0.143 a 0.314
-cat(sprintf("Signo:                    p = %.2e\\n", binom.test(sum(d > 0), sum(d != 0))$p.value))
-#> Signo:                    p = 4.77e-07
-cat(sprintf("Rangos con signo:         p = %.2e\\n", wilcox.test(apgar5, apgar1, paired = TRUE)$p.value))
-#> Rangos con signo:         p = 2.03e-05
-cat(sprintf("Con exact = TRUE:         p = %.2e\\n", wilcox.test(apgar5, apgar1, paired = TRUE, exact = TRUE)$p.value))
-#> Con exact = TRUE:         p = 4.77e-07
-cat(sprintf("Mal: como grupos aparte:  p = %.4f\\n", wilcox.test(apgar5, apgar1)$p.value))
-#> Mal: como grupos aparte:  p = 0.0080`,
+cat(sprintf("Prueba del signo: p = %.2e\\n", binom.test(sum(d > 0), sum(d != 0))$p.value))
+#> Prueba del signo: p = 4.77e-07`,
             python: `import numpy as np
-from scipy.stats import wilcoxon, mannwhitneyu, binomtest
+from scipy.stats import binomtest
 
 # 100 recién nacidos: cuántos hay en cada pareja (Apgar al minuto, Apgar a los cinco)
 casos = [1, 1, 1, 7, 10, 5, 39, 5, 31]
@@ -4009,8 +4111,33 @@ print("Sube:", np.sum(d > 0), " igual:", np.sum(d == 0), " baja:", np.sum(d < 0)
 ic = binomtest(int(np.sum(d > 0)), len(d)).proportion_ci(method="exact")
 print(f"Proporción que sube: {np.mean(d > 0):.2f}, IC 95 %: {ic.low:.3f} a {ic.high:.3f}")
 #> Proporción que sube: 0.22, IC 95 %: 0.143 a 0.314
-print(f"Signo:                    p = {binomtest(int(np.sum(d > 0)), int(np.sum(d != 0))).pvalue:.2e}")
-#> Signo:                    p = 4.77e-07
+print(f"Prueba del signo: p = {binomtest(int(np.sum(d > 0)), int(np.sum(d != 0))).pvalue:.2e}")
+#> Prueba del signo: p = 4.77e-07`,
+        };
+
+        const COD_OTRAS = {
+            r: `apgar1 <- rep(c(7, 7, 7, 8, 8, 8, 9, 9, 10), c(1, 1, 1, 7, 10, 5, 39, 5, 31))
+apgar5 <- rep(c(7, 9, 10, 8, 9, 10, 9, 10, 10), c(1, 1, 1, 7, 10, 5, 39, 5, 31))
+
+cat(sprintf("Rangos con signo:         p = %.2e\\n", wilcox.test(apgar5, apgar1, paired = TRUE)$p.value))
+#> Rangos con signo:         p = 2.03e-05
+cat(sprintf("Con exact = TRUE:         p = %.2e\\n", wilcox.test(apgar5, apgar1, paired = TRUE, exact = TRUE)$p.value))
+#> Con exact = TRUE:         p = 4.77e-07
+cat(sprintf("Mal: como grupos aparte:  p = %.4f\\n", wilcox.test(apgar5, apgar1)$p.value))
+#> Mal: como grupos aparte:  p = 0.0080
+
+suppressPackageStartupMessages(library(coin))
+cambio <- apgar5 - apgar1; cero <- rep(0, 100)
+cat(sprintf("coin, ceros con Pratt:    p = %.2e\\n",
+            pvalue(wilcoxsign_test(cambio ~ cero, zero.method = "Pratt"))))
+#> coin, ceros con Pratt:    p = 2.83e-06`,
+            python: `import numpy as np
+from scipy.stats import wilcoxon, mannwhitneyu
+
+casos = [1, 1, 1, 7, 10, 5, 39, 5, 31]
+apgar1 = np.repeat([7, 7, 7, 8, 8, 8, 9, 9, 10], casos)
+apgar5 = np.repeat([7, 9, 10, 8, 9, 10, 9, 10, 10], casos)
+
 print(f"Rangos con signo:         p = {wilcoxon(apgar5, apgar1).pvalue:.2e}")
 #> Rangos con signo:         p = 1.89e-05
 print(f"Mal: como grupos aparte:  p = {mannwhitneyu(apgar5, apgar1).pvalue:.4f}")
@@ -4090,6 +4217,31 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
             ],
         };
 
+        const IA_ENTEROS = {
+            r: [
+                '# Segundo grupo: p-valor exacto contando todos los signos',
+                'd      <- c(3, -1, 4, 2, 5, -1, 4, 1)',
+                'suma   <- sum(rank(abs(d))[d > 0])',
+                'signos <- as.matrix(expand.grid(rep(list(0:1), 8)))',
+                'nula   <- signos %*% 1:8',
+                'p      <- mean(abs(nula - 18) >= abs(suma - 18))',
+                'cat("p exacto =", round(p, 4), "\\n")',
+            ],
+            python: [
+                'import numpy as np',
+                'from itertools import product',
+                'from scipy.stats import rankdata',
+                '',
+                '# Segundo grupo: p-valor exacto contando todos los signos',
+                'd = np.array([3, -1, 4, 2, 5, -1, 4, 1])',
+                'suma = rankdata(np.abs(d))[d > 0].sum()',
+                'signos = np.array(list(product([0, 1], repeat=8)))',
+                'nula = signos @ np.arange(1, 9)',
+                'p = np.mean(np.abs(nula - 18) >= abs(suma - 18))',
+                'print("p exacto =", round(p, 4))',
+            ],
+        };
+
         const IA_TABLA = {
             r: [
                 '# Cambio del Apgar en 100 recién nacidos: 78 ceros y 22 positivos',
@@ -4120,10 +4272,9 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                 <Motivacion icon="fa-people-arrows"
                     gancho="¿Qué cambia cuando cada número de una lista tiene un compañero en la otra?">
                     Ocho personas presentan una prueba de lectura, asisten a un taller y la presentan otra
-                    vez. Seis suben, dos bajan un poco. La coordinadora pone los ocho puntajes de antes en
-                    una columna, los ocho de después en otra y compara las columnas como si fueran dos
-                    cursos distintos. El resultado dice que no se ve nada. Nadie borró un dato, pero se
-                    perdió quién es quién.
+                    vez. Seis suben y dos bajan un poco. La coordinadora compara la columna de antes con la
+                    de después como si fueran dos cursos distintos, y no ve nada. Nadie borró un dato, pero
+                    se perdió quién es quién.
                 </Motivacion>
 
                 <RutaEsencial clase={4} autonomas={5}
@@ -4133,13 +4284,13 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                         'Rangos con signo usa los tamaños y pide simetría. Si no se puede defender, la prueba del signo contesta una pregunta más modesta.',
                     ]}
                     primera="secciones 1 a 7, en orden. Lo que está plegado puede esperar."
-                    minutos="secciones 1 (25 minutos), 2 (30), 3 (50), 4 (30), 5 (30), 6 (40) y 7 (30). Quedan 5 para preguntas."
+                    minutos="secciones 1 (25 minutos), 2 (30), 3 (55), 4 (35), 5 (20), 6 (40) y 7 (30). Quedan 5 para preguntas."
                     despues="los retos, lo que lleva la marca «para la casa», el cuestionario y los plegables que le interesen."
                 />
 
                 <Cuadernos num="04" />
 
-                <h3>Qué va a poder hacer</h3>
+                <Plegable titulo="qué va a poder hacer al terminar">
                 <ul>
                     <li>Reconocer un diseño pareado y analizarlo como tal.</li>
                     <li>Calcular a mano la suma de rangos con signo y construir su distribución nula.</li>
@@ -4147,20 +4298,11 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     <li>Revisar el supuesto de simetría y decidir cuándo volver a la prueba del signo.</li>
                     <li>Acompañar el p-valor de un tamaño del efecto y decir qué no permite concluir el diseño.</li>
                 </ul>
-
-                <h3>El camino</h3>
-                <Pipeline steps={[
-                    { title: 'Parejas', desc: 'Una diferencia por sujeto' },
-                    { title: 'Rangos', desc: 'Tamaño y signo' },
-                    { title: 'Los signos', desc: '2 elevado a n casos' },
-                    { title: 'Empates y ceros', desc: 'Qué se decide antes' },
-                    { title: 'Simetría y efecto', desc: 'Qué se puede afirmar' },
-                ]} />
+                </Plegable>
 
                 <Box type="info" label="Qué se necesita de antes">
-                    Del capítulo 1, los rangos medios y la prueba del signo. Del capítulo 2, la enumeración
-                    de todos los casos posibles y las dos reglas para el p-valor bilateral. Del capítulo 3,
-                    el remuestreo bootstrap, que aquí se usa para un intervalo.
+                    Los rangos medios y la prueba del signo (capítulo 1), contar todos los casos posibles
+                    (capítulo 2) y el bootstrap (capítulo 3).
                 </Box>
             </>
         );
@@ -4170,27 +4312,31 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
         ============================================================ */
         const Seccion1 = () => {
             usePlotly('fig-pares',
-                () => ANTES.map((a, i) => {
-                    const sube = DESPUES[i] > a;
-                    return {
+                () => [
+                    ...ANTES.map((a, i) => ({
                         x: [0, 1], y: [a, DESPUES[i]], type: 'scatter', mode: 'lines+markers', name: 'Persona ' + (i + 1),
-                        line: { color: sube ? MORADO : ROSA, width: 2.5, dash: sube ? 'solid' : 'dash' }, marker: { size: 8 },
+                        line: { color: DIF[i] > 0 ? MORADO : ROSA, width: 2.5, dash: DIF[i] > 0 ? 'solid' : 'dash' }, marker: { size: 8 },
                         hovertemplate: '%{y} puntos<extra>Persona ' + (i + 1) + '</extra>',
-                    };
-                }),
+                    })),
+                    {
+                        x: DIF.map((_, i) => 0.42 + 0.16 * (RANGO_D[i] % 2)), y: DIF, xaxis: 'x2', yaxis: 'y2', type: 'scatter', mode: 'markers',
+                        marker: { size: 10, color: DIF.map(d => d > 0 ? MORADO : ROSA) },
+                        hovertemplate: 'Cambio de %{y} puntos<extra></extra>',
+                    },
+                ],
                 () => ({
-                    margin: { t: 15, r: 25, b: 35, l: 50 }, separators: ',.', showlegend: false,
-                    xaxis: { tickvals: [0, 1], ticktext: ['Antes', 'Después'], range: [-0.15, 1.15], zeroline: false },
-                    yaxis: { title: 'Puntaje de lectura' },
+                    margin: { t: 15, r: 10, b: 40, l: 50 }, separators: ',.', showlegend: false,
+                    xaxis: { domain: [0, 0.56], tickvals: [0, 1], ticktext: ['Antes', 'Después'], range: [-0.15, 1.15], zeroline: false },
+                    yaxis: { title: 'Puntaje de lectura', range: [45, 101], dtick: 10 },
+                    xaxis2: { domain: [0.78, 1], tickvals: [0.5], ticktext: ['Cambio'], range: [0, 1], zeroline: false },
+                    yaxis2: { anchor: 'x2', title: 'Cambio en puntos', range: [-23, 33], dtick: 10, zeroline: true, zerolinecolor: GRIS },
                 }), []);
             return (
                 <>
                     <Motivacion icon="fa-link"
                         gancho="Si las dos columnas tienen las mismas personas, ¿dónde está la información que responde la pregunta?">
-                        Entre la persona que menos puntaje tiene y la que más hay más de cuarenta puntos. El
-                        taller, si hace algo, mueve a cada una unos pocos. Al comparar las dos columnas como
-                        grupos aparte, ese movimiento pequeño queda tapado por las diferencias entre
-                        personas, que ya existían antes del taller y no son lo que se pregunta.
+                        Unas personas leen mucho mejor que otras desde antes del taller. El taller, si hace
+                        algo, mueve a cada una unos pocos puntos. Lo primero tapa lo segundo.
                     </Motivacion>
 
                     <h3>Qué es una pareja</h3>
@@ -4208,42 +4354,39 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     </p>
                     <Eq>{'$$D_i=Y_i-X_i,\\qquad i=1,\\dots,n$$'}</Eq>
                     <p>
-                        Aquí <em>X</em> es el puntaje de antes, <em>Y</em> el de después y <em>n</em> el
-                        número de parejas, no de mediciones. Ocho personas son ocho datos, aunque haya
-                        dieciséis números.
+                        <em>X</em> es el puntaje de antes, <em>Y</em> el de después y <em>n</em> el número de
+                        parejas. Ocho personas son ocho datos, aunque haya dieciséis números.
                     </p>
 
                     <h3>Por qué parear ayuda</h3>
-                    <p>
-                        Piense en tres personas con puntajes de 50, 70 y 90 antes, y de 52, 73 y 94
-                        después. Los puntajes de antes tienen una desviación estándar de 20. Las
-                        diferencias son 2, 3 y 4, con desviación estándar de 1. Al restar desaparece lo
-                        que distingue a una persona de otra. En Probabilidad esto se escribe así, para la
-                        varianza de una resta:
-                    </p>
-                    <Eq>{'$$\\operatorname{Var}(Y-X)=\\operatorname{Var}(Y)+\\operatorname{Var}(X)-2\\operatorname{Cov}(X,Y)$$'}</Eq>
-                    <p>
-                        Cuando quien puntúa alto antes también puntúa alto después, la covarianza es
-                        positiva y las diferencias varían mucho menos que los puntajes. Cada persona sirve
-                        de comparación de sí misma.
-                    </p>
                     <ChartFrame id="fig-pares" height="chart-h-360" fuente={{ ilustrativo: true }}
-                        caption="Datos ilustrativos: ocho personas. Línea continua, sube; línea discontinua, baja." />
+                        titulo="Las personas difieren hasta en 43 puntos; sus cambios, en 13"
+                        caption="Los dos ejes verticales tienen el mismo largo: 56 puntos. Continua y morado, sube; discontinua y rosa, baja." />
                     <p>
-                        El programa analiza los ocho datos de dos maneras. La primera los trata como dos
-                        grupos de personas distintas, con la prueba de Mann-Whitney del capítulo 5. Está
-                        solo como contraejemplo. La segunda usa las parejas: es la prueba de este capítulo.
+                        A la izquierda manda la altura de cada línea: quién lee mejor desde antes. A la derecha
+                        quedó solo el cambio. Al restar desaparece lo que distingue a una persona de otra, y
+                        cada una sirve de comparación de sí misma. Los puntajes de antes tienen una desviación
+                        estándar de 14,9 puntos y los cambios, de 4,6.
+                    </p>
+                    <Plegable titulo="la varianza de una resta">
+                        <p>En Probabilidad, esa ganancia se escribe así:</p>
+                        <Eq>{'$$\\operatorname{Var}(Y-X)=\\operatorname{Var}(Y)+\\operatorname{Var}(X)-2\\operatorname{Cov}(X,Y)$$'}</Eq>
+                        <p>
+                            Cuando quien puntúa alto antes también puntúa alto después, la covarianza es
+                            positiva y las diferencias varían mucho menos que los puntajes. En las ocho
+                            personas la correlación es 0,973.
+                        </p>
+                    </Plegable>
+                    <p>
+                        El programa analiza los ocho datos de dos maneras: como dos grupos de personas distintas,
+                        que es el contraejemplo (la prueba es del capítulo 5), y como parejas.
                     </p>
                     <CodeTabs titulo="Los mismos datos, con y sin parejas" bloques={COD_PARES}
-                        nota="En R, paired = TRUE avisa que son parejas. Sin él, wilcox.test hace la de Mann-Whitney: el mismo nombre para otra prueba. En Python, wilcoxon ya supone las parejas." />
+                        nota="En R, paired = TRUE avisa que son parejas. En Python, wilcoxon ya las supone. La primera cifra difiere (0,667 y 0,674) porque hay un puntaje repetido entre las dos listas y cada programa lo trata a su manera." />
                     <p>
-                        Las diferencias tienen una desviación estándar de 4,6 puntos y los puntajes de
-                        antes, de 14,9. Tratadas como dos grupos aparte, la prueba da p = 0,67. Tratadas como parejas, 0,039: seis de las ocho personas subieron y el cambio promedio también es de 4,6 puntos (la coincidencia con la desviación es casualidad). El tamaño del efecto y su intervalo se calculan en la sección 6.
-                    </p>
-                    <p>
-                        En la comparación por grupos, R da 0,667 y Python 0,674. Hay un puntaje repetido
-                        entre las dos listas: R cuenta todos los repartos posibles y SciPy, ante el
-                        repetido, usa una curva aproximada.
+                        Tratadas como dos grupos, p = 0,67. Tratadas como parejas, p = 0,039: seis de las ocho
+                        personas subieron, y el cambio promedio es de 4,6 puntos. (Que coincida con la
+                        desviación de los cambios es casualidad.)
                     </p>
                     <Box type="warn" label="Un antes y después no prueba que el taller funcionó">
                         No hay un grupo sin taller. El puntaje pudo subir porque la prueba ya se conocía o
@@ -4273,6 +4416,10 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                         explicacion="La función compara dos grupos independientes y nunca se entera de que el primer valor de cada lista es de la misma persona. En R se pide paired = TRUE; en Python se usa wilcoxon, que trabaja con las diferencias."
                         impacto="El p-valor pasa de 0,039 a cerca de 0,67 y el informe diría que no se ve cambio."
                     />
+
+                    <p>
+                        ¿De dónde sale ese 0,039? Es lo que cuentan las dos secciones que siguen.
+                    </p>
                 </>
             );
         };
@@ -4284,52 +4431,33 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
             <>
                 <Motivacion icon="fa-ranking-star"
                     gancho="¿Cómo se cuenta, además de cuántos subieron, qué tan grandes fueron las subidas y las bajadas?">
-                    Seis de ocho personas subieron. La prueba del signo del capítulo 1 se queda con ese
-                    seis y da p = 0,29. Pero las dos que bajaron perdieron uno y dos puntos, y entre las
-                    que subieron hay ganancias de nueve y de once. Quien mira las diferencias ve algo más
-                    que un marcador de seis a dos, y quiere que la prueba también lo vea.
+                    La prueba del signo del capítulo 1 solo ve un marcador de seis a dos y da p = 0,29. Pero
+                    las dos bajadas son de uno y dos puntos, y hay subidas de nueve y de once. La prueba
+                    debería notarlo.
                 </Motivacion>
 
                 <h3>Primero, con tres parejas</h3>
                 <p>
-                    Las diferencias son +6, −2 y +9. Olvide un momento los signos y ordene los tamaños:
-                    2, 6 y 9. Cada uno recibe su puesto, o <em>rango</em>: al 2 le toca 1, al 6 le toca 2
-                    y al 9 le toca 3. Ahora devuelva los signos: +2, −1 y +3. Las subidas suman
-                    2 + 3 = 5 y las bajadas, 1. Juntas dan 6, que es 1 + 2 + 3.
+                    Las diferencias son +6, −2 y +9. Olvide los signos y ordene los tamaños: 2, 6 y 9. Cada
+                    uno recibe su puesto, o <em>rango</em>: 1, 2 y 3. Ahora devuelva los signos: −1, +2 y +3.
+                    Las subidas suman 2 + 3 = 5 y la bajada, 1.
                 </p>
 
-                <h3>Los pasos</h3>
-                <p>
-                    La prueba de rangos con signo de Wilcoxon usa el signo de cada diferencia y la
-                    posición de su tamaño entre los demás <Cita k="conover1999" loc="pp. 352-353" />:
-                </p>
-                <ol>
-                    <li>Calcular cada diferencia <em>D</em> y apartar las que valen cero (sección 5).</li>
-                    <li>Ordenar los valores absolutos y asignar rangos. Si dos tamaños empatan en los puestos 1 y 2, cada uno recibe 1,5: es el rango medio del capítulo 1.</li>
-                    <li>Devolver a cada rango el signo de su diferencia.</li>
-                    <li>Sumar los rangos positivos.</li>
-                </ol>
-                <Eq>{'$$T^+=\\sum_{D_i>0}R_i,\\qquad T^-=\\sum_{D_i<0}R_i,\\qquad T^++T^-=\\frac{n(n+1)}{2}$$'}</Eq>
-                <p>
-                    <em>T</em><sup>+</sup> es la suma de rangos de las subidas y <em>T</em><sup>−</sup> la
-                    de las bajadas. Juntas reparten todos los puestos, 1 + 2 + … + <em>n</em>, y esa suma
-                    es <em>n(n+1)/2</em>.
-                </p>
-                <TablaResultados
-                    titulo="Las ocho diferencias"
-                    subtitulo="Datos ilustrativos: después menos antes"
-                    columnas={['Persona', '1', '2', '3', '4', '5', '6', '7', '8']}
-                    filas={[
-                        { celdas: ['D', '+6', '−2', '+9', '+4', '+11', '−1', '+7', '+3'] },
-                        { celdas: ['|D|', '6', '2', '9', '4', '11', '1', '7', '3'] },
-                        { celdas: ['Rango de |D|', '5', '2', '7', '4', '8', '1', '6', '3'] },
-                        { celdas: ['Con signo', '+5', '−2', '+7', '+4', '+8', '−1', '+6', '+3'] },
-                    ]}
-                />
+                <h3>Ahora, las ocho personas</h3>
+                <p>Avance con el botón y, antes del último paso, haga usted la suma.</p>
+                <SignosPasos />
                 <Fuente ilustrativo />
                 <p>
-                    <em>T</em><sup>+</sup> = 5 + 7 + 4 + 8 + 6 + 3 = 33 y <em>T</em><sup>−</sup> = 2 + 1 = 3.
-                    Suman 36, que es 8 · 9 / 2. Las bajadas ocupan los dos puestos más pequeños.
+                    Esa es la prueba de rangos con signo de Wilcoxon: usa el signo de cada diferencia y la
+                    posición de su tamaño entre los demás <Cita k="conover1999" loc="pp. 352-353" />. Las
+                    dos sumas tienen nombre, <em>T</em><sup>+</sup> y <em>T</em><sup>−</sup>, y juntas
+                    reparten todos los puestos:
+                </p>
+                <Eq>{'$$T^+=\\sum_{D_i>0}R_i,\\qquad T^-=\\sum_{D_i<0}R_i,\\qquad T^++T^-=\\frac{n(n+1)}{2}$$'}</Eq>
+                <p>
+                    <em>R</em><sub>i</sub> es el puesto de cada tamaño. Si dos tamaños empatan en los
+                    puestos 1 y 2, cada uno recibe 1,5: es el rango medio del capítulo 1. Las diferencias de
+                    cero se apartan antes (sección 5).
                 </p>
                 <CodeTabs titulo="Los mismos rangos en código" bloques={COD_RANGOS}
                     nota="R informa T+ con el nombre V. SciPy, en el contraste bilateral, informa la menor de las dos sumas." />
@@ -4356,14 +4484,6 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     pista="Los dos tamaños iguales a 1 ocuparían los puestos 1 y 2. Los rangos se calculan sin mirar el signo."
                 />
 
-                <h3>Dos sumas, una sola información</h3>
-                <p>
-                    Como el total está fijo, conocer <em>T</em><sup>+</sup> es conocer
-                    <em> T</em><sup>−</sup>. Si las subidas y las bajadas se repartieran por igual, cada
-                    suma rondaría la mitad del total, <em>n(n+1)/4</em>. Con ocho parejas ese centro es 18
-                    y se observó 33.
-                </p>
-
                 <OrdenaPasos
                     titulo="R5 · Para la casa: ordene el cálculo de T+"
                     enunciado="Reconstruya el orden de trabajo para obtener el estadístico a partir de las dos listas."
@@ -4377,38 +4497,64 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     pista="El signo se necesita al final. Para ordenar solo cuenta el tamaño."
                 />
 
-                <SelectorPrueba hasta={4} />
+                <p>
+                    Si nada hubiera cambiado se esperaría una suma cercana a 18, la mitad. Se obtuvo 33.
+                    ¿Es mucho, o pasa a menudo por azar?
+                </p>
             </>
         );
 
         /* ============================================================
            SECCIÓN 3
         ============================================================ */
-        const Seccion3 = () => (
+        const Seccion3 = () => {
+            usePlotly('fig-simetria',
+                () => [[ESPEJO, 'Espejo'], [SIN_ESPEJO, 'Sin espejo']].map(([d, nombre]) => ({
+                    x: d, y: d.map(() => nombre), type: 'scatter', mode: 'markers', name: nombre,
+                    marker: { size: 11, color: d.map(v => v < 0 ? ROSA : v > 0 ? MORADO : GRIS) },
+                    hovertemplate: '%{x}<extra>' + nombre + '</extra>',
+                })),
+                () => ({
+                    margin: { t: 15, r: 15, b: 45, l: 85 }, showlegend: false,
+                    xaxis: { title: 'Diferencia (− baja, + sube)', range: [-14, 14], dtick: 4, zeroline: true },
+                    yaxis: { type: 'category', categoryorder: 'array', categoryarray: ['Sin espejo', 'Espejo'] },
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-coins"
                     gancho="Si cada signo fuera cuestión de cara o sello, ¿cuántas veces saldría una suma tan alta como 33?">
-                    Tres parejas y las tres suben. Ocho parejas y la suma de rangos de las subidas es 33
-                    de 36. ¿Es eso mucho? No hace falta una tabla: con tres parejas hay solo ocho maneras
-                    de repartir los signos más y menos, y caben en una tabla corta.
+                    Para saber si 33 es mucho hay que imaginar un taller que no hace nada y ver qué sumas
+                    salen. Con pocas parejas, esa cuenta se hace a mano.
                 </Motivacion>
+
+                <h3>Si nada cambia, las diferencias son un espejo</h3>
+                <p>
+                    Suponga que nada empuja los puntajes: ni el taller ni haber visto ya la prueba. Entonces una subida de
+                    6 puntos es tan fácil de ver como una bajada de 6.
+                    Con muchas personas, las diferencias se verían como la fila de arriba.
+                </p>
+                <ChartFrame id="fig-simetria" height="chart-h-320" fuente={{ ilustrativo: true }}
+                    titulo="Solo la fila de arriba queda igual al doblarla por el cero"
+                    caption="Dos listas de siete diferencias. Las dos tienen tres bajadas, un cero y tres subidas." />
+                <p>
+                    Eso es ser <em>simétrica alrededor de cero</em>: cada tamaño es tan probable hacia abajo como
+                    hacia arriba. La hipótesis nula de esta prueba dice que las diferencias se distribuyen simétricamente alrededor de
+                    cero <Cita k="rcore2026" loc="wilcox.test, sec. Details" />. La fila de abajo no lo cumple,
+                    aunque su mediana también es cero. En la sección 6 se ve qué pasa con ella.
+                </p>
 
                 <h3>Una moneda en cada pareja</h3>
                 <p>
-                    La hipótesis nula dice que las diferencias se distribuyen simétricamente alrededor de
-                    cero <Cita k="rcore2026" loc="wilcox.test, sec. Details" /> (la sección 6 explica qué quiere
-                    decir). Entonces cada tamaño
-                    pudo haber salido con signo más o con signo menos, con la misma probabilidad. Si las
-                    parejas son independientes, las 2<sup>n</sup> combinaciones de signos son igual de
-                    probables <Cita k="conover1999" loc="p. 358" />. Es la enumeración del capítulo 2, pero
-                    aquí se intercambian signos y no etiquetas de grupo.
+                    Con ese espejo, el signo de cada diferencia es como lanzar una moneda. Si las parejas son
+                    independientes, las 2<sup>n</sup> combinaciones de signos son igual de
+                    probables <Cita k="conover1999" loc="p. 358" />. Es la cuenta del capítulo 2, pero aquí se
+                    intercambian signos y no etiquetas de grupo.
                 </p>
 
                 <h3>Tres parejas: las ocho maneras</h3>
                 <p>
-                    Ponga las parejas en orden de tamaño, con rangos 1, 2 y 3. Cada columna es una manera
-                    de poner los signos. La prueba del signo cuenta cuántas suben. La de rangos suma los
-                    puestos de las que suben.
+                    Cada columna es una manera de poner los signos a los puestos 1, 2 y 3. La prueba del signo
+                    cuenta cuántas suben; la de rangos suma sus puestos.
                 </p>
                 <TablaResultados
                     titulo="Todos los signos con tres parejas"
@@ -4443,57 +4589,51 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     </li>
                 </ul>
                 <p>
-                    La única bajada es la más pequeña. El signo no lo sabe y la suma de rangos sí. En los
-                    dos casos la regla es la misma: contar las maneras tan lejanas del centro como la
-                    observada y dividir por 2<sup>n</sup>.
+                    La única bajada es la más pequeña. El signo no lo sabe y la suma de rangos sí. La regla es
+                    la misma: contar las maneras tan lejanas del centro como la observada, o más, y dividir
+                    por 2<sup>n</sup>.
                 </p>
 
                 <h3>Ocho parejas: las cuenta el computador</h3>
                 <CodeTabs titulo="Las 256 combinaciones de ocho signos" bloques={COD_NULA}
                     nota="expand.grid (en Python, product) escribe todas las combinaciones. psignrank es la función de R que ya trae la probabilidad acumulada de T+." />
                 <p>
-                    Diez de las 256 quedan a 15 o más del centro: cinco con <em>T</em><sup>+</sup> de 33 o
-                    más y cinco con 3 o menos. El p-valor bilateral es 0,039. Como la distribución es
-                    simétrica, las dos reglas del capítulo 2 (doblar la cola o contar lo igual de lejano)
-                    dan aquí la misma cifra. La prueba del signo, con 6 subidas de 8, cuenta 74 de las
-                    256 y da 0,29.
+                    ¿De cuántas maneras las bajadas suman 3 o menos? De cinco: ninguna baja, baja solo el
+                    puesto 1, solo el 2, solo el 3, o el 1 y el 2. Otras cinco dejan a las subidas en 3 o
+                    menos. Son 10 de 256: p = 0,039. La prueba del signo cuenta las maneras con 6 subidas o
+                    más, o con 2 o menos. Son 74 de 256: p = 0,29.
                 </p>
 
                 <Laboratorio
                     titulo="R9 · La distribución de los signos"
                     id="lab-signos"
-                    enunciado="Elija cuántas parejas hay y cuánto suman los rangos de las bajadas. Las barras rojas son los resultados tan extremos como el elegido. La curva es la aproximación normal de la sección 4."
+                    enunciado="Elija cuántas parejas hay y cuánto suman los puestos de las bajadas. Las barras rojas son las sumas tan lejanas del centro como la elegida, o más."
                     controles={[
                         { id: 'n', etiqueta: 'Parejas sin ceros', min: 3, max: 20, paso: 1, valor: 8 },
-                        { id: 't', etiqueta: 'Suma de rangos negativos', min: 0, max: 105, paso: 1, valor: 3 },
+                        { id: 't', etiqueta: 'Suma de los puestos que bajan', min: 0, max: 105, paso: 1, valor: 3 },
                     ]}
                     calcular={(p) => {
                         const n = p.n, total = n * (n + 1) / 2, t = Math.min(p.t, Math.floor(total / 2));
                         const c = conteosSignos(n), dos = 2 ** n, centro = total / 2;
-                        const de = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24);
                         const xs = c.map((_, k) => k);
                         return {
                             traces: [
-                                { x: xs, y: c.map(v => v / dos), type: 'bar', marker: { color: xs.map(k => Math.abs(k - centro) >= centro - t ? ROSA : '#C4B5FD' /* contraste-ok: barra, no texto */) }, hovertemplate: 'T+ = %{x}: %{y:.4f}<extra></extra>' },
-                                { x: xs, y: xs.map(k => Math.exp(-(((k - centro) / de) ** 2) / 2) / (de * Math.sqrt(2 * Math.PI))), type: 'scatter', mode: 'lines', line: { color: '#001A4D', width: 2 }, hoverinfo: 'skip' },
+                                { x: xs, y: c.map(v => 100 * v / dos), type: 'bar', marker: { color: xs.map(k => Math.abs(k - centro) >= centro - t ? ROSA : '#C4B5FD' /* contraste-ok: barra, no texto */) }, hovertemplate: 'Suma %{x}: %{y:.2f} %<extra></extra>' },
                             ],
                             layout: {
                                 margin: { t: 15, r: 15, b: 45, l: 55 }, showlegend: false, separators: ',.', bargap: 0.1,
-                                xaxis: { title: 'T+' }, yaxis: { title: 'Probabilidad', rangemode: 'tozero' },
+                                xaxis: { title: 'Suma de puestos que suben (T+)' }, yaxis: { title: '% de las combinaciones', rangemode: 'tozero' },
                             },
                         };
                     }}
                     lectura={(p) => {
                         const n = p.n, total = n * (n + 1) / 2, t = Math.min(p.t, Math.floor(total / 2));
-                        const c = conteosSignos(n), centro = total / 2;
-                        const de = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24);
+                        const c = conteosSignos(n);
                         const exacto = Math.min(1, 2 * sumaDe(c.slice(0, t + 1)) / 2 ** n);
-                        const sin = Math.min(1, 2 * colaNormal((centro - t) / de));
-                        const con = Math.min(1, 2 * colaNormal((centro - t - 0.5) / de));
                         const aviso = p.t > t ? ` La suma menor no puede pasar de ${t}; se usa ese valor.` : '';
-                        return `T− = ${t}, T+ = ${total - t}. p exacto: ${dec(exacto, 4)}. Normal sin corrección: ${dec(sin, 4)}; con corrección: ${dec(con, 4)}.${aviso}`;
+                        return `Bajan ${t} y suben ${total - t}, con centro en ${dec(total / 2, 1)}. p-valor exacto: ${dec(exacto, 4)}.${aviso}`;
                     }}
-                    pregunta="Con 5 parejas, ponga la suma negativa en 0. ¿Cuál es el p-valor exacto más pequeño posible? ¿Qué dice la aproximación normal sin corrección?"
+                    pregunta="Ponga la suma de las bajadas en 0 y mueva el número de parejas. ¿Cuántas hacen falta, como mínimo, para que el p-valor pueda bajar de 0,05?"
                     nota="Sin empates ni ceros. Los valores iniciales son los de las ocho personas."
                 />
 
@@ -4529,83 +4669,131 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                         ]}
                     />
                 </Ejercicio>
+                <p>
+                    Todo esto supuso ocho tamaños distintos. ¿Y si dos personas cambian lo mismo? ¿Y si son
+                    treinta y las combinaciones pasan de mil millones?
+                </p>
             </>
-        );
+            );
+        };
 
         /* ============================================================
            SECCIÓN 4
         ============================================================ */
-        const Seccion4 = () => (
+        const Seccion4 = () => {
+            usePlotly('fig-medio',
+                () => {
+                    const xs = [], ys = [], cx = [], cy = [], c = conteosSignos(8), de = 7.141;
+                    for (let k = 26; k <= 36; k++) { xs.push(k); ys.push(100 * c[k] / 256); }
+                    for (let v = 25.5; v <= 36.5; v += 0.25) { cx.push(v); cy.push(100 * Math.exp(-(((v - 18) / de) ** 2) / 2) / (de * Math.sqrt(2 * Math.PI))); }
+                    return [
+                        { x: xs, y: ys, type: 'bar', width: 1, marker: { color: xs.map(k => k >= 33 ? ROSA : '#C4B5FD' /* contraste-ok: barra, no texto */), line: { color: '#FFFFFF', width: 1 } }, hovertemplate: 'Suma %{x}: %{y:.2f} %<extra></extra>' },
+                        { x: cx, y: cy, type: 'scatter', mode: 'lines', line: { color: NAVY, width: 2.5 }, hoverinfo: 'skip' },
+                    ];
+                },
+                () => ({
+                    margin: { t: 15, r: 15, b: 45, l: 55 }, showlegend: false, separators: ',.',
+                    xaxis: { title: 'Suma de puestos que suben (T+)', range: [25.5, 36.5], dtick: 1 },
+                    yaxis: { title: '% de las combinaciones', range: [0, 3.4] },
+                    shapes: [{ type: 'line', x0: 32.5, x1: 32.5, y0: 0, y1: 2.1, line: { color: ROSA, width: 2, dash: 'dash' } }],
+                    annotations: [{ x: 36.4, y: 2.1, text: 'La barra del 33<br>empieza en 32,5', showarrow: false, xanchor: 'right', yanchor: 'bottom', align: 'right', font: { color: ROSA, size: 13 } }],
+                }), []);
+            return (
             <>
                 <Motivacion icon="fa-equals"
                     gancho="¿Por qué los mismos ocho números pueden quedar por encima o por debajo de 0,05?">
-                    Ocho diferencias: +3, −1, +4, +2, +5, −1, +4 y +1. La misma prueba de Wilcoxon da
-                    p = 0,0625 si se cuentan todas las maneras de poner los signos y p = 0,0486 si se usa una curva aproximada. Una
-                    cifra está por encima de 0,05 y la otra por debajo. El informe tiene que decir cuál
-                    usó.
+                    Otras ocho personas toman el taller. Sus cambios son +3, −1, +4, +2, +5, −1, +4 y +1, con
+                    varios tamaños repetidos. La prueba da p = 0,0625 si se cuentan los signos y p = 0,0486 si
+                    se usa una curva aproximada. Hay que saber cuál corresponde y decir cuál se usó.
                 </Motivacion>
 
-                <h3>Con muchas parejas: la curva normal</h3>
+                <h3>Dos personas cambian lo mismo</h3>
                 <p>
-                    Con 8 parejas hay 256 combinaciones de signos. Con 30 hay más de mil millones. Para
-                    muestras grandes la suma se compara con una curva normal. Conover recomienda la normal si
+                    Para contar a mano, tome solo tres de esas personas: −1, +1 y +2. Los dos tamaños iguales
+                    a 1 comparten los puestos 1 y 2: cada uno recibe 1,5. El 2 recibe el puesto 3. Las ocho
+                    maneras de poner signos dan estas sumas: 0; 1,5; 1,5; 3; 3; 4,5; 4,5 y 6. Se
+                    observó 1,5 + 3 = 4,5, a 1,5 del centro. Seis de las ocho quedan tan lejos o más: p = 0,75.
+                </p>
+                <p>
+                    Es la misma cuenta de antes, poniendo signos a esos rangos y no a 1, 2,
+                    …, <em>n</em> <Cita k="conover1999" loc="p. 358" />. En el grupo completo, con seis subidas
+                    y dos bajadas de un punto, 16 de las 256 combinaciones quedan tan lejos como la observada:
+                    p = 0,0625.
+                </p>
+                <CodeTabs titulo="Las dos cifras del comienzo" bloques={COD_CONDICIONAL}
+                    nota="R 4.6.2 y SciPy 1.18.1. Datos ilustrativos." />
+
+                <DetectaError
+                    titulo="R3 · Audita a la IA: un p exacto con tamaños repetidos"
+                    enunciado="Se pidió a un modelo de lenguaje el p-valor exacto del segundo grupo contando todos los signos. El programa corre. Señale la línea que contiene el error y clasifíquelo."
+                    lineas={IA_ENTEROS}
+                    lineaCorrecta={{ r: 5, python: 9 }}
+                    tipos={TIPOS_ERROR_NP}
+                    tipoCorrecto={IDX_ERROR.empates}
+                    explicacion="La suma observada usa los rangos medios, pero las combinaciones se arman con los puestos 1 a 8, como si no hubiera tamaños repetidos. Hay que poner los signos a los mismos rangos que salieron de los datos."
+                    impacto="Da 0,0547 en lugar de 0,0625. Se compara la suma con otras que en estos datos no pueden ocurrir."
+                />
+
+                <h3>Muchas parejas: una curva en lugar de contar</h3>
+                <p>
+                    Con 30 parejas hay más de mil millones de combinaciones. Entonces la suma se compara con
+                    una curva normal del mismo centro y la misma dispersión. Conover recomienda la normal si
                     hay muchos empates o si <em>n</em> pasa de 50 <Cita k="conover1999" loc="p. 353" />.
                 </p>
                 <p>
-                    Pruebe con las ocho personas, donde ya se sabe la respuesta. La suma <em>T</em><sup>+</sup> = 33
-                    está a 15 de su centro, 18, y su desviación estándar es 7,141. Entonces
-                    <em> z</em> = 15/7,141 = 2,10. Pero <em>T</em><sup>+</sup> avanza a saltos de uno y la
-                    curva no. Por eso se acerca la suma medio punto a su centro:
-                    <em> z</em> = 14,5/7,141 = 2,03. Ese ajuste es el <em>corrector de continuidad</em>.
+                    Pruébelo con las primeras ocho personas, donde ya se sabe que p = 0,039. El centro es 18. Si
+                    no hay empates, la desviación estándar es
                 </p>
-                <Eq>{'$$z=\\frac{T^+-n(n+1)/4\\;\\mp\\;0{,}5}{\\sqrt{n(n+1)(2n+1)/24}}$$'}</Eq>
+                <Eq>{'$$\\sqrt{\\frac{n(n+1)(2n+1)}{24}}=\\sqrt{\\frac{8\\cdot 9\\cdot 17}{24}}=7{,}141$$'}</Eq>
                 <p>
-                    Se resta 0,5 si <em>T</em><sup>+</sup> está por encima de su centro y se suma si está
-                    por debajo. La raíz es la desviación estándar cuando no hay empates.
+                    La suma 33 está a 15 del centro. Pero la suma avanza de uno en uno y la curva no.
                 </p>
-                <CodeTabs titulo="Con y sin corrección de continuidad" bloques={COD_NORMAL} />
+                <ChartFrame id="fig-medio" height="chart-h-320" fuente={{ propia: true }}
+                    titulo="La cola de la curva se mide desde donde empieza la barra del 33"
+                    caption="Extremo derecho de las 256 combinaciones con ocho parejas (barras) y la curva normal que las imita." />
                 <p>
-                    El valor exacto era 0,0391. Sin corrección sale 0,0357 y con ella, 0,0423. Aquí la
-                    corrección se pasa un poco y el valor sin corregir se queda corto. No es una regla:
-                    pruébelo en el laboratorio de la sección 3.
+                    Contar 33 o más es sumar barras desde 32,5. Por eso se acerca la suma medio punto a su
+                    centro: <em>z</em> = (15 − 0,5)/7,141 = 2,03 y, con las dos colas, p = 0,042. Ese medio
+                    punto es el <em>corrector de continuidad</em>. Sin él, <em>z</em> = 15/7,141 = 2,10 y
+                    p = 0,036.
                 </p>
-                <Plegable titulo="la fórmula con empates y la corrección de Conover">
+                <p>
+                    Lo mismo pasa con el segundo grupo. Su suma, 32, está a 14 del centro y los empates bajan
+                    la desviación a 7,098. Sin el medio punto, <em>z</em> = 14/7,098 = 1,97 y p = 0,0486; con
+                    él, 0,0572. Contando los signos, 0,0625. De ahí salen las dos cifras del comienzo: con
+                    ocho parejas la curva es solo una imitación, y aquí corresponde contar.
+                </p>
+                <Plegable titulo="la fórmula, sin empates y con empates">
+                    <Eq>{'$$z=\\frac{T^+-n(n+1)/4\\;\\mp\\;0{,}5}{\\sqrt{n(n+1)(2n+1)/24}}$$'}</Eq>
+                    <p>
+                        Es la misma cuenta, para cualquier <em>n</em>. Se resta 0,5 si <em>T</em><sup>+</sup> está por encima de su centro y se suma si está
+                        por debajo. La raíz es la desviación estándar cuando no hay empates. Si los hay:
+                    </p>
                     <Eq>{'$$z=\\frac{T^+-n(n+1)/4\\;\\mp\\;0{,}5}{\\sqrt{\\tfrac14\\sum R_i^2}}$$'}</Eq>
                     <p>
                         Los <em>R</em><sub>i</sub> son los rangos que de verdad se usaron, así que la
                         fórmula ya descuenta los empates. Conover trabaja con <em>T</em><sup>+</sup> − <em>T</em><sup>−</sup>,
                         que avanza de dos en dos; por eso su corrección es de 1 <Cita k="conover1999" loc="p. 354" /> y equivale a la de 0,5.
                     </p>
+                    <CodeTabs titulo="Con y sin corrección de continuidad" bloques={COD_NORMAL} />
+                    <p>
+                        Aquí la corrección se pasa un poco del valor exacto, 0,0391, y sin ella se queda corto.
+                        No es una regla.
+                    </p>
                 </Plegable>
 
-                <h3>Con empates: signos sobre los rangos medios</h3>
-                <p>
-                    Tres diferencias: −1, +1 y +2. Los dos tamaños iguales a 1 reciben 1,5 y el 2 recibe
-                    3. Las ocho maneras de poner signos dan estas sumas: 0; 1,5; 1,5; 3; 3; 4,5; 4,5 y 6.
-                    Se observó <em>T</em><sup>+</sup> = 1,5 + 3 = 4,5, a 1,5 del centro. Seis de las ocho
-                    sumas quedan tan lejos o más: p = 0,75.
-                </p>
-                <p>
-                    La cuenta es la de antes, poniendo signos a esos rangos y no a 1, 2,
-                    …, <em>n</em> <Cita k="conover1999" loc="p. 358" />. Se llama distribución exacta
-                    <em> condicional</em>, porque depende de los empates observados.
-                </p>
-                <p>
-                    Vuelva a las ocho diferencias del recuadro inicial (no son las de las ocho personas).
-                    Sus rangos medios son 5; 2; 6,5; 4; 8; 2; 6,5 y 2. Las dos bajadas reciben 2 cada una,
-                    así que <em>T</em><sup>+</sup> = 32 de 36. De las 256 combinaciones, 16 quedan tan
-                    lejos del centro: p = 0,0625.
-                </p>
-                <CodeTabs titulo="Las dos cifras del comienzo" bloques={COD_CONDICIONAL}
-                    nota="R 4.6.2 y SciPy 1.18.1. Datos ilustrativos." />
                 <Box type="tip" label="La decisión">
-                    Con pocas parejas y empates, use la distribución exacta condicional y escriba el método
-                    junto a la cifra. <span className="inline-code">wilcox.test</span> de R 4.6 la usa por
-                    defecto con menos de 50 valores. En SciPy pídala con <span className="inline-code">PermutationMethod</span> y <span className="inline-code">n_resamples=np.inf</span>,
-                    que recorre todos los signos.
+                    Con pocas parejas, cuente los signos, haya empates o no; con muchas, use la curva.
+                    <span className="inline-code"> wilcox.test(d)</span> y <span className="inline-code">wilcoxon(d)</span> lo
+                    deciden solas, pero no con el mismo tamaño de muestra. Por eso se escribe el método junto
+                    a la cifra: «p = 0,0625, exacto».
                 </Box>
+                <p>
+                    Queda un caso que ni la moneda ni la curva resuelven: ¿qué signo se le pone a quien no
+                    cambió?
+                </p>
 
-                <Plegable tipo="programa" titulo="qué método escoge cada programa cuando hay empates">
+                <Plegable tipo="programa" titulo="cuándo cuenta y cuándo aproxima cada función">
                 <CodeTabs titulo="Ocho diferencias con empates" bloques={COD_EMPATES}
                     nota="R 4.6.2 y SciPy 1.18.1. Datos ilustrativos." />
                 <TablaResultados
@@ -4658,7 +4846,8 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                 </Ejercicio>
                 </Plegable>
             </>
-        );
+            );
+        };
         /* ============================================================
            SECCIÓN 5
         ============================================================ */
@@ -4666,26 +4855,14 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
             <>
                 <Motivacion icon="fa-circle-notch"
                     gancho="Las tres personas que no cambiaron, ¿son datos o son nada?">
-                    Al taller entran tres personas más. Las tres sacan después exactamente el mismo puntaje
-                    que antes. Un analista las borra, porque no suben ni bajan. Otra responde que son tres
-                    de once, y que un taller que deja igual a una parte del grupo debe notarse en algún
-                    lado. Cada uno tiene detrás un método con nombre propio, y el programa escoge sin
-                    preguntar.
+                    Al primer taller entran tres personas más y las tres sacan después el mismo puntaje que
+                    antes. Un analista las borra. Otra responde que son tres de once y que eso debe notarse.
+                    El programa escoge una de las dos maneras sin preguntar.
                 </Motivacion>
 
-                <h3>Dos tratamientos, con cuatro parejas</h3>
-                <p>
-                    Las diferencias son 0, +1, −2 y +3. Si se borra el cero quedan tres tamaños con rangos
-                    1, 2 y 3, y <em>T</em><sup>+</sup> = 1 + 3 = 4 de 6. Si se ordena con el cero, él ocupa
-                    el puesto 1 y los demás pasan a 2, 3 y 4. Después se descarta su rango:
-                    <em> T</em><sup>+</sup> = 2 + 4 = 6 de 9. La primera manera se llama de Wilcoxon y la
-                    segunda, de Pratt.
-                </p>
-                <p>
-                    Aquí «Wilcoxon» nombra una manera de tratar los ceros dentro de la prueba de Wilcoxon.
-                    Con las dos, el centro es la mitad de la suma de los rangos que quedan: 3 en la
-                    primera y 4,5 en la segunda.
-                </p>
+                <h3>Quitarlos antes o después de dar puestos</h3>
+                <CerosFigura />
+                <Fuente ilustrativo />
                 <ul>
                     <li>
                         <strong>Wilcoxon:</strong> se quitan las parejas con diferencia cero, <em>n</em> baja
@@ -4693,45 +4870,36 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     </li>
                     <li>
                         <strong>Pratt:</strong> se ordenan todas las diferencias, ceros incluidos, y después
-                        se descartan los rangos de los ceros. Los demás conservan puestos más altos <Cita k="conover1999" loc="p. 360" />.
+                        se descartan los rangos de los ceros <Cita k="conover1999" loc="p. 360" />.
                     </li>
                 </ul>
                 <p>
-                    Cada uno tiene más potencia que el otro en algunas situaciones, y Conover ve poca razón
-                    para preferir uno <Cita k="conover1999" loc="p. 360" />. Lo que no se puede hacer es
-                    escoger después de ver las dos cifras.
+                    Los ocho cambios son los mismos. Con Pratt, las bajadas pesan más dentro del total: pasan
+                    del 8 % al 15 %. Por eso el resultado parece menos extremo, y contando los signos el
+                    p-valor pasa de 0,039 a 0,063. (Aquí «Wilcoxon» nombra una manera de tratar los ceros
+                    dentro de la prueba de Wilcoxon.)
                 </p>
-                <CodeTabs titulo="Las ocho personas y tres que no cambiaron" bloques={COD_CEROS}
-                    nota="Datos ilustrativos. El programa enumera los signos de los ocho rangos que quedan." />
                 <p>
-                    Las ocho diferencias son las mismas. Con Wilcoxon los rangos van de 1 a 8 y el
-                    p-valor es 0,039. Con Pratt los tres ceros ocupan los puestos 1 a 3, los demás van de 4
-                    a 11 y el p-valor es 0,063.
+                    ¿Cuál es mejor? Cada una tiene más potencia que la otra en algunas situaciones, y Conover ve poca razón
+                    para preferir una <Cita k="conover1999" loc="p. 360" />. Lo que no se puede hacer es
+                    escoger después de ver las dos cifras.
                 </p>
 
                 <Box type="tip" label="La decisión">
                     Fije el tratamiento antes de ver las cifras y escríbalo. En este curso, si el protocolo
                     no dice otra cosa, use Wilcoxon y quite usted los ceros antes de llamar:
                     <span className="inline-code"> wilcox.test(d[d != 0])</span> en R y
-                    <span className="inline-code"> wilcoxon(d[d != 0])</span> en Python. Así los dos tratan
-                    los ceros igual, con cualquier tamaño de muestra. Si les pasa los ceros, cada función
-                    hace lo suyo: <span className="inline-code">wilcox.test</span> usa Pratt cuando calcula
-                    el p exacto (menos de 50 valores) y Wilcoxon cuando usa la normal <Cita k="rcore2026" loc="wilcox.test.default, código fuente" />.
-                    SciPy quita los ceros por defecto.
+                    <span className="inline-code"> wilcoxon(d[d != 0])</span> en Python. Si se los deja a la
+                    función, R y Python pueden no hacer lo mismo.
                 </Box>
 
-                <DetectaError
-                    titulo="R3 · Audita a la IA: un p exacto con 78 ceros"
-                    enunciado="De 100 parejas, 78 no cambiaron y 22 subieron. Se pidió a un modelo de lenguaje conservar los ceros en el orden y dar un p-valor exacto. El programa corre sin avisos. Señale la línea que contiene el error y clasifíquelo."
-                    lineas={IA_TABLA}
-                    lineaCorrecta={{ r: 6, python: 8 }}
-                    tipos={TIPOS_ERROR_NP}
-                    tipoCorrecto={IDX_ERROR.empates}
-                    explicacion="Se compara la suma de Pratt con la tabla de 100 rangos distintos (psignrank, o la opción exact de SciPy), como si no hubiera empates ni ceros. En R, wilcox.test(d, exact = TRUE)$p.value condiciona a los rangos observados. En Python se pide method=PermutationMethod(n_resamples=9999), que simula, o se usa method='asymptotic'."
-                    impacto="Sale 0,056. El valor condicional es 0,00000048, que corresponde a las 22 subidas sin ninguna bajada. La conclusión se invierte al nivel 0,05."
-                />
-
+                <p>
+                    Informe siempre cuántas parejas no cambiaron: la prueba deja de verlas, pero el lector no
+                    debe perderlas.
+                </p>
                 <Plegable tipo="programa" titulo="qué hace cada función si recibe los ceros">
+                <CodeTabs titulo="Las ocho personas y tres que no cambiaron" bloques={COD_CEROS}
+                    nota="Datos ilustrativos. El programa enumera los signos de los ocho rangos que quedan." />
                 <CodeTabs titulo="Una lista, varias respuestas" bloques={COD_FUNCIONES}
                     nota="R 4.6.2, coin 1.4-6 y SciPy 1.18.1. En Python, «estadístico» es la menor de las dos sumas." />
                 <Emparejamiento
@@ -4780,7 +4948,16 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     las dos sumas <Cita k="scipy2026" loc="wilcoxon, sec. Parameters" />.
                 </p>
 
-
+                <DetectaError
+                    titulo="R3 · Audita a la IA: un p exacto con 78 ceros"
+                    enunciado="De 100 parejas, 78 no cambiaron y 22 subieron. Se pidió a un modelo de lenguaje conservar los ceros en el orden y dar un p-valor exacto. El programa corre sin avisos. Señale la línea que contiene el error y clasifíquelo."
+                    lineas={IA_TABLA}
+                    lineaCorrecta={{ r: 6, python: 8 }}
+                    tipos={TIPOS_ERROR_NP}
+                    tipoCorrecto={IDX_ERROR.empates}
+                    explicacion="Se compara la suma de Pratt con la tabla de 100 rangos distintos (psignrank, o la opción exact de SciPy), como si no hubiera empates ni ceros. En R, wilcox.test(d, exact = TRUE)$p.value condiciona a los rangos observados. En Python se pide method=PermutationMethod(n_resamples=9999), que simula, o se usa method='asymptotic'."
+                    impacto="Sale 0,056. El valor condicional es 0,00000048, que corresponde a las 22 subidas sin ninguna bajada. La conclusión se invierte al nivel 0,05."
+                />
 
                 <Ejercicio tipo="R2">
                     <MCQ
@@ -4794,6 +4971,10 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     />
                 </Ejercicio>
                 </Plegable>
+                <p>
+                    Empates y ceros se resuelven con una regla fijada antes. Lo que sigue no: ¿qué pasa si las
+                    diferencias no se parecen a un espejo?
+                </p>
             </>
         );
 
@@ -4801,54 +4982,72 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
            SECCIÓN 6
         ============================================================ */
         const Seccion6 = () => {
-            usePlotly('fig-simetria',
-                () => [[ESPEJO, 'Espejo'], [SIN_ESPEJO, 'Sin espejo']].map(([d, nombre]) => ({
-                    x: d, y: d.map(() => nombre), type: 'scatter', mode: 'markers', name: nombre,
-                    marker: { size: 13, color: d.map(v => v < 0 ? ROSA : v > 0 ? MORADO : '#64748B' /* contraste-ok: punto, no texto */) },
-                    hovertemplate: '%{x}<extra>' + nombre + '</extra>',
+            usePlotly('fig-rechazos',
+                () => [
+                    [RECHAZOS.asim, 'Rangos con signo, sin espejo', ROSA, 'solid'],
+                    [RECHAZOS.sim, 'Rangos con signo, en espejo', MORADO, 'solid'],
+                    [RECHAZOS.signo, 'Prueba del signo, sin espejo', GRIS, 'dash'],
+                ].map(([y, name, color, dash]) => ({
+                    x: TAMANOS, y, name, type: 'scatter', mode: 'lines+markers', line: { color, width: 3, dash }, marker: { size: 9 },
+                    hovertemplate: '%{x} parejas: %{y:.1f} %<extra>' + name + '</extra>',
                 })),
                 () => ({
-                    margin: { t: 15, r: 15, b: 45, l: 85 }, showlegend: false,
-                    xaxis: { title: 'Diferencia', range: [-14, 14], dtick: 4, zeroline: true },
-                    yaxis: { type: 'category', categoryorder: 'array', categoryarray: ['Sin espejo', 'Espejo'] },
+                    margin: { t: 15, r: 20, b: 45, l: 55 }, separators: ',.',
+                    legend: { orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom' },
+                    xaxis: { title: 'Número de parejas', tickvals: TAMANOS },
+                    yaxis: { title: '% de veces que rechaza', range: [0, 62] },
+                    annotations: [
+                        { x: 160, y: 56, text: '56 %', showarrow: false, xanchor: 'right', yanchor: 'bottom', xshift: -8, font: { color: ROSA, size: 14 } },
+                        { x: 80, y: 5, text: 'Lo prometido: 5 %', showarrow: false, yanchor: 'bottom', yshift: 8, font: { color: MORADO, size: 13 } },
+                    ],
                 }), []);
             return (
             <>
                 <Motivacion icon="fa-scale-unbalanced"
                     gancho="¿Qué pasa si la mitad sube y la mitad baja, pero unas pocas subidas son enormes?">
-                    Una aseguradora compara el gasto mensual de cada afiliado antes y después de un cambio
-                    de plan. La mitad gasta un poco menos. La otra mitad gasta más, y algunos muchísimo
-                    más. La diferencia mediana es cero. La prueba de rangos con signo rechaza, y el
-                    informe afirma que la mediana cambió. El p-valor está bien calculado. La frase, no.
+                    Una aseguradora compara el gasto de cada afiliado antes y después de un cambio de plan. La
+                    mitad gasta un poco menos y la otra mitad, más; algunos, muchísimo más. La diferencia
+                    mediana es cero. La prueba rechaza y el informe afirma que la mediana cambió. El p-valor
+                    está bien calculado. La frase, no.
                 </Motivacion>
 
-                <h3>Qué quiere decir simétrica</h3>
+                <h3>Cuando no hay espejo</h3>
                 <p>
-                    Dos listas de siete diferencias tienen mediana cero, con tres bajadas, un cero y tres
-                    subidas. En la primera, cada subida tiene su bajada del mismo tamaño: es un espejo. En
-                    la segunda, las bajadas son de 1 a 3 puntos y las subidas de 8 a 12.
+                    Vuelva a la lista sin espejo de la sección 3: −3, −2, −1, 0, 8, 10 y 12. Tantas bajan
+                    como suben, pero las subidas se quedan con los puestos altos:
+                    <em> T</em><sup>+</sup> = 15 y <em>T</em><sup>−</sup> = 6. En la lista en espejo son 10,5
+                    y 10,5. Sin simetría, las diferencias positivas pueden ser mucho mayores que las negativas
+                    aunque haya tantas de unas como de otras <Cita k="conover1999" loc="p. 357" />.
                 </p>
-                <ChartFrame id="fig-simetria" height="chart-h-280" fuente={{ ilustrativo: true }}
-                    caption="Datos ilustrativos. Cada punto es una diferencia. Solo la fila de arriba se ve igual al doblarla por el cero." />
                 <p>
-                    <em>Simétrica alrededor de cero</em> quiere decir que ocurre lo de la fila de arriba:
-                    una bajada de cierto tamaño es tan probable como una subida de ese tamaño. En el espejo
-                    las dos sumas de rangos se equilibran, 10,5 y 10,5. En la otra, los puestos altos son
-                    todos de las subidas: <em>T</em><sup>+</sup> = 15 y <em>T</em><sup>−</sup> = 6. La prueba
-                    del signo solo ve tres contra tres en las dos.
+                    Con siete datos eso no alcanza para rechazar (p = 0,44). ¿Y con más? Se simularon 10 000
+                    muestras de cada tamaño con diferencias como las de la aseguradora: muchas bajadas pequeñas,
+                    pocas subidas grandes y mediana cero.
                 </p>
-                <CodeTabs titulo="Misma mediana, distinta forma" bloques={COD_ESPEJO} />
+                <ChartFrame id="fig-rechazos" height="chart-h-360" fuente={{ propia: true }}
+                    titulo="La mediana es cero y, sin espejo, la prueba rechaza cada vez más"
+                    caption="Datos simulados en R, todos con mediana cero. Porcentaje de muestras en que cada prueba rechaza al 5 %." />
                 <p>
-                    Con siete datos, p = 0,44 no rechaza nada. La simulación de más abajo muestra qué pasa
-                    cuando la falta de simetría se repite en muchas parejas.
+                    La prueba no se equivoca en la cuenta: rechaza el espejo, y es verdad que no lo hay. Lo que
+                    no permite decir es que la mediana se movió. La prueba del signo se queda cerca del 5 %,
+                    porque solo mira cuántas suben y cuántas bajan.
                 </p>
-
-                <h3>Qué contrasta y qué supone</h3>
+                <Plegable tipo="programa" titulo="el programa de las 10 000 muestras">
+                <CodeTabs titulo="Rechazos con mediana cero" bloques={COD_SIMETRIA}
+                    nota="Datos simulados. R y Python usan generadores distintos. Cada cifra tiene un error estándar de simulación de medio punto porcentual o menos, así que entre las dos puede haber cerca de un punto." />
+                <CodeTabs titulo="Siete datos: misma mediana, distinta forma" bloques={COD_ESPEJO} />
+                <p>
+                    No cualquier asimetría se detecta. <em>T⁺</em> también se puede contar de otra manera: promedie cada
+                    diferencia consigo misma y con cada una de las demás, y cuente los promedios positivos. Con las ocho
+                    personas son 33, el mismo <em>T⁺</em>. Por eso la prueba reacciona cuando esos promedios tienden a caer
+                    a un lado de cero.
+                </p>
+                </Plegable>
+                <h3>Qué pide la prueba</h3>
                 <p>
                     Las condiciones de la prueba son cuatro: diferencias simétricas, independientes entre
                     parejas, con la misma media y medidas al menos en escala de
-                    intervalo <Cita k="conover1999" loc="p. 353" />. Con simetría, media y mediana
-                    coinciden. Ese supuesto exige una escala más fuerte: para decir que una distribución es simétrica
+                    intervalo <Cita k="conover1999" loc="p. 353" />. La escala también cuenta: para decir que una distribución es simétrica
                     hay que poder comparar distancias <Cita k="conover1999" loc="p. 352" />.
                 </p>
                 <p>
@@ -4857,37 +5056,13 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     <em> −D</em> tienen la misma distribución <Cita k="kloke2014" loc="p. 21" />. En un
                     antes y después no hay sorteo, y la simetría hay que defenderla.
                 </p>
+
+                <h3>Si no se puede defender: la prueba del signo</h3>
                 <p>
-                    Sin simetría, las diferencias positivas pueden ser mucho mayores que las negativas
-                    aunque haya tantas de unas como de otras <Cita k="conover1999" loc="p. 357" />. Se
-                    simularon 10 000 muestras de dos tipos, todas de diferencias con mediana cero. Unas son
-                    simétricas. Las otras tienen muchas bajadas pequeñas y pocas subidas grandes. La tabla
-                    dice cuántas veces rechaza cada prueba al 5 %.
-                </p>
-                <TablaResultados
-                    titulo="Rechazos al 5 % con mediana cero (simulación en R)"
-                    columnas={['Diferencias y prueba', 'n = 40', 'n = 160']}
-                    filas={[
-                        { celdas: ['Simétricas, rangos con signo', '4,8 %', '4,8 %'] },
-                        { celdas: ['Simétricas, signo', '3,9 %', '4,8 %'] },
-                        { celdas: ['Asimétricas, rangos con signo', '17,9 %', '56,0 %'] },
-                        { celdas: ['Asimétricas, signo', '3,7 %', '4,7 %'] },
-                    ]}
-                    nota="Datos simulados."
-                />
-                <Plegable tipo="programa" titulo="el programa de las 10 000 muestras">
-                <CodeTabs titulo="Rechazos con mediana cero" bloques={COD_SIMETRIA}
-                    nota="Datos simulados. R y Python usan generadores distintos. Cada cifra tiene un error estándar de simulación de medio punto porcentual o menos, así que entre las dos puede haber cerca de un punto." />
-                <p>
-                    Qué asimetría detecta: la prueba reacciona cuando el promedio de dos diferencias tiende
-                    a caer a un lado de cero.
-                </p>
-                </Plegable>
-                <p>
-                    Con diferencias simétricas, ambas rechazan cerca del 5 % o menos. Con las
-                    asimétricas, los rangos con signo rechazan cerca del 18 % con 40 parejas y del 56 % con
-                    160, aunque la mediana es cero. Aquí el rechazo señala que no hay simetría alrededor de cero; no permite decir que la mediana se movió. Tampoco detecta cualquier asimetría. Por eso la alternativa «la distribución se
-                    desplaza», de la ficha de más abajo, supone que la forma es simétrica.
+                    La prueba del signo del capítulo 1 solo necesita saber, en cada pareja, cuál de las
+                    dos medidas es mayor, con parejas independientes y la misma tendencia en todas: si en una es más probable subir que bajar, en las demás también <Cita k="conover1999" loc="pp. 157-158" />. No pide simetría ni restar. A
+                    cambio, ignora los tamaños. Se elige antes de ver el resultado, por la escala y la forma
+                    esperada de las diferencias.
                 </p>
 
                 <Ejercicio tipo="R2">
@@ -4902,20 +5077,13 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     />
                 </Ejercicio>
 
-                <h3>Cuando la simetría no se sostiene: el signo</h3>
-                <p>
-                    La prueba del signo del capítulo 1 solo necesita saber, en cada pareja, cuál de las
-                    dos medidas es mayor, con parejas independientes que vayan en el mismo sentido: si en una es más probable subir que bajar, en las demás también <Cita k="conover1999" loc="pp. 157-158" />. No pide simetría ni restar. A
-                    cambio, ignora los tamaños. Se elige antes de ver el resultado, mirando la escala y la
-                    forma esperada de las diferencias.
-                </p>
                 <FichaPrueba
                     prueba="Rangos con signo de Wilcoxon"
                     responde="¿Las diferencias de cada pareja se reparten de manera simétrica alrededor de cero?"
                     escala="intervalo"
                     h0="Las diferencias tienen una distribución simétrica alrededor de cero."
                     h1="La distribución se desplaza hacia valores positivos o negativos."
-                    supuestos={['Parejas independientes entre sí.', 'Diferencias simétricas y con el mismo centro.', 'Diferencias que se puedan ordenar por tamaño.']}
+                    supuestos={['Parejas independientes entre sí.', 'Diferencias simétricas y con la misma media.', 'Diferencias que se puedan ordenar por tamaño.']}
                     estadistico={'$$T^+=\\sum_{D_i>0}R_i$$'}
                     r="d <- x - y; wilcox.test(d[d != 0])"
                     python="d = x - y; scipy.stats.wilcoxon(d[d != 0])"
@@ -4923,27 +5091,24 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                     efecto="Correlación biserial de rangos pareada, con el porcentaje que sube, igual y baja."
                     k="conover1999" loc="pp. 352-354"
                 />
-
+                <SelectorPrueba hasta={4} />
 
                 <h3>Cuánto: la correlación biserial de rangos pareada</h3>
                 <p>
                     El p-valor no dice cuánto. En las ocho personas hay 36 puestos repartidos: 33 van a favor
                     de las subidas y 3 en contra, y (33 − 3)/36 = 0,83. Ese es el tamaño del efecto que
                     acompaña a esta prueba: la parte de la suma de rangos que
-                    va a favor de las subidas menos la que va en contra <Cita k="effectsize2026" loc="rank_biserial, sec. Details" />:
+                    va a favor de las subidas menos la que va en contra <Cita k="effectsize2026" loc="rank_biserial, sec. Details" />.
+                    Se llama correlación biserial de rangos pareada y va de −1 a 1. Vale 1 si todas las que
+                    cambiaron subieron y 0 si las dos sumas se equilibran.
                 </p>
                 <Eq>{'$$r=\\frac{T^+-T^-}{T^++T^-}$$'}</Eq>
-                <p>
-                    Se llama correlación biserial de rangos pareada y va de −1 a 1. Vale 1 si todas las
-                    diferencias distintas de cero son positivas y 0 si las dos sumas se equilibran.
-                </p>
                 <CodeTabs titulo="El efecto y un intervalo por remuestreo" bloques={COD_BISERIAL}
                     nota="Se remuestrean las ocho diferencias, como en el capítulo 3." />
                 <p>
                     Una redacción completa: «seis de ocho personas subieron y ninguna quedó igual; r =
-                    0,83 (IC bootstrap 95 %: 0,17 a 1,00); p = 0,039». El intervalo es muy ancho. Con ocho
-                    parejas su cobertura real no está garantizada y sirve como orden de magnitud. Si todas
-                    las diferencias tienen el mismo signo, todas las réplicas dan 1 (o −1) y el intervalo no informa nada.
+                    0,83 (IC bootstrap 95 %: 0,17 a 1,00); p = 0,039, exacto». El intervalo es muy ancho: con
+                    ocho parejas sirve como orden de magnitud. 
                 </p>
 
                 <Emparejamiento
@@ -4983,6 +5148,10 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                         </p>
                     </Reto>
                 </Ejercicio>
+                <p>
+                    Falta un caso: ¿y si todos los que cambian van en la misma dirección? Entonces r vale 1 en
+                    todas las réplicas y no informa nada. Es lo que pasa con los datos que siguen.
+                </p>
             </>
             );
         };
@@ -4991,23 +5160,26 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
            SECCIÓN 7
         ============================================================ */
         const Seccion7 = () => {
-            usePlotly('fig-cambio',
-                () => [{
-                    x: CAMBIO, y: CASOS_CAMBIO.map(c => 100 * c / sumaDe(CASOS_CAMBIO)), type: 'bar',
-                    marker: { color: CAMBIO.map(d => d < 0 ? ROSA : d > 0 ? MORADO : '#64748B' /* contraste-ok: barra, no texto */) },
-                    customdata: CASOS_CAMBIO, hovertemplate: 'Cambio %{x}: %{customdata} nacidos (%{y:.3f} %)<extra></extra>',
-                }],
+            usePlotly('fig-pais',
+                () => {
+                    const N = sumaDe(CASOS_CAMBIO), pais = [CAMBIO.map(c => c < 0), CAMBIO.map(c => c === 0), CAMBIO.map(c => c > 0)]
+                        .map(si => 100 * sumaDe(CASOS_CAMBIO.filter((_, i) => si[i])) / N);
+                    return [[[0, 78, 22], 'Muestra de 100', '#C4B5FD' /* contraste-ok: barra, no texto */, ['0', '78', '22']], [pais, 'Colombia, 439 124', MORADO, ['0,15', '76,4', '23,4']]]
+                        .map(([y, name, color, text]) => ({
+                            x: ['Bajan', 'Quedan igual', 'Suben'], y, name, type: 'bar', marker: { color }, text, textposition: 'outside', textangle: 0, constraintext: 'none', textfont: { size: 12 }, cliponaxis: false,
+                            hovertemplate: '%{x}: %{text} %<extra>' + name + '</extra>',
+                        }));
+                },
                 () => ({
-                    margin: { t: 15, r: 15, b: 45, l: 55 }, separators: ',.',
-                    xaxis: { title: 'Apgar a los 5 min menos al minuto', dtick: 3 },
-                    yaxis: { title: '% (escala logarítmica)', type: 'log', tickvals: [0.001, 0.01, 0.1, 1, 10, 100], ticktext: ['0,001', '0,01', '0,1', '1', '10', '100'] },
+                    margin: { t: 15, r: 15, b: 35, l: 55 }, separators: ',.', barmode: 'group', legend: { orientation: 'h', x: 0, y: -0.15 },
+                    yaxis: { title: '% de recién nacidos', range: [0, 90] },
                 }), []);
             return (
                 <>
                     <Motivacion icon="fa-baby"
-                        gancho="Si casi nadie baja y la prueba rechaza con fuerza, ¿qué se ha demostrado?">
+                        gancho="Si nadie baja y la prueba rechaza con fuerza, ¿qué se ha demostrado?">
                         De 100 recién nacidos, entre el minuto y los cinco minutos 22 suben de puntaje
-                        Apgar, 78 quedan igual y ninguno baja. La prueba de Wilcoxon da p = 0,00002.
+                        Apgar, 78 quedan igual y ninguno baja. El p-valor es de cinco en diez millones.
                         Un informe concluye que la atención inmediata funciona. Los conteos salen de los
                         datos; la conclusión no sale de ningún cálculo.
                     </Motivacion>
@@ -5021,40 +5193,44 @@ np.cumsum(np.where(d > 0, r, 0))          # T+ que se va acumulando`,
                         2024 con los dos puntajes se sortearon 100 parejas a partir de su tabla de
                         frecuencias.
                     </p>
-                    <CodeTabs titulo="Cien recién nacidos, dos momentos" bloques={COD_MUESTRA}
-                        nota="Se publican conteos por pareja de puntajes, no registros. exact = TRUE no tiene par en SciPy sin pedir una permutación." />
-                    <p>
-                        En la muestra 22 suben, 78 quedan igual y ninguno baja. La diferencia mediana es
-                        cero y el p-valor es diminuto: la prueba usa solo a los 22 que cambiaron, todos en
-                        la misma dirección. La correlación biserial vale 1, y por eso sola no dice casi
-                        nada. La cifra útil es la proporción que sube: 22 %, IC 95 % de 14 % a 31 %.
-                    </p>
-                    <p>
-                        Con 100 valores, R y Python quitan los ceros y usan la normal; sus p-valores por defecto (2,03·10⁻⁵ y 1,89·10⁻⁵) difieren por la corrección de continuidad. Analizar las dos columnas
-                        como grupos aparte da p = 0,008, unas 400 veces mayor, por desechar las parejas.
-                    </p>
-                    <p>
-                        La escritura 2.03e-05 es 2,03·10⁻⁵. La línea con exact = TRUE da 4,8·10⁻⁷, la
-                        misma cifra del signo. Al pedir el exacto con los ceros dentro, R usa Pratt y
-                        cuenta signos. Como las 22 diferencias suben, solo dos de las 2²² combinaciones
-                        son tan extremas. Es otro tratamiento de los ceros (sección 5), no otro dato.
-                    </p>
-                    <Box type="warn" label="La escala">
-                        Restar Apgar supone que pasar de 7 a 9 es comparable con pasar de 8 a 10. El puntaje
-                        solo ordena de forma confiable, y las diferencias observadas no tienen nada de
-                        simétrico. La prueba del signo responde sin esos supuestos: 22 suben y 0 bajan, con p = 4,8·10⁻⁷.
-                    </Box>
 
-                    <h3>Para la casa: la tabla completa</h3>
-                    <ChartFrame id="fig-cambio" height="chart-h-320" fuente={{ k: 'dane2024' }}
-                        caption="Colombia, 2024: 439 124 nacidos con los dos puntajes. La escala vertical es logarítmica para que se vean las bajadas." />
-                    <CodeTabs titulo="Los 439 124 cambios" bloques={COD_PAIS} />
+                    <h3>Primero, qué prueba</h3>
                     <p>
-                        En el país sí hay bajadas: 680, el 0,15 %. En una muestra de 100 se esperan 0,15
-                        casos, así que no ver ninguna es lo usual. Sube el 23,4 % y quedan igual 76 de cada
-                        100. La tabla reúne todos los registros con dato, de modo que para describir 2024
-                        bastan estos porcentajes y no hace falta un p-valor.
+                        Restar Apgar supone que pasar de 7 a 9 es comparable con pasar de 8 a 10, y el puntaje
+                        solo ordena de forma confiable. Además, si 22 suben y ninguno baja, no hay ningún
+                        espejo. Por las dos razones de la sección 6 corresponde la prueba del signo.
                     </p>
+                    <CodeTabs titulo="Cien recién nacidos, dos momentos" bloques={COD_MUESTRA}
+                        nota="Se publican conteos por pareja de puntajes, no registros. La escritura 4.77e-07 es 4,8·10⁻⁷." />
+                    <p>
+                        El p-valor es diminuto porque los 22 que cambiaron fueron en la misma dirección. No dice
+                        cuántos cambiaron. La correlación biserial tampoco: vale 1, porque no mira a los 78 que
+                        quedaron igual. La cifra útil es la proporción que sube: 22 %, IC 95 % de 14 % a 31 %.
+                    </p>
+                    <Plegable tipo="programa" titulo="los rangos con signo en estos datos">
+                        <CodeTabs titulo="Las otras cifras" bloques={COD_OTRAS}
+                            nota="exact = TRUE no tiene par en SciPy sin pedir una permutación." />
+                        <p>
+                            Con 100 valores, R y Python quitan los ceros y usan la normal; difieren por la
+                            corrección de continuidad. Con exact = TRUE, R usa Pratt y cuenta signos: como las 22
+                            diferencias suben, solo dos de las 2²² combinaciones son tan extremas, la misma cifra
+                            del signo. Analizar las dos columnas como grupos aparte da p = 0,008, unas 400 veces
+                            mayor que la de rangos con signo, por desechar las parejas.
+                        </p>
+                    </Plegable>
+
+                    <h3>¿Cien nacidos se parecen al país?</h3>
+                    <ChartFrame id="fig-pais" height="chart-h-320" fuente={{ k: 'dane2024' }}
+                        titulo="Apgar, del minuto a los cinco: la muestra no vio las pocas bajadas del país"
+                        caption="Cambio del Apgar entre el minuto y los cinco minutos. Colombia, 2024: 439 124 nacidos con los dos puntajes." />
+                    <p>
+                        En el país bajan 680, el 0,15 %. En una muestra de 100 se esperan 0,15 casos, así que
+                        no ver ninguno es lo usual. La tabla del país reúne todos los registros con dato: para
+                        describir 2024 bastan estos porcentajes, sin p-valor.
+                    </p>
+                    <Plegable tipo="programa" titulo="la tabla completa del país">
+                        <CodeTabs titulo="Los 439 124 cambios" bloques={COD_PAIS} />
+                    </Plegable>
 
                     <h3>Esto no es un tratamiento</h3>
                     <p>
@@ -5146,10 +5322,9 @@ bajó (signo, p < 0.001)."`,
             <>
                 <Motivacion icon="fa-award"
                     gancho="¿Qué preguntaría antes de aceptar un p-valor de datos antes y después?">
-                    Alguien le muestra en un pasillo dos columnas y una cifra menor que 0,05. No hay
-                    computador. Lo que se puede hacer en ese momento es preguntar: si cada fila es la misma
-                    persona, cuántas quedaron igual, qué método escogió el programa y si había algo con qué
-                    comparar. Las respuestas valen más que el cuarto decimal.
+                    Alguien le muestra en un pasillo dos columnas y una cifra menor que 0,05. Pregunte si cada
+                    fila es la misma persona, cuántas quedaron igual, qué método escogió el programa y si
+                    había con qué comparar. Las respuestas valen más que el cuarto decimal.
                 </Motivacion>
 
                 <Quiz titulo="Cuestionario del capítulo 4" preguntas={[
@@ -5218,7 +5393,7 @@ bajó (signo, p < 0.001)."`,
                         justificacion: 'La hipótesis nula es la simetría alrededor de cero. Rechazarla no localiza la mediana.',
                         opciones: [
                             { texto: 'La mediana es distinta de cero', correcta: false },
-                            { texto: 'Falta simetría respecto a cero', correcta: true },
+                            { texto: 'La simetría no se sostiene', correcta: true },
                             { texto: 'La media de antes es mayor', correcta: false },
                             { texto: 'La mayoría de parejas no bajó', correcta: false },
                         ],
@@ -5266,12 +5441,12 @@ bajó (signo, p < 0.001)."`,
                         {
                             titulo: 'Que le pregunte',
                             texto: 'Hágame cinco preguntas sobre cuándo usar rangos con signo y cuándo la prueba del signo en datos pareados, de una en una. No me dé la respuesta: si me equivoco, deme una pista y espere.',
-                            compruebe: 'compare con la sección 6: −3, −2, −1, 0, 8, 10 y 12 tienen mediana cero y no son simétricas. Si el asistente acepta que mediana cero basta para la simetría, o que rechazar prueba que la mediana cambió, se equivoca.',
+                            compruebe: 'compare con las secciones 3 y 6: −3, −2, −1, 0, 8, 10 y 12 tienen mediana cero y no son simétricas. Si el asistente acepta que mediana cero basta para la simetría, o que rechazar prueba que la mediana cambió, se equivoca.',
                         },
                         {
                             titulo: 'Que critique lo que usted escribió',
                             texto: 'Escribí esta conclusión de un estudio antes y después: [pegue su frase]. Señale qué le falta o qué está mal, sin reescribirla. Revise cuántos suben, quedan igual y bajan, el tamaño del efecto y su intervalo, el p-valor con su método y si afirmo una causa.',
-                            compruebe: 'compare con la redacción de la sección 6: «seis de ocho personas subieron y ninguna quedó igual; r = 0,83 (IC bootstrap 95 %: 0,17 a 1,00); p = 0,039». Si deja pasar que el taller causó la mejora, se equivoca: no hay grupo de comparación.',
+                            compruebe: 'compare con la redacción de la sección 6: «seis de ocho personas subieron y ninguna quedó igual; r = 0,83 (IC bootstrap 95 %: 0,17 a 1,00); p = 0,039, exacto». Si deja pasar que el taller causó la mejora, se equivoca: no hay grupo de comparación.',
                         },
                     ]}
                 />

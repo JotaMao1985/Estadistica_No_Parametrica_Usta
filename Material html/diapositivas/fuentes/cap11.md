@@ -32,7 +32,7 @@ Pedir una respuesta escrita en dos líneas y guardarla. Entre los nacimientos de
 
 - Nacimientos de 2024, de un solo bebé y de madres residentes
 - En los microdatos del DANE el peso viene en ocho intervalos, no en gramos
-- La muestra de 200 la entrega el docente y no se publica
+- La muestra de 200, de 24 a 42 semanas, la entrega el docente y no se publica
 
 ???
 Decirlo una vez y sostenerlo: nada de lo de hoy se afirma sobre Colombia. Transición: la pregunta de una prueba de ajuste.
@@ -191,7 +191,7 @@ Conover llama T⁺ a la distancia contraria, con el modelo por encima. Explicar 
 Con cinco datos, el azar produce distancias así una de cada nueve veces.
 
 ???
-La banda de confianza al 95 % es la escalera más o menos 0,56: demasiado ancha para afirmar mucho (Conover, p. 428). Transición: el turno de la tarde.
+La banda de confianza al 95 % es la escalera más o menos 0,56: demasiado ancha para afirmar mucho (Conover, pp. 438-439). Transición: el turno de la tarde.
 
 ## Tarde: 2,7 · 4,9 · 5,5 · 8,0 · 9,6. ¿Cuánto vale D? {.pregunta etiqueta="R1 · Traza"}
 
@@ -604,7 +604,7 @@ La muestra la entrega el docente. Sin reserva la validación es circular. Transi
 | Peso | 0,09 | 0,802 |
 | Semanas | 0,07 | 0,588 |
 
-> No detectar no es igualdad: con 100 y 100 se necesitan diferencias de al menos 20 puntos.
+> No detectar no es igualdad: con 100 y 100 se necesitan 20 puntos en peso y 16 en semanas.
 
 ???
 En SciPy las semanas dan p = 0,968 porque ks_2samp no considera los empates. Transición: la relación.

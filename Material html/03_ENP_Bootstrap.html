@@ -1157,8 +1157,11 @@
 
            `fuente` (desde el 2026-11-11) dice de dónde salen los datos:
            "clave", { k, loc }, { propia: true }, { ilustrativo: true } o un
-           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae. */
-        const ChartFrame = ({ id, height = 'chart-h-360', caption, fuente }) => {
+           <Fuente> ya armado. La regla 22 avisa de la gráfica que no la trae.
+
+           `titulo` (desde el 2026-12-29) dice qué mirar, en una frase, no qué es
+           la figura. En un capítulo donde una lo lleva, lo llevan todas. */
+        const ChartFrame = ({ id, height = 'chart-h-360', titulo, caption, fuente }) => {
             const caja = useRef(null);
             useEffect(() => {
                 const el = caja.current;
@@ -1181,6 +1184,7 @@
             return (
                 <>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-3">
+                        {titulo && <p className="font-semibold" style={{ color: '#001A4D', margin: '0.25rem 0.5rem 0' }}>{titulo}</p>}
                         <div ref={caja} id={id} className={height} style={{ width: '100%' }}></div>
                     </div>
                     {caption && <p className="text-xs text-gray-500 italic text-center mb-4"
@@ -2775,9 +2779,10 @@
            [título, texto]. `children` es una función: recibe
            { paso, angosto, W, H, mov, ver, T } y devuelve el contenido del SVG.
            `lienzo` trae [ancho, alto] para escritorio y para celular, y `alto`,
-           el espacio reservado al texto. La <Fuente> va debajo, en el capítulo.
+           el espacio reservado al texto. `titulo` es la pregunta que contesta.
+           La <Fuente> va debajo, en el capítulo.
            Con «reducir movimiento» activado, los cambios son inmediatos. */
-        const PasoAPaso = ({ id = 'paso-a-paso', pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
+        const PasoAPaso = ({ id = 'paso-a-paso', titulo, pasos, lienzo = [[720, 330], [340, 470]], alto = ['3.5rem', '7rem'], children }) => {
             const [paso, setPaso] = useState(0);
             const caja = useRef(null);
             const [angosto, setAngosto] = useState(false);
@@ -2795,6 +2800,7 @@
             const [W, H] = lienzo[angosto ? 1 : 0], fin = pasos.length - 1;
             return (
                 <div ref={caja} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-3" id={id}>
+                    {titulo && <p className="font-bold" style={{ color: '#001A4D', marginBottom: '0.5rem' }}>{titulo}</p>}
                     <p className="font-semibold" style={{ color: '#001A4D', marginBottom: '0.25rem' }}>{`Paso ${paso + 1} de ${pasos.length} · ${pasos[paso][0]}`}</p>
                     <p aria-live="polite" style={{ minHeight: alto[angosto ? 1 : 0], marginBottom: '0.5rem' }}>{pasos[paso][1]}</p>
                     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }} role="img" aria-label={`Paso ${paso + 1}: ${pasos[paso][1]}`}>
@@ -4331,9 +4337,7 @@ ic = 2 * x.mean() - q`,
                         caption="Distribución exacta de la media bootstrap de {2, 4, 9}. La línea punteada marca la media observada, 5." />
                     <p>
                         Dos cosas se ven. La distribución de las réplicas queda centrada en 5, la media
-                        observada, y no en la media de la población, que nadie conoce. Por eso remuestrear
-                        no sirve para obtener una mejor estimación: sirve para decir qué tan precisa es la
-                        que ya se tiene <Cita k="hesterberg2014" loc="p. 18" />. Y el error estándar
+                        observada, y no en la media de la población, que nadie conoce. Por eso, aquí, remuestrear no sirve para obtener una mejor estimación: sirve para decir qué tan precisa es la que ya se tiene <Cita k="hesterberg2014" loc="p. 18" />. Y el error estándar
                         bootstrap, 1,70, es menor que la fórmula usual, 2,08: la distribución empírica
                         calcula su varianza con divisor <em>n</em> y no con <em>n</em> − 1. Con tres datos
                         la diferencia es grande.
@@ -4875,7 +4879,7 @@ ic = 2 * x.mean() - q`,
                     Los valores por defecto de SciPy son el método BCa y 9999
                     remuestras <Cita k="scipy2026" loc="bootstrap, sec. Parameters" />. La aceleración de{' '}
                     <span className="inline-code">boot.ci</span> sale de la función{' '}
-                    <span className="inline-code">empinf</span> <Cita k="canty2025" loc="empinf, sec. Arguments" />.
+                    <span className="inline-code">empinf</span> <Cita k="canty2025" loc="boot.ci, sec. Arguments" />.
                 </p>
                     <Ejercicio tipo="R2">
                         <MCQ
@@ -5095,7 +5099,8 @@ ic = 2 * x.mean() - q`,
                 </p>
                 <p>
                     <strong>Cola pesada.</strong> Con lognormal o Pareto, casi todas las fallas del percentil son por debajo: la muestra no alcanzó a traer los valores enormes, y las remuestras tampoco los
-                    pueden inventar. BCa y el t bootstrap mejoran, sin llegar a 95. Con Pareto de forma 1,5 la varianza es infinita. La teoría que respalda el bootstrap de la media pide varianza finita, así que no hay garantía de que aumentar <em>n</em> lleve la cobertura a 95.
+                    pueden inventar. BCa y el t bootstrap mejoran, sin llegar a 95. Con Pareto de forma 1,5 la varianza es infinita. La teoría que respalda el bootstrap de la media pide varianza
+                    finita <Cita k="wasserman2006" loc="p. 35" />, así que no hay garantía de que aumentar <em>n</em> lleve la cobertura a 95.
                 </p>
                 <p>
                     <strong>Dependencia.</strong> Remuestrear los datos de una serie uno por uno destruye la
@@ -5106,7 +5111,7 @@ ic = 2 * x.mean() - q`,
                     con estos tamaños.
                 </p>
                 <p>
-                    <strong>El máximo.</strong> Para estimar el mayor valor posible de una población, el bootstrap usual falla por completo <Cita k="hesterberg2014" loc="p. 24" />. Una remuestra no
+                    <strong>El máximo.</strong> Para saber cuánto varía el máximo de una muestra a otra, el bootstrap usual falla por completo <Cita k="hesterberg2014" loc="p. 24" />. Una remuestra no
                     puede superar el máximo observado, y lo repite con probabilidad alta.
                 </p>
                 <Plegable tipo="programa" titulo="el máximo, simulado">

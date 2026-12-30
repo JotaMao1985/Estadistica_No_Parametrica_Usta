@@ -33,7 +33,7 @@ Leer los dos encargos. Pedir en voz alta qué modelo usaría cada uno y guardar 
 
 ## Los nacimientos son de Estados Unidos, no de Colombia {.arriba fuente="NCHS, Natality public use file, 2024. DANE, EEVV 2024, variable PESO_NAC"}
 
-- Año 2024, un solo bebé, madres residentes
+- Año 2024, un solo bebé, madres residentes, 24 a 42 semanas
 - En el DANE el peso viene en ocho intervalos, no en gramos
 - «Fuma»: la madre declaró haber fumado en algún trimestre
 - 2 000 casos para ajustar («entrena») y otros 2 000 para evaluar («prueba»)
@@ -257,7 +257,7 @@ $$\sum_i \big(y_i-r(x_i)\big)^2+\lambda\int r''(x)^2\,dx$$
 
 - La segunda derivada mide cuánto cambia la pendiente en cada punto
 - \(\lambda=0\): la curva persigue los datos
-- \(\lambda\) muy grande: la recta de mínimos cuadrados, la única que no paga
+- \(\lambda\) muy grande: la recta de mínimos cuadrados, porque ninguna recta paga
 
 ???
 Es la misma cuenta: error más multa. Transición: la base de doce.

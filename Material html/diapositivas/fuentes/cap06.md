@@ -259,7 +259,7 @@ res$p.value
 - Admite que B no tarde más
 - Y también que tarde media hora más
 
-<small>Fuente: Conover (1999), p. 283. Datos ilustrativos.</small>
+<small>Fuente: Conover (1999), pp. 282-283. Datos ilustrativos.</small>
 
 ???
 Los extremos son dos restas ordenadas y el puesto sale de la distribución nula de U. Transición: compruebe que sabe leer un intervalo.
